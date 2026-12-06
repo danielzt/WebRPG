@@ -20,5 +20,7 @@ try {
 }
 check('erro desfaz a transação', (int) $db->query('SELECT COUNT(*) FROM t')->fetchColumn() === 1);
 
+require __DIR__ . '/alas.php';
+
 echo $failed ? "$failed teste(s) falharam\n" : "ok\n";
 exit($failed ? 1 : 0);

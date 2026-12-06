@@ -20,7 +20,7 @@ O formato do arquivo está em [formato.md](formato.md). A direção de arte, as 
 2. Desenhar primeiro a **planta em blocos** (as salas como retângulos e os corredores), conferindo o esboço do documento. Depois preencher a grade casa a casa.
 3. Pôr a decoração **sala por sala**, seguindo a lista do documento. Toda sala precisa de pelo menos: uma fonte de luz, uma coisa na parede (quadro, estandarte, tocha, janela, estante) e uma coisa no chão (tapete, móvel, planta, barril).
 4. Pôr os objetos de jogo: chegada, santuários, chaves e portas, baús, monstros e o Guardião.
-5. Rodar `php tests/run.php` (o teste das alas) e abrir `tools/planta.php?ala=N` para olhar a planta de cima.
+5. Rodar `php tests/run.php` (o teste das alas) e abrir `localhost:8090/webrpg/ferramentas/planta.php?ala=N` para olhar a planta de cima.
 6. Andar pela ala no jogo, do começo ao Guardião, e ajustar.
 
 ## Ideias que valem para todas as alas

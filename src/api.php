@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/Db.php';
+require __DIR__ . '/mundo/Ala.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -8,6 +9,15 @@ function respond(array $data, int $status = 200): void
 {
     http_response_code($status);
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+}
+
+/** ?n=0..9 vira src/mundo/alaN.txt; qualquer outra coisa é 404. */
+function alaPedida(): Ala
+{
+    $n = $_GET['n'] ?? '';
+    if (!is_string($n) || !preg_match('/^\d$/', $n) || !is_file($arquivo = __DIR__ . "/mundo/ala$n.txt")) throw new ApiError('Ala não encontrada.', 404);
+    // shortcut: lê o texto a cada pedido; guardar o JSON em cache se pesar
+    return Ala::ler($arquivo);
 }
 
 try {
@@ -22,6 +32,7 @@ try {
 
     respond(match ($route) {
         'GET ola' => ['ola' => 'Castelo Lume', 'sqlite' => $db->query('SELECT sqlite_version()')->fetchColumn()],
+        'GET ala' => alaPedida()->json(),
         default => throw new ApiError('Rota desconhecida.', 404),
     });
 } catch (ApiError $e) {

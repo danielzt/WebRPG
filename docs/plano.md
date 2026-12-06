@@ -77,7 +77,7 @@ A **Vila e as 6 alas** são escritas pela IA, uma única vez, como texto em `src
 - **Tamanho livre por ala**, do que a ala pede: de 44×36 (Vila) a 84×80 (Subterrâneo).
 - **Formato do arquivo:** [`docs/alas/formato.md`](alas/formato.md). Tem uma grade de caracteres (paredes, chão, portas, colunas, janelas, quadros, tochas, tapetes, alturas), salas como retângulos com piso, parede, teto, luz e cores, e a lista de objetos.
 - **Teste automático** (`tests/alas.php`, regras em `formato.md` §5): tudo alcançável da chegada, chaves antes das portas, contagens, monstros longe dos santuários.
-- **Planta de conferência:** `tools/planta.php?ala=N` desenha a ala vista de cima, com as salas coloridas e os objetos.
+- **Planta de conferência:** `localhost:8090/webrpg/ferramentas/planta.php?ala=N` desenha a ala vista de cima, com as salas coloridas e os objetos.
 
 ## 5. Tela e controles (telas 1 e 2 do canvas)
 
@@ -232,7 +232,7 @@ WebRPG/
 │     ├─ ala0.txt … ala6.txt  ← as alas criadas pela IA
 │     └─ tabelas.php          ← monstros, itens, habilidades, preços, falas
 ├─ tests/run.php, tests/alas.php, tests/regras.php
-├─ tools/planta.php        ← desenha a planta de uma ala
+├─ tools/planta.php        ← desenha a planta de uma ala (só no PC: /webrpg/ferramentas/)
 ├─ deploy/apache.conf
 └─ docs/plano.md, docs/visual.md, docs/deploy.md, docs/alas/, docs/referencias/
 ```
@@ -246,7 +246,7 @@ Um marco por sessão de trabalho, ou menos. Status: ⬜ a fazer · 🔶 feito, e
 | # | Marco | Pronto quando | Status |
 |---|---|---|---|
 | 0 | **Esqueleto.** `public/` com o manifest deitado, Docker para rodar no PC, o servidor mínimo (Db, Api, `ApiError`) copiado do Family Games, `tests/run.php`, `deploy/apache.conf` e `docs/deploy.md`. | `php tests/run.php` passa, e `/webrpg/` abre uma página que diz "olá" pela API. | ✅ conferido em 2026-12-06 (local, Docker). Para publicar, seguir `docs/deploy.md` no servidor. |
-| 1 | **Leitor de ala.** `Ala.php`, o teste das alas, a planta, e uma `ala9.txt` de exemplo pequena (a de `formato.md` §6). | O teste aponta os erros de uma ala quebrada de propósito, e a planta desenha a de exemplo. | ⬜ |
+| 1 | **Leitor de ala.** `Ala.php`, o teste das alas, a planta, e uma `ala9.txt` de exemplo pequena (a de `formato.md` §6). | O teste aponta os erros de uma ala quebrada de propósito, e a planta desenha a de exemplo. | ✅ conferido em 2026-12-06: `php tests/run.php` passa (a ala de exemplo e 13 alas quebradas de propósito) e a planta desenha a `ala9`. Também tem a rota `api/ala?n=N`. |
 | 2 | **Protótipo 3D.** three.js montando a `ala9` com as texturas de `arte.js`, a câmera, os controles de toque e de teclado, e um monstro parado que dá para acertar. | Fica igual a `estilo-a-salao.png`, roda liso num celular simples, abre deitado no Android e no iPhone, e anda com o teclado no PC. **É aqui que se decide se o caminho é este.** | ⬜ |
 | 3 | **Ala 1 escrita.** A IA escreve `ala1.txt` a partir de `docs/alas/ala1-patio.md`. | O teste passa, a planta bate com o esboço, e andar pela ala parece `ala1-patio.png`. | ⬜ |
 | 4 | **Herói e combate solo.** Senha, campanha, criar herói (4 classes), ataque e esquiva, monstros com aviso e comportamento, dano, XP, morrer com o saco. | Dá para ir da chegada até o Rei das Gosmas sozinho e vencer. | ⬜ |

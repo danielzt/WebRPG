@@ -13,6 +13,7 @@ WORKDIR /app
 COPY src/ src/
 COPY public/ public/
 COPY tests/ tests/
+COPY tools/ tools/
 
 ENV DB_PATH=/var/lib/webrpg/jogo.sqlite
 EXPOSE 80

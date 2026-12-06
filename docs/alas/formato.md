@@ -81,7 +81,7 @@ Regras do chão elevado:
 
 ## 3. As salas `[salas]`
 
-Cada linha é um retângulo com uma letra (`A`–`Z` e depois `a`–`z`). Uma casa pertence à **última** sala que a contém, então uma sala pequena pode ser posta dentro de uma grande (um nicho, um estrado). Toda casa de chão precisa estar dentro de alguma sala.
+Cada linha é um retângulo com uma letra (`A`–`Z` e depois `a`–`z`). Uma casa pertence à **última** sala que a contém, então uma sala pequena pode ser posta dentro de uma grande (um nicho, um estrado). Ela **herda** da sala de fora o que não disser (menos `nome` e `segura`). Toda casa de chão precisa estar dentro de alguma sala.
 
 | Propriedade | Valores | Exemplo |
 |---|---|---|
@@ -140,12 +140,12 @@ Um `decor` com `vida=N` vira alvo: leva dano e quebra. É assim que os espelhos 
 1. A grade tem exatamente o tamanho do cabeçalho, e a borda é toda bloqueada (só `X` pode ficar na borda).
 2. Só aparecem caracteres da legenda.
 3. Toda casa de chão está numa sala, e toda sala tem `piso`, `parede` e `teto`.
-4. Da `chegada` se alcança toda casa de chão, considerando que uma porta `K` só abre depois que a chave dela foi alcançada (busca em largura com as chaves). Ou seja, nenhuma chave fica atrás da própria porta.
+4. Da `chegada` se alcança toda casa de chão, sem subir mais de 2 de altura de uma casa para a vizinha, considerando que uma porta `K` só abre depois que a chave dela foi alcançada (busca em largura com as chaves). Ou seja, nenhuma chave fica atrás da própria porta.
 5. Todo objeto fica numa casa de chão, e nenhum objeto fica em cima de outro que bloqueia (baú, mesa, barril).
 6. Contagens dentro da faixa do documento da ala: baús (6 a 10), santuários (1 ou 2), Guardião (exatamente 1, menos na Vila), monstros.
 7. Nenhum monstro a menos de 6 casas de um santuário, e nenhum dentro de uma sala `segura`.
-8. Toda casa `K`, `X` e `S` tem o objeto que a descreve.
-9. Alturas: o caminho principal (chegada → Guardião → saída) não depende de pulos, ou seja, nenhum degrau maior que 2 no caminho.
+8. Toda casa `K` e `X` tem o objeto que a descreve (`porta` e `saida`).
+9. Alturas: como a regra 4 já anda sem pulos, todo chão elevado precisa de degraus. Uma sacada que é só de enfeite deve ser parede, não chão.
 10. Toda chave usada numa `porta` existe, e toda chave existe para alguma porta.
 
 ## 6. Exemplo pequeno
@@ -166,7 +166,7 @@ olhar = norte
 ###BPB#P####
 #..........#
 t.C.4444.C.t
-#...4444...#
+#..24444...#
 #...rrrr...#
 #.C.rrrr.C.#
 #...rrrr...#
@@ -174,7 +174,7 @@ t.C.4444.C.t
 #####XX#####
 
 [salas]
-A 1,1 10x7 nome="Sala de Exemplo" piso=marmore parede=marmore teto=abobada:3 luz=quente:.6 tapete=#7E3A8E:#E8B84A estandarte=#5B3F98 quadros=retrato
+A 1,1 10x8 nome="Sala de Exemplo" piso=marmore parede=marmore teto=abobada:3 luz=quente:.6 tapete=#7E3A8E:#E8B84A estandarte=#5B3F98 quadros=retrato
 B 4,2 4x2 nome="Estrado"
 
 [objetos]
@@ -186,4 +186,4 @@ monstro gosma 3,4 grupo=g1
 bau 9,1 comum
 ```
 
-O estrado (`4`) fica meia casa acima do chão e só dá para subir pelos lados se houver degraus `2`. Aqui ele é de enfeite, e por isso o teste reclamaria se ele estivesse no caminho principal.
+O estrado (`4`) fica meia casa acima do chão. O degrau `2` à esquerda deixa subir nele: sem o degrau, o teste reclamaria que o estrado não se alcança. A sala `B` não diz piso, parede nem teto, e por isso herda da sala `A`, que a contém. Este exemplo está em `src/mundo/ala9.txt`, e o teste confere que ele passa.
