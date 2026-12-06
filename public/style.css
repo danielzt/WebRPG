@@ -1,0 +1,2 @@
+html, body { margin: 0; height: 100%; background: #2A1A10; color: #FFF4DC; font: 18px system-ui, sans-serif; }
+#app { display: grid; place-items: center; height: 100%; padding: 16px; box-sizing: border-box; text-align: center; }

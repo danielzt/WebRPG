@@ -1,0 +1,10 @@
+services:
+  web:
+    build: .
+    ports: ["${WEB_PORT:-8090}:80"]   # 8081 é do Family Games; 8082 já está ocupada neste PC
+    volumes:
+      - .:/app                        # edição ao vivo
+      - db:/var/lib/webrpg
+    restart: unless-stopped
+volumes:
+  db:

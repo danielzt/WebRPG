@@ -1,0 +1,11 @@
+{
+  "name": "Castelo Lume",
+  "short_name": "Castelo Lume",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2A1A10",
+  "theme_color": "#2A1A10"
+}

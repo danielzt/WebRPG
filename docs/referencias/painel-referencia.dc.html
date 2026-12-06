@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel do estilo A</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 844px; height: 390px; position: relative; overflow: hidden; font-family: 'Pixelify Sans', sans-serif; color: #FFF4DC">
+<div style="position: absolute; left: 10px; top: 10px; display: flex; gap: 8px; padding: 6px 10px 6px 6px; background: #4A2F1E; border: 3px solid #E8B84A; box-shadow: 0 0 0 2px #2A1A10, inset 0 0 0 2px #6B4A30">
+<div style="width: 40px; height: 40px; background: #2A1A10; border: 2px solid #E8B84A; display: flex; align-items: center; justify-content: center">
+<svg width="32" height="32" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="4" height="2" fill="#C9CED6"></rect><rect x="1" y="1" width="1" height="2" fill="#C9CED6"></rect><rect x="6" y="1" width="1" height="2" fill="#C9CED6"></rect><rect x="2" y="2" width="4" height="3" fill="#F1C9A0"></rect><rect x="3" y="3" width="1" height="1" fill="#1B1830"></rect><rect x="5" y="3" width="1" height="1" fill="#1B1830"></rect><rect x="1" y="5" width="6" height="3" fill="#D9543F"></rect><rect x="3" y="5" width="2" height="3" fill="#E8B84A"></rect></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<div style="font-size: 13px; font-weight: 700; color: #FFE08A">Ana <span style="color: #FFF4DC; font-weight: 400">· Guerreira nv 6</span></div>
+<div style="display: flex; gap: 2px"><span style="width: 11px; height: 8px; background: #E25555"></span><span style="width: 11px; height: 8px; background: #E25555"></span><span style="width: 11px; height: 8px; background: #E25555"></span><span style="width: 11px; height: 8px; background: #E25555"></span><span style="width: 11px; height: 8px; background: #E25555"></span><span style="width: 11px; height: 8px; background: #E25555"></span><span style="width: 11px; height: 8px; background: #E25555"></span><span style="width: 11px; height: 8px; background: #E25555"></span><span style="width: 11px; height: 8px; background: #5A2A2A"></span><span style="width: 11px; height: 8px; background: #5A2A2A"></span></div>
+<div style="height: 5px; width: 128px; background: #2A1A10"><div style="width: 62%; height: 100%; background: #7BD389"></div></div>
+</div>
+</div>
+
+<div style="position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 4px 16px; background: #F3E3BF; border: 2px solid #8A5A34; box-shadow: 0 2px 0 #2A1A10; color: #4A2F1E; font-size: 13px; font-weight: 600; white-space: nowrap">{{objetivo}}</div>
+
+<div style="position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+<div style="width: 96px; height: 96px; background: #E9D6A8; border: 3px solid #E8B84A; box-shadow: 0 0 0 2px #2A1A10">
+<svg width="90" height="90" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect width="24" height="24" fill="#D4BD8A"></rect><g fill="#8A5A34"><rect x="2" y="2" width="9" height="7"></rect><rect x="11" y="5" width="6" height="2"></rect><rect x="15" y="2" width="7" height="6"></rect><rect x="18" y="8" width="2" height="6"></rect><rect x="12" y="13" width="10" height="9"></rect><rect x="5" y="9" width="2" height="10"></rect><rect x="2" y="17" width="10" height="2"></rect></g><polygon points="17,19 15.5,22 18.5,22" fill="#D9543F"></polygon><rect x="4" y="4" width="2" height="2" fill="#E8B84A"></rect></svg>
+</div>
+<div style="padding: 2px 8px; background: rgba(42,26,16,.85); border: 2px solid #8A5A34; font-size: 12px; color: #FFE08A; white-space: nowrap">{{ala}}</div>
+</div>
+
+<div style="position: absolute; left: 20px; bottom: 16px; width: 100px; height: 100px; border-radius: 50%; border: 3px solid rgba(232,184,74,.55); background: rgba(42,26,16,.35); display: flex; align-items: center; justify-content: center"><div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(243,227,191,.55); border: 2px solid #E8B84A; transform: translate(4px,-12px)"></div></div>
+
+<div style="position: absolute; right: 12px; bottom: 12px; display: flex; align-items: flex-end; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button aria-label="Golpe Forte" style="width: 52px; height: 52px; background: #4A2F1E; border: 3px solid #E8B84A; box-shadow: 0 0 0 2px #2A1A10; padding: 0"><svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="0" width="2" height="2" fill="#E8ECF2"></rect><rect x="5" y="1" width="2" height="2" fill="#E8ECF2"></rect><rect x="4" y="2" width="2" height="2" fill="#E8ECF2"></rect><rect x="3" y="3" width="2" height="2" fill="#E8ECF2"></rect><rect x="1" y="4" width="3" height="1" fill="#E8B84A"></rect><rect x="2" y="5" width="1" height="2" fill="#E8B84A"></rect><rect x="0" y="6" width="2" height="2" fill="#7A5232"></rect></svg></button>
+<button aria-label="Usar" style="width: 52px; height: 52px; background: #4A2F1E; border: 3px solid #8A5A34; box-shadow: 0 0 0 2px #2A1A10; color: #FFF4DC; font: 700 12px 'Pixelify Sans', sans-serif">Usar</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end">
+<button aria-label="Poção, 3 restantes" style="position: relative; width: 52px; height: 52px; background: #4A2F1E; border: 3px solid #8A5A34; box-shadow: 0 0 0 2px #2A1A10; padding: 0"><svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="2" height="2" fill="#C9CED6"></rect><rect x="2" y="2" width="4" height="5" fill="#E25555"></rect><rect x="1" y="3" width="6" height="3" fill="#E25555"></rect><rect x="2" y="3" width="1" height="2" fill="#FF9C9C"></rect></svg><span style="position: absolute; right: 3px; bottom: 1px; font: 700 11px 'Pixelify Sans', sans-serif; color: #FFF4DC">3</span></button>
+<button aria-label="Atacar" style="width: 72px; height: 72px; background: #B5402F; border: 3px solid #FFE08A; box-shadow: 0 0 0 2px #2A1A10, inset 0 -6px 0 #7A2A1E; color: #FFF4DC; font: 700 14px 'Pixelify Sans', sans-serif">ATACAR</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"objetivo":{"editor":null,"default":"Ache a Chave de Prata nas Cozinhas"},"ala":{"editor":null,"default":"Cozinhas · nv 4–7"},"$preview":{"width":844,"height":390}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { objetivo: this.props.objetivo ?? 'Ache a Chave de Prata nas Cozinhas', ala: this.props.ala ?? 'Cozinhas · nv 4–7' };
+  }
+}
+</script>
+</body>
+</html>

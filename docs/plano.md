@@ -1,0 +1,280 @@
+# WebRPG: RPG de ação cooperativo num castelo em 3D
+
+Plano para implementar em outras sessões. O nome do jogo **ainda não foi confirmado**: "Pedralta" foi descartado, o usuário sugeriu "Castelo Lume" / "Lume Castle", e a recomendação é **Castelo Lume**, que está nos textos como nome provisório. "WebRPG" é só o nome do repositório.
+
+**Documentos:** este plano (o todo) · [`alas/`](alas/README.md) (cada ala em detalhe e o formato do arquivo) · [`visual.md`](visual.md) (direção de arte, paletas, painel) · [`referencias/`](referencias/) (imagens-meta e o código que as gerou).
+
+- **Repositório próprio:** `danielzt/WebRPG`, em `Z:\Dev\Repos Games\WebRPG`, separado do Family Games desde 2026-12-06. Vai ser publicado em `verticegames.com/webrpg/`. O Family Games só tem um cartão com link para `../webrpg/`, em `public/screens/hub-criar.js`.
+
+- **Estudo visual:** canvas "WebRPG — telas do jogo", https://claude.ai/artifact/HAqiC4WgR9SSZxxx9PSLxp. A página "1ª versão" tem 7 telas de fluxo (explorando, combate, vendedor, criar herói, mapa e viagem, subiu de nível, entrar), com o visual descartado mas o conteúdo das telas valendo. As páginas "3 estilos pixelados" e "Cenários no estilo A" têm o visual escolhido.
+- **Datas das decisões:** 2026-12-06, ao longo de várias conversas no mesmo dia.
+- **Referência de estilo:** Wizordum, um jogo de tiro de fantasia no estilo dos anos 90, com mapas em 3D e inimigos em sprite 2D. Pegamos o **jeito de jogar e de ver**, mas não o tom: nada pesado nem diabólico, é **aventura**. Também não pegamos nada do jogo em si: nomes, monstros, mapas e arte são nossos.
+- **Público:** o jogo pede a senha `zana` porque ter monstros já não é para crianças. Os monstros não são assustadores, não tem sangue e nada de conteúdo sexual. O monstro derrotado some numa nuvem de fumaça.
+- Itens marcados *Sugestão, falta confirmar* são decisões minhas que o usuário ainda não aprovou.
+
+---
+
+## 1. Decisões tomadas
+
+| Tema | Decisão |
+|---|---|
+| Estilo | **Estilo A, "Aventura 16-bit"** ([visual.md](visual.md)): pixelado, quente, colorido, com contorno escuro nos sprites. |
+| Visual | **3D de verdade com three.js**, com mapas em 3D (alturas, escadas, teto alto) e monstros, moradores e objetos em sprite. Imagem em baixa resolução ampliada, com visual pixelado. A biblioteca foi aprovada pelo usuário. |
+| PC | Também roda **no navegador do PC, com teclado** (seção 5). O mesmo jogo e a mesma campanha: dá para jogar junto, um no celular e outro no PC. |
+| Tela | No celular, o jogo roda **deitado e em tela cheia**. É um app próprio, todo deitado, inclusive as telas de entrar e criar herói. A tela 7 do primeiro estudo, em pé, foi descartada. |
+| Combate | **Em tempo real**, sem turnos, sem a escolha "lutar ou fugir" e sem dado: fugir é correr. |
+| Cooperativo | **Opção A:** cada celular roda o próprio combate, e o servidor guarda o mundo e soma os danos (seção 9). |
+| Fases | **A IA cria a Vila e as 6 alas**, uma única vez, salvas como texto. Não há gerador nem sorteio (seção 4). |
+| Partida | **Salva**, com uma campanha que continua outro dia. A sala é apagada depois de 90 dias sem uso. |
+| Monstros | **Persistentes:** ficam onde estavam e com a vida que tinham. Renascem com o tempo. O nível acompanha a ala, e **a cor mostra o perigo**. |
+| Morrer | Volta ao começo com metade da vida. Os itens ficam onde ele caiu. |
+| Senha | `zana`. O aparelho lembra depois do primeiro acerto. |
+| Classes | 4: Guerreiro, Guardião, Mago e Arqueiro. O Mago tem várias magias, e os outros têm habilidades destravadas pelo nível. |
+| Atributos | Força, Vigor, Inteligência e Agilidade. |
+| Economia | Vendedores (NPCs) e baús. |
+| História | Tem fim. Depois dele, há conteúdo opcional (seção 13). |
+
+## 2. O que torna o jogo legal
+
+| Gancho | Como aparece |
+|---|---|
+| **Um objetivo claro** | Recuperar os 5 fragmentos da Pedra da Aurora e enfrentar Malvar. O objetivo atual fica sempre no topo da tela. |
+| **Lugares que dão vontade de explorar** | Salões com colunas e teto alto, escadarias, sacadas, alas de quartos, um labirinto de cerca viva. Portas com chave, passagens secretas, baús. |
+| **Ação gostosa** | Golpes e magias com resposta forte: o número do dano saltando, o monstro piscando, a tela tremendo de leve, o som. Muitos monstros diferentes, que é onde o Wizordum foi criticado. |
+| **Ficar mais forte de um jeito que se vê** | A arma nova aparece na mão, a habilidade nova entra nos botões, e a ala que antes era difícil vira fácil. |
+| **Risco que vale a pena** | Monstros de cor mais forte dão mais XP e itens melhores. Morrer custa buscar o saco, mas não apaga o progresso. |
+| **Jogar junto** | As classes se completam. O botão "Ajuda!" chama os amigos, e uma seta mostra o caminho até você. |
+| **Sessões de 20 a 40 min** | Os santuários servem para viajar entre as alas, e cada sessão rende alguma coisa: um nível, um item, uma porta aberta, um chefe. |
+
+## 3. História e o castelo
+
+**O Castelo Lume.** Malvar, o conselheiro do rei, quebrou a Pedra da Aurora em 5 fragmentos para ficar com o poder dela. O castelo adormeceu: os moradores viraram estátuas e as criaturas tomaram conta. Os heróis chegam pela vila para trazer a luz de volta. O tom é de aventura leve, e Malvar é vaidoso e meio ridículo, não aterrorizante.
+
+**Objetivo:** cada ala tem um **Guardião**, o chefe que guarda um fragmento e a chave da ala seguinte. Com os 5 fragmentos, a Sala do Trono se abre para enfrentar Malvar. Uma ala liberada fica mais clara, e os moradores que voltam a ser gente viram vendedores e personagens da história.
+
+**Como a história chega ao jogador:** falas curtas dos moradores, de 2 ou 3 linhas cada, pergaminhos achados nos baús e uma tela de capítulo ao entrar numa ala nova.
+
+| # | Ala | Cor (paredes e monstros) | Nível | Como é | Guardião |
+|---|---|---|---|---|---|
+| 0 | Vila e Portão | — | — | O ponto de partida, sem monstros. Tem os vendedores e o mural. | — |
+| 1 | Pátio e Jardins | musgo `#7F8C6A` | 1–4 | Pátio aberto, estábulos e um labirinto de cerca viva. | Rei das Gosmas |
+| 2 | Cozinhas e Adegas | arenito `#A8835A` | 4–7 | Salão de banquete, despensas, adegas e os corredores dos criados. | Cozinheiro de Pedra |
+| 3 | Biblioteca e Torre | ardósia `#6B7F9E` | 7–11 | Salões de estantes, escadarias e uma torre em espiral. | Grimório Vivo |
+| 4 | Subterrâneo | terracota `#A55D45` | 11–15 | A ala-labirinto, com túneis, celas e poços. | Rainha Aranha |
+| 5 | Salões Reais | ametista `#8C6F9A` | 15–19 | Salão de baile, galerias, sacadas e a capela. | Cavaleiro de Ônix |
+| 6 | Sala do Trono | dourado | 20 | Um salão enorme e uma luta em três fases. | Malvar |
+n**Cada ala em detalhe** (salas, decoração, monstros, segredos, Guardião): [`docs/alas/`](alas/README.md).
+
+**Jogador fraco numa ala forte:** pode entrar, mas vê um aviso na porta, e os monstros acima do nível dele são muito mais fortes (seção 7). Na prática, ele precisa voltar às alas mais fracas antes de avançar.
+
+**Duração estimada:** de 8 a 12 horas para terminar a história em grupo.
+
+## 4. Como as alas são feitas
+
+A **Vila e as 6 alas** são escritas pela IA, uma única vez, como texto em `src/mundo/alaN.txt`, e ficam no repositório. O usuário não desenha nada. Ele joga e pede ajustes ("o salão do banquete está pequeno"). Não há gerador nem sorteio: as outras opções (gerador procedural, 20 mapas sorteados) foram descartadas.
+
+- **Cada ala tem um documento** em [`docs/alas/`](alas/README.md), com tamanho, paleta, esboço da planta, a lista de salas com a decoração de cada uma (quadros, tochas, tapetes, piso, móveis, plantas, estátuas), monstros, baús, chaves, segredos, moradores e o Guardião. A IA que escreve a ala segue o documento.
+- **Tamanho livre por ala**, do que a ala pede: de 44×36 (Vila) a 84×80 (Subterrâneo).
+- **Formato do arquivo:** [`docs/alas/formato.md`](alas/formato.md). Tem uma grade de caracteres (paredes, chão, portas, colunas, janelas, quadros, tochas, tapetes, alturas), salas como retângulos com piso, parede, teto, luz e cores, e a lista de objetos.
+- **Teste automático** (`tests/alas.php`, regras em `formato.md` §5): tudo alcançável da chegada, chaves antes das portas, contagens, monstros longe dos santuários.
+- **Planta de conferência:** `tools/planta.php?ala=N` desenha a ala vista de cima, com as salas coloridas e os objetos.
+
+## 5. Tela e controles (telas 1 e 2 do canvas)
+
+- **three.js:** o arquivo `three.module.min.js` fica em `public/vendor/three/`, sem npm e sem build, e o service worker guarda uma cópia. A versão fica fixa no nome da pasta.
+- **Imagem:** a cena é desenhada em cerca de 480×216 e ampliada sem suavizar, para o visual pixelado. Há névoa com a distância, a luz das tochas é pintada nas paredes, e só os efeitos usam luz de verdade (bola de fogo, raio).
+- **Sprites:** monstros, moradores, objetos, a arma na mão e os projéteis são desenhados em código (SVG ou pixel art em canvas) e transformados em textura ao carregar o jogo. O mesmo monstro é **pintado na cor da ala**.
+- **No PC:** roda numa janela de qualquer tamanho, com a cena em 16:9 e faixas nas sobras. Não pede tela cheia nem gira nada (F11 fica a cargo do jogador). As telas de entrar, criar herói, loja e mapa funcionam com mouse e teclado.
+- **Tela cheia e deitado (celular):**
+  - Ao tocar em "Jogar", o jogo pede tela cheia e trava deitado (`requestFullscreen` e `screen.orientation.lock('landscape')`), o que funciona no Android.
+  - No iPhone esses recursos não existem. Instalado como app, ele já abre sem a barra do navegador, e uma tela pede "Gire o celular".
+  - O jogo tem o **próprio manifest**, com `"orientation": "landscape"` e o escopo em `/webrpg/`. Assim o Family Games continua travado em pé. As telas de entrar e criar herói também funcionam deitadas.
+  - **Precisa ser testado nos dois sistemas na fase 1.**
+- **Controles no PC (teclado):**
+  - `W` `S` andar, `A` `D` andar de lado, `←` `→` (ou `Q` `E`) girar
+  - `Espaço` atacar (segurar repete), `1` e `2` habilidades, `R` poção, `F` usar (porta, baú, conversar), `Shift` esquiva, `H` pedir ajuda
+  - `M` mapa, `I` mochila, `Esc` menu
+  - opcional: mouse para girar, com `pointer lock` ao clicar na cena. O teclado sozinho tem que bastar.
+  - a mira assistida é a mesma do celular
+  - o painel troca os botões de toque por uma linha com as teclas
+  - o jogo descobre se é toque ou teclado pelo primeiro uso, e não pelo aparelho
+- **Controles no celular:**
+  - polegar esquerdo: joystick para andar e andar de lado
+  - polegar direito: arrastar para girar
+  - mira na altura automática (o ataque vai para o monstro mais perto do centro), mais uma leve ajuda na mira para o lado
+  - botões à direita: **Atacar** (segurar repete), 2 habilidades, **Poção** e **Usar** (porta, baú, conversar), e **Ajuda!** quando estiver lutando
+  - sem pulo no começo: os desníveis se vencem por escadas e rampas
+- **Painel (HUD):**
+  - barra do grupo no topo
+  - objetivo no centro, em cima
+  - minimapa no canto
+  - embaixo: vida, mana, XP e ouro
+  - a arma da classe na mão, balançando ao andar
+
+## 6. Heróis (telas 4 e 6)
+
+Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você distribui mais +5. A cada nível ganha +2 pontos. O nível máximo é 20, e a XP para o próximo nível é `20 × nível²`.
+
+| Atributo | Em tempo real |
+|---|---|
+| **Força** | Dano de corpo a corpo. Armaduras e armas pesadas pedem um mínimo de Força. |
+| **Vigor** | Vida máxima `10 + 4×VIG + 3×nível`, e diminui o dano recebido. |
+| **Inteligência** | Mana `2×INT + nível`, e o poder das magias. |
+| **Agilidade** | Velocidade de andar e de atacar, uma **esquiva** (um pulinho de lado, com recarga) e uma chance de desviar de projéteis. No Arqueiro, também o dano com arco. |
+
+| Classe | Ataque básico | Habilidades (nível 1 · 3 · 5 · 7 · 9) |
+|---|---|---|
+| **Guerreiro** (Força) | Golpe em arco de perto, acerta quem está na frente | Golpe Forte · Investida (avança e derruba) · Fúria · Golpe Giratório · Golpe Final |
+| **Guardião** (Vigor) | Maça de perto, e **segurar o escudo** bloqueia o dano da frente | Provocar (os monstros vão nele) · Bloqueio perfeito · Muralha (protege quem está perto) · Segunda Chance · Golpe de Escudo (atordoa) |
+| **Arqueiro** (Agilidade) | Flecha que voa, e segurar dá um tiro carregado | Tiro Duplo · Armadilha · Flecha Envenenada · Passo Leve (fica invisível) · Chuva de Flechas |
+| **Mago** (Inteligência) | Dardo Arcano, um projétil barato | Uma magia nova por nível até o 9: Cura, Lentidão, Bola de Fogo (em área), Escudo Arcano, Relâmpago (salta entre monstros), Luz do Caminho, Muralha de Gelo, Retorno |
+
+- **Habilidades:** o Mago gasta mana. Os outros usam recarga em segundos.
+- **Níveis 12, 15 e 18:** você escolhe uma habilidade para ficar mais forte.
+- **Raridade dos itens pela cor do nome:** branco, verde, azul e dourado. A arma equipada aparece na mão, na tela.
+
+## 7. Monstros persistentes, por cor e por nível
+
+- **Gravados no servidor:** cada monstro tem tipo, nível, posição, vida, se está vivo e qual é a sua área de origem. Quem volta encontra o mesmo monstro, inclusive ferido.
+- **Renascer:** um monstro morto renasce na área de origem depois de **30 minutos de jogo naquela ala**, contados só enquanto há herói dentro dela, e nunca com um herói à vista. Os Guardiões não voltam.
+- **A ala sem ninguém fica congelada.**
+- **Cor e nível:** são cerca de 9 desenhos de monstro (Gosma, Rato Gigante, Morcego, Goblin, Aranha, Golem, Armadura Viva, Livro Voador, Sombra), cada um **pintado na cor da ala** e com o nível dela. A gosma verde do Pátio é fraca, e a vermelha do Subterrâneo é forte.
+- **O nível faz diferença:** cada nível de diferença muda o dano em 10%, para os dois lados. O nome sobre o monstro tem cor:
+  - **cinza:** fácil
+  - **branco:** do seu nível
+  - **laranja:** de 2 a 3 níveis acima
+  - **vermelho:** 4 níveis ou mais acima, e é melhor voltar
+- **Comportamento** (cada tipo tem um):
+  - **corpo a corpo:** vem até você
+  - **à distância:** atira e mantém distância
+  - **investida:** avisa e corre em linha reta
+  - **enxame:** pequenos e em bando
+  - **atiradores de feitiço:** projéteis lentos, que dá para desviar
+- Cada ataque do monstro tem um **aviso** (pisca, levanta o braço), para dar tempo de desviar ou bloquear. O jogo é de ação, mas justo.
+- **Guardiões:** cada um tem 2 ou 3 fases, com ataques diferentes e uma fraqueza.
+
+## 8. Combate em tempo real
+
+- **No celular:** o combate roda no próprio celular, a 60 quadros por segundo: projéteis, colisão, inteligência dos monstros e dano.
+- **No servidor:** o celular manda os eventos a cada consulta, cerca de 2 vezes por segundo: "acertei o monstro 412 em 14", "levei 6", "o monstro 412 morreu", "o monstro 413 está em (x, y)". O servidor guarda o mundo.
+- **Feedback:** número de dano, monstro piscando, um tremor leve na tela, vibração no celular (`navigator.vibrate`, onde existir) e sons simples.
+- **Morrer:** o herói volta ao santuário com metade da vida e da mana. O saco com a arma, a armadura, as poções e o ouro fica onde ele caiu, e só o dono pega. O herói volta com o equipamento inicial e não perde XP. *Sugestão, falta confirmar: voltar ao último santuário aceso da ala.*
+
+## 9. Cooperativo (opção A)
+
+- **O que o servidor guarda:** a posição dos heróis, a vida e a posição dos monstros, as portas, os baús, a história, os sacos de quem morreu e os avisos. Cada celular manda o que mudou e recebe o que os outros mudaram, a cada **500 ms** enquanto está no jogo (hoje o padrão é 1 s).
+- **Monstro atacado por dois:** a **vida é a mesma para os dois**, porque o servidor soma os danos e devolve a vida atual. Mas **cada celular move o monstro do seu jeito**, e na tela de cada um ele persegue aquele herói. É um sincronismo imperfeito, aceito pelo usuário.
+- **Quem manda na posição do monstro gravada:** o celular do herói mais perto dele. Os outros só mandam dano.
+- **Amigos na tela:** aparecem como sprite da classe, com o nome em cima, e o celular suaviza o movimento entre uma consulta e outra. Os ataques e as magias de um amigo aparecem como efeito visual, mas o dano real é o que o servidor somou.
+- **Pedir ajuda:** os amigos da mesma ala recebem um aviso e uma seta com direção e distância.
+- **O que é compartilhado e o que é de cada um:**
+  - **do grupo:** mapa visto, portas, alas liberadas, santuários acesos, a história e o mural
+  - **de cada herói:** XP, ouro, itens, baús (quem abre fica com o conteúdo) e o saco
+- **XP e ouro:** cada herói que acertou o monstro ganha XP e ouro inteiros quando ele morre.
+- **Trapaça:** não há anticheat além de limites simples, como dano máximo por segundo e velocidade máxima. É um jogo de família.
+
+## 10. Vendedores, santuários e ouro (tela 3)
+
+- **Vila (ala 0):**
+  - **Mercador:** poções, pergaminhos e itens da faixa das alas liberadas. Também compra itens por metade do preço.
+  - **Ferreiro:** melhora uma arma ou armadura até +3.
+  - **Curandeira:** recupera a vida e a mana na hora, por ouro.
+  - **Mural de Pedidos:** missões curtas que dão ouro e XP.
+- **Santuários** (1 ou 2 por ala): sala segura, onde não há combate.
+  - ali você descansa e volta quando morre
+  - ao tocar num santuário, ele fica **aceso**, e você pode **viajar** entre os santuários acesos e a Vila (tela 5)
+  - em cada ala liberada, aparece um vendedor com itens da ala
+- **Baús:** de 6 a 10 por ala, com mais chance de item da classe de quem abre. Os baús escondidos atrás de segredos são melhores.
+- **Itens que pedem atributo:** um item que você ainda não pode usar aparece em vermelho, por exemplo "Pede Força 5 (você: 4)" (tela 3).
+
+## 11. Como o servidor funciona
+
+### 11.1 Servidor próprio
+
+É um app separado do Family Games, com a mesma tecnologia: PHP 8.2+ e SQLite (PDO), API JSON e polling. Algumas peças pequenas são **copiadas** do Family Games e adaptadas, em vez de compartilhadas entre os repositórios: `Db.php` (transação), `ApiError`, o roteador da API, o laço de consulta e o helper `h()` do front.
+
+- **Campanhas, não salas:** a tabela `campaigns` guarda o código, a criação, o último acesso e o estado leve. Ninguém "começa a partida": entrar na campanha já é jogar.
+- **Heróis:** a tabela `heroes` (campanha, nome, classe, ficha em JSON, token). Até 4 por campanha. Para voltar, basta tocar no herói na lista. O token novo fica no `localStorage`.
+- **Nome do jogador:** o Family Games roda no mesmo domínio (`verticegames.com`), então o jogo pode ler o nome salvo por ele no aparelho e já preencher a tela.
+- **Senha:** `zana`, conferida no servidor ao criar campanha, ao entrar e ao criar herói. O aparelho guarda a senha depois do primeiro acerto.
+- **Apagar:** uma campanha some depois de **90 dias** sem ninguém entrar.
+- **Relógio do mundo:** cada consulta roda o `tick` da ala do herói, que renasce monstros e só conta tempo nas alas que têm alguém.
+- **Placar próprio:** o tempo da campanha até derrotar Malvar e o andar mais fundo nas Catacumbas.
+- **Intervalo da consulta:** 500 ms enquanto o jogo está aberto.
+
+### 11.2 Estado e tamanho
+
+- **Mapas das alas:** são arquivos fixos do repositório. O celular baixa cada um **uma vez** e guarda. Eles nunca vão no polling.
+- **`campaigns.state`** (JSON) guarda os heróis, o progresso (portas, baús, santuários, fragmentos), os sacos e os avisos.
+- **Monstros:** ficam numa tabela à parte, `castle_monsters` (campanha, ala, id, tipo, nível, x, y, vida, viva, renasce_em). Cada consulta só lê os da ala do herói e só grava os que mudaram. *Decidir na fase 1, medindo o tamanho.*
+- **Cada consulta** manda os eventos e a posição do herói, e recebe os heróis da mesma ala, os monstros que mudaram desde a última consulta e os avisos.
+
+### 11.3 Arquivos (neste repositório)
+
+```
+WebRPG/
+├─ AGENTS.md, CLAUDE.md    ← regras para a IA (CLAUDE.md só importa o AGENTS.md)
+├─ public/                 ← raiz web (/webrpg/)
+│  ├─ index.html, app.js, api.js, style.css
+│  ├─ manifest.webmanifest (deitado), sw.js
+│  ├─ vendor/three/        ← three.module.min.js, versão fixa
+│  └─ js/
+│     ├─ telas.js          ← entrar, criar herói, loja, mapa, nível, mochila, mural
+│     ├─ controles.js      ← toque (joystick, botões) e teclado, numa interface só
+│     ├─ mundo3d.js        ← montar a ala em 3D a partir do texto, câmera
+│     ├─ combate.js        ← projéteis, monstros, dano
+│     └─ arte.js           ← texturas e sprites em código (vindos de docs/referencias)
+├─ src/
+│  ├─ Db.php, Api.php, Campanhas.php, Herois.php, Monstros.php
+│  └─ mundo/
+│     ├─ CLAUDE.md            ← regras ao mexer nas alas
+│     ├─ Ala.php              ← lê alaN.txt (usado pelo servidor, pelo teste e pela planta)
+│     ├─ ala0.txt … ala6.txt  ← as alas criadas pela IA
+│     └─ tabelas.php          ← monstros, itens, habilidades, preços, falas
+├─ tests/run.php, tests/alas.php, tests/regras.php
+├─ tools/planta.php        ← desenha a planta de uma ala
+├─ deploy/apache.conf
+└─ docs/plano.md, docs/visual.md, docs/deploy.md, docs/alas/, docs/referencias/
+```
+
+O cliente também precisa ler a ala. Para não manter dois leitores, `Ala.php` pode gerar um JSON da ala (`api.php?ala=N`) que o celular baixa e guarda. O texto continua sendo a fonte.
+
+## 12. Ordem de construção (marcos)
+
+Um marco por sessão de trabalho, ou menos. Status: ⬜ a fazer · 🔶 feito, esperando o usuário conferir · ✅ conferido. Cada um termina **jogável ou testável**, com um critério de pronto que o usuário confere. Não começar o seguinte antes de o anterior passar. As dicas de "como trabalhar com a IA" estão no `AGENTS.md`.
+
+| # | Marco | Pronto quando | Status |
+|---|---|---|---|
+| 0 | **Esqueleto.** `public/` com o manifest deitado, Docker para rodar no PC, o servidor mínimo (Db, Api, `ApiError`) copiado do Family Games, `tests/run.php`, `deploy/apache.conf` e `docs/deploy.md`. | `php tests/run.php` passa, e `/webrpg/` abre uma página que diz "olá" pela API. | ✅ conferido em 2026-12-06 (local, Docker). Para publicar, seguir `docs/deploy.md` no servidor. |
+| 1 | **Leitor de ala.** `Ala.php`, o teste das alas, a planta, e uma `ala9.txt` de exemplo pequena (a de `formato.md` §6). | O teste aponta os erros de uma ala quebrada de propósito, e a planta desenha a de exemplo. | ⬜ |
+| 2 | **Protótipo 3D.** three.js montando a `ala9` com as texturas de `arte.js`, a câmera, os controles de toque e de teclado, e um monstro parado que dá para acertar. | Fica igual a `estilo-a-salao.png`, roda liso num celular simples, abre deitado no Android e no iPhone, e anda com o teclado no PC. **É aqui que se decide se o caminho é este.** | ⬜ |
+| 3 | **Ala 1 escrita.** A IA escreve `ala1.txt` a partir de `docs/alas/ala1-patio.md`. | O teste passa, a planta bate com o esboço, e andar pela ala parece `ala1-patio.png`. | ⬜ |
+| 4 | **Herói e combate solo.** Senha, campanha, criar herói (4 classes), ataque e esquiva, monstros com aviso e comportamento, dano, XP, morrer com o saco. | Dá para ir da chegada até o Rei das Gosmas sozinho e vencer. | ⬜ |
+| 5 | **Persistência.** Monstros, baús e portas gravados no servidor, renascer, santuários. | Sair e voltar outro dia mantém o mundo. | ⬜ |
+| 6 | **Cooperativo.** Amigos na tela, vida compartilhada, quem manda na posição, pedir ajuda, polling de 500 ms. | Dois aparelhos (um celular e um PC) jogam a ala 1 juntos. | ⬜ |
+| 7 | **Vila e progresso.** `ala0.txt`, vendedores, ferreiro, mural, níveis até o 9, itens com raridade, viagem entre santuários. | Um ciclo completo: ala 1 → vila → comprar → voltar mais forte. | ⬜ |
+| 8 | **Ala 2**, com Guardião, falas e pergaminhos. | Teste, planta, referência e o Cozinheiro vencível. | ⬜ |
+| 9 | **Ala 3.** | Idem, com a torre de rampas funcionando. | ⬜ |
+| 10 | **Ala 4.** | Idem. Medir o desempenho, que é a ala maior e mais escura. | ⬜ |
+| 11 | **Ala 5**, níveis até o 20 e habilidades melhoradas. | Idem. | ⬜ |
+| 12 | **Ala 6 e Malvar**, o final e o placar. | A luta em 3 fases com 1 e com 4 heróis, e o final mostrado. | ⬜ |
+| 13 | **Depois do fim.** Pesadelo, Catacumbas e acabamento (música por ala, sons, animações). | A combinar. | ⬜ |
+
+## 13. Depois da história
+
+- **Final:** vencer Malvar mostra o castelo aceso e os créditos, e grava no placar o tempo total e os heróis.
+- **Pesadelo:** o mesmo castelo, com os monstros 10 níveis acima, os Guardiões de volta e os itens "do Pesadelo". O nível máximo sobe para 30.
+- **Catacumbas:** uma porta na Vila leva a andares montados ao acaso com peças das alas, cada vez mais difíceis e sem fim. O placar grava o andar mais fundo.
+- **A história não é infinita.** As Catacumbas são o que fica infinito, para quem quer continuar.
+
+## 14. Problemas e riscos
+
+- **Tamanho:** é de longe o maior jogo do projeto, maior que todos os outros juntos. O plano só funciona fase a fase.
+- **Desempenho:** 3D no celular. A resolução baixa, a ala juntada em poucas peças e quase nenhuma luz de verdade devem bastar, mas **só o protótipo da fase 1 confirma**.
+- **iPhone:** não tem tela cheia nem trava de orientação no navegador. Ele depende de o app estar instalado e de a pessoa girar o celular.
+- **Cooperativo imperfeito:** cada um vê o monstro andar diferente. Entre família funciona, mas não é como um jogo online de verdade. O passo seguinte seria um servidor com WebSocket.
+- **Mirar no touch é difícil:** a mira assistida é obrigatória, e os ataques dos monstros têm aviso.
+- **Ficar igual às referências:** o three.js desenha diferente do raycaster das imagens. O marco 2 compara lado a lado com `estilo-a-salao.png` antes de seguir.
+- **Arte:** muitos sprites, com animações de andar, atacar e cair, cerca de 9 desenhos de monstro, 6 chefes, moradores e a arma na mão de cada classe. Eles são desenhados em código, e pintar o mesmo monstro na cor da ala poupa boa parte. Se ficar fraco, uma alternativa é usar pacotes de arte livres (CC0), escolhidos pelo usuário.
+- **Qualidade das alas:** a IA escreve, e o teste e a página da planta conferem. O usuário joga e pede ajustes. Cada ala pode levar algumas rodadas de ajuste.
+- **Equilíbrio:** tempo real, 4 classes, níveis e cores. Todos os números ficam em `tabelas.php`, para ajustar jogando.
