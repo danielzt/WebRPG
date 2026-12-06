@@ -11,16 +11,16 @@ olhar = norte
 [mapa]
 ###BPB#P####
 #..........#
-t.C.4444.C.t
-#..24444...#
+t.C.2222.C.t
+#...2222...#
 #...rrrr...#
-#.C.rrrr.C.#
+t.C.rrrr.C.t
 #...rrrr...#
 #...rrrr...#
 #####XX#####
 
 [salas]
-A 1,1 10x8 nome="Sala de Exemplo" piso=marmore parede=marmore teto=abobada:3 luz=quente:.6 tapete=#7E3A8E:#E8B84A estandarte=#5B3F98 quadros=retrato
+A 1,1 10x8 nome="Sala de Exemplo" piso=lajota parede=tijolo teto=vigas:2 luz=quente:.7 tapete=#7E3A8E:#E8B84A estandarte=#2F5FA8 quadros=paisagem,retrato
 B 4,2 4x2 nome="Estrado"
 
 [objetos]

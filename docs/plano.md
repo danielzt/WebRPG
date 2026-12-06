@@ -82,7 +82,7 @@ A **Vila e as 6 alas** são escritas pela IA, uma única vez, como texto em `src
 ## 5. Tela e controles (telas 1 e 2 do canvas)
 
 - **three.js:** o arquivo `three.module.min.js` fica em `public/vendor/three/`, sem npm e sem build, e o service worker guarda uma cópia. A versão fica fixa no nome da pasta.
-- **Imagem:** a cena é desenhada em cerca de 480×216 e ampliada sem suavizar, para o visual pixelado. Há névoa com a distância, a luz das tochas é pintada nas paredes, e só os efeitos usam luz de verdade (bola de fogo, raio).
+- **Imagem:** a cena é desenhada em cerca de 150 linhas de altura (a largura segue a tela; `?h=` muda para testar) e ampliada sem suavizar, para o visual pixelado. Há névoa com a distância, a luz das tochas é pintada nas paredes, e só os efeitos usam luz de verdade (bola de fogo, raio).
 - **Sprites:** monstros, moradores, objetos, a arma na mão e os projéteis são desenhados em código (SVG ou pixel art em canvas) e transformados em textura ao carregar o jogo. O mesmo monstro é **pintado na cor da ala**.
 - **No PC:** roda numa janela de qualquer tamanho, com a cena em 16:9 e faixas nas sobras. Não pede tela cheia nem gira nada (F11 fica a cargo do jogador). As telas de entrar, criar herói, loja e mapa funcionam com mouse e teclado.
 - **Tela cheia e deitado (celular):**
@@ -92,9 +92,9 @@ A **Vila e as 6 alas** são escritas pela IA, uma única vez, como texto em `src
   - **Precisa ser testado nos dois sistemas na fase 1.**
 - **Controles no PC (teclado):**
   - `W` `S` andar, `A` `D` andar de lado, `←` `→` (ou `Q` `E`) girar
-  - `Espaço` atacar (segurar repete), `1` e `2` habilidades, `R` poção, `F` usar (porta, baú, conversar), `Shift` esquiva, `H` pedir ajuda
+  - `Espaço` pular, `J` atacar (segurar repete), `1` e `2` habilidades, `R` poção, `F` usar (porta, baú, conversar), `Shift` esquiva, `H` pedir ajuda
   - `M` mapa, `I` mochila, `Esc` menu
-  - opcional: mouse para girar, com `pointer lock` ao clicar na cena. O teclado sozinho tem que bastar.
+  - mouse: clicar na cena prende o mouse (`pointer lock`); ele gira e olha para cima e para baixo, e o clique ataca. `Esc` solta. O teclado sozinho tem que bastar.
   - a mira assistida é a mesma do celular
   - o painel troca os botões de toque por uma linha com as teclas
   - o jogo descobre se é toque ou teclado pelo primeiro uso, e não pelo aparelho
@@ -247,7 +247,7 @@ Um marco por sessão de trabalho, ou menos. Status: ⬜ a fazer · 🔶 feito, e
 |---|---|---|---|
 | 0 | **Esqueleto.** `public/` com o manifest deitado, Docker para rodar no PC, o servidor mínimo (Db, Api, `ApiError`) copiado do Family Games, `tests/run.php`, `deploy/apache.conf` e `docs/deploy.md`. | `php tests/run.php` passa, e `/webrpg/` abre uma página que diz "olá" pela API. | ✅ conferido em 2026-12-06 (local, Docker). Para publicar, seguir `docs/deploy.md` no servidor. |
 | 1 | **Leitor de ala.** `Ala.php`, o teste das alas, a planta, e uma `ala9.txt` de exemplo pequena (a de `formato.md` §6). | O teste aponta os erros de uma ala quebrada de propósito, e a planta desenha a de exemplo. | ✅ conferido em 2026-12-06: `php tests/run.php` passa (a ala de exemplo e 13 alas quebradas de propósito) e a planta desenha a `ala9`. Também tem a rota `api/ala?n=N`. |
-| 2 | **Protótipo 3D.** three.js montando a `ala9` com as texturas de `arte.js`, a câmera, os controles de toque e de teclado, e um monstro parado que dá para acertar. | Fica igual a `estilo-a-salao.png`, roda liso num celular simples, abre deitado no Android e no iPhone, e anda com o teclado no PC. **É aqui que se decide se o caminho é este.** | ⬜ |
+| 2 | **Protótipo 3D.** three.js montando a `ala9` com as texturas de `arte.js`, a câmera, os controles de toque e de teclado, e um monstro parado que dá para acertar. | Fica igual a `estilo-a-salao.png`, roda liso num celular simples, abre deitado no Android e no iPhone, e anda com o teclado no PC. **É aqui que se decide se o caminho é este.** | 🔶 |
 | 3 | **Ala 1 escrita.** A IA escreve `ala1.txt` a partir de `docs/alas/ala1-patio.md`. | O teste passa, a planta bate com o esboço, e andar pela ala parece `ala1-patio.png`. | ⬜ |
 | 4 | **Herói e combate solo.** Senha, campanha, criar herói (4 classes), ataque e esquiva, monstros com aviso e comportamento, dano, XP, morrer com o saco. | Dá para ir da chegada até o Rei das Gosmas sozinho e vencer. | ⬜ |
 | 5 | **Persistência.** Monstros, baús e portas gravados no servidor, renascer, santuários. | Sair e voltar outro dia mantém o mundo. | ⬜ |

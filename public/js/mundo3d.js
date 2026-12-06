@@ -1,0 +1,247 @@
+// Monta uma ala (o JSON de api/ala) em 3D. Uma casa = 1 unidade; x do mapa = x, y do mapa = z, altura = y.
+// A luz é pintada nos vértices (luz de fundo da sala + tochas e velas), sem luz de verdade do three.js.
+import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
+import * as arte from './arte.js';
+
+const CHAO = '.r,12345678DKSX';
+const OCUPA = ['bau', 'mesa', 'mesa-longa', 'barril', 'caixa', 'armario', 'cama', 'bigorna', 'forno', 'caldeirao', 'balcao',
+  'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho'];
+const FOGO = [1.2, 0.95, 0.65];
+const TINTAS = { quente: [1.15, 1, 0.85], fria: [0.85, 0.95, 1.15], neutra: [1, 1, 1] };
+// shortcut: decorações sem sprite ainda (mesa, estátua, fonte…) não aparecem; desenhar quando a ala 1 pedir
+const LUZ_DE_DECOR = { vela: [2, 0.6], candelabro: [2.6, 0.8], lustre: [4, 1.1], braseiro: [3.4, 1.3], lampiao: [2.6, 0.8] };
+
+export function textura(canvas) {
+  const t = new THREE.CanvasTexture(canvas);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.NoColorSpace; // as contas de luz são feitas direto nas cores, como na referência
+  return t;
+}
+
+const numero = (s, padrao) => { const n = parseFloat(String(s ?? '').replace(',', '.')); return Number.isFinite(n) ? n : padrao; };
+
+export function montarAla(ala) {
+  const casa = (x, y) => (ala.grade[y] ?? '')[x] ?? '#';
+  const salas = Object.fromEntries(ala.salas.map((s) => [s.letra, s]));
+  const salaDe = (x, y) => salas[(ala.salaDe[y] ?? '')[x]] ?? null;
+  const props = (x, y) => salaDe(x, y)?.props ?? {};
+  const aberto = (x, y) => CHAO.includes(casa(x, y)) || casa(x, y) === 'C';
+  const alturaChao = (x, y) => (/[1-8]/.test(casa(x, y)) ? +casa(x, y) * 0.25 : 0);
+  const partes = (v, padrao) => String(v || padrao).split(':');
+  const tetoDe = (x, y) => {
+    const p = props(x, y);
+    if (p.teto === 'ceu') return null;
+    const [tipo, altura] = partes(p.teto, 'vigas:2');
+    return { tipo, altura: numero(altura, 2) };
+  };
+  const ambDe = (x, y) => { const [tipo, v] = partes(props(Math.floor(x), Math.floor(y)).luz, 'neutra:.8'); return { amb: numero(v, 0.8), tinta: TINTAS[tipo] ?? TINTAS.neutra }; };
+
+  // ---------- luzes: tochas nas paredes, decorações que brilham e objetos "luz" ----------
+  const luzes = [];
+  const tochas = [];
+  const VIZ = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let y = 0; y < ala.altura; y++) for (let x = 0; x < ala.largura; x++) {
+    if (casa(x, y) !== 't') continue;
+    for (const [dx, dy] of VIZ) if (aberto(x + dx, y + dy)) {
+      const px = x + 0.5 + dx * 0.62, pz = y + 0.5 + dy * 0.62;
+      luzes.push([px, pz, 3.2, 1]);
+      tochas.push([px, pz, alturaChao(x + dx, y + dy)]);
+    }
+  }
+  for (const o of ala.objetos) {
+    if (o.tipo === 'decor' && LUZ_DE_DECOR[o.nome]) luzes.push([o.x + (o.x % 1 ? 0 : 0.5), o.y + (o.y % 1 ? 0 : 0.5), ...LUZ_DE_DECOR[o.nome]]);
+    if (o.tipo === 'luz') luzes.push([o.x + 0.5, o.y + 0.5, numero(o.props.raio, 3), numero(o.props.forca, 1)]);
+  }
+  /** Multiplicador de cor num ponto do chão: luz de fundo da sala + fogo das luzes próximas. */
+  const luzEm = (x, z) => {
+    const { amb, tinta } = ambDe(x, z);
+    let soma = 0;
+    for (const [lx, lz, r, f] of luzes) { const d = Math.hypot(x - lx, z - lz); if (d < r) { const k = 1 - d / r; soma += f * k * k; } }
+    return [amb * tinta[0] + soma * FOGO[0], amb * tinta[1] + soma * FOGO[1], amb * tinta[2] + soma * FOGO[2]];
+  };
+
+  // ---------- lotes: uma malha por textura ----------
+  const texturas = new Map();
+  const tex = (chave, fazer) => { if (!texturas.has(chave)) texturas.set(chave, textura(fazer())); return texturas.get(chave); };
+  const lotes = new Map();
+  const lote = (chave, fazer, transparente = false) => {
+    if (!lotes.has(chave)) lotes.set(chave, { tex: tex(chave, fazer), transparente, pos: [], uv: [], cor: [] });
+    return lotes.get(chave);
+  };
+  /** Quadrilátero p0..p3 (em volta), com uv e a luz medida num ponto à frente de cada vértice. */
+  const quad = (l, pts, uvs, luzDe) => {
+    const cores = pts.map(luzDe);
+    for (const i of [0, 1, 2, 0, 2, 3]) { l.pos.push(...pts[i]); l.uv.push(...uvs[i]); l.cor.push(...cores[i]); }
+  };
+
+  const texParede = (x, y) => { const [tipo, cor] = partes(props(x, y).parede, 'tijolo'); return ['parede:' + tipo + (cor || ''), () => arte.parede(tipo, cor)]; };
+
+  /**
+   * Face vertical na borda entre a casa aberta (fx, fy) e a vizinha na direção (dx, dy), de y0 a y1.
+   * u corre ao longo da face (coordenada do mundo, para a textura emendar), v sobe com a altura.
+   */
+  const face = (l, fx, fy, dx, dy, y0, y1, { u0 = 0, u1 = 1, v0, v1, recuo = 0, passos = 0.5 } = {}) => {
+    const bx = fx + 0.5 + dx * (0.5 - recuo), bz = fy + 0.5 + dy * (0.5 - recuo); // centro da borda
+    const tx = -dy, tz = dx; // tangente ao longo da face
+    const luzDe = ([x, , z]) => luzEm(x - dx * 0.25, z - dy * 0.25);
+    const usarMundo = v0 === undefined;
+    for (let ya = y0; ya < y1 - 1e-6; ya += passos) {
+      const yb = Math.min(y1, ya + passos);
+      const a = [bx + tx * (u0 - 0.5), ya, bz + tz * (u0 - 0.5)], b = [bx + tx * (u1 - 0.5), ya, bz + tz * (u1 - 0.5)];
+      const c = [b[0], yb, b[2]], d = [a[0], yb, a[2]];
+      const va = usarMundo ? ya : v0 + (v1 - v0) * (ya - y0) / (y1 - y0), vb = usarMundo ? yb : v0 + (v1 - v0) * (yb - y0) / (y1 - y0);
+      const ua = usarMundo ? (dx !== 0 ? a[2] : a[0]) : u0, ub = usarMundo ? (dx !== 0 ? b[2] : b[0]) : u1;
+      quad(l, [a, b, c, d], [[ua, va], [ub, va], [ub, vb], [ua, vb]], luzDe);
+    }
+  };
+
+  const ENFEITES = {
+    B: [0.55, 1.45, (x, y) => { const p = props(x, y); return ['estandarte' + (p.estandarte || ''), () => arte.estandarte(p.estandarte)]; }],
+    P: [0.72, 1.42, (x, y) => { const temas = partes(props(x, y).quadros, 'paisagem')[0].split(','); const t = arte.TEMAS_QUADRO.includes(temas[(x * 7 + y * 3) % temas.length]) ? temas[(x * 7 + y * 3) % temas.length] : arte.TEMAS_QUADRO[(x + y) % 3]; return ['quadro:' + t, () => arte.quadro(t)]; }],
+    W: [0.6, 1.5, () => ['janela', () => arte.janela()]],
+    V: [0.6, 1.5, () => ['vitral', () => arte.janela('#8E6BD0', '#F28CA6', '#E8B84A')]],
+    E: [0.4, 1.6, () => ['espelho', () => arte.janela('#A8B8D0', '#E8F0FF', '#C9CED6')]],
+  };
+
+  const colunas = [];
+  for (let y = 0; y < ala.altura; y++) for (let x = 0; x < ala.largura; x++) {
+    if (!aberto(x, y)) continue;
+    const c = casa(x, y), h = alturaChao(x, y), teto = tetoDe(x, y), topo = teto ? teto.altura : 2.4;
+    const p = props(x, y);
+
+    // chão (ou tapete, com borda só onde o tapete acaba)
+    const chao = (() => {
+      if (c === 'r') {
+        const [cor, franja] = partes(p.tapete, '#7E3A8E:#E8B84A');
+        const lados = { n: casa(x, y - 1) !== 'r', s: casa(x, y + 1) !== 'r', o: casa(x - 1, y) !== 'r', l: casa(x + 1, y) !== 'r' };
+        const chave = `tapete:${cor}:${franja}:${+lados.n}${+lados.s}${+lados.o}${+lados.l}`;
+        return [lote(chave, () => arte.tapete(cor, franja, lados)), true];
+      }
+      const [tipo, a, b] = c === ',' ? partes(p.piso2, 'pedra') : partes(p.piso, 'lajota');
+      return [lote('piso:' + tipo + (a || '') + (b || ''), () => arte.piso(tipo, a, b)), false];
+    })();
+    const [lc, porCasa] = chao;
+    const uvChao = porCasa ? [[0, 0], [1, 0], [1, 1], [0, 1]] : [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]];
+    // a luz de um canto é medida um pouco para dentro da casa, para não cair na sala (ou parede) vizinha
+    const dentro = ([vx, , vz]) => [vx + (x + 0.5 - vx) * 0.04, vz + (y + 0.5 - vz) * 0.04];
+    quad(lc, [[x, h, y], [x + 1, h, y], [x + 1, h, y + 1], [x, h, y + 1]], uvChao, (v) => luzEm(...dentro(v)));
+
+    // teto
+    if (teto) {
+      const [chT, fazT] = ['teto:' + teto.tipo, () => arte.teto(teto.tipo)];
+      quad(lote(chT, fazT), [[x, topo, y], [x + 1, topo, y], [x + 1, topo, y + 1], [x, topo, y + 1]], [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], (v) => luzEm(...dentro(v)).map((k) => k * 0.85));
+    }
+
+    for (const [dx, dy] of VIZ) {
+      const nx = x + dx, ny = y + dy;
+      if (aberto(nx, ny)) {
+        // degrau: a vizinha é mais baixa, então aparece a frente do degrau; teto que muda de altura idem
+        const hv = alturaChao(nx, ny);
+        if (hv < h) { const [k, f] = texParede(x, y); face(lote(k, f), nx, ny, -dx, -dy, hv, h, { recuo: 0 }); }
+        const tv = tetoDe(nx, ny);
+        if (teto && tv && tv.altura > topo) { const [k, f] = texParede(x, y); face(lote(k, f), x, y, dx, dy, topo, tv.altura); }
+        continue;
+      }
+      // parede vista da casa aberta
+      const w = casa(nx, ny);
+      const [k, f] = texParede(x, y);
+      face(lote(k, f), x, y, dx, dy, h, topo);
+      const enfeite = ENFEITES[w];
+      if (enfeite) {
+        const [y0, y1, qual] = enfeite, [ke, fe] = qual(nx, ny);
+        face(lote(ke, fe, true), x, y, dx, dy, h + y0, h + y1, { v0: 0, v1: 1, recuo: 0.01, passos: 9 });
+      }
+      if (c === 'X' || c === 'D') {
+        face(lote('portal', () => arte.portal(), true), x, y, dx, dy, h, h + 1.15, { v0: 0, v1: 1, recuo: 0.01, passos: 9 });
+      }
+    }
+    if (c === 'C') colunas.push([x, y, h, topo]);
+  }
+
+  const cena = new THREE.Group();
+  for (const l of lotes.values()) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(l.pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(l.uv, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(l.cor, 3));
+    const m = new THREE.MeshBasicMaterial({ map: l.tex, vertexColors: true, side: THREE.DoubleSide, transparent: false, alphaTest: l.transparente ? 0.5 : 0 });
+    cena.add(new THREE.Mesh(g, m));
+  }
+
+  // colunas: cilindro com capitel e base mais largos
+  const texColuna = tex('coluna', () => arte.coluna());
+  for (const [x, y, h, topo] of colunas) {
+    const [r, g, b] = luzEm(x + 0.5, y + 0.5);
+    const mat = new THREE.MeshBasicMaterial({ map: texColuna, color: new THREE.Color(r, g, b) });
+    const escuro = new THREE.MeshBasicMaterial({ map: texColuna, color: new THREE.Color(r * 0.7, g * 0.7, b * 0.7) });
+    const fuste = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, topo - h, 10, 1, true), mat);
+    fuste.position.set(x + 0.5, h + (topo - h) / 2, y + 0.5);
+    cena.add(fuste);
+    for (const yy of [h + 0.08, topo - 0.1]) {
+      const anel = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.18, 10), escuro);
+      anel.position.set(x + 0.5, yy, y + 0.5);
+      cena.add(anel);
+    }
+  }
+
+  // ---------- sprites ----------
+  const texSprite = new Map();
+  const spriteTex = (nome, branco = false) => {
+    const chave = nome + (branco ? ':branco' : '');
+    if (!texSprite.has(chave)) texSprite.set(chave, textura(arte.sprite(arte.SPRITES[nome], { branco })));
+    return texSprite.get(chave);
+  };
+  /** Sprite virado para a câmera, com os pés no chão (ou pendurado no teto). */
+  const criarSprite = (nome, x, z) => {
+    const def = arte.SPRITES[nome], t = spriteTex(nome), img = t.image;
+    const mat = new THREE.SpriteMaterial({ map: t, alphaTest: 0.5, fog: true });
+    const s = new THREE.Sprite(mat);
+    const alto = def.altura * (img.height / (img.height - 2)); // o contorno soma 1 px em cima e embaixo
+    s.scale.set(alto * img.width / img.height, alto, 1);
+    const cx = Math.floor(x), cz = Math.floor(z), chao = alturaChao(cx, cz);
+    const topo = tetoDe(cx, cz)?.altura ?? 2.4;
+    s.position.set(x, def.pendurado ? topo - 0.2 - alto / 2 : chao + alto / 2, z);
+    if (def.brilha) mat.color.setRGB(1.1, 1.1, 1.1); else mat.color.setRGB(...luzEm(x, z));
+    cena.add(s);
+    return s;
+  };
+  for (const [x, z, h] of tochas) {
+    const s = criarSprite('tocha', x, z);
+    s.position.y = h + 0.62;
+  }
+  const centro = (v) => (v % 1 ? v : v + 0.5);
+  const monstros = [];
+  const ocupadas = new Set();
+  for (const o of ala.objetos) {
+    const x = centro(o.x), z = centro(o.y);
+    const nome = o.tipo === 'decor' ? o.nome : o.tipo === 'monstro' ? o.nome : o.tipo;
+    if (OCUPA.includes(nome)) ocupadas.add(`${Math.floor(o.x)},${Math.floor(o.y)}`);
+    if (!arte.SPRITES[nome]) continue;
+    const s = criarSprite(nome, x, z);
+    if (o.tipo === 'monstro') monstros.push({ nome, x, z, sprite: s, normal: spriteTex(nome), branco: spriteTex(nome, true), corBase: s.material.color.clone() });
+  }
+
+  // ---------- névoa e onde se pode andar ----------
+  const [cx, cy] = String(ala.info.chegada || '1,1').split(',').map(Number);
+  const [corNevoa, forca] = partes(props(cx, cy).nevoa, '#3B2A33:.07');
+  const nevoa = new THREE.FogExp2(new THREE.Color(corNevoa).getHex(), numero(forca, 0.07) * 1.4);
+
+  const bloqueia = (x, y) => !aberto(x, y) || casa(x, y) === 'C' || ocupadas.has(`${x},${y}`);
+  /** O herói (raio r) pode ficar em (x, z) vindo da altura h? Não atravessa parede nem sobe mais de meia casa. */
+  const podeEstar = (x, z, h, r = 0.22) => {
+    for (const [ox, oz] of [[-r, -r], [r, -r], [r, r], [-r, r]]) {
+      const qx = Math.floor(x + ox), qz = Math.floor(z + oz);
+      if (bloqueia(qx, qz) || Math.abs(alturaChao(qx, qz) - h) > 0.5) return false;
+    }
+    return true;
+  };
+  const olhar = { norte: 0, leste: Math.PI / 2, sul: Math.PI, oeste: -Math.PI / 2 }[ala.info.olhar] ?? 0;
+
+  return {
+    cena, monstros, nevoa, luzEm, podeEstar, criarSprite, spriteTex,
+    alturaEm: (x, z) => alturaChao(Math.floor(x), Math.floor(z)),
+    inicio: { x: cx + 0.5, z: cy + 0.5, angulo: olhar },
+  };
+}

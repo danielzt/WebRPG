@@ -24,7 +24,7 @@ Copie as funções de textura e sprite para `public/js/arte.js` e use-as como `T
 
 ## Regras do visual
 
-1. **Resolução baixa e ampliada.** Renderizar em cerca de 480×216 (proporção do celular deitado; menos se o celular pedir) e ampliar com `image-rendering: pixelated`. A espada na mão é desenhada em pixels de 3×3 sobre a cena.
+1. **Resolução baixa e ampliada.** Renderizar com cerca de 150 linhas de altura (a largura segue a proporção da tela; `?h=` muda para testar) e ampliar com `image-rendering: pixelated`. A espada na mão é desenhada em pixels de cerca de 1/32 da altura sobre a cena.
 2. **Tudo é textura de 32×32 com `NearestFilter`.** Nenhum filtro linear, nenhum mipmap borrado.
 3. **Contorno escuro nos sprites** (`#2A1A14`), de 1 pixel, que é o que dá o ar de 16-bit.
 4. **Luz pintada, não calculada.** Luz de fundo por sala, mais as tochas, velas e braseiros somados por vértice ou numa textura de luz da ala. Luzes reais do three.js só nos efeitos (bola de fogo, raio).

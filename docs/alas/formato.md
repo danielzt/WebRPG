@@ -165,16 +165,16 @@ olhar = norte
 [mapa]
 ###BPB#P####
 #..........#
-t.C.4444.C.t
-#..24444...#
+t.C.2222.C.t
+#...2222...#
 #...rrrr...#
-#.C.rrrr.C.#
+t.C.rrrr.C.t
 #...rrrr...#
 #...rrrr...#
 #####XX#####
 
 [salas]
-A 1,1 10x8 nome="Sala de Exemplo" piso=marmore parede=marmore teto=abobada:3 luz=quente:.6 tapete=#7E3A8E:#E8B84A estandarte=#5B3F98 quadros=retrato
+A 1,1 10x8 nome="Sala de Exemplo" piso=lajota parede=tijolo teto=vigas:2 luz=quente:.7 tapete=#7E3A8E:#E8B84A estandarte=#2F5FA8 quadros=paisagem,retrato
 B 4,2 4x2 nome="Estrado"
 
 [objetos]
@@ -186,4 +186,4 @@ monstro gosma 3,4 grupo=g1
 bau 9,1 comum
 ```
 
-O estrado (`4`) fica meia casa acima do chão. O degrau `2` à esquerda deixa subir nele: sem o degrau, o teste reclamaria que o estrado não se alcança. A sala `B` não diz piso, parede nem teto, e por isso herda da sala `A`, que a contém. Este exemplo está em `src/mundo/ala9.txt`, e o teste confere que ele passa.
+O estrado (`2`) fica meia casa acima do chão, o máximo que se sobe de uma vez. Um estrado `4` precisaria de degraus `2` em volta: sem eles, o teste reclamaria que o estrado não se alcança. A sala `B` não diz piso, parede nem teto, e por isso herda da sala `A`, que a contém. Este exemplo está em `src/mundo/ala9.txt`, e o teste confere que ele passa.

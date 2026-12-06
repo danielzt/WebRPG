@@ -67,7 +67,7 @@ EOF
 
 ## Atualizar
 
-Do Windows (ou pedindo ao Claude "faz o deploy"):
+Do Windows (ou pedindo ao Claude "faz o deploy"; `/subir-producao` testa, commita, envia e publica de uma vez):
 
 ```powershell
 ssh castelo-lume-deploy

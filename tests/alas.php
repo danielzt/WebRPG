@@ -19,13 +19,15 @@ $pega = function (string $oque, array $erros, string $trecho) {
 $pega('linha faltando', $quebrada("#...rrrr...#\n#####", "#####"), 'linhas');
 $pega('linha curta', $quebrada('#..........#', '#.........#'), 'casas');
 $pega('caractere estranho', $quebrada('#..........#', '#....?.....#'), 'fora da legenda');
-$pega('borda aberta', $quebrada("t.C.4444.C.t", "..C.4444.C.t"), 'borda');
+$pega('borda aberta', $quebrada("t.C.2222.C.t", "..C.2222.C.t"), 'borda');
 $pega('chão fora de sala', $quebrada('A 1,1 10x8', 'A 1,1 8x8'), 'fora de qualquer sala');
-$pega('sala sem piso', $quebrada('piso=marmore ', ''), 'sem piso');
+$pega('sala sem piso', $quebrada('piso=lajota ', ''), 'sem piso');
 $pega('objeto na parede', $quebrada('bau 9,1 comum', 'bau 0,0 comum'), 'fora do chão');
 $pega('dois que ocupam a casa', $quebrada('decor lustre 6,4', 'decor barril 9,1'), 'em cima de');
 $pega('saída sem objeto', $quebrada("saida 6,8 ala=0 chegada=20,3\n", ''), 'sem o objeto saida');
-$pega('estrado sem degrau', $quebrada('#..24444...#', '#...4444...#'), 'não se alcançam');
+$pega('estrado alto demais', $quebrada("t.C.2222.C.t
+#...2222...#", "t.C.6666.C.t
+#...6666...#"), 'não se alcançam');
 $pega('monstro perto do santuário', $quebrada('bau 9,1 comum', "bau 9,1 comum\nsantuario 4,6"), 'menos de 6 casas');
 $pega('chave que não existe', $quebrada('bau 9,1 comum', "bau 9,1 comum\nporta p1 10,1 chave=ouro"), "chave 'ouro'");
 
@@ -46,5 +48,5 @@ chave ferro 5,1
 ALA;
 $pega('chave atrás da porta', Ala::doTexto($porta)->erros(), 'não se alcançam');
 check('chave do lado de cá abre a porta', Ala::doTexto(str_replace('chave ferro 5,1', 'chave ferro 2,1', $porta))->erros() === []);
-check('sala de dentro herda piso', Ala::doTexto($exemplo)->salaEm(5, 2)['props']['piso'] === 'marmore');
+check('sala de dentro herda piso', Ala::doTexto($exemplo)->salaEm(5, 2)['props']['piso'] === 'lajota');
 check('json traz a sala de cada casa', Ala::doTexto($exemplo)->json()['salaDe'][2] === '-AAABBBBAAA-');
