@@ -17,7 +17,7 @@ final class Db
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
         $db->exec('PRAGMA busy_timeout=3000; PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON');
-        // as tabelas (campanhas, heróis, monstros) entram no marco 4, com CREATE TABLE IF NOT EXISTS aqui
+        Campanhas::criarTabelas($db);
         return $db;
     }
 

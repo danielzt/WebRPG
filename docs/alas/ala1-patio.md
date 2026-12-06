@@ -84,6 +84,15 @@ A chave abre o portão de grade da Fonte Real, onde fica o Rei das Gosmas. Depoi
   - atrás do feno do celeiro, com a pista de um feno de cor diferente
   - um tijolo solto na muralha do pomar, com a pista de uma tocha apagada, que leva a um baú com a primeira arma verde
 
+## Como ficou no `ala1.txt`
+
+Diferenças pequenas do esboço, decididas ao escrever:
+- O Pátio de Armas tem 20×15 e a Fonte Real 16×15, para fechar na muralha da borda.
+- A fonte tem uma ilha (`1`) com uma pontezinha ao sul, porque objeto só pode ficar em casa de chão. A estátua do rei fica na ilha.
+- A Chave de Bronze não está na lista de objetos, porque a porta dela é da ala 2 (a regra 10 reclamaria). O Guardião solta a chave pelo código da luta.
+- A pista da tocha apagada do pomar ainda não existe (falta o desenho). As duas tochas acesas ao lado do tijolo solto marcam o lugar.
+- A capelinha não tem tocha: as velas e o santuário bastam.
+
 ## Guardião · Rei das Gosmas
 
 Uma gosma enorme, de coroa torta, que se acha muito importante.

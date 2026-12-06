@@ -1,16 +1,18 @@
 // Toque e teclado numa interface só (AGENTS.md): o jogo chama ler() a cada quadro e nunca olha tecla nem dedo.
 // Toque: metade esquerda é o joystick (andar), metade direita arrasta para girar, e há o botão Atacar.
-// Teclado: W/S ou ↑/↓ andam, A/D andam de lado, ←/→ ou Q/E giram, Espaço pula, J ataca, F usa.
+// Teclado: W/S ou ↑/↓ andam, A/D andam de lado, ←/→ ou Q/E giram, Shift corre, C esquiva, Espaço pula, J ataca, F usa.
 // Mouse (PC): clicar na cena prende o mouse; depois ele olha e o clique ataca. Esc solta.
 
 const TECLAS = {
   KeyW: 'frente', ArrowUp: 'frente', KeyS: 'tras', ArrowDown: 'tras', KeyA: 'esq', KeyD: 'dir',
   ArrowLeft: 'girarEsq', KeyQ: 'girarEsq', ArrowRight: 'girarDir', KeyE: 'girarDir',
-  Space: 'pular', KeyJ: 'atacar', KeyF: 'usar', ShiftLeft: 'esquiva', ShiftRight: 'esquiva',
+  Space: 'pular', KeyJ: 'atacar', KeyF: 'usar', Digit1: 'hab', KeyR: 'pocao', KeyI: 'ficha', ShiftLeft: 'correr', ShiftRight: 'correr', KeyC: 'esquiva',
 };
+const UM_TOQUE = ['atacar', 'usar', 'esquiva', 'pular', 'hab', 'pocao', 'ficha']; // valem uma vez por aperto
 const RAIO_JOYSTICK = 46;      // px: arrastar isso é andar na velocidade máxima
 const GIRO_POR_PIXEL = 0.009;  // rad por px arrastado na metade direita
 const MOUSE_POR_PIXEL = 0.0025; // rad por px do mouse preso
+const SALTO_FALSO = 120;        // px num evento só: mão humana não faz isso entre dois eventos
 
 export function criarControles(area, { aoMudarModo } = {}) {
   const apertadas = new Set();
@@ -24,10 +26,10 @@ export function criarControles(area, { aoMudarModo } = {}) {
 
   const teclaDown = (e) => {
     const acao = TECLAS[e.code];
-    if (!acao) return;
+    if (!acao || e.target.closest?.('input, textarea')) return; // escrevendo o nome do herói
     e.preventDefault();
     usar('teclado');
-    if (!e.repeat && (acao === 'atacar' || acao === 'usar' || acao === 'esquiva' || acao === 'pular')) pedidos.add(acao);
+    if (!e.repeat && UM_TOQUE.includes(acao)) pedidos.add(acao);
     apertadas.add(acao);
   };
   const teclaUp = (e) => { const acao = TECLAS[e.code]; if (acao) apertadas.delete(acao); };
@@ -36,9 +38,16 @@ export function criarControles(area, { aoMudarModo } = {}) {
   addEventListener('blur', () => apertadas.clear());
 
   const preso = () => document.pointerLockElement === area;
-  const travarMouse = () => { if (!preso()) area.requestPointerLock?.()?.catch?.(() => {}); };
+  // movimento cru (sem a aceleração do Windows); se o navegador não aceitar, prende do jeito normal
+  const travarMouse = () => {
+    if (preso() || !area.requestPointerLock) return;
+    const p = area.requestPointerLock({ unadjustedMovement: true });
+    p?.catch?.(() => area.requestPointerLock()?.catch?.(() => {}));
+  };
   addEventListener('mousemove', (e) => {
     if (!preso()) return;
+    // o Chrome no Windows às vezes manda um salto falso de centenas de pixels num evento só: a vista pulava
+    if (Math.abs(e.movementX) > SALTO_FALSO || Math.abs(e.movementY) > SALTO_FALSO) return;
     giroAcumulado += e.movementX * MOUSE_POR_PIXEL;
     olharAcumulado -= e.movementY * MOUSE_POR_PIXEL;
   });
@@ -80,6 +89,8 @@ export function criarControles(area, { aoMudarModo } = {}) {
     },
     /** Botões na tela (Atacar, Usar…) chamam isto. */
     apertar(acao) { usar('toque'); pedidos.add(acao); },
+    /** Botão que se segura (Atacar repete, o escudo do Guardião fica levantado). */
+    segurar(acao, ligado) { if (ligado) { usar('toque'); pedidos.add(acao); apertadas.add(acao); } else apertadas.delete(acao); },
     /**
      * Estado deste quadro. frente e lado vão de -1 a 1; giro é em rad/s pelo teclado mais o giro
      * já arrastado no toque ou no mouse (em rad, aplicado de uma vez); olhar é o quanto o mouse subiu/desceu
@@ -94,7 +105,8 @@ export function criarControles(area, { aoMudarModo } = {}) {
       const estado = {
         frente, lado, giroTecla, giroArrasto: giroAcumulado, olhar: olharAcumulado, pular: pedidos.has('pular'),
         atacar: pedidos.has('atacar') || apertadas.has('atacar'),
-        usar: pedidos.has('usar'), esquiva: pedidos.has('esquiva'),
+        usar: pedidos.has('usar'), esquiva: pedidos.has('esquiva'), segurandoEsquiva: apertadas.has('esquiva'), correr: apertadas.has('correr'),
+        hab: pedidos.has('hab'), pocao: pedidos.has('pocao'), ficha: pedidos.has('ficha'),
       };
       giroAcumulado = 0; olharAcumulado = 0;
       pedidos.clear();

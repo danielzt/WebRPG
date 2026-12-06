@@ -25,7 +25,7 @@ Copie as funções de textura e sprite para `public/js/arte.js` e use-as como `T
 ## Regras do visual
 
 1. **Resolução baixa e ampliada.** Renderizar com cerca de 150 linhas de altura (a largura segue a proporção da tela; `?h=` muda para testar) e ampliar com `image-rendering: pixelated`. A espada na mão é desenhada em pixels de cerca de 1/32 da altura sobre a cena.
-2. **Tudo é textura de 32×32 com `NearestFilter`.** Nenhum filtro linear, nenhum mipmap borrado.
+2. **Tudo é textura de 32×32 com `NearestFilter` de perto.** De longe, paredes, pisos e céu usam mipmap com `NearestMipmapLinearFilter` (pixel duro dentro de cada nível): sem isso o piso distante "ferve" ao andar, porque cada pixel da tela pega um ponto diferente da textura a cada quadro. Sprites ficam sem mipmap, para o contorno não sumir. Pelo mesmo motivo, as texturas têm manchas grandes (tufos, pedras) e pouco ruído pixel a pixel: ruído puro vira uma cor chapada de longe.
 3. **Contorno escuro nos sprites** (`#2A1A14`), de 1 pixel, que é o que dá o ar de 16-bit.
 4. **Luz pintada, não calculada.** Luz de fundo por sala, mais as tochas, velas e braseiros somados por vértice ou numa textura de luz da ala. Luzes reais do three.js só nos efeitos (bola de fogo, raio).
 5. **Névoa sempre**, na cor da sala. É ela que faz o corredor escuro "sumir" e o pátio parecer grande.

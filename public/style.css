@@ -1,38 +1,105 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1B1220; color: #FFF4DC;
   font: 16px 'Trebuchet MS', system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; }
 
-/* a cena e a espada são desenhadas em poucos pixels e ampliadas sem suavizar */
+/* a cena e a arma são desenhadas em poucos pixels e ampliadas sem suavizar */
 #tela, #espada { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
-#espada, #vinheta { pointer-events: none; }
+#espada, #vinheta, #ferido { pointer-events: none; }
 #vinheta { position: fixed; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(20, 10, 16, .45) 100%); }
+#ferido { position: fixed; inset: 0; opacity: 0; box-shadow: inset 0 0 80px 30px rgba(200, 30, 30, .8); }
+#ferido.pisca { animation: ferido .35s ease-out; }
+@keyframes ferido { from { opacity: 1; } to { opacity: 0; } }
 
 #hud { position: fixed; inset: 0; }
+#hud p { margin: 0; }
+.barra { position: relative; height: 12px; background: rgba(20, 10, 16, .7); border: 2px solid #2A1A10; overflow: hidden; }
+.barra i { position: absolute; inset: 0 auto 0 0; width: 0; }
+.barra span { position: relative; display: block; padding: 0 4px; font: 700 10px/12px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; }
+
+#objetivo { position: absolute; top: calc(6px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: 55%; padding: 3px 12px; text-align: center;
+  background: rgba(42, 26, 16, .78); border: 2px solid #8A5A34; color: #FFE08A; font-size: 13px; }
+#objetivo:empty { display: none; }
+#chefe { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); width: 40%; text-align: center; font: 700 13px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; }
+#chefe[hidden] { display: none; }
+#chefe .barra { height: 10px; margin-top: 2px; }
+#chefe i { background: #B5402F; }
+#aviso { position: absolute; top: 30%; left: 50%; transform: translateX(-50%); max-width: 70%; padding: 6px 14px; text-align: center;
+  background: rgba(42, 26, 16, .85); border: 2px solid #E8B84A; font-size: 15px; pointer-events: none; }
+#aviso[hidden] { display: none; }
+
+#status { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); display: flex; gap: 6px; align-items: flex-start; width: 190px; }
+#status > div { flex: 1; display: grid; gap: 2px; }
+#nivel { width: 40px; height: 40px; background: #2F5FA8; border: 3px solid #FFE08A; box-shadow: 0 0 0 2px #2A1A10; font: 700 18px 'Trebuchet MS', sans-serif; cursor: pointer; }
+#vida i { background: #C0392B; } #mana i { background: #3A7AC0; } #xp i { background: #E8B84A; }
+#xp { height: 8px; } #xp span { font-size: 8px; line-height: 8px; }
+#ouro { font-size: 11px; text-shadow: 1px 1px 0 #000; }
+
+.nome { position: absolute; transform: translate(-50%, -100%); text-align: center; font: 700 10px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; white-space: nowrap; pointer-events: none; }
+.nome[hidden] { display: none; }
+.nome i { display: block; height: 3px; margin: 1px auto 0; width: 40px; background: #C0392B; max-width: 40px; }
+.nome.facil { color: #B8B4AC; } .nome.igual { color: #FFF; } .nome.forte { color: #FFB347; } .nome.perigo { color: #FF5A4A; }
+
+#mira { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -3px 0 0 -3px; background: #FFF4DC; border: 1px solid #2A1A10; pointer-events: none; }
+#mira[hidden] { display: none; }
 #joystick { position: absolute; width: 100px; height: 100px; margin: -50px 0 0 -50px; border-radius: 50%;
   border: 3px solid rgba(232, 184, 74, .55); background: rgba(42, 26, 16, .35); pointer-events: none; }
+#joystick[hidden] { display: none; }
 #joystick div { position: absolute; left: 28px; top: 28px; width: 38px; height: 38px; border-radius: 50%;
   background: rgba(243, 227, 191, .6); border: 2px solid #E8B84A; }
-#atacar { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: 16px; width: 84px; height: 84px;
-  background: #B5402F; border: 3px solid #FFE08A; box-shadow: 0 0 0 2px #2A1A10, inset 0 -6px 0 #7A2A1E;
-  color: #FFF4DC; font: 700 15px 'Trebuchet MS', sans-serif; letter-spacing: .5px; }
-#atacar:active { transform: translateY(2px); box-shadow: 0 0 0 2px #2A1A10, inset 0 -2px 0 #7A2A1E; }
-#teclas { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; padding: 3px 12px;
-  background: rgba(42, 26, 16, .75); border: 2px solid #8A5A34; font-size: 13px; white-space: nowrap; }
-body[data-modo="teclado"] #atacar, body[data-modo="toque"] #teclas { display: none; }
-#fps { position: absolute; left: 8px; top: 6px; margin: 0; padding: 2px 6px; background: rgba(0, 0, 0, .55); font: 12px monospace; }
+
+#botoes { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: 12px; display: grid; grid-template-columns: repeat(3, auto); gap: 8px; align-items: end; }
+#botoes button { width: 64px; height: 50px; background: rgba(42, 26, 16, .8); border: 3px solid #E8B84A; box-shadow: 0 0 0 2px #2A1A10; color: #FFF4DC; font: 700 10px 'Trebuchet MS', sans-serif; }
+#botoes #atacar { grid-row: 1 / span 2; grid-column: 3; height: 108px; width: 84px; background: #B5402F; border-color: #FFE08A; font-size: 14px; }
+#botoes #hab { background: #5B3F98; } #botoes #hab.esperando { opacity: .45; }
+#botoes button:active { transform: translateY(2px); }
+#teclas { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 3px 12px; max-width: 90%;
+  background: rgba(42, 26, 16, .75); border: 2px solid #8A5A34; font-size: 11px; text-align: center; animation: some 1s 12s forwards; }
+@keyframes some { to { opacity: 0; visibility: hidden; } } /* a dica sai da frente depois de 12 s */
+body[data-modo="teclado"] #botoes, body[data-modo="toque"] #teclas { display: none; }
+#fps { position: absolute; left: 8px; bottom: 6px; padding: 2px 6px; background: rgba(0, 0, 0, .55); font: 12px monospace; }
+#fps[hidden] { display: none; }
 
 .dano { position: absolute; transform: translate(-50%, -50%); font: 700 22px 'Trebuchet MS', sans-serif; color: #fff;
   text-shadow: 2px 0 #2A1A14, -2px 0 #2A1A14, 0 2px #2A1A14, 0 -2px #2A1A14; animation: sobe .7s ease-out forwards; pointer-events: none; }
 @keyframes sobe { to { transform: translate(-50%, -160%); opacity: 0; } }
 
-#inicio { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center;
-  background: radial-gradient(ellipse at center, #4A2F1E, #1B1220 75%); }
-#inicio[hidden] { display: none; }
-#inicio h1 { margin: 0; font-size: 40px; color: #FFE08A; text-shadow: 3px 3px 0 #2A1A10; }
-#inicio p { margin: 0; color: #F3E3BF; }
-#jogar { margin-top: 8px; padding: 12px 36px; background: #B5402F; border: 3px solid #FFE08A; box-shadow: 0 0 0 2px #2A1A10, inset 0 -5px 0 #7A2A1E;
-  color: #FFF4DC; font: 700 20px 'Trebuchet MS', sans-serif; cursor: pointer; }
-#jogar:disabled { opacity: .5; }
-#jogar:focus-visible, #atacar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#morte, #ficha { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 16px 24px; text-align: center;
+  background: rgba(42, 26, 16, .92); border: 3px solid #E8B84A; box-shadow: 0 0 0 2px #2A1A10; }
+#morte[hidden], #ficha[hidden], #telas[hidden] { display: none; }
+#morte h2, #ficha h2 { margin: 0 0 6px; color: #FFE08A; }
+#ficha .atributos { display: grid; gap: 6px; margin: 10px 0; }
+#ficha .linha { display: grid; grid-template-columns: 120px 40px 40px; align-items: center; gap: 6px; text-align: left; }
+#ficha button, .cartao button { background: #2A1A10; border: 2px solid #E8B84A; padding: 6px 12px; cursor: pointer; }
+
+/* ---------- telas de entrada ---------- */
+#telas { position: fixed; inset: 0; display: grid; place-items: center; overflow: auto; padding: 12px; box-sizing: border-box;
+  background: radial-gradient(ellipse at center, #4A2F1E, #1B1220 75%); touch-action: auto; user-select: auto; -webkit-user-select: auto; }
+.cartao { display: grid; gap: 10px; justify-items: center; text-align: center; max-width: 860px; }
+.cartao h1 { margin: 0; font-size: 34px; color: #FFE08A; text-shadow: 3px 3px 0 #2A1A10; }
+.cartao p { margin: 0; color: #F3E3BF; }
+.cartao form { display: flex; gap: 8px; }
+.cartao input { padding: 10px 12px; font: 18px 'Trebuchet MS', sans-serif; background: #FFF4DC; color: #2A1A10; border: 3px solid #8A5A34; }
+.cartao input[maxlength="5"] { text-transform: uppercase; letter-spacing: 4px; width: 8em; text-align: center; }
+.cartao button.principal { padding: 10px 30px; background: #B5402F; border: 3px solid #FFE08A; box-shadow: 0 0 0 2px #2A1A10, inset 0 -5px 0 #7A2A1E; font: 700 18px 'Trebuchet MS', sans-serif; }
+.cartao button:disabled { opacity: .5; }
+.cartao button.link { background: none; border: 0; text-decoration: underline; color: #F3E3BF; }
+.cartao .erro { color: #FF8A7A; min-height: 1em; }
+.cartao .lista { display: grid; gap: 6px; }
+.cartao .heroi { min-width: 280px; padding: 10px; font-size: 16px; }
+.cartao .colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; text-align: left; }
+.cartao .colunas > div { display: grid; gap: 8px; }
+.cartao .classes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cartao .classes button { display: grid; gap: 2px; text-align: left; padding: 8px; }
+.cartao .classes button.escolhida { background: #5B3F98; border-color: #FFE08A; }
+.cartao .classes small { font-size: 11px; color: #F3E3BF; }
+.cartao .atributos { display: grid; gap: 6px; }
+.cartao .atributos .linha { display: grid; grid-template-columns: 1fr 40px 40px 40px; gap: 6px; align-items: center; }
+.cartao .atributos b { text-align: center; font-size: 18px; }
+@media (max-height: 420px) { /* celular deitado */
+  .cartao { gap: 6px; } .cartao h1 { font-size: 24px; } .cartao input { padding: 6px 10px; }
+  .cartao .classes button { padding: 5px 8px; } .cartao button.principal { padding: 6px 24px; }
+}
+button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 #girar { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {

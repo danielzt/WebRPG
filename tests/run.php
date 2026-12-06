@@ -1,6 +1,7 @@
 <?php
 // php tests/run.php  (no Docker: docker compose exec web php tests/run.php)
 require __DIR__ . '/../src/Db.php';
+require __DIR__ . '/../src/Campanhas.php';
 
 $failed = 0;
 function check(string $what, bool $ok): void
@@ -21,6 +22,7 @@ try {
 check('erro desfaz a transação', (int) $db->query('SELECT COUNT(*) FROM t')->fetchColumn() === 1);
 
 require __DIR__ . '/alas.php';
+require __DIR__ . '/campanhas.php';
 
 echo $failed ? "$failed teste(s) falharam\n" : "ok\n";
 exit($failed ? 1 : 0);

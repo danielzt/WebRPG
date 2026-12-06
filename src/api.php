@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/Db.php';
 require __DIR__ . '/mundo/Ala.php';
+require __DIR__ . '/Campanhas.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -33,6 +34,14 @@ try {
     respond(match ($route) {
         'GET ola' => ['ola' => 'Castelo Lume', 'sqlite' => $db->query('SELECT sqlite_version()')->fetchColumn()],
         'GET ala' => alaPedida()->json(),
+        'GET tabelas' => Campanhas::tabelas(),
+        'POST senha' => (Campanhas::conferirSenha($in) ?? ['ok' => true]),
+        'POST campanha' => Campanhas::criar($db, $in),
+        'POST herois' => Campanhas::herois($db, $in),
+        'POST heroi' => Campanhas::criarHeroi($db, $in),
+        'POST entrar' => Campanhas::entrar($db, $in),
+        'POST eu' => Campanhas::eu($db, $in),
+        'POST salvar' => Campanhas::salvar($db, $in),
         default => throw new ApiError('Rota desconhecida.', 404),
     });
 } catch (ApiError $e) {

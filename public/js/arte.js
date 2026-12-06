@@ -26,7 +26,6 @@ function tex(f, w = TS, h = TS) {
   ctx.putImageData(img, 0, 0);
   return cv;
 }
-const ler = (cv) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; return (x, y) => { const o = ((y & 31) * cv.width + (x & 31)) * 4; return [d[o], d[o + 1], d[o + 2]]; }; };
 
 // ---------- paleta padrão por tipo (formato.md §3); a sala pode trocar com tipo:#cor ----------
 export const PAREDES = {
@@ -78,7 +77,17 @@ export function piso(tipo, corA, corB) {
   switch (tipo) {
     case 'tabua': return tex((x, y) => { const p = x >> 3; if ((x & 7) === 7) return mul(a, .5); let c = mul(p & 1 ? a : b, .9 + rnd() * .15); if ((y + p * 11) % 32 === 0) c = mul(c, .6); return c; });
     case 'pedra': case 'mosaico': return pedras(a, b, mul(a, .45), rnd);
-    case 'grama': case 'terra': case 'palha': return tex(() => { const r = rnd(); return r > .975 ? b : mul(a, .8 + r * .4); });
+    case 'grama': case 'terra': case 'palha': {
+      // manchas grandes (que continuam visíveis de longe) + pouco ruído miúdo; ruído puro "ferve" ao andar
+      const manchas = Array.from({ length: 10 }, () => [rnd() * 32, rnd() * 32, 3 + rnd() * 4, rnd() < .5 ? 1.13 : .86]);
+      const pontos = Array.from({ length: 5 }, () => [Math.floor(rnd() * 31), Math.floor(rnd() * 31)]);
+      return tex((x, y) => {
+        if (pontos.some(([px, py]) => (x === px || x === px + 1) && y === py)) return b;
+        let k = 1;
+        for (const [mx, my, r, t] of manchas) for (const ox of [-32, 0, 32]) for (const oy of [-32, 0, 32]) if (Math.hypot(x - mx - ox, y - my - oy) < r) k = t;
+        return mul(a, k * (.94 + rnd() * .1));
+      });
+    }
     case 'marmore': return tex((x, y) => {
       let c = (((x >> 4) + (y >> 4)) & 1) ? a : b;
       if (Math.abs(Math.sin((x + y * .6) * .35 + Math.sin(y * .3) * 2)) < .08) c = mul(c, .86);
@@ -98,6 +107,56 @@ export function teto(tipo, cor) {
 export function coluna(cor = '#D8C4A2') {
   const c = hex(cor);
   return tex((x) => { let k = .72 + .38 * Math.sin(Math.PI * x / 31); if (x % 6 === 0) k *= .82; return mul(c, k); });
+}
+
+/** Cerca (casas H): viva é arbusto com flores; madeira e ferro deixam ver através. */
+export function cerca(tipo = 'viva') {
+  const rnd = semente(41);
+  if (tipo === 'madeira') { const w = hex('#9A6A3E'), W = hex('#5A3A22'); return tex((x, y) => (x < 4 ? (x === 3 ? W : w) : (y >= 5 && y <= 10) || (y >= 19 && y <= 24) ? mul(y === 10 || y === 24 ? W : w, .92 + rnd() * .12) : VAZIO)); }
+  if (tipo === 'ferro') return grade();
+  // tufos redondos de folha: o centro claro, a borda escura, e flores rosa aqui e ali
+  const G = hex('#2F6B2C'), g = hex('#5FA35A'), d = hex('#1F4A1C'), F = hex('#F28CA6'), y0 = hex('#FFF0A0');
+  const tufos = Array.from({ length: 14 }, () => [rnd() * 32, rnd() * 32, 4 + rnd() * 3]);
+  const flores = Array.from({ length: 5 }, () => [Math.floor(rnd() * 30) + 1, Math.floor(rnd() * 30) + 1]);
+  return tex((x, y) => {
+    for (const [fx, fy] of flores) { const m = Math.abs(x - fx) + Math.abs(y - fy); if (m === 0) return y0; if (m === 1) return F; }
+    let melhor = 9;
+    for (const [tx, ty, r] of tufos) for (const ox of [-32, 0, 32]) for (const oy of [-32, 0, 32]) melhor = Math.min(melhor, Math.hypot(x - tx - ox, y - ty - oy) / r);
+    const r = rnd();
+    if (melhor > 1) return mul(d, .8 + r * .3);
+    return melhor < .45 ? mul(g, .9 + r * .2) : melhor < .85 ? mul(G, .95 + r * .2) : mul(d, 1.1);
+  });
+}
+
+/** Grade de ferro: barras com ponta, transparente entre elas. */
+export function grade() {
+  const f = hex('#4A4A55'), b = hex('#8A8A98');
+  return tex((x, y) => {
+    const barra = x % 6 < 2, faixa = (y >= 4 && y <= 5) || (y >= 26 && y <= 27);
+    if (y < 3) return barra && y >= x % 6 ? f : VAZIO;
+    if (barra) return x % 6 === 0 ? b : f;
+    return faixa ? f : VAZIO;
+  });
+}
+
+export function agua() {
+  const a = hex('#3A7AC0'), b = hex('#6FB0E8'), rnd = semente(53);
+  return tex((x, y) => ((x * 3 + y * 7) % 23 < 3 && (y & 3) === 1 ? b : mul(a, .92 + rnd() * .12)));
+}
+
+/** O céu numa faixa que dá a volta: em cima o azul, no meio o horizonte (da cor da névoa), nuvens e o sol. */
+export function ceu(tipo = 'dia') {
+  const [c1, c2] = { dia: ['#4F9BE0', '#CFE8F5'], entardecer: ['#6B4A8E', '#F2A078'], noite: ['#141838', '#3B3A6A'] }[tipo] || ['#4F9BE0', '#CFE8F5'];
+  const topo = hex(c1), hor = hex(c2);
+  // cada nuvem são bolhas redondas lado a lado: [x, y, raio]
+  const nuvens = [[22, 52, 4], [28, 50, 5], [35, 52, 4], [86, 47, 4], [93, 44, 6], [101, 46, 5], [108, 49, 3], [150, 55, 3], [155, 53, 4], [161, 55, 3], [204, 49, 4], [211, 47, 5], [218, 50, 3]];
+  return tex((x, y) => {
+    if (y >= 64) return hor;
+    const ds = Math.hypot(x - 180, y - 22);
+    if (tipo === 'dia' && ds < 9) return ds < 7 ? [255, 240, 170] : [255, 250, 215];
+    for (const [cx, cy, r] of nuvens) if (Math.hypot(x - cx, (y - cy) * 1.3) < r) return y > cy + r * .35 ? [214, 226, 240] : [255, 255, 255];
+    return mix(topo, hor, Math.pow(y / 64, 1.7));
+  }, 256, 128);
 }
 
 // ---------- o que se pendura na parede: fundo transparente ----------
@@ -189,11 +248,56 @@ export const SPRITES = {
     '......r......', '.....rr......', '....WWWWW....', '....WkkkW....', '....WWWWW....', '..WWWWWWWWW..', '.WwWWWYWWWwW.', '.Ww.WWYWW.wW.', '.W..WWWWW..W.', '....WwwwW....', '....WW.WW....', '....WW.WW....', '...WWW.WWW...'] },
   arvore: { altura: 1.5, pal: { L: '#2F6B2C', G: '#5FA35A', l: '#8FD07A', D: '#3E7A3A', T: '#7A5232' }, rows: arvore() },
   fumaca: { altura: .5, pal: { a: '#F4EEF8', b: '#C9C2D6' }, rows: ['...aa...', '.aaaab..', 'aaaabbb.', 'aaabbbba', '.abbbba.', '..bbb...'] },
+  // ---------- ala 1 ----------
+  rato: { altura: .3, pal: { G: '#8A7A6A', g: '#5A4A3A', k: '#1B1830', p: '#F28CA6' }, rows: ['..pp..........', '.pGGGGGGG.....', 'GGkGGGGGGG....', 'GGGGGGGGGGG..p', '.pGGGGGGGGGGp.', '...g.g..g.g...'] },
+  morcego: { altura: .32, voa: .85, pal: { W: '#5B3F98', k: '#3A2C4A', w: '#FFE08A' }, rows: ['W.............W', 'WW...k...k...WW', 'WWW..kkkkk..WWW', 'WWWWkwkkkwkWWWW', '.WWWkkkkkkkWWW.', '..WW.kkkkk.WW..', '.......k.......'] },
+  'rei-gosmas': { altura: 1.15, pal: { L: '#2F8F5A', l: '#58C98B', w: '#E8FFF2', k: '#14362A', d: '#1F6B45', Y: '#E8B84A', r: '#C0392B' }, rows: [
+    '........Y.Y.Y...', '........YYYYY...', '........YrYrY...', '......LLLL......', '....LLllllLL....', '...LlwwllllllL..', '..LlwwlllllllL..', '.LllllllllllllL.', '.LllkkllllkkllL.', 'LlllkkllllkklllL', 'LllllllllllllllL', 'LlllllddddlllllL', '.LLllllllllllLL.', '..LLLLLLLLLLLL..'] },
+  bonecotreino: { altura: .95, pal: { b: '#7A5232', B: '#4A3020', y: '#D8B860', Y: '#B89A50', r: '#C0392B', w: '#F3E3BF' }, rows: [
+    '....yyyy....', '...yYyyYy...', '...yyyyyy...', '....yyyy....', '.....bb.....', 'bbbbbbbbbbbb', 'B..yyyyyy..B', '...yrrrry...', '...yrwwry...', '...yrrrry...', '...yyyyyy...', '....YyyY....', '.....bb.....', '.....bb.....', '.....bb.....', '...BBBBBB...'] },
+  feno: { altura: .5, cor: 'Y', pal: { Y: '#D8B860', y: '#F0D88A', b: '#A08040' }, rows: ['.YYYYYYYYYYYY.', 'YyYyYyYyYyYyYY', 'YYYYYYYYYYYYYY', 'bbbbbbbbbbbbbb', 'YyYYyYYyYYyYYY', 'YYYYYYYYYYYYYY', 'bbbbbbbbbbbbbb', 'YYyYYyYYyYYyYY', '.YYYYYYYYYYYY.'] },
+  flores: { altura: .28, cor: 'F', pal: { F: '#F28CA6', y: '#FFF0A0', G: '#3E7A3A', g: '#5FA35A' }, rows: ['.F...F..F..', 'FyF.FyF.FyF', '.F.G.F.G.F.', '.G.G.G.GG..', 'GgGgGgGgGgG', '.GGgGGgGGG.'] },
+  poco: { altura: 1.1, pal: { R: '#A55D45', r: '#C9785A', b: '#7A5232', k: '#4A3020', w: '#9A6A3E', W: '#6FBCEB', S: '#9A8E7A', s: '#B8AA90' }, rows: [
+    '.....RRRRRR.....', '...RRrrrrrrRR...', '.RRrrrrrrrrrrRR.', '..b..........b..', '..b.....k....b..', '..b.....k....b..', '..b....www...b..', '..b....wWw...b..', '.SSSSSSSSSSSSSS.', 'SsSSsSSSsSSsSSsS', 'SSSSSSSSSSSSSSSS', 'SsSSSsSSsSSSsSSS', 'SSSSSSSSSSSSSSSS', '.SSSSSSSSSSSSSS.'] },
+  jarro: { altura: .28, pal: { k: '#4A3020', W: '#9A6A3E', w: '#7A5232' }, rows: ['.k....k.', '..kkkk..', 'WWWWWWWW', 'wWWWWWWw', '.wWWWWw.', '.wwwwww.'] },
+  caixa: { altura: .45, pal: { W: '#5A3A22', w: '#B08050', r: '#C0392B' }, rows: ['.r.r..r.r.', 'WWWWWWWWWW', 'WwwwwwwwwW', 'WwWwwwwWwW', 'WwwWwwWwwW', 'WwwwWWwwwW', 'WwwwWWwwwW', 'WwwWwwWwwW', 'WwWwwwwWwW', 'WWWWWWWWWW'] },
+  mesa: { altura: .45, pal: { w: '#B08050', W: '#6A4A2E', c: '#F3E3BF', r: '#C0392B' }, rows: ['...c..rc..c.....', 'wwwwwwwwwwwwwwww', 'WWWWWWWWWWWWWWWW', '.W............W.', '.W............W.', '.W............W.', '.W............W.'] },
+  cama: { altura: .4, pal: { W: '#6A4A2E', w: '#9A6A3E', l: '#F3E3BF', R: '#2F5FA8' }, rows: ['W..............W', 'WwwwwwwwwwwwwwwW', 'WllRRRRRRRRRRRRW', 'WllRRRRRRRRRRRRW', 'WWWWWWWWWWWWWWWW', 'W..............W'] },
+  banco: { altura: .3, pal: { w: '#9A6A3E', W: '#5A3A22' }, rows: ['wwwwwwwwwwwwww', 'WWWWWWWWWWWWWW', '.W..........W.', '.W..........W.'] },
+  lampiao: { altura: .6, brilha: true, pal: { k: '#3A2C2A', y: '#FFF0A0', Y: '#FFB347' }, rows: ['..kk..', '.kkkk.', 'kyYYyk', 'kYyyYk', 'kyYYyk', '.kkkk.', '..k...', '..k...', '..k...', '..k...', '.kkk..'] },
+  carrinho: { altura: .55, pal: { W: '#5A3A22', w: '#9A6A3E', y: '#D8B860', k: '#3A2C2A', K: '#7A7484' }, rows: ['W............', '.W...........', '..WyyyywyyyyW', '..WWWWWWWWWWW', '..WwwwwwwwwwW', '..WWWWWWWWWWW', '....kk...kk..', '...kKKk.kKKk.', '....kk...kk..'] },
+  cogumelos: { altura: .22, pal: { R: '#C0392B', r: '#E8705A', w: '#F3E3BF' }, rows: ['.RR....rr.', 'RwRR..rrwr', '.ww....ww.', '.ww..R.ww.', '.ww.RwR...', '.....w....'] },
+  pedestal: { altura: .5, pal: { S: '#B8AA90', s: '#9A8E7A' }, rows: ['SSSSSSSS', '.ssssss.', '..SSSS..', '..SsSS..', '..SSsS..', '..SSSS..', '.ssssss.', 'SSSSSSSS'] },
+  chave: { altura: .18, brilha: true, pal: { Y: '#C9CED6', y: '#7A7484' }, rows: ['.YYY.......', 'Y...Y......', 'Y...YYYYYYY', 'Y...Y...y.y', '.YYY.......'] },
+  'estatua-leao': { altura: .75, pal: { S: '#B8B4AC', s: '#8A867E', G: '#9A8E7A', g: '#7A7060' }, rows: ['..SSSS......', '.SSsSSS.....', 'SSSsSsS.....', 'SSsSSSS.....', '.SSSSSSSSSS.', '..SSSSSSSSSS', '..SSsSSSSsSS', '..SS.SS.SS.S', '..SS.SS.SS..', 'GGGGGGGGGGGG', 'gggggggggggg'] },
+  'estatua-rei': { altura: 1.7, pal: { Y: '#E8B84A', S: '#C8C4BC', s: '#8A867E', G: '#9A8E7A', g: '#7A7060' }, rows: [
+    '....Y.Y.Y....', '....YYYYY....', '....SSSSS....', '....SsSsS....', '....SSSSS....', '.....sss.....', '...SSSSSSS...', '..SSSSSSSSS..', '.SS.SSSSS.SS.', '.S..SSSSS..S.', '.S..SSSSS..S.', '....SSSSS....', '...SSSSSSS...', '...SSS.SSS...', '...SS...SS...', '...SS...SS...', '..GGGGGGGGG..', '.ggggggggggg.'] },
+  estatua: { altura: .85, pal: { S: '#B8B4AC', s: '#8A867E', g: '#7A7060' }, rows: ['.S.......S.', '.S..SSS..S.', '.SSSsSsSSS.', '..SSSSSSS..', '....sss....', '...SSSSS...', '...SSSSS...', '...SSSSS...', '...SS.SS...', '...SS.SS...', '..ggggggg..'] },
+  'vaso-flor': { altura: .45, pal: { F: '#F28CA6', y: '#FFF0A0', G: '#3E7A3A', T: '#A55D45', t: '#C9785A' }, rows: ['.F.F..F.', 'FyFGFFyF', '.F.GG.F.', '..GGGG..', '.TTTTTT.', 'TtTTTTtT', '.TTTTTT.', '..TTTT..'] },
+  santuario: { altura: .75, brilha: true, pal: { c: '#6FE0FF', C: '#3AA8E0', w: '#E8FFFF', S: '#B8AA90', s: '#9A8E7A', Y: '#E8B84A' }, rows: ['....c....', '...cCc...', '..cCwCc..', '..CwwwC..', '...CwC...', 'SSSSSSSSS', 'SsssssssS', '.SsssssS.', '.SsYsYsS.', '.SsssssS.', 'SSSSSSSSS'] },
+  'bau-aberto': { altura: .46, pal: { W: '#5A3A22', w: '#9A6A3E', Y: '#E8B84A', k: '#2B1E1A' }, rows: [
+    '.WWWWWWWWWWWW.', 'WwwwwwwwwwwwwW', 'WkkkkkkkkkkkkW', '.kkkkkkkkkkkk.', 'YYYYYYYYYYYYYY', 'WwwwwwYYwwwwwW', 'WwwwwwYkwwwwwW', 'WwwwwwwwwwwwwW', 'YYYYYYYYYYYYYY', '.WWWWWWWWWWWW.'] },
+  saco: { altura: .4, brilha: true, pal: { S: '#B08050', s: '#8A6A44', k: '#4A3020', Y: '#E8B84A' }, rows: ['....kk....', '...kYYk...', '....kk....', '..SSSSSS..', '.SSsSSSSS.', 'SSSSSSsSSS', 'SSsSSSSSSS', 'SSSSSSSSsS', '.SSSSSSSS.'] },
+  flecha: { altura: .1, brilha: true, pal: { k: '#E8ECF2', b: '#9A6A3E', W: '#C9CED6' }, rows: ['k.........', 'kk......W.', 'bbbbbbbWWW', 'kk......W.', 'k.........'] },
+  dardo: { altura: .22, brilha: true, pal: { p: '#8E6BD0', P: '#C9A6FF', w: '#FFFFFF' }, rows: ['..pp..', '.pPPp.', 'pPwwPp', 'pPwwPp', '.pPPp.', '..pp..'] },
+  pergaminho: { altura: .18, pal: { w: '#F3E3BF', W: '#C9A870', k: '#8A6A44' }, rows: ['.wwwwwwww.', 'WkkkkkkkkW', 'Wwwwwwwwww', 'WkkkkkkwwW', '.wwwwwwww.'] },
 };
 
 export const ESPADA = { pal: { w: '#E8ECF2', W: '#9FA8B8', Y: '#E8B84A', h: '#F1C9A0', b: '#7A5232' }, rows: [
   '..............wW', '.............wWw', '............wWw.', '...........wWw..', '..........wWw...', '.........wWw....', '........wWw.....', '.......wWw......', '...Y..wWw.......',
   '...YYwWw........', '....YYw.........', '...YYYYY........', '..hhb.YY........', '.hhhhb.Y........', 'hhhhhhb.........', 'hhhhhhh.........', 'hhhhhhh.........'] };
+
+/** As armas na mão (desenhadas por cima da cena, no canto de baixo à direita) e o escudo do Guardião (à esquerda). */
+export const ARMAS = {
+  espada: ESPADA,
+  maca: { pal: { k: '#4A4A55', K: '#8A8A98', b: '#7A5232', h: '#F1C9A0' }, rows: [
+    '.........kk.k..', '........kKKkKk.', '.......kKKKKKk.', '......kkKKKKKkk', '.......kKKKKKk.', '........kKKKk..', '.......b.kkk...', '......b........', '.....b.........', '....b..........', '..hhb..........', '.hhhhb.........', 'hhhhhhb........', 'hhhhhhh........', 'hhhhhhh........'] },
+  arco: { pal: { b: '#7A5232', s: '#E8ECF2', h: '#F1C9A0' }, rows: [
+    '....bb.....', '...b..s....', '..b...s....', '.b....s....', '.b....s....', 'b.....s....', 'b....hhh...', 'b...hhhhh..', 'b....hhh...', '.b....s....', '.b....s....', '..b...s....', '...b..s....', '....bb.....'] },
+  cajado: { pal: { c: '#6FE0FF', C: '#3AA8E0', w: '#FFFFFF', b: '#7A5232', h: '#F1C9A0' }, rows: [
+    '.....ccc', '....cCwC', '....cCCc', '.....cc.', '....b...', '...b....', '...b....', '..b.....', '..b.....', '.hhb....', 'hhhhb...', 'hhhhh...', 'hhhhh...'] },
+  escudo: { pal: { Y: '#E8B84A', B: '#2F5FA8' }, rows: ['.YYYYYYYY.', 'YBBBBBBBBY', 'YBBBYYBBBY', 'YBBYYYYBBY', 'YBBBYYBBBY', 'YBBBBBBBBY', '.YBBBBBBY.', '..YBBBBY..', '...YBBY...', '....YY....'] },
+};
 
 /** Desenha um sprite em texto num canvas (1 pixel por letra), com contorno escuro de 1 pixel. */
 export function sprite(def, { contorno = CONTORNO, branco = false } = {}) {
@@ -208,4 +312,4 @@ export function sprite(def, { contorno = CONTORNO, branco = false } = {}) {
   }, largura + borda * 2, grade.length + borda * 2);
 }
 
-export { hex, ler };
+export { hex };

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#2A1A10">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Castelo Lume">
 <title>Castelo Lume</title>
@@ -14,17 +15,41 @@
 <canvas id="tela" aria-label="O castelo visto em primeira pessoa"></canvas>
 <canvas id="espada" aria-hidden="true"></canvas>
 <div id="vinheta" aria-hidden="true"></div>
+<div id="ferido" aria-hidden="true"></div>
 <div id="hud">
+  <div id="nomes" aria-hidden="true"></div>
+  <div id="mira" hidden aria-hidden="true"></div>
+  <p id="objetivo" aria-live="polite"></p>
+  <div id="chefe" hidden><span></span><div class="barra"><i></i></div></div>
+  <p id="aviso" role="status" hidden></p>
+  <div id="status">
+    <button id="nivel" type="button" aria-label="Ficha do herói (nível)">1</button>
+    <div>
+      <div id="vida" class="barra"><i></i><span></span></div>
+      <div id="mana" class="barra"><i></i><span></span></div>
+      <div id="xp" class="barra"><i></i><span></span></div>
+      <p id="ouro"></p>
+    </div>
+  </div>
   <div id="joystick" hidden><div></div></div>
-  <button id="atacar" type="button" aria-label="Atacar">ATACAR</button>
-  <p id="teclas">W A S D andar · mouse olhar · clique ou J atacar · Espaço pular · Esc solta o mouse</p>
+  <div id="botoes">
+    <button type="button" data-acao="usar">USAR</button>
+    <button type="button" data-acao="pocao">POÇÃO</button>
+    <button type="button" data-acao="esquiva" id="esquiva">ESQUIVA</button>
+    <button type="button" data-acao="hab" id="hab">HAB</button>
+    <button type="button" data-acao="atacar" id="atacar">ATACAR</button>
+  </div>
+  <p id="teclas"></p>
   <p id="fps" hidden></p>
+  <section id="morte" hidden><h2>Você caiu!</h2><p>Seu saco ficou onde você caiu. Volte para buscá-lo.</p></section>
+  <section id="ficha" hidden aria-label="Ficha do herói">
+    <h2>Ficha</h2>
+    <p class="resumo"></p>
+    <div class="atributos"></div>
+    <button type="button" class="fechar">Fechar (Esc)</button>
+  </section>
 </div>
-<section id="inicio">
-  <h1>Castelo Lume</h1>
-  <p>Protótipo: ande pela sala e acerte a gosma.</p>
-  <button id="jogar" type="button" disabled>Jogar</button>
-</section>
+<section id="telas" aria-live="polite"><p>Carregando…</p></section>
 <div id="girar" role="alert">Gire o celular para jogar deitado</div>
 <noscript>Ative o JavaScript para jogar.</noscript>
 <script type="module" src="app.js"></script>

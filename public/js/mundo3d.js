@@ -3,18 +3,24 @@
 import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
 import * as arte from './arte.js';
 
+// K (portão com chave) e S (passagem secreta) são chão no desenho, mas começam fechados: cada um vira
+// uma peça separada (grade ou "tampão" de parede) que some quando abre (abrir(x, y)).
 const CHAO = '.r,12345678DKSX';
 const OCUPA = ['bau', 'mesa', 'mesa-longa', 'barril', 'caixa', 'armario', 'cama', 'bigorna', 'forno', 'caldeirao', 'balcao',
   'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho'];
 const FOGO = [1.2, 0.95, 0.65];
 const TINTAS = { quente: [1.15, 1, 0.85], fria: [0.85, 0.95, 1.15], neutra: [1, 1, 1] };
-// shortcut: decorações sem sprite ainda (mesa, estátua, fonte…) não aparecem; desenhar quando a ala 1 pedir
+// decorações sem desenho em arte.SPRITES simplesmente não aparecem (o teste das alas não depende disso)
 const LUZ_DE_DECOR = { vela: [2, 0.6], candelabro: [2.6, 0.8], lustre: [4, 1.1], braseiro: [3.4, 1.3], lampiao: [2.6, 0.8] };
 
-export function textura(canvas) {
+/** mipmap: paredes, pisos e céu sim; sprites não (de longe o contorno sumiria). */
+export function textura(canvas, mipmap = true) {
   const t = new THREE.CanvasTexture(canvas);
-  t.magFilter = t.minFilter = THREE.NearestFilter;
-  t.generateMipmaps = false;
+  // de perto, pixel duro (Nearest); de longe, a média das versões reduzidas, senão o piso "ferve" ao andar
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = mipmap ? THREE.NearestMipmapLinearFilter : THREE.NearestFilter;
+  t.generateMipmaps = mipmap;
+  t.anisotropy = 16; // pisos vistos de lado continuam nítidos (o three limita ao que a placa aceita)
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.NoColorSpace; // as contas de luz são feitas direto nas cores, como na referência
   return t;
@@ -52,6 +58,7 @@ export function montarAla(ala) {
   }
   for (const o of ala.objetos) {
     if (o.tipo === 'decor' && LUZ_DE_DECOR[o.nome]) luzes.push([o.x + (o.x % 1 ? 0 : 0.5), o.y + (o.y % 1 ? 0 : 0.5), ...LUZ_DE_DECOR[o.nome]]);
+    if (o.tipo === 'santuario') luzes.push([o.x + 0.5, o.y + 0.5, 3, 0.9]);
     if (o.tipo === 'luz') luzes.push([o.x + 0.5, o.y + 0.5, numero(o.props.raio, 3), numero(o.props.forca, 1)]);
   }
   /** Multiplicador de cor num ponto do chão: luz de fundo da sala + fogo das luzes próximas. */
@@ -59,6 +66,7 @@ export function montarAla(ala) {
     const { amb, tinta } = ambDe(x, z);
     let soma = 0;
     for (const [lx, lz, r, f] of luzes) { const d = Math.hypot(x - lx, z - lz); if (d < r) { const k = 1 - d / r; soma += f * k * k; } }
+    if (amb >= 1) soma *= 0.25; // de dia, a céu aberto, o fogo quase não aparece
     return [amb * tinta[0] + soma * FOGO[0], amb * tinta[1] + soma * FOGO[1], amb * tinta[2] + soma * FOGO[2]];
   };
 
@@ -105,69 +113,145 @@ export function montarAla(ala) {
     E: [0.4, 1.6, () => ['espelho', () => arte.janela('#A8B8D0', '#E8F0FF', '#C9CED6')]],
   };
 
-  const colunas = [];
-  for (let y = 0; y < ala.altura; y++) for (let x = 0; x < ala.largura; x++) {
-    if (!aberto(x, y)) continue;
-    const c = casa(x, y), h = alturaChao(x, y), teto = tetoDe(x, y), topo = teto ? teto.altura : 2.4;
-    const p = props(x, y);
+  // ---------- alturas: cada casa tem um "topo sólido" (onde para o que está em cima dela) ----------
+  const L = ala.largura, A = ala.altura;
+  const BAIXO = { H: 1, '~': -0.15, o: -1.5 };       // cerca viva, água e buraco: dá para ver por cima
+  const ehAlto = (x, y) => !aberto(x, y) && !(casa(x, y) in BAIXO) && casa(x, y) !== 'G';
+  const naBorda = (x, y) => x <= 0 || y <= 0 || x >= L - 1 || y >= A - 1;
+  /** Altura de uma parede vista a céu aberto: muralha da borda 3, muralha baixa de dentro 1,6, casa 2,5 (ou o teto de dentro). */
+  const alturaCeu = (x, y) => {
+    const c = casa(x, y);
+    const muralha = c === 'T' || ('BtPWVE'.includes(c) && VIZ.some(([dx, dy]) => casa(x + dx, y + dy) === 'T'));
+    if (naBorda(x, y) || x < 0 || y < 0 || x >= L || y >= A) return muralha || x < 0 || y < 0 || x >= L || y >= A ? 3 : 2.5;
+    if (muralha) return 1.6;
+    let h = 2.5;
+    for (const [dx, dy] of VIZ) { const t = aberto(x + dx, y + dy) && tetoDe(x + dx, y + dy); if (t) h = Math.max(h, t.altura); }
+    return h;
+  };
+  const topoSolido = (x, y) => aberto(x, y) ? alturaChao(x, y) : casa(x, y) in BAIXO ? BAIXO[casa(x, y)] : casa(x, y) === 'G' ? 0 : alturaCeu(x, y);
+  const ehMuralha = (x, y) => casa(x, y) === 'T';
+  /** Textura de uma casa que não é chão: a parede da sala dela (assim a casa tem madeira por dentro e por fora), ou a cerca. */
+  const texDe = (x, y) => {
+    if (casa(x, y) === 'H') { const tipo = props(x, y).cerca || 'viva'; return ['cerca:' + tipo, () => arte.cerca(tipo), tipo !== 'viva']; }
+    return [...texParede(x, y), false];
+  };
+  const tampa = (x, y, h, [k, f, transp], escuro = 0.8) => quad(lote(k, f, transp), [[x, h, y], [x + 1, h, y], [x + 1, h, y + 1], [x, h, y + 1]],
+    [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], ([vx, , vz]) => luzEm(vx * 0.98 + (x + 0.5) * 0.02, vz * 0.98 + (y + 0.5) * 0.02).map((k2) => k2 * escuro));
+  let temCeu = false;
 
-    // chão (ou tapete, com borda só onde o tapete acaba)
-    const chao = (() => {
+  const colunas = [], grades = [];
+  for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) {
+    const c = casa(x, y);
+    if (ehAlto(x, y)) {
+      // por cima de uma parede só se vê a céu aberto: tampa, e ameias na muralha
+      const aoCeu = VIZ.some(([dx, dy]) => !ehAlto(x + dx, y + dy) && !tetoDe(x + dx, y + dy));
+      if (!aoCeu) continue;
+      const h = alturaCeu(x, y), t = texDe(x, y);
+      tampa(x, y, h, t);
+      if (ehMuralha(x, y) && (x + y) % 2 === 0) {
+        const ameia = h + 0.35;
+        for (const [dx, dy] of VIZ) face(lote(t[0], t[1]), x + dx, y + dy, -dx, -dy, h, ameia);
+        tampa(x, y, ameia, t);
+      }
+      continue;
+    }
+    const h = topoSolido(x, y), teto = tetoDe(x, y), p = props(x, y);
+    if (!teto) temCeu = true;
+    // a luz de um canto é medida um pouco para dentro da casa, para não cair na sala (ou parede) vizinha
+    const dentro = ([vx, , vz]) => [vx + (x + 0.5 - vx) * 0.04, vz + (y + 0.5 - vz) * 0.04];
+
+    if (aberto(x, y) || c === 'G') {
+      // chão (ou tapete, com borda só onde o tapete acaba)
+      let lc, porCasa = false;
       if (c === 'r') {
         const [cor, franja] = partes(p.tapete, '#7E3A8E:#E8B84A');
         const lados = { n: casa(x, y - 1) !== 'r', s: casa(x, y + 1) !== 'r', o: casa(x - 1, y) !== 'r', l: casa(x + 1, y) !== 'r' };
-        const chave = `tapete:${cor}:${franja}:${+lados.n}${+lados.s}${+lados.o}${+lados.l}`;
-        return [lote(chave, () => arte.tapete(cor, franja, lados)), true];
+        lc = lote(`tapete:${cor}:${franja}:${+lados.n}${+lados.s}${+lados.o}${+lados.l}`, () => arte.tapete(cor, franja, lados));
+        porCasa = true;
+      } else {
+        const [tipo, a, b] = c === ',' ? partes(p.piso2, 'pedra') : partes(p.piso, 'lajota');
+        lc = lote('piso:' + tipo + (a || '') + (b || ''), () => arte.piso(tipo, a, b));
       }
-      const [tipo, a, b] = c === ',' ? partes(p.piso2, 'pedra') : partes(p.piso, 'lajota');
-      return [lote('piso:' + tipo + (a || '') + (b || ''), () => arte.piso(tipo, a, b)), false];
-    })();
-    const [lc, porCasa] = chao;
-    const uvChao = porCasa ? [[0, 0], [1, 0], [1, 1], [0, 1]] : [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]];
-    // a luz de um canto é medida um pouco para dentro da casa, para não cair na sala (ou parede) vizinha
-    const dentro = ([vx, , vz]) => [vx + (x + 0.5 - vx) * 0.04, vz + (y + 0.5 - vz) * 0.04];
-    quad(lc, [[x, h, y], [x + 1, h, y], [x + 1, h, y + 1], [x, h, y + 1]], uvChao, (v) => luzEm(...dentro(v)));
+      const uvChao = porCasa ? [[0, 0], [1, 0], [1, 1], [0, 1]] : [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]];
+      quad(lc, [[x, h, y], [x + 1, h, y], [x + 1, h, y + 1], [x, h, y + 1]], uvChao, (v) => luzEm(...dentro(v)));
+    } else if (c === '~') {
+      tampa(x, y, h, ['agua', () => arte.agua(), false], 1);
+    } else {
+      const t = texDe(x, y);
+      // cerca vazada (madeira, ferro) tem chão embaixo e não tem tampa; a cerca viva é um bloco de folhas
+      if (c === 'H' && t[2]) { const [tipo, a, b] = partes(p.piso, 'lajota'); tampa(x, y, 0, ['piso:' + tipo + (a || '') + (b || ''), () => arte.piso(tipo, a, b), false], 1); }
+      else tampa(x, y, h, t, c === 'o' ? 0.3 : 0.9);
+    }
+    if (c === 'G' || c === 'K') grades.push([x, y, h, teto ? teto.altura : 1.8]);
 
-    // teto
     if (teto) {
-      const [chT, fazT] = ['teto:' + teto.tipo, () => arte.teto(teto.tipo)];
-      quad(lote(chT, fazT), [[x, topo, y], [x + 1, topo, y], [x + 1, topo, y + 1], [x, topo, y + 1]], [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], (v) => luzEm(...dentro(v)).map((k) => k * 0.85));
+      quad(lote('teto:' + teto.tipo, () => arte.teto(teto.tipo)), [[x, teto.altura, y], [x + 1, teto.altura, y], [x + 1, teto.altura, y + 1], [x, teto.altura, y + 1]],
+        [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], (v) => luzEm(...dentro(v)).map((k) => k * 0.85));
     }
 
+    if (c === 'S') {
+      // tampão da passagem secreta: parede da sala em volta da casa, até a altura do que estiver ao lado
+      const parede = partes(props(x, y).parede, 'tijolo'), chave = 'tampao:' + x + ',' + y, fazer = () => arte.parede(...parede);
+      for (const [dx, dy] of VIZ) {
+        const nx = x + dx, ny = y + dy;
+        if (!aberto(nx, ny) || casa(nx, ny) === 'S') continue;
+        const tn = tetoDe(nx, ny), y1 = tn ? tn.altura : alturaCeu(x, y);
+        face(lote(chave, fazer), nx, ny, -dx, -dy, alturaChao(nx, ny), y1);
+      }
+      if (!teto) tampa(x, y, alturaCeu(x, y), [chave, fazer, false]);
+    }
     for (const [dx, dy] of VIZ) {
       const nx = x + dx, ny = y + dy;
-      if (aberto(nx, ny)) {
-        // degrau: a vizinha é mais baixa, então aparece a frente do degrau; teto que muda de altura idem
-        const hv = alturaChao(nx, ny);
-        if (hv < h) { const [k, f] = texParede(x, y); face(lote(k, f), nx, ny, -dx, -dy, hv, h, { recuo: 0 }); }
-        const tv = tetoDe(nx, ny);
-        if (teto && tv && tv.altura > topo) { const [k, f] = texParede(x, y); face(lote(k, f), x, y, dx, dy, topo, tv.altura); }
+      if (ehAlto(nx, ny)) {
+        // parede vista desta casa: até o teto daqui, ou até a altura dela a céu aberto
+        const y1 = teto ? teto.altura : alturaCeu(nx, ny), [k, f] = texDe(nx, ny);
+        if (y1 > h) face(lote(k, f), x, y, dx, dy, h, y1);
+        const enfeite = aberto(x, y) && ENFEITES[casa(nx, ny)];
+        if (enfeite) {
+          const [e0, e1, qual] = enfeite, [ke, fe] = qual(nx, ny);
+          face(lote(ke, fe, true), x, y, dx, dy, h + e0, h + e1, { v0: 0, v1: 1, recuo: 0.01, passos: 9 });
+        }
+        // a saída da ala: o arco claro na parede do fundo
+        if (c === 'X' && aberto(x - dx, y - dy)) face(lote('portal', () => arte.portal(), true), x, y, dx, dy, h, h + 1.15, { v0: 0, v1: 1, recuo: 0.01, passos: 9 });
         continue;
       }
-      // parede vista da casa aberta
-      const w = casa(nx, ny);
-      const [k, f] = texParede(x, y);
-      face(lote(k, f), x, y, dx, dy, h, topo);
-      const enfeite = ENFEITES[w];
-      if (enfeite) {
-        const [y0, y1, qual] = enfeite, [ke, fe] = qual(nx, ny);
-        face(lote(ke, fe, true), x, y, dx, dy, h + y0, h + y1, { v0: 0, v1: 1, recuo: 0.01, passos: 9 });
-      }
-      if (c === 'X' || c === 'D') {
-        face(lote('portal', () => arte.portal(), true), x, y, dx, dy, h, h + 1.15, { v0: 0, v1: 1, recuo: 0.01, passos: 9 });
-      }
+      // vizinha mais alta que não é parede: degrau, cerca, borda da fonte
+      const hv = topoSolido(nx, ny);
+      if (hv > h) { const [k, f, transp] = aberto(nx, ny) ? [...texParede(nx, ny), false] : texDe(nx, ny); face(lote(k, f, transp), x, y, dx, dy, h, hv); }
+      if (!aberto(x, y) || !aberto(nx, ny)) continue;
+      // teto que muda de altura, e a verga de uma porta que dá para o céu
+      const tv = tetoDe(nx, ny);
+      if (teto && tv && tv.altura > teto.altura) { const [k, f] = texParede(x, y); face(lote(k, f), x, y, dx, dy, teto.altura, tv.altura); }
+      if (teto && !tv && teto.altura < 2.5) { const [k, f] = texParede(x, y); face(lote(k, f), nx, ny, -dx, -dy, teto.altura, 2.5); }
     }
-    if (c === 'C') colunas.push([x, y, h, topo]);
+    if (c === 'C') colunas.push([x, y, h, teto ? teto.altura : 2.4]);
+    // porta: verga de parede acima de 1,6, dos dois lados da passagem
+    if (c === 'D') {
+      const alto = teto ? teto.altura : 2.5, [k, f] = texParede(x, y);
+      for (const [dx, dy] of VIZ) if (aberto(x + dx, y + dy) && alto > h + 1.6) face(lote(k, f), x, y, dx, dy, h + 1.6, alto);
+    }
+  }
+  // grades de ferro (G) e portões com chave (K): uma tela transparente no meio da casa, atravessando a passagem
+  for (const [x, y, h, alto] of grades) {
+    const [dx, dy] = aberto(x, y - 1) || aberto(x, y + 1) ? [0, 1] : [1, 0];
+    const k = casa(x, y) === 'K' ? 'portao:' + x + ',' + y : 'grade';
+    lotes.has(k) || lotes.set(k, { tex: tex('grade', () => arte.grade()), transparente: true, pos: [], uv: [], cor: [] });
+    face(lotes.get(k), x, y, dx, dy, h, h + alto, { v0: 0, v1: 1, recuo: 0.5, passos: 9 });
   }
 
   const cena = new THREE.Group();
-  for (const l of lotes.values()) {
+  const pecas = new Map(); // "x,y" => malha do portão ou do tampão, para esconder quando abrir
+  for (const [chave, l] of lotes.entries()) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(l.pos, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(l.uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(l.cor, 3));
     const m = new THREE.MeshBasicMaterial({ map: l.tex, vertexColors: true, side: THREE.DoubleSide, transparent: false, alphaTest: l.transparente ? 0.5 : 0 });
-    cena.add(new THREE.Mesh(g, m));
+    const malha = new THREE.Mesh(g, m);
+    cena.add(malha);
+    const sozinha = /^(portao|tampao):(.*)$/.exec(chave);
+    if (sozinha) pecas.set(sozinha[2], malha);
+    if (chave.startsWith('tampao:')) m.color.setScalar(1.1); // a pista: o tijolo solto é um pouco mais claro
   }
 
   // colunas: cilindro com capitel e base mais largos
@@ -188,21 +272,26 @@ export function montarAla(ala) {
 
   // ---------- sprites ----------
   const texSprite = new Map();
-  const spriteTex = (nome, branco = false) => {
-    const chave = nome + (branco ? ':branco' : '');
-    if (!texSprite.has(chave)) texSprite.set(chave, textura(arte.sprite(arte.SPRITES[nome], { branco })));
+  /** cor troca a cor-base do desenho (a letra em def.cor), como as flores e o feno com cor=. */
+  const spriteTex = (nome, branco = false, cor = null) => {
+    const chave = nome + (branco ? ':branco' : '') + (cor ? ':' + cor : '');
+    if (!texSprite.has(chave)) {
+      const def = arte.SPRITES[nome];
+      const pintado = cor && def.cor ? { ...def, pal: { ...def.pal, [def.cor]: cor } } : def;
+      texSprite.set(chave, textura(arte.sprite(pintado, { branco }), false));
+    }
     return texSprite.get(chave);
   };
   /** Sprite virado para a câmera, com os pés no chão (ou pendurado no teto). */
-  const criarSprite = (nome, x, z) => {
-    const def = arte.SPRITES[nome], t = spriteTex(nome), img = t.image;
+  const criarSprite = (nome, x, z, cor = null) => {
+    const def = arte.SPRITES[nome], t = spriteTex(nome, false, cor), img = t.image;
     const mat = new THREE.SpriteMaterial({ map: t, alphaTest: 0.5, fog: true });
     const s = new THREE.Sprite(mat);
     const alto = def.altura * (img.height / (img.height - 2)); // o contorno soma 1 px em cima e embaixo
     s.scale.set(alto * img.width / img.height, alto, 1);
     const cx = Math.floor(x), cz = Math.floor(z), chao = alturaChao(cx, cz);
     const topo = tetoDe(cx, cz)?.altura ?? 2.4;
-    s.position.set(x, def.pendurado ? topo - 0.2 - alto / 2 : chao + alto / 2, z);
+    s.position.set(x, def.pendurado ? topo - 0.2 - alto / 2 : chao + alto / 2 + (def.voa || 0), z);
     if (def.brilha) mat.color.setRGB(1.1, 1.1, 1.1); else mat.color.setRGB(...luzEm(x, z));
     cena.add(s);
     return s;
@@ -212,15 +301,17 @@ export function montarAla(ala) {
     s.position.y = h + 0.62;
   }
   const centro = (v) => (v % 1 ? v : v + 0.5);
-  const monstros = [];
+  const objetos = []; // { o, x, z, sprite } de tudo que tem desenho, menos monstros (o combate cuida deles)
   const ocupadas = new Set();
   for (const o of ala.objetos) {
     const x = centro(o.x), z = centro(o.y);
-    const nome = o.tipo === 'decor' ? o.nome : o.tipo === 'monstro' ? o.nome : o.tipo;
+    const nome = ['decor', 'monstro', 'guardiao'].includes(o.tipo) ? o.nome : o.tipo;
     if (OCUPA.includes(nome)) ocupadas.add(`${Math.floor(o.x)},${Math.floor(o.y)}`);
-    if (!arte.SPRITES[nome]) continue;
-    const s = criarSprite(nome, x, z);
-    if (o.tipo === 'monstro') monstros.push({ nome, x, z, sprite: s, normal: spriteTex(nome), branco: spriteTex(nome, true), corBase: s.material.color.clone() });
+    if (o.tipo === 'monstro' || o.tipo === 'guardiao' || !arte.SPRITES[nome]) continue;
+    const s = criarSprite(nome, x, z, o.props.cor);
+    // o que fica num pedestal (a chave do labirinto) aparece em cima dele
+    if (ala.objetos.some((p) => p.nome === 'pedestal' && Math.floor(p.x) === Math.floor(o.x) && Math.floor(p.y) === Math.floor(o.y)) && nome !== 'pedestal') s.position.y += arte.SPRITES.pedestal.altura;
+    objetos.push({ o, x, z, sprite: s });
   }
 
   // ---------- névoa e onde se pode andar ----------
@@ -228,7 +319,14 @@ export function montarAla(ala) {
   const [corNevoa, forca] = partes(props(cx, cy).nevoa, '#3B2A33:.07');
   const nevoa = new THREE.FogExp2(new THREE.Color(corNevoa).getHex(), numero(forca, 0.07) * 1.4);
 
-  const bloqueia = (x, y) => !aberto(x, y) || casa(x, y) === 'C' || ocupadas.has(`${x},${y}`);
+  const fechadas = new Set();
+  for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) if ('KS'.includes(casa(x, y))) fechadas.add(`${x},${y}`);
+  const bloqueia = (x, y) => !aberto(x, y) || casa(x, y) === 'C' || ocupadas.has(`${x},${y}`) || fechadas.has(`${x},${y}`);
+  /** Onde um monstro pode andar: chão livre fora das salas seguras (santuários). */
+  const andavelMonstro = (x, y) => !bloqueia(x, y) && !props(x, y).segura;
+  /** Projétil para aqui? Parede, cerca e portão fechado param; água, buraco e grade deixam passar. */
+  const parede = (x, z) => { const cx = Math.floor(x), cz = Math.floor(z), c = casa(cx, cz); return !'~oG'.includes(c) && (!aberto(cx, cz) || fechadas.has(`${cx},${cz}`) || c === 'C'); };
+  const abrir = (x, y) => { fechadas.delete(`${x},${y}`); const m = pecas.get(`${x},${y}`); if (m) m.visible = false; };
   /** O herói (raio r) pode ficar em (x, z) vindo da altura h? Não atravessa parede nem sobe mais de meia casa. */
   const podeEstar = (x, z, h, r = 0.22) => {
     for (const [ox, oz] of [[-r, -r], [r, -r], [r, r], [-r, r]]) {
@@ -237,10 +335,18 @@ export function montarAla(ala) {
     }
     return true;
   };
+  // céu: uma cúpula que acompanha a câmera (app.js move), sem névoa, desenhada antes de tudo
+  let ceu = null;
+  if (temCeu) {
+    const t = textura(arte.ceu(props(cx, cy).ceu || 'dia'));
+    t.repeat.set(2, 1);
+    ceu = new THREE.Mesh(new THREE.SphereGeometry(45, 24, 12), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
+    ceu.renderOrder = -1;
+  }
   const olhar = { norte: 0, leste: Math.PI / 2, sul: Math.PI, oeste: -Math.PI / 2 }[ala.info.olhar] ?? 0;
 
   return {
-    cena, monstros, nevoa, luzEm, podeEstar, criarSprite, spriteTex,
+    cena, ceu, objetos, nevoa, luzEm, andavelMonstro, parede, abrir, casa, props, salaDe, largura: L, altura: A, podeEstar, criarSprite, spriteTex,
     alturaEm: (x, z) => alturaChao(Math.floor(x), Math.floor(z)),
     inicio: { x: cx + 0.5, z: cy + 0.5, angulo: olhar },
   };

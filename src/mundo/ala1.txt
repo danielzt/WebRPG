@@ -1,0 +1,256 @@
+; Ala 1 · Pátio e Jardins. Escrita a partir de docs/alas/ala1-patio.md (esboço, salas, monstros e baús de lá).
+; A grade foi desenhada uma vez e agora este texto é a fonte: mude aqui, não regenere.
+[ala]
+numero = 1
+nome = Pátio e Jardins
+tamanho = 72x64
+cor = #7F8C6A
+nivel = 1-4
+chegada = 36,61          ; logo depois do portão sul, vindo da Vila
+olhar = norte            ; de frente para o labirinto, com a fonte por cima da cerca
+musica = patio
+
+[mapa]
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTBTTTXXTTTBTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+T..........................T,,,,,,,,,,,,,,,,T..........############TTTTT
+T................H.........T,,,,,,,,,,,,,,,,T..........#4444444444#TTTTT
+T................H.........T,,,,,,,,,,,,,,,,T..........#4444444444#TTTTT
+T................H.........T,,,,,,,,,,,,,,,,T..........#4444444444#TTTTT
+TTt..............H.........T,,,,,,,,,,,,,,,,T..........#........22#TTTTT
+TTT..............H.........B,,,,........,,,,B..........#..........#####T
+T.S..............H.........T,,,,.~~~~~~.,,,,T..........#..........#...#T
+TTT.............,,,........T,,,,.~~11~~.,,,,T..........#..........S...#T
+TTt.............,,,........T,,,,.~~11~~.,,,,T..........#..........#...#T
+T................H.........T,,,,.~~11~~.,,,,T..........#..........#####T
+T................H.........B,,,,........,,,,B..........#..........#....T
+T................H.........T,,,,,,,,,,,,,,,,T..........#####DD#####....T
+T................H.........T,,,,,,,,,,,,,,,,T......,,,,,,,,,,,.........T
+T................H.........T,,,,,,,,,,,,,,,,T......,,,,,,,,,,,.........T
+T................H.........T,,,,,,,,,,,,,,,,T........################..T
+T..........................TTTTTTTTKKTTTTTTTT........#...H...H...H..#..T
+T..................,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#...H...H...H..#..T
+T..................,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#...H...H...H..#..T
+T..................,,...HHHHHHHHHHH..HHHHHHHHHHH...,,#...H...H...H..#..T
+T..................,,...H......................H...,,D..............#..T
+T..................,,...H.HHHHHHHHHHHHHHHHHHHH.H...,,D..............#..T
+T..................,,...H.H........H.........H.H...,,#..............#..T
+T..................,,...H.H.HHHHHHHHHHHHHHHH.H.H...,,#..............#..T
+T..................,,...H.H.H..............H.HHH...,,#..............#..T
+T..####V####.......,,...H.H.H.HHHHH..HHHHH.H.H.H...,,#..............#..T
+T..#.......#.......,,...H.H.H.H..........H.H.H.H...,,#######W###W####..T
+T..#..rrr..#.......,,...H.H.H.H..........H.H.H.H...,,..................T
+T..#..rrr..#.......,,...H...H.H..........H...H.H...,,..................T
+T..W..rrr..W.......,,...H...H.H..........H...H.H...,,....HHHHHHHH......T
+T..#..rrr..#.......,,...H.H.H.H..........H.H.H.H...,,....H......H......T
+T..#..rrr..#.......,,...H.H.H.H..........H.H.H.H...,,....H......H......T
+T..W..rrr..W.......,,...H.H.H.HHHHHHHHHHHH.H.H.H...,,,,,,,......H......T
+T..#..rrr..#.......,,...HHH.H......H.......H.H.H...,,,,,,,......H......T
+T..#..rrr..#.......,,...H.H.HHHHHHHHHHHHHHHH.H.H...,,....H......H......T
+T..####D####.......,,...H.H..................H.H...,,....H......H......T
+T.....,,,,,,,,,,,,,,,...H.HHHHHHHHHHHHHHHHHHHH.H...,,....HHHHHHHH......T
+T.....,,,,,,,,,,,,,,,...H......................H...,,..................T
+T..................,,...HHHHHHHHHHH..HHHHHHHHHHH...,,..................T
+T..................,,..............,,..............,,..................T
+T..................,,..............,,..............,,..................T
+T.HHHHHHHHHHHHHHHH.,,..............,,..............,,..................T
+T.H.........#####H.,,..............,,..............,,..................T
+T.H,,,,,,,,,#...#H.,,..............,,..............,,..................T
+T.H.........#...#H.,,..............,,..............,,..................T
+T.H,,,,,,,,,##D##H.,,..............,,..............,,..................T
+T.H..............,,,,..............,,..............,,..................T
+T.H,,,,,,,,,.....,,,,....TTTTBTTTTT,,TTTTTBTTTT....,,..................T
+T.H..............H.,,....T.........,,.........T....,,..................T
+T.H,,,,,,,,,.....H.,,....T.........,,.........T....,,..................T
+T.H..............H.,,....B.........,,.........B....,,....####P####.....T
+T.H,,,,,,,,,.....H.,,....T.........,,.........T....,,....#.......#.....T
+T.HHHHHHHHHHHHHHHH.,,....T.........,,.........T....,,....#.......#.....T
+T..................,,....T.........,,.........T....,,....#.......W.....T
+T..................,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,D.......#.....T
+T..................,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#.......#.....T
+T........................T.........,,.........T..........#.......#.....T
+T........................T.........,,.........T..........#########.....T
+T........................T.........,,.........T........................T
+T........................B.........,,.........B........................T
+T........................T.........,,.........T........................T
+T........................T.........,,.........T........................T
+T........................TTTTTTTTTT,,TTTTTTTTTT........................T
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTXXTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+
+[salas]
+; os jardins cobrem tudo; as salas de dentro herdam deles o que não disserem
+a  0,0   72x64 nome="Jardins do Castelo" piso=grama:#5FA35A:#FFE08A piso2=pedra:#D2C29C:#B7A67E parede=pedra:#B8A88A teto=ceu ceu=dia luz=neutra:1.05 nevoa=#CFE8F5:.025 estandarte=#2F5FA8
+A  25,47 22x16 nome="Pátio de Armas" piso=pedra:#C9BC9A:#B7A67E
+B  57,50 9x8   nome="Casa de Guarda" piso=tabua parede=madeira teto=vigas:2 luz=quente:.7 quadros=retrato segura
+C  53,15 16x12 nome="Estábulos" piso=palha parede=madeira teto=vigas:2.5 luz=quente:.8 cerca=madeira
+D  55,1  12x12 nome="Celeiro" piso=palha parede=madeira teto=vigas:4 luz=quente:.6
+d  66,6  5x5   nome="Esconderijo do Celeiro" piso=palha parede=madeira teto=vigas:2 luz=quente:.45
+E  57,29 8x8   nome="Poço" piso=pedra:#B8AA90:#9A8E7A
+F  24,19 24x20 nome="Labirinto de Cerca Viva"
+G  2,41  16x12 nome="Horta" piso=terra piso2=grama cerca=madeira
+g  12,42 5x4   nome="Galpão" piso=tabua parede=madeira teto=vigas:2 luz=quente:.55
+H  1,2   17x14 nome="Pomar"
+I  3,25  9x11  nome="Capelinha" piso=lajota parede=reboco teto=abobada:3 luz=quente:.45 tapete=#2F5FA8:#E8B84A segura
+J  27,0  18x17 nome="Fonte Real" piso=pedra:#C9BC9A:#B7A67E piso2=mosaico:#D2C29C:#B7A67E
+
+[objetos]
+; ---- portas da ala ----
+saida 35,63 ala=0 chegada=22,2   ; shortcut: chegada na Vila a combinar quando a ala 0 for escrita
+saida 36,63 ala=0 chegada=22,2
+saida 35,0 ala=2 chegada=3,52
+saida 36,0 ala=2 chegada=3,52
+porta grade-fonte 35,16 chave=ferro
+porta grade-fonte 36,16 chave=ferro
+
+; ---- A · Pátio de Armas (tutorial) ----
+decor bonecotreino 28,49
+decor bonecotreino 31,49
+decor bonecotreino 40,49
+decor bonecotreino 43,49
+decor barril 44,61
+decor barril 45,61
+decor barril 45,60
+estatua bocejando 27,57
+bau 30,58 comum
+monstro gosma 29,52 grupo=g1 nivel=1
+monstro gosma 42,52 grupo=g2 nivel=1
+monstro gosma 29,60 grupo=g3 nivel=1
+monstro gosma 42,59 grupo=g4 nivel=1
+
+; ---- B · Casa de Guarda (santuário 1) ----
+santuario 61,53
+pergaminho 59,52 texto="Malvar disse que era só um ajuste na Pedra…"
+decor mesa 60,55
+decor cama 63,51
+decor lampiao 58,51
+bau 64,56 comum
+
+; ---- C · Estábulos ----
+decor feno 55,17
+decor feno 59,17
+decor feno 63,16
+decor carrinho 66,24
+decor jarro 60,22
+estatua escovando-cavalo 55,21
+monstro rato 56,24 grupo=r1
+monstro rato 59,24 grupo=r1
+monstro rato 63,23 grupo=r1
+
+; ---- D · Celeiro, mezanino e o segredo atrás do feno ----
+luz 60,11 raio=3 forca=.8 cor=#FFF0C0   ; o sol entrando pela porta
+decor feno 63,8
+decor feno 65,7
+decor feno 65,9 cor=#E8D080   ; a pista: um feno de cor diferente
+bau 57,3 comum
+bau 68,8 segredo
+monstro morcego 58,8 grupo=m3
+monstro morcego 62,9 grupo=m3
+
+; ---- E · Poço ----
+decor poco 60,32
+decor jarro 61,33
+decor flores 58,30 cor=#F28CA6
+decor flores 63,35 cor=#FFE08A
+estatua tirando-agua 59,33
+monstro rato 60,39 grupo=r3
+monstro rato 63,40 grupo=r3
+monstro rato 66,38 grupo=r3
+
+; ---- F · Labirinto de Cerca Viva, com a Chave de Ferro no centro ----
+decor pedestal 35,28
+chave ferro 35,28
+decor banco 33,30
+decor estatua-leao 32,27
+decor estatua-leao 39,27
+decor flores 25,20 cor=#F28CA6
+decor flores 46,20 cor=#FFE08A
+decor flores 27,35 cor=#F28CA6
+decor flores 44,22 cor=#FFE08A
+bau 34,22 comum   ; beco sem saída
+monstro gosma 25,23 grupo=g5
+monstro gosma 27,31 grupo=g5
+monstro gosma 46,31 grupo=g6
+monstro gosma 44,24 grupo=g6
+monstro gosma 32,37 grupo=g7
+monstro gosma 39,20 grupo=g7
+monstro goblin 29,35 grupo=b1 nivel=3
+monstro goblin 31,35 grupo=b1 nivel=3
+monstro goblin 42,27 grupo=b2 nivel=3
+monstro goblin 42,30 grupo=b2 nivel=3
+
+; ---- praça diante da Fonte Real ----
+monstro goblin 30,17 grupo=b3 nivel=4
+monstro goblin 41,17 grupo=b3 nivel=4
+
+; ---- G · Horta e galpão ----
+decor bonecotreino 7,46   ; vestido de espantalho
+decor cogumelos 4,44
+decor carrinho 10,50
+estatua jardineiro 15,49 vira=vendedor-sementes
+bau 13,43 comum
+monstro rato 5,48 grupo=r2
+monstro rato 8,50 grupo=r2
+monstro rato 10,44 grupo=r2
+
+; ---- H · Pomar, e o tijolo solto na muralha ----
+decor arvore 5,4
+decor arvore 9,4
+decor arvore 13,4
+decor arvore 5,8
+decor arvore 9,8
+decor arvore 13,8
+decor arvore 5,12
+decor arvore 9,12
+decor arvore 13,12
+decor caixa 14,14
+decor flores 8,14 cor=#F28CA6
+bau 4,14 comum
+bau 1,7 segredo   ; a primeira arma verde
+monstro morcego 7,6 grupo=m1
+monstro morcego 11,6 grupo=m1
+monstro morcego 7,10 grupo=m2
+monstro morcego 11,11 grupo=m2
+
+; ---- I · Capelinha (santuário 2) ----
+santuario 7,27
+decor banco 5,30
+decor banco 9,30
+decor banco 5,32
+decor banco 9,32
+decor vela 4,26
+decor vela 6,26
+decor vela 8,26
+decor vela 10,26
+decor vela 4,34
+decor vela 10,34
+
+; ---- J · Fonte Real (arena do Rei das Gosmas) ----
+decor estatua-rei 36,8.5
+decor vaso-flor 29,2
+decor vaso-flor 42,2
+decor vaso-flor 29,14
+decor vaso-flor 42,14
+guardiao rei-gosmas 36,4 arena=J
+fragmento 1 36,4   ; com ele cai a Chave de Bronze, que abre a ala 2 (fica fora desta lista: a porta é de outra ala)
+
+; ---- árvores e flores soltas pelos jardins ----
+decor arvore 5,20
+decor arvore 11,18
+decor arvore 14,22
+decor arvore 22,7
+decor arvore 23,13
+decor arvore 48,6
+decor arvore 50,3
+decor arvore 60,44
+decor arvore 67,46
+decor arvore 68,31
+decor arvore 23,58
+decor arvore 10,57
+decor arvore 5,60
+decor arvore 66,60
+decor arvore 55,60
+decor flores 22,52 cor=#FFE08A
+decor flores 48,52 cor=#F28CA6
+decor flores 22,40 cor=#F28CA6
+decor flores 49,40 cor=#FFE08A
+decor flores 33,40 cor=#F28CA6
+decor flores 38,40 cor=#FFE08A

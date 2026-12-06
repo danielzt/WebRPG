@@ -1,0 +1,520 @@
+// O jogo de uma ala, solo (marco 4): o herói, os monstros, os projéteis, baús, chaves, santuários, o saco e o Guardião.
+// Os números vêm de api/tabelas (src/mundo/tabelas.php). A ficha do herói é a do servidor: este arquivo muda
+// a ficha e chama salvar(); a tela (app.js) só desenha a câmera e o painel a partir de jogo.heroi e jogo.painel().
+import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
+
+const VIZ8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+const porNivel = ([base, por], n) => base + por * n;
+const angDif = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const nomeChave = (id) => 'Chave de ' + id[0].toUpperCase() + id.slice(1);
+/** Número fixo a partir de um texto: o baú dá sempre o mesmo ouro, sem sorteio. */
+const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
+
+export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) {
+  const T = tabelas, TH = T.heroi, classe = T.classes[dados.classe], f = dados.ficha;
+  const { toast, numero, ferido, salvar } = efeitos;
+  const nivelAla = parseInt(String(ala.info.nivel || '1'), 10) || 1;
+  const chaveAla = (o) => `${ala.numero}:${Math.floor(o.x)},${Math.floor(o.y)}`;
+  const casaDe = (x, z) => [Math.floor(x), Math.floor(z)];
+
+  // ---------- herói ----------
+  const at = () => f.atributos;
+  const vidaMax = () => TH.vida[0] + TH.vida[1] * at().vig + TH.vida[2] * f.nivel;
+  const manaMax = () => TH.mana[0] + TH.mana[1] * at().int + TH.mana[2] * f.nivel;
+  const [cx, cy] = String(ala.info.chegada).split(',').map(Number);
+  const olharAla = { norte: 0, leste: Math.PI / 2, sul: Math.PI, oeste: -Math.PI / 2 }[ala.info.olhar] ?? 0;
+  const p0 = f.ala === ala.numero && f.pos ? f.pos : { x: cx + 0.5, z: cy + 0.5, a: olharAla };
+  const h = {
+    x: p0.x, z: p0.z, angulo: p0.a ?? olharAla, olhar: 0, y: 0, vy: 0, noAr: false, passo: 0, andando: false,
+    vida: f.vida > 0 ? f.vida : f.vida === 0 ? Math.ceil(vidaMax() / 2) : vidaMax(), mana: f.mana ?? manaMax(), // 0: fechou o jogo caído
+    recAtaque: 0, recHab: 0, recEsq: 0, esquiva: null, escudo: false, provoca: 0, golpe: -1, morto: 0, tremor: 0,
+  };
+  h.y = mundo.alturaEm(h.x, h.z);
+  f.ala = ala.numero;
+
+  const ganharXp = (xp) => {
+    f.xp += xp;
+    let subiu = false;
+    while (f.nivel < TH.nivelMaximo && f.xp >= TH.xpPorNivel * f.nivel ** 2) {
+      f.xp -= TH.xpPorNivel * f.nivel ** 2;
+      f.nivel++; f.pontos += TH.pontosPorNivel; subiu = true;
+    }
+    if (subiu) { h.vida = vidaMax(); h.mana = manaMax(); toast(`Subiu para o nível ${f.nivel}! Aperte I (ou toque no nível) para usar os pontos.`, 4); salvar(true); }
+  };
+  /** Dano com a diferença de nível: +10% por nível a favor de quem é mais forte. */
+  const comNivel = (dano, nivelDe, nivelContra) => dano * Math.max(0.3, 1 + TH.difNivel * (nivelDe - nivelContra));
+
+  // ---------- monstros ----------
+  const monstros = [];
+  const criarMonstro = (tipo, def, nivel, x, z, extra = {}) => {
+    const desenho = extra.desenho || tipo;
+    const m = {
+      tipo, def, nivel, x, z, desenho, nome: extra.nome || def.nome,
+      vidaMax: extra.vida ?? Math.round(porNivel(def.vida, nivel)), dano: extra.dano ?? porNivel(def.dano, nivel),
+      estado: 'dorme', t: 0, rec: 0, grupo: extra.grupo || null, tamanho: extra.tamanho || 1,
+      sprite: mundo.criarSprite(desenho, x, z), pisca: 0, alvo: null, chefe: extra.chefe || null, coroa: !!extra.coroa, acertou: false,
+    };
+    m.vida = m.vidaMax;
+    m.escala = m.sprite.scale.clone().multiplyScalar(m.tamanho);
+    m.sprite.scale.copy(m.escala);
+    monstros.push(m);
+    return m;
+  };
+  for (const o of ala.objetos) {
+    if (o.tipo !== 'monstro' || !T.monstros[o.nome]) continue;
+    criarMonstro(o.nome, T.monstros[o.nome], parseInt(o.props.nivel, 10) || nivelAla, o.x + 0.5, o.y + 0.5, { grupo: o.props.grupo });
+  }
+
+  // mapa de distâncias (em casas) até o herói: os monstros descem por ele e contornam paredes e cercas
+  const L = mundo.largura, A = mundo.altura, dist = new Int16Array(L * A);
+  let casaHeroi = '';
+  const recalcular = () => {
+    const [hx, hz] = casaDe(h.x, h.z);
+    if (casaHeroi === `${hx},${hz}`) return;
+    casaHeroi = `${hx},${hz}`;
+    dist.fill(-1);
+    if (hx < 0 || hz < 0 || hx >= L || hz >= A) return;
+    const fila = [hx + hz * L];
+    dist[fila[0]] = 0;
+    for (let i = 0; i < fila.length; i++) {
+      const c = fila[i], x = c % L, y = (c - x) / L, d = dist[c];
+      if (d >= T.monstroDesiste + 4) continue;
+      for (const [dx, dy] of VIZ8) {
+        const nx = x + dx, ny = y + dy, n = nx + ny * L;
+        if (nx < 0 || ny < 0 || nx >= L || ny >= A || dist[n] >= 0 || !mundo.andavelMonstro(nx, ny)) continue;
+        if (dx && dy && (!mundo.andavelMonstro(x + dx, y) || !mundo.andavelMonstro(x, y + dy))) continue; // sem cortar quina
+        dist[n] = d + 1; fila.push(n);
+      }
+    }
+  };
+  const distEm = (x, z) => { const [cx2, cz] = casaDe(x, z); return cx2 < 0 || cz < 0 || cx2 >= L || cz >= A ? -1 : dist[cx2 + cz * L]; };
+  /** Para onde o monstro anda: direto ao herói se perto, senão para a casa vizinha mais perto dele. */
+  const rumo = (m) => {
+    const d = Math.hypot(h.x - m.x, h.z - m.z);
+    if (d < 1.6) return [(h.x - m.x) / d, (h.z - m.z) / d];
+    const [mx, mz] = casaDe(m.x, m.z);
+    let melhor = distEm(m.x, m.z), alvo = null;
+    for (const [dx, dy] of VIZ8) {
+      const v = distEm(mx + dx + 0.5, mz + dy + 0.5);
+      if (v >= 0 && (melhor < 0 || v < melhor)) { melhor = v; alvo = [mx + dx + 0.5, mz + dy + 0.5]; }
+    }
+    if (!alvo) return null;
+    const ax = alvo[0] - m.x, az = alvo[1] - m.z, n = Math.hypot(ax, az) || 1;
+    return [ax / n, az / n];
+  };
+  const acordar = (m) => {
+    if (m.estado !== 'dorme') return;
+    for (const o of monstros) if (o === m || (m.grupo && o.grupo === m.grupo)) if (o.estado === 'dorme') o.estado = 'vem';
+  };
+
+  const ferirHeroi = (dano, de) => {
+    if (h.morto || h.esquiva) return;
+    let d = dano * (1 - TH.defesaPorVigor * at().vig);
+    if (h.provoca > 0) d *= 1 - classe.habilidade.protege;
+    if (h.escudo && de && Math.abs(angDif(Math.atan2(de.x - h.x, -(de.z - h.z)) - h.angulo)) < 1.2) { d *= 1 - classe.escudo; toast('Bloqueou!', 0.6); }
+    d = Math.max(1, Math.round(d));
+    h.vida -= d; h.tremor = 0.18;
+    ferido(d);
+    if (h.vida <= 0) morrer();
+  };
+
+  /** Afasta o herói do monstro até a distância min (sem atravessar parede). */
+  const empurrar = (m, min) => {
+    let dx = h.x - m.x, dz = h.z - m.z, d = Math.hypot(dx, dz);
+    if (d >= min) return;
+    if (d < 0.01) { dx = -Math.sin(h.angulo); dz = Math.cos(h.angulo); d = 1; } // bem em cima: para trás
+    const k = (min - Math.min(d, min)) / d, chao = mundo.alturaEm(h.x, h.z);
+    if (mundo.podeEstar(h.x + dx * k, h.z, chao)) h.x += dx * k;
+    if (mundo.podeEstar(h.x, h.z + dz * k, chao)) h.z += dz * k;
+  };
+
+  // ---------- o Guardião ----------
+  const guardiaoObj = ala.objetos.find((o) => o.tipo === 'guardiao');
+  const gDef = guardiaoObj && T.guardioes[guardiaoObj.nome];
+  let chefe = null; // { fase, m (o rei, na fase 1), sombra, estado, t, de, para }
+  const arena = guardiaoObj?.props.arena;
+  if (gDef && !f.guardioes.includes(guardiaoObj.nome)) {
+    const m = criarMonstro(guardiaoObj.nome, { ...T.monstros.gosma, nome: gDef.nome }, gDef.nivel, guardiaoObj.x + 0.5, guardiaoObj.y + 0.5,
+      { vida: gDef.vida, dano: gDef.dano, tamanho: 1.6, desenho: guardiaoObj.nome, chefe: 'rei', coroa: true });
+    const sombra = new THREE.Mesh(new THREE.CircleGeometry(gDef.ondaRaio, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }));
+    sombra.rotation.x = -Math.PI / 2;
+    mundo.cena.add(sombra);
+    chefe = { fase: 1, m, sombra, estado: 'espera', t: 1 };
+  }
+  const passoChefe = (dt) => {
+    const c = chefe, m = c.m, g = gDef;
+    if (c.fase !== 1 || m.vida <= 0) return;
+    const naArena = mundo.salaDe(...casaDe(h.x, h.z))?.letra === arena;
+    if (m.estado === 'dorme') { if (naArena) { m.estado = 'luta'; toast(`${g.nome}!`, 2); } return; }
+    c.t -= dt;
+    if (c.estado === 'espera' && c.t <= 0) {
+      // escolhe onde cair: em cima do herói. A sombra cresce no chão durante o aviso.
+      c.estado = 'pulo'; c.t = g.avisoPulo; c.de = [m.x, m.z]; c.para = [h.x, h.z];
+      c.sombra.position.set(h.x, mundo.alturaEm(h.x, h.z) + 0.03, h.z);
+    } else if (c.estado === 'pulo') {
+      const k = 1 - Math.max(0, c.t) / g.avisoPulo;
+      c.sombra.material.opacity = 0.15 + 0.4 * k; c.sombra.scale.setScalar(0.4 + 0.6 * k);
+      m.x = c.de[0] + (c.para[0] - c.de[0]) * k; m.z = c.de[1] + (c.para[1] - c.de[1]) * k;
+      m.voo = Math.sin(k * Math.PI) * 2.2;
+      if (c.t <= 0) {
+        m.voo = 0; c.sombra.material.opacity = 0;
+        h.tremor = 0.3;
+        if (Math.hypot(h.x - m.x, h.z - m.z) < g.ondaRaio && !h.noAr) ferirHeroi(comNivel(g.dano, gDef.nivel, f.nivel), m);
+        empurrar(m, g.ondaRaio); // a onda joga o herói para fora de baixo do rei
+        c.estado = 'cansado'; c.t = g.descanso;
+      }
+    } else if (c.estado === 'cansado' && c.t <= 0) { c.estado = 'espera'; c.t = 0.5; }
+  };
+  /** Fase 2: o rei se divide; quando a gosma com a coroa cai sem filhas, o Guardião foi vencido. */
+  const dividir = (m) => {
+    const g = gDef, filhas = m.chefe === 'rei' ? ['media', 2] : m.chefe === 'media' ? ['pequena', 2] : null;
+    if (!filhas) return false;
+    const [tipo, n] = filhas, t = g[tipo];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, x = m.x + Math.cos(a) * 0.5, z = m.z + Math.sin(a) * 0.5;
+      const ok = mundo.andavelMonstro(...casaDe(x, z));
+      const filha = criarMonstro('gosma', { ...T.monstros.gosma, nome: g.nome }, g.nivel, ok ? x : m.x, ok ? z : m.z,
+        { vida: t.vida, dano: t.dano, tamanho: t.tamanho * (i === 0 && m.coroa ? 1.4 : 1), chefe: tipo, coroa: i === 0 && m.coroa, desenho: i === 0 && m.coroa ? 'rei-gosmas' : 'gosma' });
+      filha.estado = 'vem';
+    }
+    return true;
+  };
+
+  // ---------- dano nos monstros ----------
+  const fumacas = [];
+  const fumaca = (x, z, y) => { const s = mundo.criarSprite('fumaca', x, z); s.position.y = y; s.material.transparent = true; fumacas.push({ s, t: 0, base: s.scale.clone() }); };
+  const ferirMonstro = (m, valor) => {
+    if (m.vida <= 0) return;
+    const d = Math.max(1, Math.round(comNivel(valor, f.nivel, m.nivel) * (0.9 + Math.random() * 0.2)));
+    m.vida -= d; m.pisca = 0.12;
+    acordar(m);
+    numero(m, d);
+    navigator.vibrate?.(25);
+    if (m.chefe === 'rei' && chefe.fase === 1 && m.vida <= m.vidaMax / 2) {
+      chefe.fase = 2; m.vida = 0;
+      m.sprite.visible = false; fumaca(m.x, m.z, m.sprite.position.y);
+      toast('O Rei das Gosmas se dividiu! Ache a coroa.', 2.5);
+      dividir(m);
+      return;
+    }
+    if (m.vida > 0) return;
+    m.sprite.visible = false;
+    fumaca(m.x, m.z, m.sprite.position.y);
+    if (m.chefe) {
+      const temFilhas = dividir(m);
+      if (m.coroa && !temFilhas) vencerGuardiao();
+      return;
+    }
+    const xp = Math.max(1, Math.round(comNivel(porNivel(m.def.xp, m.nivel), m.nivel, f.nivel)));
+    const ouro = Math.round(porNivel(m.def.ouro, m.nivel));
+    f.ouro += ouro;
+    toast(`+${xp} XP${ouro ? ` · +${ouro} ouro` : ''}`, 1);
+    ganharXp(xp);
+  };
+  const vencerGuardiao = () => {
+    const g = gDef;
+    for (const m of monstros) if (m.chefe && m.vida > 0) { m.vida = 0; m.sprite.visible = false; fumaca(m.x, m.z, m.sprite.position.y); }
+    f.guardioes.push(guardiaoObj.nome);
+    if (!f.fragmentos.includes(g.fragmento)) f.fragmentos.push(g.fragmento);
+    if (!f.chaves.includes(g.chave)) f.chaves.push(g.chave);
+    f.ouro += g.ouro;
+    ganharXp(g.xp);
+    toast(`Você venceu o ${g.nome}! Ganhou o fragmento ${g.fragmento} da Pedra da Aurora e a ${nomeChave(g.chave)}.${f.pontos ? ' Aperte I para usar os pontos.' : ''}`, 6);
+    salvar(true);
+  };
+
+  // ---------- ataques do herói ----------
+  const projeteis = [];
+  const danoBase = () => porNivel(classe.ataque.dano, at()[classe.ataque.atributo]);
+  /** Monstros vivos à frente: distância e ângulo em relação para onde o herói olha. */
+  const aFrente = (alcance, abertura) => monstros.filter((m) => m.vida > 0).map((m) => {
+    const dx = m.x - h.x, dz = m.z - h.z;
+    return { m, d: Math.hypot(dx, dz), a: Math.abs(angDif(Math.atan2(dx, -dz) - h.angulo)) };
+  }).filter((v) => v.d <= alcance && (v.a <= abertura || v.d < v.m.def.raio * v.m.tamanho + 0.3)).sort((p, q) => p.a - q.a); // colado conta sempre
+  /** Sai do olho para onde a câmera aponta, inclinação incluída (sem ajuda de mira). */
+  const atirar = (desenho, angulo, dano) => {
+    const a = classe.ataque, cp = Math.cos(h.olhar), dx = Math.sin(angulo) * cp, dz = -Math.cos(angulo) * cp, dy = Math.sin(h.olhar);
+    const x = h.x + dx * 0.5, y = h.y + olho + dy * 0.5, z = h.z + dz * 0.5; // nasce à frente, não na câmera
+    const s = mundo.criarSprite(desenho, x, z);
+    s.position.y = y;
+    projeteis.push({ s, x, y, z, dx, dy, dz, v: a.velocidade, resta: a.alcance, dano });
+  };
+  const atacar = (multiplica = 1) => {
+    const a = classe.ataque, dano = danoBase() * multiplica;
+    h.golpe = 0;
+    if (a.tipo === 'arco') for (const v of aFrente(a.alcance, a.abertura)) ferirMonstro(v.m, dano);
+    else if (a.tipo === 'golpe') { const v = aFrente(a.alcance, a.abertura)[0]; if (v) ferirMonstro(v.m, dano); }
+    else atirar(a.tipo, h.angulo, dano);
+    h.recAtaque = a.recarga * Math.max(0.5, 1 - 0.02 * at().agi);
+  };
+  const habilidade = () => {
+    const hb = classe.habilidade;
+    if (h.recHab > 0) return;
+    if (h.mana < hb.mana) { toast('Sem mana.', 1); return; }
+    h.mana -= hb.mana; h.recHab = hb.recarga;
+    if (hb.id === 'golpeForte') { atacar(hb.multiplica); toast('Golpe Forte!', 0.8); }
+    if (hb.id === 'provocar') {
+      h.provoca = hb.duracao;
+      for (const m of monstros) if (m.vida > 0 && Math.hypot(m.x - h.x, m.z - h.z) < hb.raio) { acordar(m); m.estado = m.estado === 'dorme' ? 'vem' : m.estado; }
+      toast('Provocar! Venham!', 1);
+    }
+    if (hb.id === 'tiroDuplo') { const a = h.angulo; atirar('flecha', a - hb.abertura, danoBase()); atirar('flecha', a + hb.abertura, danoBase()); h.golpe = 0; }
+    if (hb.id === 'cura') { const c = Math.round(porNivel(hb.cura, at().int)); h.vida = Math.min(vidaMax(), h.vida + c); toast(`Cura: +${c} de vida`, 1); }
+  };
+
+  // ---------- objetos da ala: baús, chaves, portas, passagens, santuários, pergaminhos ----------
+  const objetos = mundo.objetos;
+  const portas = ala.objetos.filter((o) => o.tipo === 'porta');
+  const nomeAbertura = (x, y) => `${ala.numero}:${x},${y}`;
+  for (const o of portas) if (f.abertas.includes(nomeAbertura(o.x, o.y))) mundo.abrir(o.x, o.y);
+  for (const k of f.abertas) { const [n, xy] = k.split(':'); if (+n === ala.numero) mundo.abrir(...xy.split(',').map(Number)); }
+  for (const v of objetos) {
+    if (v.o.tipo === 'bau' && f.baus.includes(chaveAla(v.o))) v.sprite.material.map = mundo.spriteTex('bau-aberto');
+    if (v.o.tipo === 'chave' && f.chaves.includes(v.o.nome)) v.sprite.visible = false;
+  }
+  let sacoSprite = null;
+  const mostrarSaco = () => {
+    sacoSprite?.removeFromParent(); sacoSprite = null;
+    if (f.saco && f.saco.ala === ala.numero) sacoSprite = mundo.criarSprite('saco', f.saco.x, f.saco.z);
+  };
+  mostrarSaco();
+
+  const abrirPorta = (x, y) => { mundo.abrir(x, y); f.abertas.push(nomeAbertura(x, y)); casaHeroi = ''; salvar(true); };
+  const usar = () => {
+    // o mais perto, até 1,5 casa
+    let melhor = null, dMelhor = 1.5;
+    for (const v of objetos) { const d = Math.hypot(v.x - h.x, v.z - h.z); if (d < dMelhor && ['bau', 'pergaminho', 'estatua', 'santuario'].includes(v.o.tipo)) { melhor = v; dMelhor = d; } }
+    if (melhor) {
+      const o = melhor.o;
+      if (o.tipo === 'bau') {
+        const k = chaveAla(o);
+        if (f.baus.includes(k)) { toast('Este baú já está vazio.', 1.2); return; }
+        const faixa = T.baus[o.flags[0]] || T.baus.comum, r = hash(k);
+        const ouro = Math.round(faixa[0] + (faixa[1] - faixa[0]) * r), pocao = hash(k + 'p') < T.baus.pocaoChance;
+        f.baus.push(k); f.ouro += ouro; if (pocao) f.pocoes++;
+        melhor.sprite.material.map = mundo.spriteTex('bau-aberto');
+        toast(`Baú: +${ouro} ouro${pocao ? ' e uma poção' : ''}${o.props.chave ? ` e a ${nomeChave(o.props.chave)}` : ''}`, 2);
+        if (o.props.chave && !f.chaves.includes(o.props.chave)) f.chaves.push(o.props.chave);
+        salvar(true);
+      }
+      if (o.tipo === 'pergaminho') toast(`Pergaminho: "${o.props.texto}"`, 5);
+      if (o.tipo === 'estatua') toast(`Um morador virou pedra (${o.nome.replace(/-/g, ' ')}). Quando a ala for liberada, ele volta.`, 3);
+      if (o.tipo === 'santuario') toast('Santuário: aqui você descansa e volta quando cair.', 2);
+      return;
+    }
+    // passagem secreta ou portão à frente
+    const fx = Math.floor(h.x + Math.sin(h.angulo) * 0.9), fz = Math.floor(h.z - Math.cos(h.angulo) * 0.9);
+    for (const [x, y] of [[fx, fz], ...VIZ8.slice(0, 4).map(([dx, dy]) => [Math.floor(h.x) + dx, Math.floor(h.z) + dy])]) {
+      const c = mundo.casa(x, y);
+      if (c === 'S' && !f.abertas.includes(nomeAbertura(x, y))) { abrirPorta(x, y); toast('Uma passagem secreta!', 2); return; }
+      if (c === 'K' && !f.abertas.includes(nomeAbertura(x, y))) {
+        const porta = portas.find((o) => o.x === x && o.y === y);
+        const precisa = (porta?.props.chave || '').split('+').filter((k) => !f.chaves.includes(k));
+        if (precisa.length) { toast(`Fechado. Precisa da ${precisa.map(nomeChave).join(' e da ')}.`, 2); return; }
+        for (const o of portas) if (o.props.chave === porta.props.chave && !f.abertas.includes(nomeAbertura(o.x, o.y))) abrirPorta(o.x, o.y);
+        toast('A chave abriu a grade!', 2);
+        return;
+      }
+    }
+  };
+  /** Coisas que acontecem só de passar: pegar chave, pegar o saco, acender santuário, avisar de grade. */
+  let santuarioPerto = null;
+  const passarPor = () => {
+    for (const v of objetos) {
+      const d = Math.hypot(v.x - h.x, v.z - h.z);
+      if (v.o.tipo === 'chave' && v.sprite.visible && d < 0.8) {
+        v.sprite.visible = false; f.chaves.push(v.o.nome);
+        toast(`Pegou a ${nomeChave(v.o.nome)}!`, 2.5); salvar(true);
+      }
+      if (v.o.tipo === 'santuario' && d < 1.6) {
+        if (santuarioPerto !== v) {
+          santuarioPerto = v;
+          const k = chaveAla(v.o);
+          if (!f.acesos.includes(k)) { f.acesos.push(k); toast('Santuário aceso! Se cair, você volta aqui.', 2.5); }
+          f.santuario = { x: v.x, z: v.z + 1 };
+          h.vida = vidaMax(); h.mana = manaMax();
+          salvar(true);
+        }
+      } else if (santuarioPerto === v && d > 2.5) santuarioPerto = null;
+    }
+    if (sacoSprite && Math.hypot(f.saco.x - h.x, f.saco.z - h.z) < 0.8) {
+      f.ouro += f.saco.ouro; f.pocoes += f.saco.pocoes;
+      toast(`Pegou seu saco: ${f.saco.ouro} ouro e ${f.saco.pocoes} poções.`, 2.5);
+      f.saco = null; mostrarSaco(); salvar(true);
+    }
+  };
+
+  // ---------- cair e voltar ----------
+  const morrer = () => {
+    h.vida = 0; h.morto = 3;
+    const antes = f.saco && f.saco.ala === ala.numero ? f.saco : null;
+    f.saco = { ala: ala.numero, x: h.x, z: h.z, ouro: f.ouro + (antes?.ouro || 0), pocoes: f.pocoes + (antes?.pocoes || 0) };
+    f.ouro = 0; f.pocoes = TH.pocoesIniciais;
+    mostrarSaco();
+    salvar(true);
+  };
+  const voltar = () => {
+    const s = f.santuario || { x: cx + 0.5, z: cy + 0.5 };
+    Object.assign(h, { x: s.x, z: s.z, y: mundo.alturaEm(s.x, s.z), vy: 0, noAr: false, vida: Math.ceil(vidaMax() / 2), mana: Math.ceil(manaMax() / 2), morto: 0, esquiva: null });
+    for (const m of monstros) if (m.vida > 0 && !m.chefe) m.estado = 'dorme';
+    casaHeroi = '';
+    salvar(true);
+  };
+
+  // ---------- um quadro ----------
+  let paraSalvar = 20;
+  function passo(dt, c) {
+    if (h.morto > 0) { h.morto -= dt; if (h.morto <= 0) voltar(); return; }
+    const vel = porNivel(TH.velocidade, at().agi) * (c.correr && !h.escudo ? TH.corrida : 1);
+    h.angulo += c.giroTecla * 2.4 * dt + c.giroArrasto;
+    h.olhar = Math.max(-0.6, Math.min(0.6, h.olhar + c.olhar));
+    const sen = Math.sin(h.angulo), cos = Math.cos(h.angulo);
+    let mag = Math.min(1, Math.hypot(c.frente, c.lado));
+    let mx = 0, mz = 0;
+    if (mag > 0) { const k = vel * dt * mag / Math.hypot(c.frente, c.lado); mx = (sen * c.frente + cos * c.lado) * k; mz = (-cos * c.frente + sen * c.lado) * k; }
+    // esquiva: um pulinho rápido para o lado (ou para onde está andando); o Guardião levanta o escudo no lugar
+    h.escudo = dados.classe === 'guardiao' && c.segurandoEsquiva;
+    if (c.esquiva && dados.classe !== 'guardiao' && h.recEsq <= 0) {
+      const e = TH.esquiva, lado = c.lado || (c.frente ? 0 : 1), frente = c.frente;
+      const n = Math.hypot(lado, frente) || 1;
+      h.esquiva = { t: e.duracao, dx: (sen * frente + cos * lado) / n * e.distancia / e.duracao, dz: (-cos * frente + sen * lado) / n * e.distancia / e.duracao };
+      h.recEsq = Math.max(0.5, e.recarga - e.recargaPorAgilidade * at().agi);
+    }
+    if (h.esquiva) { mx = h.esquiva.dx * dt; mz = h.esquiva.dz * dt; h.esquiva.t -= dt; if (h.esquiva.t <= 0) h.esquiva = null; }
+    if (h.escudo) { mx *= 0.5; mz *= 0.5; }
+    const chao = mundo.alturaEm(h.x, h.z);
+    if (mundo.podeEstar(h.x + mx, h.z, chao)) h.x += mx;
+    if (mundo.podeEstar(h.x, h.z + mz, chao)) h.z += mz;
+    h.andando = mag > 0.05;
+    if (h.andando) h.passo += dt * 9;
+    const chaoNovo = mundo.alturaEm(h.x, h.z);
+    if (c.pular && !h.noAr) { h.vy = 3.4; h.noAr = true; }
+    if (h.noAr || h.y > chaoNovo + 0.01) {
+      h.vy -= 13 * dt; h.y += h.vy * dt;
+      if (h.y <= chaoNovo) { h.y = chaoNovo; h.vy = 0; h.noAr = false; }
+    } else h.y += (chaoNovo - h.y) * Math.min(1, dt * 12);
+
+    // ataques e habilidades
+    for (const k of ['recAtaque', 'recHab', 'recEsq', 'provoca', 'tremor']) h[k] = Math.max(0, h[k] - dt);
+    if (h.golpe >= 0) { h.golpe += dt; if (h.golpe > 0.35) h.golpe = -1; }
+    if (c.atacar && h.recAtaque <= 0 && !h.escudo) atacar();
+    if (c.hab) habilidade();
+    if (c.pocao) {
+      if (f.pocoes <= 0) toast('Sem poções.', 1);
+      else if (h.vida >= vidaMax()) toast('A vida já está cheia.', 1);
+      else { f.pocoes--; const cura = Math.round(vidaMax() * TH.pocaoCura); h.vida = Math.min(vidaMax(), h.vida + cura); toast(`Poção: +${cura} de vida`, 1); }
+    }
+    if (c.usar) usar();
+    h.mana = Math.min(manaMax(), h.mana + TH.manaPorSegundo * dt);
+    passarPor();
+
+    // projéteis
+    for (let i = projeteis.length - 1; i >= 0; i--) {
+      const p = projeteis[i], d = p.v * dt;
+      p.x += p.dx * d; p.y += p.dy * d; p.z += p.dz * d; p.resta -= d;
+      p.s.position.set(p.x, p.y, p.z);
+      const alvo = monstros.find((m) => m.vida > 0 && Math.hypot(m.x - p.x, m.z - p.z) < m.def.raio * m.tamanho + 0.2
+        && Math.abs(p.y - m.sprite.position.y) < m.sprite.scale.y / 2 + 0.1); // passou na altura do monstro
+      if (alvo) ferirMonstro(alvo, p.dano);
+      if (alvo || p.resta <= 0 || mundo.parede(p.x, p.z) || p.y < mundo.alturaEm(p.x, p.z)) { p.s.removeFromParent(); projeteis.splice(i, 1); }
+    }
+
+    // monstros
+    recalcular();
+    if (chefe) passoChefe(dt);
+    for (const m of monstros) {
+      if (m.vida <= 0) continue;
+      if (m.pisca > 0) { m.pisca -= dt; m.sprite.material.map = mundo.spriteTex(m.desenho, m.pisca > 0); }
+      if (m.chefe === 'rei') { posicionar(m); continue; }
+      const d = Math.hypot(h.x - m.x, h.z - m.z), caminho = distEm(m.x, m.z);
+      if (m.estado === 'dorme') {
+        if (caminho >= 0 && caminho <= T.monstroAcorda) acordar(m);
+        posicionar(m); continue;
+      }
+      if (caminho < 0 || caminho > T.monstroDesiste) { m.estado = 'dorme'; posicionar(m); continue; }
+      m.rec -= dt;
+      const def = m.def;
+      if (m.estado === 'aviso') {
+        m.t -= dt;
+        if (m.t <= 0) {
+          if (def.comportamento === 'mergulho') { m.estado = 'mergulho'; m.t = 0.6; m.acertou = false; const n = d || 1; m.alvo = [(h.x - m.x) / n, (h.z - m.z) / n]; }
+          else { if (d <= def.alcance * m.tamanho + 0.35) ferirHeroi(comNivel(m.dano, m.nivel, f.nivel), m); m.estado = 'vem'; m.rec = def.recarga; }
+        }
+      } else if (m.estado === 'mergulho') {
+        m.t -= dt;
+        const k = def.mergulho * dt, nx = m.x + m.alvo[0] * k, nz = m.z + m.alvo[1] * k;
+        if (mundo.andavelMonstro(...casaDe(nx, nz))) { m.x = nx; m.z = nz; }
+        if (!m.acertou && d < def.alcance) { m.acertou = true; ferirHeroi(comNivel(m.dano, m.nivel, f.nivel), m); }
+        if (m.t <= 0) { m.estado = 'vem'; m.rec = def.recarga; }
+      } else {
+        const perto = def.comportamento === 'mergulho' ? 3 : def.alcance * m.tamanho;
+        if (d <= perto && m.rec <= 0) { m.estado = 'aviso'; m.t = def.aviso; }
+        else if (d > perto * 0.8) {
+          const r = rumo(m);
+          if (r) { const k = def.velocidade * dt, nx = m.x + r[0] * k, nz = m.z + r[1] * k; if (mundo.andavelMonstro(...casaDe(nx, nz))) { m.x = nx; m.z = nz; } }
+        } else if (def.comportamento === 'mergulho') {
+          // o morcego rodeia o herói enquanto espera
+          const a = Math.atan2(m.z - h.z, m.x - h.x) + dt * 0.8, nx = h.x + Math.cos(a) * d, nz = h.z + Math.sin(a) * d;
+          if (mundo.andavelMonstro(...casaDe(nx, nz))) { m.x = nx; m.z = nz; }
+        }
+      }
+      // não ficam todos no mesmo lugar, nem dentro do herói
+      { const dx = m.x - h.x, dz = m.z - h.z, dd = Math.hypot(dx, dz), min = m.def.raio * m.tamanho + 0.25;
+        if (dd > 0.001 && dd < min) { const k = (min - dd) / dd, nx = m.x + dx * k, nz = m.z + dz * k; if (mundo.andavelMonstro(...casaDe(nx, nz))) { m.x = nx; m.z = nz; } } }
+      for (const o of monstros) {
+        if (o === m || o.vida <= 0) continue;
+        const dx = m.x - o.x, dz = m.z - o.z, dd = Math.hypot(dx, dz), min = (m.def.raio * m.tamanho + o.def.raio * o.tamanho) * 0.9;
+        if (dd > 0.001 && dd < min) { const k = (min - dd) / dd * 0.5, nx = m.x + dx * k, nz = m.z + dz * k; if (mundo.andavelMonstro(...casaDe(nx, nz))) { m.x = nx; m.z = nz; } }
+      }
+      posicionar(m);
+    }
+    for (let i = fumacas.length - 1; i >= 0; i--) {
+      const fm = fumacas[i];
+      fm.t += dt; fm.s.scale.copy(fm.base).multiplyScalar(1 + fm.t * 2); fm.s.material.opacity = Math.max(0, 1 - fm.t / 0.5);
+      if (fm.t > 0.5) { fm.s.removeFromParent(); fumacas.splice(i, 1); }
+    }
+
+    paraSalvar -= dt;
+    if (paraSalvar <= 0) { paraSalvar = 20; salvar(false); }
+  }
+  /** Sprite do monstro no lugar: pés no chão, o morcego voando, aviso de ataque (encolhe e cresce). */
+  function posicionar(m) {
+    const voa = m.def.comportamento === 'mergulho' ? (m.estado === 'mergulho' ? 0.35 : 0.85 + Math.sin(performance.now() / 300 + m.x) * 0.08) : 0;
+    const aviso = m.estado === 'aviso' ? 1 + Math.sin((1 - m.t / m.def.aviso) * Math.PI * 3) * 0.12 : 1;
+    m.sprite.scale.set(m.escala.x * aviso, m.escala.y / aviso, 1);
+    m.sprite.position.set(m.x, mundo.alturaEm(m.x, m.z) + m.sprite.scale.y / 2 + voa + (m.voo || 0), m.z);
+    if (m.estado === 'aviso') m.sprite.material.color.setRGB(1.4, 0.8, 0.8); else m.sprite.material.color.setRGB(...mundo.luzEm(m.x, m.z));
+  }
+  for (const m of monstros) posicionar(m);
+
+  /** O que o painel mostra. */
+  const objetivo = () => {
+    if (gDef && f.guardioes.includes(guardiaoObj.nome)) return `Ala liberada! A ${nomeChave(gDef.chave)} abre a próxima ala (em breve).`;
+    const portaChefe = portas[0];
+    if (portaChefe && !f.chaves.includes(portaChefe.props.chave)) return `Ache a ${nomeChave(portaChefe.props.chave)} (no labirinto de cerca viva).`;
+    if (portaChefe && !f.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return `Abra a grade da ${mundo.salaDe(portaChefe.x, portaChefe.y)?.props.nome || 'arena'} (Usar perto dela).`;
+    return gDef ? `Vença o ${gDef.nome}.` : 'Explore a ala.';
+  };
+  const corNivel = (n) => { const d = n - f.nivel; return d <= -2 ? 'facil' : d <= 1 ? 'igual' : d <= 3 ? 'forte' : 'perigo'; };
+  function painel() {
+    const coroa = monstros.find((m) => m.chefe && m.coroa && m.vida > 0);
+    return {
+      vida: h.vida, vidaMax: vidaMax(), mana: h.mana, manaMax: manaMax(), xp: f.xp, xpProximo: TH.xpPorNivel * f.nivel ** 2,
+      nivel: f.nivel, pontos: f.pontos, ouro: f.ouro, pocoes: f.pocoes, objetivo: objetivo(), morto: h.morto > 0,
+      habilidade: { nome: classe.habilidade.nome, pronta: h.recHab <= 0 && h.mana >= classe.habilidade.mana, rec: h.recHab },
+      chefe: coroa && (coroa.estado !== 'dorme') ? { nome: gDef.nome, vida: coroa.chefe === 'rei' ? (coroa.vida - coroa.vidaMax / 2) / (coroa.vidaMax / 2) : coroa.vida / coroa.vidaMax, fase: chefe.fase } : null,
+      nomes: monstros.filter((m) => m.vida > 0 && Math.hypot(m.x - h.x, m.z - h.z) < 7).map((m) => ({ m, texto: `${m.nome} · nv ${m.nivel}`, cor: corNivel(m.nivel), vida: m.vida / m.vidaMax })),
+    };
+  }
+  /** Gastar um ponto num atributo (tela da ficha). */
+  function gastarPonto(k) {
+    if (f.pontos <= 0) return;
+    const antes = vidaMax();
+    f.pontos--; at()[k]++;
+    h.vida += vidaMax() - antes;
+    salvar(true);
+  }
+  const fichaParaSalvar = () => ({ ...f, vida: Math.round(h.vida), mana: Math.round(h.mana), pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2) } });
+
+  return { heroi: h, classe, ficha: f, passo, painel, gastarPonto, fichaParaSalvar, vidaMax, manaMax };
+}
