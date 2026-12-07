@@ -92,9 +92,14 @@ const SONS = {
   pao: (d, t, v) => ruido(d, t, { dur: 0.35, f1: 500 * v, f2: 1400, filtro: 'bandpass', q: 2, vol: 0.25, ataque: 0.08 }),
   panelas: (d, t, v) => { for (const k of [0, 0.16]) { tom(d, t + k, { f1: 1180 * v, dur: 0.25, tipo: 'square', vol: 0.12 }); tom(d, t + k, { f1: 1730 * v, dur: 0.3, tipo: 'triangle', vol: 0.12 }); ruido(d, t + k, { dur: 0.1, f1: 4000, filtro: 'highpass', vol: 0.2 }); } },
   forno: (d, t, v) => ruido(d, t, { dur: 0.7, f1: 3000 * v, f2: 6000, filtro: 'highpass', vol: 0.25, ataque: 0.05 }),
+  letra: (d, t, v) => tom(d, t, { f1: 900 * v, f2: 1800, dur: 0.08, tipo: 'triangle', vol: 0.1 }),
+  pagina: (d, t, v) => { for (const k of [0, 0.07, 0.15]) ruido(d, t + k, { dur: 0.08, f1: 3500 * v, filtro: 'highpass', vol: 0.25 }); },
+  runas: (d, t, v) => [220, 277, 330].forEach((f) => tom(d, t, { f1: f * v, f2: f * v * 1.5, dur: 0.9, tipo: 'sine', vol: 0.08, ataque: 0.2 })),
   clique: (d, t) => tom(d, t, { f1: 620, dur: 0.035, vol: 0.08 }),
 };
 SONS['aviso-rei-gosmas'] = SONS['aviso-gosma'];
+SONS['aviso-livro'] = SONS.pagina;
+SONS['aviso-sombra'] = (d, t, v) => tom(d, t, { f1: 300 * v, f2: 90, dur: 0.35, tipo: 'sine', vol: 0.25, ataque: 0.05 });
 SONS['aviso-golem'] = SONS['aviso-cozinheiro-pedra'] = (d, t, v) => { tom(d, t, { f1: 70 * v, f2: 50, dur: 0.3, tipo: 'sawtooth', vol: 0.25 }); ruido(d, t, { dur: 0.25, f1: 300, vol: 0.3 }); };
 
 /** Toca um som. onde = { x, z } dá volume pela distância e lado; vol multiplica (amigos mais baixos). */

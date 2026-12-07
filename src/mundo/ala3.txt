@@ -1,0 +1,183 @@
+; Ala 3 · Biblioteca e Torre. Escrita a partir de docs/alas/ala3-biblioteca.md (a grade saiu de um gerador uma vez:
+; a altura da rampa vem do ângulo em volta da coluna da torre); agora este texto é a fonte: mude aqui, não regenere.
+; Diferenças do documento: 37x51 em vez de 60x64; o Observatório fica ao sul da torre, ligado ao topo da rampa;
+; a porta para a ala 4 sai do Salão Norte (do Observatório, na altura 8, não se desce até uma porta).
+[ala]
+numero = 3
+nome = Biblioteca e Torre
+tamanho = 37x51
+cor = #6B7F9E
+nivel = 7-11
+chegada = 11,48          ; no Átrio, logo depois da porta que vem das Cozinhas
+olhar = norte
+dica = Sala de Leitura, Mezanino e atrás de uma estante do Salão Sul
+musica = biblioteca
+
+[mapa]
+####################XX###############
+#444444444444444.......##############
+#444444444444444.......######W#######
+#444444444444444321....P#t33334445###
+#444444444444444321....###23334455###
+#......................###22CCCC55###
+#.........L............PW#22CCCC55#W#
+#.........L............###11CCCC66###
+#...LLLL......LLLL.....###11CCCC66###
+P......................###11887776t##
+#.........L............K..18887777###
+P.........L............#####88#######
+#.LL......L........LL..T888888888888T
+#.........L............T888888888888T
+#......................T888888888888T
+####D##############D###T888888888888T
+#............###.......T888888888888T
+#............#.#L......T888888888888T
+#............S.#L......T888888888888T
+#............#.#.......T888888888888T
+F............###L......t888888888888T
+#............###L......T888888888888T
+#............P##.......T888888888888T
+#............###L......T888888888888T
+#............###L......TTTTTTTTTTTTTT
+#............###.......##############
+######D############D#################
+#......................#..........###
+#......................#..........###
+#..LLLL..LLLL.LLLL.....#.GLLGGLLG.###
+#......................#..........###
+#..LLLL..LLLL.LLLL.....S..........###
+#......................#..........###
+W......................#..........###
+#......................#.GLLGGLLG.###
+#......................#..........###
+W......................#..........###
+#..LLLL..LLLL.LLLL.....##############
+#......................##############
+#..LLLL..LLLL.LLLL.....##############
+#......................##############
+#######V###D####V####################
+#####..............##################
+#####..............##################
+#####..............##################
+####t..............t#################
+#####..............##################
+#####..............##################
+#####..............##################
+#####..............##################
+###########XX########################
+
+[salas]
+; a ala toda; as salas de dentro herdam o que não disserem
+c  0,0   37x51 nome="Biblioteca" piso=marmore:#F4F0E8:#8FB3D6 parede=pedra:#E6DCC8 teto=abobada:5 luz=neutra:.95 nevoa=#EFE4D0:.035 tapete=#3A4E7A:#E8B84A estandarte=#3A4E7A quadros=retrato
+C  1,1   22x14 nome="Salão de Estantes Norte" luz=neutra:1
+E  1,1   15x4  nome="Mezanino" piso=tabua:#7A5434:#8A6444 parede=madeira
+D  1,16  12x10 nome="Sala de Leitura" piso=tabua:#7A5434:#8A6444 parede=madeira teto=vigas:3 luz=quente:.8 quadros=mapa
+q  14,17 1x3   nome="Atrás do Quadro Torto" teto=pedra:2 luz=quente:.4
+Y  16,16 7x10  nome="Galeria dos Copistas" teto=vigas:3 luz=neutra:.8
+B  1,27  22x14 nome="Salão de Estantes Sul" luz=neutra:1
+F  24,27 10x10 nome="Arquivo Proibido" piso=pedra:#8A94A4:#6A7484 parede=ardosia:#6B7F9E teto=pedra:2.5 luz=fria:.35 nevoa=#141428:.1
+A  5,42  14x8  nome="Átrio" teto=abobada:4 segura
+G  24,3  10x8  nome="Torre" piso=pedra:#C8C0B0:#B0A898 teto=abobada:6 luz=fria:.6
+g  32,3  2x4   nome="Patamar da Torre" segura
+H  24,11 12x13 nome="Observatório" piso=mosaico:#2A3A5A:#E8B84A teto=ceu ceu=noite luz=fria:.55
+
+[objetos]
+; ---- portas da ala ----
+saida 11,50 ala=2 chegada=46,1 olha=sul
+saida 12,50 ala=2 chegada=47,1 olha=sul
+saida 20,0 ala=4 chegada=1,1
+saida 21,0 ala=4 chegada=1,1
+porta torre 23,10 chave=selo1+selo2+selo3
+
+; ---- A · Átrio (santuário 1) ----
+santuario 11,44
+decor estatua-rei 6,43
+decor estatua-rei 17,43
+decor estatua-rei 6,48
+decor estatua-rei 17,48
+decor vaso 8,47
+decor vaso 15,47
+estatua carimbando-livro 13,46 vira=bibliotecario
+pergaminho 9,46 texto="O bibliotecário avisou: aquele livro roxo não é para ler em voz alta. Malvar leu."
+bau 14,48 comum
+
+; ---- B · Salão de Estantes Sul ----
+decor globo 11,34
+decor atril 8,33
+decor escada-biblioteca 7,30
+decor pilha-livros 20,28
+decor pilha-livros 2,40
+decor pilha-livros 22,31 unico   ; a pista: um livro saindo da estante, ao lado da passagem do Arquivo
+bau 2,28 comum
+bau 21,39 comum
+monstro livro 5,33 grupo=l1 nivel=7
+monstro livro 17,33 grupo=l2 nivel=8
+monstro livro 12,28 grupo=l3 nivel=7
+monstro livro 6,38 grupo=l4 nivel=8
+monstro morcego 19,35 grupo=m1 nivel=7
+monstro morcego 3,35 grupo=m1 nivel=8
+
+; ---- C · Salão de Estantes Norte, e o Mezanino (altura 4) ----
+decor lustre 12,10
+decor atril 12,5
+decor pilha-livros 21,5
+bau 21,13 comum
+monstro sombra 6,11 grupo=s1 nivel=9
+monstro sombra 16,11 grupo=s2 nivel=10
+monstro sombra 17,6 grupo=s3 nivel=9
+monstro livro 7,6 grupo=l5 nivel=8
+decor atril 8,2
+decor pilha-livros 13,1
+chave selo2 3,2
+bau 1,1 comum
+monstro golem 10,3 grupo=o1 nivel=9 cor=#F3E3BF
+
+; ---- D · Sala de Leitura, e o quadro torto ----
+decor mesa 3,18
+decor mesa 8,18
+decor mesa 3,22
+decor mesa 8,22
+decor cadeira 3,19
+decor cadeira 8,19
+decor cadeira 3,23
+decor cadeira 8,23
+decor lampiao 4,18
+decor vela 10,24
+decor pilha-livros 10,17
+chave selo1 6,20
+bau 11,25 comum
+bau 14,18 segredo
+monstro golem 10,21 grupo=o2 nivel=10 cor=#F3E3BF
+monstro livro 3,25 grupo=l6 nivel=8
+
+; ---- Galeria dos Copistas ----
+decor escada-biblioteca 17,19
+decor pilha-livros 21,16
+monstro livro 19,18 grupo=l7 nivel=8
+monstro livro 20,23 grupo=l8 nivel=9
+
+; ---- F · Arquivo Proibido ----
+decor teia 24,27
+decor teia 33,27
+decor pilha-livros 33,32
+chave selo3 29,31
+bau 33,36 segredo
+monstro livro 26,31 grupo=l9 nivel=10
+monstro livro 31,32 grupo=l10 nivel=10
+monstro sombra 28,36 grupo=s4 nivel=11
+
+; ---- G · Torre (santuário 2 no patamar do meio) ----
+santuario 33,5
+bau 26,4 comum
+
+; ---- H · Observatório (arena do Grimório Vivo) ----
+guardiao grimorio 30,15 arena=H
+decor atril 29,17
+decor braseiro 25,13
+decor braseiro 34,13
+decor braseiro 25,22
+decor braseiro 34,22
+decor telescopio 33,16
+decor globo 26,20
+decor cristal 24,23
+decor cristal 35,12

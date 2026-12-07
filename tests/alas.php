@@ -66,3 +66,9 @@ $a2 = Ala::ler(__DIR__ . '/../src/mundo/ala2.txt')->comBando(3);
 check('bando: só um goblin leva a Chave da Despensa', count(array_filter($a2->objetos, fn($o) => ($o['props']['leva'] ?? null) === 'despensa')) === 1);
 check('ala 2: o Cozinheiro de Pedra é o Guardião e está nas tabelas', ($g = array_values(array_filter($a2->objetos, fn($o) => $o['tipo'] === 'guardiao'))) && $g[0]['nome'] === 'cozinheiro-pedra'
     && isset(Campanhas::tabelas()['guardioes']['cozinheiro-pedra']));
+
+// ala 3: a torre só abre com as três páginas, e a rampa sobe do chão (1) até o Observatório (8) de casa em casa
+$a3 = Ala::ler(__DIR__ . '/../src/mundo/ala3.txt');
+$torre = array_values(array_filter($a3->objetos, fn($o) => $o['tipo'] === 'porta'))[0] ?? null;
+check('ala 3: a porta da torre pede as três páginas', $torre && $torre['props']['chave'] === 'selo1+selo2+selo3');
+check('ala 3: o Observatório fica na altura 8 e o Grimório está nas tabelas', $a3->alturaChao(30, 18) === 8 && isset(Campanhas::tabelas()['guardioes']['grimorio']));

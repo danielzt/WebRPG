@@ -73,8 +73,8 @@ k  49,24 14x7  nome="Antessala da Adega" parede=tijolo:#8E5A44 teto=pedra:2 luz=
 ; ---- portas da ala ----
 saida 5,36 ala=1 chegada=35,1 olha=sul
 saida 6,36 ala=1 chegada=36,1 olha=sul
-saida 46,0 ala=3 chegada=1,1
-saida 47,0 ala=3 chegada=1,1
+saida 46,0 ala=3 chegada=11,48 olha=norte chave=prata
+saida 47,0 ala=3 chegada=12,48 olha=norte chave=prata
 porta cozinha 47,15 chave=despensa
 
 ; ---- A · Salão do Banquete: a mesa posta e congelada no meio do jantar ----

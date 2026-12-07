@@ -20,10 +20,10 @@ $r = $mundo($t);
 check('mundo novo: todos os monstros cheios na origem', $r['monstros'] === [] && $r['grupo']['abertas'] === []);
 
 $r = $mundo($t, ['danos' => [['id' => '29,52', 'valor' => 5], ['id' => '0,0', 'valor' => 1]], 'monstros' => [['id' => '29,52', 'x' => 30.2, 'z' => 53.1]]]);
-check('monstro ferido fica ferido e onde parou', $achar($r, '29,52') == ['id' => '29,52', 'x' => 30.2, 'z' => 53.1, 'vida' => 4]);
+check('monstro ferido fica ferido e onde parou', $achar($r, '29,52') == ['id' => '29,52', 'x' => 30.2, 'z' => 53.1, 'vida' => 9]);
 check('monstro inventado é ignorado', $achar($r, '0,0') === null);
-check('o outro herói vê o mesmo monstro', $achar($mundo($t2), '29,52')['vida'] === 4);
-check('o dano dos dois soma na mesma vida', $achar($mundo($t2, ['danos' => [['id' => '29,52', 'valor' => 3]]]), '29,52')['vida'] === 1);
+check('o outro herói vê o mesmo monstro', $achar($mundo($t2), '29,52')['vida'] === 9);
+check('o dano dos dois soma na mesma vida', $achar($mundo($t2, ['danos' => [['id' => '29,52', 'valor' => 3]]]), '29,52')['vida'] === 6);
 check('dano absurdo é ignorado', $achar($mundo($t, ['danos' => [['id' => '42,52', 'valor' => 9999]]]), '42,52') === null);
 
 $mundo($t, ['danos' => [['id' => '29,52', 'valor' => 5]]]);

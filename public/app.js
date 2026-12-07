@@ -99,6 +99,8 @@ async function sincronizar() {
 }
 setInterval(sincronizar, 500);
 const beacon = (rota, dados) => navigator.sendBeacon?.(rota, new Blob([JSON.stringify(dados)], { type: 'application/json' }));
+// no celular, trocar de app nem sempre dispara pagehide: salva também quando a página some da tela
+addEventListener('visibilitychange', () => { if (document.hidden && jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });
 addEventListener('pagehide', () => { if (jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });
 
 // ---------- entrar na ala ----------

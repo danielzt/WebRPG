@@ -7,7 +7,7 @@ import * as arte from './arte.js';
 // uma peça separada (grade ou "tampão" de parede) que some quando abre (abrir(x, y)).
 const CHAO = '.r,12345678DKSX';
 const OCUPA = ['bau', 'mesa', 'mesa-longa', 'barril', 'caixa', 'armario', 'cama', 'bigorna', 'forno', 'caldeirao', 'balcao',
-  'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho'];
+  'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho', 'globo', 'atril', 'telescopio', 'braseiro'];
 const FOGO = [1.2, 0.95, 0.65];
 const TINTAS = { quente: [1.15, 1, 0.85], fria: [0.85, 0.95, 1.15], neutra: [1, 1, 1] };
 // decorações sem desenho em arte.SPRITES simplesmente não aparecem (o teste das alas não depende disso)
@@ -132,6 +132,7 @@ export function montarAla(ala) {
   const ehMuralha = (x, y) => casa(x, y) === 'T';
   /** Textura de uma casa que não é chão: a parede da sala dela (assim a casa tem madeira por dentro e por fora), ou a cerca. */
   const texDe = (x, y) => {
+    if (casa(x, y) === 'L') return ['estante', () => arte.estante(), false];
     if (casa(x, y) === 'H') { const tipo = props(x, y).cerca || 'viva'; return ['cerca:' + tipo, () => arte.cerca(tipo), tipo !== 'viva']; }
     return [...texParede(x, y), false];
   };
@@ -328,7 +329,7 @@ export function montarAla(ala) {
   const ocupadas = new Set();
   for (const o of ala.objetos) {
     const x = centro(o.x), z = centro(o.y);
-    const nome = ['decor', 'monstro', 'guardiao', 'npc'].includes(o.tipo) ? o.nome : o.tipo;
+    const nome = ['decor', 'monstro', 'guardiao', 'npc'].includes(o.tipo) ? o.nome : o.tipo === 'chave' && o.nome.startsWith('selo') ? 'selo' : o.tipo;
     if (OCUPA.includes(nome)) ocupadas.add(`${Math.floor(o.x)},${Math.floor(o.y)}`);
     if (o.tipo === 'monstro' || o.tipo === 'guardiao' || !arte.SPRITES[nome]) continue;
     const s = criarSprite(nome, x, z, o.props.cor);

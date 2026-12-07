@@ -9,7 +9,7 @@ final class Ala
     const CHAO = '.r,12345678DKSX';
     /** Objetos que ocupam a casa: dois deles não podem ficar na mesma. */
     const OCUPA = ['bau', 'mesa', 'mesa-longa', 'barril', 'caixa', 'armario', 'cama', 'bigorna', 'forno', 'caldeirao', 'balcao',
-        'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho'];
+        'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho', 'globo', 'atril', 'telescopio', 'braseiro'];
     const PROPS_SALA = ['piso', 'parede', 'teto'];
 
     public array $info = [];     // [ala]: chave => valor

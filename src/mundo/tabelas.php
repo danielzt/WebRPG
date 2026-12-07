@@ -5,7 +5,7 @@
  */
 return [
     'heroi' => [
-        'nivelAgora' => 9,                  // teto de nível enquanto só a ala 1 existe (marco 7); sobe com as alas
+        'nivelAgora' => 11,                 // teto de nível de hoje (até a ala 3); sobe com as alas
         'atributoInicial' => 3, 'bonusClasse' => 2, 'pontosIniciais' => 5, 'pontosPorNivel' => 2, 'nivelMaximo' => 20,
         'xpPorNivel' => 20,                 // XP do nível n para o n+1: 20 × n²
         'vida' => [10, 4, 3],               // 10 + 4 × Vigor + 3 × nível
@@ -66,25 +66,38 @@ return [
         ],
     ],
     // comportamento: corpo (vem até você), enxame (rápido, em bando), mergulho (voa e mergulha com aviso)
+    // dificuldade (2026-12-07): quem jogou achou fácil; vida ×1,5, dano ×1,6, mais rápidos, aviso e recarga ×0,85
     'monstros' => [
-        'gosma'  => ['nome' => 'Gosma', 'vida' => [6, 3], 'dano' => [2, 1], 'velocidade' => 1.1, 'alcance' => 0.9, 'aviso' => 0.5, 'recarga' => 1.4, 'xp' => [4, 2], 'ouro' => [1, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
-        'rato'   => ['nome' => 'Rato Gigante', 'vida' => [3, 2], 'dano' => [1, 1], 'velocidade' => 2.3, 'alcance' => 0.8, 'aviso' => 0.3, 'recarga' => 1.0, 'xp' => [2, 1], 'ouro' => [0, 1], 'comportamento' => 'enxame', 'raio' => 0.22],
-        'morcego' => ['nome' => 'Morcego', 'vida' => [4, 2], 'dano' => [2, 1], 'velocidade' => 1.8, 'alcance' => 0.7, 'aviso' => 0.6, 'recarga' => 2.6, 'xp' => [4, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6],
-        'golem'  => ['nome' => 'Golem', 'vida' => [20, 6], 'dano' => [5, 1.5], 'velocidade' => 0.9, 'alcance' => 1.1, 'aviso' => 0.9, 'recarga' => 2.0, 'xp' => [14, 4], 'ouro' => [4, 2], 'comportamento' => 'corpo', 'raio' => 0.34],
-        'goblin' => ['nome' => 'Goblin', 'vida' => [10, 4], 'dano' => [3, 1], 'velocidade' => 1.6, 'alcance' => 1.4, 'aviso' => 0.6, 'recarga' => 1.5, 'xp' => [8, 3], 'ouro' => [3, 2], 'comportamento' => 'corpo', 'raio' => 0.28],
+        'gosma'  => ['nome' => 'Gosma', 'vida' => [9, 4.5], 'dano' => [3.2, 1.6], 'velocidade' => 1.23, 'alcance' => 0.9, 'aviso' => 0.42, 'recarga' => 1.19, 'xp' => [4, 2], 'ouro' => [1, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
+        'rato'   => ['nome' => 'Rato Gigante', 'vida' => [4.5, 3], 'dano' => [1.6, 1.6], 'velocidade' => 2.58, 'alcance' => 0.8, 'aviso' => 0.26, 'recarga' => 0.85, 'xp' => [2, 1], 'ouro' => [0, 1], 'comportamento' => 'enxame', 'raio' => 0.22],
+        'morcego' => ['nome' => 'Morcego', 'vida' => [6, 3], 'dano' => [3.2, 1.6], 'velocidade' => 2.02, 'alcance' => 0.7, 'aviso' => 0.51, 'recarga' => 2.21, 'xp' => [4, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6],
+        'golem'  => ['nome' => 'Golem', 'vida' => [30, 9], 'dano' => [8, 2.4], 'velocidade' => 1.01, 'alcance' => 1.1, 'aviso' => 0.77, 'recarga' => 1.7, 'xp' => [14, 4], 'ouro' => [4, 2], 'comportamento' => 'corpo', 'raio' => 0.34],
+        // ala 3: o livro voa e mergulha como o morcego; a sombra some e reaparece atrás do herói (some: segundos sumida, cada: [min, max] entre sumiços)
+        'livro'  => ['nome' => 'Livro Voador', 'vida' => [10, 4], 'dano' => [4, 1.6], 'velocidade' => 2.2, 'alcance' => 0.7, 'aviso' => 0.45, 'recarga' => 1.9, 'xp' => [5, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6.5],
+        'sombra' => ['nome' => 'Sombra', 'vida' => [16, 6], 'dano' => [6, 2], 'velocidade' => 1.7, 'alcance' => 1.1, 'aviso' => 0.5, 'recarga' => 1.4, 'xp' => [12, 3], 'ouro' => [3, 2], 'comportamento' => 'sombra', 'raio' => 0.3, 'some' => 1.3, 'cada' => [3, 5.5]],
+        'goblin' => ['nome' => 'Goblin', 'vida' => [15, 6], 'dano' => [4.8, 1.6], 'velocidade' => 1.79, 'alcance' => 1.4, 'aviso' => 0.51, 'recarga' => 1.27, 'xp' => [8, 3], 'ouro' => [3, 2], 'comportamento' => 'corpo', 'raio' => 0.28],
     ],
     'guardioes' => [
         // fase 1: pula até o herói (a sombra avisa onde cai) e descansa; fase 2 (metade da vida): divide em gosmas, a coroa precisa cair
-        'rei-gosmas' => ['nome' => 'Rei das Gosmas', 'nivel' => 4, 'vida' => 110, 'dano' => 7, 'ondaRaio' => 1.7, 'avisoPulo' => 0.9, 'descanso' => 1.6,
-            'media' => ['vida' => 26, 'dano' => 4, 'tamanho' => 0.7], 'pequena' => ['vida' => 9, 'dano' => 3, 'tamanho' => 0.45],
+        'rei-gosmas' => ['nome' => 'Rei das Gosmas', 'nivel' => 4, 'vida' => 200, 'dano' => 11, 'ondaRaio' => 1.9, 'avisoPulo' => 0.8, 'descanso' => 1.0,
+            'media' => ['vida' => 40, 'dano' => 6, 'tamanho' => 0.7], 'pequena' => ['vida' => 14, 'dano' => 4, 'tamanho' => 0.45],
             'xp' => 120, 'ouro' => 60, 'fragmento' => 1, 'chave' => 'bronze'],
         // fase 1: atira pães de pedra em arco (a sombra mostra onde caem) e mexe o caldeirão, que solta gosmas;
         // fase 2 (metade da vida): investida com as panelas, e fica tonto se errar. Perto de um forno fica vermelho e lento.
-        'cozinheiro-pedra' => ['nome' => 'Cozinheiro de Pedra', 'nivel' => 7, 'vida' => 320, 'dano' => 9, 'velocidade' => 1.1,
-            'pao' => ['dano' => 6, 'raio' => 0.9, 'voo' => 1.1, 'intervalo' => 1.9], 'caldeirao' => ['cada' => 3, 'gosmas' => 2, 'vida' => 14, 'dano' => 3],
-            'investida' => ['aviso' => 0.8, 'velocidade' => 8, 'dura' => 1.3, 'dano' => 14, 'tonto' => 2, 'intervalo' => 2.2],
+        'cozinheiro-pedra' => ['nome' => 'Cozinheiro de Pedra', 'nivel' => 7, 'vida' => 600, 'dano' => 14, 'velocidade' => 1.35,
+            'pao' => ['dano' => 10, 'raio' => 1.0, 'voo' => 1.0, 'intervalo' => 1.2], 'caldeirao' => ['cada' => 3, 'gosmas' => 3, 'vida' => 22, 'dano' => 5],
+            'investida' => ['aviso' => 0.65, 'velocidade' => 9, 'dura' => 1.3, 'dano' => 22, 'tonto' => 1.5, 'intervalo' => 1.5],
             'forno' => ['raio' => 1.8, 'lento' => 0.5, 'dura' => 3],
             'xp' => 260, 'ouro' => 120, 'fragmento' => 2, 'chave' => 'prata'],
+        // fase 1: voa em círculo, atira letras em fila (dá para desviar de lado) e arranca páginas que viram livros;
+        // fase 2 (60%): pousa no atril e lê; as runas do chão acendem em ondas (fique nas apagadas) e ele leva mais dano;
+        // fase 3 (25%): fecha a capa (onda de choque com aviso; pule) e voa mais rápido. Fogo dá dano em dobro.
+        'grimorio' => ['nome' => 'Grimório Vivo', 'nivel' => 11, 'vida' => 750, 'dano' => 12, 'raioVoo' => 3.4, 'giro' => 0.55, 'rapido' => 1.7,
+            'letras' => ['dano' => 9, 'cada' => 1.7, 'n' => 5, 'entre' => 0.13, 'velocidade' => 6.5, 'alcance' => 13],
+            'paginas' => ['cada' => 3, 'livros' => 2, 'vida' => 18, 'dano' => 5],
+            'fase2' => 0.6, 'runas' => ['largura' => 1.8, 'aviso' => 1.0, 'queima' => 0.45, 'dano' => 16], 'aberto' => 1.5,
+            'fase3' => 0.25, 'choque' => ['cada' => 3.4, 'aviso' => 1.0, 'raio' => 3.6, 'dano' => 18],
+            'fogo' => 2, 'xp' => 420, 'ouro' => 200, 'fragmento' => 3, 'chave' => 'onix'],
     ],
     // itens (marco 7): arma da classe e armadura, com raridade pela cor do nome. Um item é
     // {id, t: arma|armadura, b: classe ou tipo de armadura, r: raridade, n: nível, m: melhorias do ferreiro}.
@@ -110,8 +123,8 @@ return [
         'chanceMonstro' => 0.08,            // chance de um monstro soltar item ao morrer
         'chanceBau' => ['comum' => 0.5, 'raro' => 0.9, 'segredo' => 1], 'bauMelhor' => ['comum' => 0, 'raro' => 1, 'segredo' => 2],
     ],
-    'alasProntas' => [0, 1, 2], // as portas para alas que ainda não existem avisam "em breve"
-    'vila' => ['sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
+    'alasProntas' => [0, 1, 2, 3], // as portas para alas que ainda não existem avisam "em breve"
+    'vila' => ['pergaminho' => 7, 'sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
     // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada
     'pedidos' => [
         ['id' => 'gosmas', 'texto' => 'Derrote 12 gosmas', 'alvo' => 'gosma', 'quantos' => 12, 'ouro' => 25, 'xp' => 30],
@@ -137,7 +150,7 @@ return [
     ],
     'quebrar' => ['ouroChance' => 0.35, 'ouro' => [1, 3], 'pocaoChance' => 0.05], // o que sai de dentro
     'bando' => 3,           // cada monstro escrito na ala vira 3 (Ala::comBando)
-    'monstroAcorda' => 7,   // casas de caminho até o herói para o grupo acordar
+    'monstroAcorda' => 9,   // casas de caminho até o herói para o grupo acordar
     'monstroDesiste' => 16, // longe assim, ele volta para casa
     'renascer' => 1800,     // s de jogo na ala (só conta com herói nela) até o monstro morto voltar
     'renascerLonge' => 10,  // casas: nunca renasce com herói mais perto que isso da origem

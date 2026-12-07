@@ -182,6 +182,21 @@ const QUADROS = {
 };
 export const TEMAS_QUADRO = Object.keys(QUADROS);
 
+/** Estante (casa L): moldura de madeira, três prateleiras e lombadas de cores e alturas variadas. */
+export function estante() {
+  const madeira = hex('#7A5434'), escura = hex('#4A3020'), cores = ['#C0392B', '#2F5FA8', '#2F8F5A', '#E8B84A', '#6B3FA0', '#B8743A', '#3A4E7A', '#8E2A3A'].map(hex);
+  return tex((x, y) => {
+    const n = TS, prat = Math.floor(n / 3);
+    if (x < 2 || x >= n - 2) return mul(madeira, x & 1 ? 0.85 : 1);
+    const yy = y % prat;
+    if (yy >= prat - 2) return mul(madeira, yy === prat - 1 ? 0.7 : 1); // a tábua da prateleira
+    const livro = Math.floor((x - 2) / 3), k = (livro * 7 + Math.floor(y / prat) * 5) % cores.length;
+    const altura = 3 + ((livro * 13 + Math.floor(y / prat) * 3) % 4); // uns livros mais baixos que outros
+    if (yy < altura) return escura;
+    return mul(cores[k], (x - 2) % 3 === 2 ? 0.7 : yy === altura + 1 ? 1.15 : 1);
+  });
+}
+
 export function quadro(tema = 'paisagem') {
   const pintura = QUADROS[tema] || QUADROS.paisagem, moldura = [232, 184, 74];
   return tex((x, y) => {
@@ -310,6 +325,19 @@ export const SPRITES = {
   cristal: { altura: .45, brilha: true, pal: { c: '#A8D8F8', C: '#5FA8E0', w: '#FFFFFF' }, rows: ['...c...', '..cwc..', '..cwC..', '.ccwCc.', '.cwcCC.', 'ccwcCCc', '.CCCCC.'] },
   poca: { altura: .04, pal: { b: '#6FB0FF', B: '#3A78C0' }, rows: ['..bbbbbb..', '.bBbbbbbBb', 'bbbbBbbbbb', '.bbbbbbBb.'] },
   'pilha-pratos': { altura: .3, pal: { w: '#F3E3BF', b: '#6FB0FF' }, rows: ['.wwwwww.', 'bbbbbbbb', '.wwwwww.', 'bbbbbbbb', '.wwwwww.', 'bbbbbbbb'] },
+  livro: { altura: .45, cor: 'Pp', pal: { P: '#6B3FA0', p: '#4A2A70', w: '#F3E3BF', k: '#1B1830', y: '#E8B84A' }, rows: ['P..........P', 'PP........PP', 'PPP.wwww.PPP', 'PPPwwwwwwPPP', 'pPPwkwwkwPPp', 'pPPwwwwwwPPp', '.pPPwwwwPPp.', '..ppPyyPpp..', '....pyyp....'] },
+  sombra: { altura: .95, pal: { k: '#1B1830', K: '#2E2A4A', v: '#B07CFF', V: '#E0C8FF' }, rows: ['...kkkk...', '..kKKKKk..', '.kKKKKKKk.', '.kKvKKvKk.', '.kKVKKVKk.', '.kKKKKKKk.', 'kKKKKKKKKk', 'kKKKKKKKKk', 'kKKKKKKKKk', '.kKKKKKKk.', '.kKKkKKKk.', '..kK.kKk..', '..k...k...'] },
+  grimorio: { altura: 1.15, pal: { P: '#6B3FA0', p: '#4A2A70', w: '#F3E3BF', W: '#D8CCB0', k: '#1B1830', y: '#E8B84A', r: '#C0392B', v: '#B07CFF' }, rows: ['PPPPPPP..PPPPPPP', 'PyyyyyP..PyyyyyP', 'PywwwwwwwwwwwwyP', 'PwwwWwwwwwwWwwwP', 'PwwkkwwwwwwkkwwP', 'PwwvkwwwwwwvkwwP', 'PwwwwwwwwwwwwwwP', 'PwwkkkkkkkkkkwwP', 'PwwkwkwkwkwkkwwP', 'PwwkrrrrrrrrkwwP', 'PwwkkwkwkwkkkwwP', 'PwwwwwwwwwwwwwwP', 'PywwwwwWWwwwwwyP', 'PyyyyyPppPyyyyyP', 'pppppppppppppppp'] },
+  letra: { altura: .3, brilha: true, pal: { v: '#B07CFF', V: '#E0C8FF' }, rows: ['.vvvv.', 'vVVVVv', 'vV..Vv', 'vVVVVv', 'vV..Vv', 'vv..vv'] },
+  selo: { altura: .4, brilha: true, pal: { y: '#FFE08A', Y: '#E8B84A', w: '#FFFFFF', P: '#6B3FA0' }, rows: ['..y..y..', '.yPPPPy.', 'yPwwwwPy', '.PwYYwP.', '.PwYYwP.', 'yPwwwwPy', '.yPPPPy.', '..y..y..'] },
+  braseiro: { altura: .7, brilha: true, pal: { y: '#FFE08A', o: '#FF7A30', r: '#C0392B', k: '#3A3A44', K: '#8A8A98' }, rows: ['...y.y...', '..yoyoy..', '.yooroo..', '.ooroooy.', 'KKKKKKKKK', '.KkkkkkK.', '...kKk...', '...kKk...', '..kkKkk..', '.kkkkkkk.'] },
+  globo: { altura: .9, pal: { b: '#3A78C0', B: '#6FB0FF', g: '#58C98B', y: '#C9962E', W: '#5A3A22' }, rows: ['...yyyy...', '..ybBBby..', '.ybgBBbBy.', 'ybggBbBBby', 'yBBgbbgBBy', 'ybBBbggBby', '.ybBBgBby.', '..ybbbby..', '...yyyy...', '....WW....', '...WWWW...', '..WWWWWW..'] },
+  atril: { altura: .8, pal: { W: '#5A3A22', w: '#9A6A3E', p: '#F3E3BF', k: '#1B1830' }, rows: ['pppp.pppp', 'pkpp.pkpp', 'pppp.pppp', 'WWWWWWWWW', '...WWW...', '....W....', '....W....', '....W....', '...www...', '..wwwww..'] },
+  'pilha-livros': { altura: .35, pal: { r: '#C0392B', b: '#2F5FA8', g: '#2F8F5A', y: '#E8B84A', P: '#6B3FA0' }, rows: ['..rrrrr..', '.bbbbbbb.', '..yyyyyy.', 'gggggggg.', '.PPPPPPPP', 'rrrrrrrr.'] },
+  'escada-biblioteca': { altura: 1.5, pal: { W: '#7A5434', w: '#A87A4E' }, rows: ['W....W', 'WwwwwW', 'W....W', 'W....W', 'WwwwwW', 'W....W', 'W....W', 'WwwwwW', 'W....W', 'W....W', 'WwwwwW', 'W....W'] },
+  telescopio: { altura: 1.1, pal: { y: '#C9962E', Y: '#E8B84A', k: '#3A3A44', b: '#2F5FA8' }, rows: ['.........YY', '........yYy', '.......yYy.', '......yYy..', '.....yYy...', '....bYy....', '...bbb.....', '....k......', '...k.k.....', '..k...k....', '.k.....k...'] },
+  bibliotecario: { altura: .9, pal: { s: '#F1C9A0', k: '#2A1A10', g: '#B8B4AC', c: '#3A4E7A', C: '#2A3A5A', y: '#E8B84A', b: '#3A2A1A' }, rows: ['...gggg...', '..gssssg..', '..sksksg..', '..yssssy..', '...gggg...', '.cccccccc.', 'scccyycccs', 'scccccccss', '.cccccccc.', '.cccccccc.', '.CCCCCCCC.', '.CCCCCCCC.', '..CC..CC..', '..CC..CC..', '..bb..bb..', '.bbb..bbb.'] },
+  vaso: { altura: .6, pal: { b: '#3A4E7A', B: '#6B7F9E', w: '#E6DCC8' }, rows: ['..bbbb..', '...bb...', '..bBBb..', '.bBwwBb.', 'bBwBBwBb', 'bBBBBBBb', '.bBBBBb.', '..bbbb..'] },
   destrocos: { altura: .16, pal: { W: '#5A3A22', w: '#9A6A3E', Y: '#6B6F7A' }, rows: ['..w....W..', '.Ww..wW...', 'WwYwwWwYw.', 'wWwWYwwWwW'] },
   cacos: { altura: .1, pal: { k: '#4A3020', W: '#9A6A3E', F: '#C9785A' }, rows: ['.W...F..', 'WkF.WkW.', 'kWFkWFkW'] },
   toco: { altura: .3, pal: { b: '#5A3A22', B: '#7A5232', y: '#C9A06A', L: '#2F6B2C' }, rows: ['.yyyyyy.', 'byyBByyb', 'bBbBBbBb', 'bBbBBbBb', 'LbBbbBbL'] },
