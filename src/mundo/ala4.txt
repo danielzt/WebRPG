@@ -1,0 +1,202 @@
+; Ala 4 · Subterrâneo. Escrita a partir de docs/alas/ala4-subterraneo.md (a grade saiu de um gerador uma vez,
+; com o labirinto de semente fixa); agora este texto é a fonte: mude aqui, não regenere.
+; Diferenças do documento: 64x48 em vez de 84x80; a fraqueza da Rainha são só as tochas da toca (a "Luz do Caminho"
+; do Mago ainda não existe); a porta para a ala 5 é o elevador das Minas.
+[ala]
+numero = 4
+nome = Subterrâneo
+tamanho = 64x48
+cor = #A55D45
+nivel = 11-15
+chegada = 55,45          ; no alto da escadaria que desce da Biblioteca
+olhar = norte
+dica = puxe as três alavancas: no centro dos túneis, do outro lado do canal e no fim do trilho das minas
+musica = subterraneo
+
+[mapa]
+########t#########t#############################################
+#.#.........#.#.........###..................##..........#.....#
+#.###.#####.#.#.#####.#####..................##..........#.....#
+#.#...#.....#...#...#...S.#..................##..........#.....#
+#.#.###.#########.#.###.#.#..................##..........#.....#
+#.#...#...........#.#...#.#..................##..........#.....#
+#.###.#############.#.#####..................##...........##D###
+t.....#.....#.......#...###..................##................#
+#######.#.###.#########.###..................##................#
+#.......#.....#.......#.###..................##................#
+#.###.#.###########.#.#.###..................##................#
+#...#.#.#...#.......#...###..................##................#
+###.#.#.#...#.#########.###..................##................#
+#...#.#...#.........#...###..................##................#
+#.###.#####.....####..#####..................##................#
+#...#...........#.....#.###..................##................#
+###.###.###.....#.#####.###..................##................#
+#.#...#.#.......#.......###########G##################D#########
+#.#.###.#.#.#.#.#######.###..................##................#
+t...#...#.#...#...#.....###..................##................#
+#.###.#.#.##.##.###.#######..................##................#
+#.#...#.#...#.#.....#...###....~~~~~~~~~~....##~~.~~~~~.~~~~~.~#
+###.#######.#.#######.#.###....~~~~~~~~~~....#G#~.~~~~~.~~~~~.G#
+#...#.......#.........#.D......~~~~~~~~~~....##~~.~~~~~.~~~~~.~#
+#.#...###########.#####.###..........~~~~....##................#
+#.#.#.#...........#.#...###....~~~~..~~~~....##................#
+#.###.#.#.########..#.#####....~~~~~~~~~~....D.................#
+#.....#.#.....#.....#.#.###....~~~~~~~~~~....##................#
+#.###########.#.#.###.#.###....~~~~~~~~~~....###################
+#.............#.#.......###..................###################
+#############.#############..................###################
+#############.#############..................###################
+########t####.####t###############D#############################
+#........................###...#...#...#...#.#.......#1111######
+#........................###...#...#...#...#.#.......D1111######
+#........................###...#...#...#...#.D.......#2222######
+#.,,,,,,,,,,,,,,,,,,,,,,.###G.GGG.GGG.GGG.GG.#.......#3333t#####
+#........................###.................#.......#3333######
+#........................D...................#.......#4444######
+t........................###.................#########4444######
+#........................###.................#########5555t#####
+#........................###GG.GGG.GGG.GGG.G.#########5555######
+#........................#.#...#...#...#...#.#########6666######
+#.,,,,,,,,,,,,,,,,,,,,,,.S.#...#...#...#...#.#########6666######
+#........................#.#...#...#...#...#.#########7777t#####
+#........................#############################8888######
+#........................#############################8888######
+############XX#########################################XX#######
+
+[salas]
+; a ala toda; as salas de dentro herdam o que não disserem
+c  0,0   64x48 nome="Subterrâneo" piso=pedra:#6A4A40:#7E5A4C parede=tijolo:#A55D45 teto=pedra:2 luz=quente:.55 nevoa=#1E1210:.06
+C  1,1   23x29 nome="Labirinto de Túneis" luz=quente:.5
+n  25,3  1x3   nome="Atrás da Tocha" luz=quente:.6
+H  27,1  18x16 nome="Toca da Rainha" piso=pedra:#4A3A44:#5A4A54 parede=caverna:#3A2A44 teto=abobada:4 luz=fria:.6
+E  47,1  16x16 nome="Grutas de Cogumelos" piso=terra:#4A3A2A:#5A4A34 parede=caverna:#5A4A44 teto=abobada:3 luz=neutra:.6
+e  58,1  5x5   nome="Gruta Azul" segura luz=fria:.7
+D  27,18 18x14 nome="Poço de Cristal" piso=pedra:#5A4A44:#6A5A3A parede=caverna:#5A4A44 teto=abobada:5 luz=fria:.65
+F  47,18 16x10 nome="Canal" parede=tijolo:#7A7484 teto=abobada:2.5 luz=fria:.55
+G  1,33  24x14 nome="Minas Velhas" piso=terra:#5A4A34:#4A3A2A piso2=tabua:#5A3A22:#3A2A1A parede=caverna:#5A4A44 teto=vigas:2 luz=quente:.55
+m  26,42 1x3   nome="Fim do Trilho" luz=quente:.55
+B  28,33 17x12 nome="Celas" luz=quente:.55
+b  46,33 7x6   nome="Sala do Carcereiro" piso=tabua:#5A3A22:#6A4A30 luz=quente:.75 segura
+A  54,33 4x14  nome="Escadaria" teto=pedra:2.5 luz=quente:.55
+
+[objetos]
+; ---- portas da ala ----
+saida 55,47 ala=3 chegada=20,1 olha=sul
+saida 56,47 ala=3 chegada=21,1 olha=sul
+saida 12,47 ala=5 chegada=1,1
+saida 13,47 ala=5 chegada=1,1
+
+; ---- as três alavancas baixam a grade da Toca ----
+alavanca tuneis 13,15 abre=35,17
+alavanca canal 61,19 abre=35,17
+alavanca minas 2,44 abre=35,17 texto="Um rangido de ferro ao norte do poço: a grade da Toca subiu!"
+
+; ---- A · Escadaria ----
+decor teia 54,33
+decor teia 57,40
+monstro morcego 56,38 grupo=m1 nivel=11
+
+; ---- b · Sala do Carcereiro (santuário 1) ----
+santuario 49,35
+decor mesa 51,34
+decor lampiao 47,34
+decor cama 51,37
+pergaminho 47,37 texto="Malvar trancou aqui embaixo quem reclamou da magia. A Rainha Aranha guardou as chaves e tudo o que brilha."
+
+; ---- B · Celas (as portas das celas estão abertas) ----
+decor feno 29,34
+decor jarro 34,34
+decor feno 38,43
+decor jarro 42,43
+estatua olhando-pela-grade 41,34 vira=carcereiro
+decor ossos-de-peixe 30,43
+monstro rato 31,38 grupo=r1 nivel=11
+monstro rato 40,39 grupo=r2 nivel=11
+
+; ---- C · Labirinto de Túneis ----
+alavanca tocha-secreta 23,3 abre=24,3 desenho=tochao texto="A tocha acendeu e a parede ao lado se mexeu!"
+bau 25,4 segredo
+bau 1,29 comum
+bau 23,1 comum
+bau 9,25 comum
+decor caixa 3,7
+decor ossos-de-peixe 17,9
+decor teia 1,17
+decor poca 21,13
+decor pedras 11,13
+monstro rato 5,5 grupo=r3 nivel=11
+monstro rato 19,7 grupo=r4 nivel=12
+monstro rato 7,21 grupo=r5 nivel=12
+monstro rato 17,27 grupo=r6 nivel=12
+monstro aranha 3,13 grupo=a1 nivel=12
+monstro aranha 21,19 grupo=a2 nivel=13
+monstro aranha 13,25 grupo=a3 nivel=13
+
+; ---- D · Poço de Cristal (o marco: cristais azuis) ----
+decor cristal 28,19
+decor cristal 43,19
+decor cristal 28,30
+decor cristal 43,30
+decor cristal 36,25
+decor cogumelos 30,30
+decor pedras 42,21
+luz 36,24 raio=7 forca=1.1 cor=#6FE0FF
+luz 29,20 raio=3 forca=.7 cor=#A8D8F8
+luz 42,29 raio=3 forca=.7 cor=#A8D8F8
+bau 35,25 raro
+monstro sombra 29,27 grupo=s1 nivel=13
+monstro sombra 42,23 grupo=s2 nivel=14
+
+; ---- H · Toca da Rainha (arena): as tochas apagadas são a fraqueza dela ----
+guardiao rainha-aranha 35,6 arena=H
+decor tochao 29,3
+decor tochao 42,3
+decor tochao 29,14
+decor tochao 42,14
+decor teia 27,1
+decor teia 44,1
+decor teia 27,16
+decor teia 44,16
+decor ovos-aranha 31,2
+decor ovos-aranha 40,2
+decor ovos-aranha 35,15
+luz 35,8 raio=8 forca=.8 cor=#B07CFF
+
+; ---- E · Grutas de Cogumelos (santuário 2 na Gruta Azul) ----
+santuario 60,3
+decor cristal 59,1
+luz 60,3 raio=3 forca=.8 cor=#6FB0FF
+decor cogumelos 49,3
+decor cogumelos 53,9
+decor cogumelos 48,14
+decor cogumelos 56,12
+decor poca 51,6
+decor pedras 61,14
+luz 51,8 raio=6 forca=.7 cor=#7BD389
+luz 57,13 raio=5 forca=.6 cor=#B5F0A0
+bau 62,15 comum
+monstro gosma 50,12 grupo=g1 nivel=12 cor=#A55D45
+monstro gosma 52,4 grupo=g2 nivel=12 cor=#A55D45
+monstro aranha 55,14 grupo=a4 nivel=13
+monstro aranha 49,8 grupo=a5 nivel=14
+
+; ---- F · Canal ----
+bau 48,19 comum
+monstro morcego 52,25 grupo=m2 nivel=12
+monstro morcego 58,19 grupo=m3 nivel=13
+
+; ---- G · Minas Velhas, e o trilho que entra na parede ----
+decor carrinho 3,44
+decor carrinho 18,36
+decor caixa 22,34
+decor barril 23,34
+decor picareta 10,40
+decor picareta 14,34
+decor lampiao 6,38
+decor lampiao 17,41
+bau 23,46 comum
+bau 1,34 comum
+bau 26,43 segredo
+monstro golem 8,40 grupo=o1 nivel=14
+monstro golem 18,45 grupo=o2 nivel=15
+monstro aranha 12,35 grupo=a6 nivel=13

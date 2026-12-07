@@ -5,7 +5,7 @@
  */
 return [
     'heroi' => [
-        'nivelAgora' => 11,                 // teto de nível de hoje (até a ala 3); sobe com as alas
+        'nivelAgora' => 15,                 // teto de nível de hoje (até a ala 4); sobe com as alas
         'atributoInicial' => 3, 'bonusClasse' => 2, 'pontosIniciais' => 5, 'pontosPorNivel' => 2, 'nivelMaximo' => 20,
         'xpPorNivel' => 20,                 // XP do nível n para o n+1: 20 × n²
         'vida' => [10, 4, 3],               // 10 + 4 × Vigor + 3 × nível
@@ -75,6 +75,8 @@ return [
         // ala 3: o livro voa e mergulha como o morcego; a sombra some e reaparece atrás do herói (some: segundos sumida, cada: [min, max] entre sumiços)
         'livro'  => ['nome' => 'Livro Voador', 'vida' => [10, 4], 'dano' => [4, 1.6], 'velocidade' => 2.2, 'alcance' => 0.7, 'aviso' => 0.45, 'recarga' => 1.9, 'xp' => [5, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6.5],
         'sombra' => ['nome' => 'Sombra', 'vida' => [16, 6], 'dano' => [6, 2], 'velocidade' => 1.7, 'alcance' => 1.1, 'aviso' => 0.5, 'recarga' => 1.4, 'xp' => [12, 3], 'ouro' => [3, 2], 'comportamento' => 'sombra', 'raio' => 0.3, 'some' => 1.3, 'cada' => [3, 5.5]],
+        // ala 4: redondinha, de olhos grandes; anda rápido e morde
+        'aranha' => ['nome' => 'Aranha', 'vida' => [12, 4.5], 'dano' => [5, 1.8], 'velocidade' => 2.0, 'alcance' => 0.9, 'aviso' => 0.45, 'recarga' => 1.4, 'xp' => [9, 3], 'ouro' => [2, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
         'goblin' => ['nome' => 'Goblin', 'vida' => [15, 6], 'dano' => [4.8, 1.6], 'velocidade' => 1.79, 'alcance' => 1.4, 'aviso' => 0.51, 'recarga' => 1.27, 'xp' => [8, 3], 'ouro' => [3, 2], 'comportamento' => 'corpo', 'raio' => 0.28],
     ],
     'guardioes' => [
@@ -98,6 +100,12 @@ return [
             'fase2' => 0.6, 'runas' => ['largura' => 1.8, 'aviso' => 1.0, 'queima' => 0.45, 'dano' => 16], 'aberto' => 1.5,
             'fase3' => 0.25, 'choque' => ['cada' => 3.4, 'aviso' => 1.0, 'raio' => 3.6, 'dano' => 18],
             'fogo' => 2, 'xp' => 420, 'ouro' => 200, 'fragmento' => 3, 'chave' => 'onix'],
+        // fase 1: anda pelas paredes da toca, para, infla e cospe teia (prende 1 s); fase 2 (metade): desce e chama aranhas.
+        // Fraqueza: luz. Passar perto de uma tocha acesa da toca (os heróis acendem com Usar) a deixa tonta.
+        'rainha-aranha' => ['nome' => 'Rainha Aranha', 'artigo' => 'a', 'nivel' => 15, 'vida' => 950, 'dano' => 16, 'velocidade' => 1.9, 'parede' => 2.4,
+            'teia' => ['cada' => 2.2, 'aviso' => 0.7, 'velocidade' => 7, 'prende' => 1.0, 'dano' => 10, 'alcance' => 14],
+            'filhas' => ['n' => 4, 'cada' => 9, 'vida' => 30, 'dano' => 7], 'luz' => ['raio' => 1.8, 'tonta' => 2.5, 'espera' => 5],
+            'xp' => 700, 'ouro' => 300, 'fragmento' => 4, 'chave' => 'real'],
     ],
     // itens (marco 7): arma da classe e armadura, com raridade pela cor do nome. Um item é
     // {id, t: arma|armadura, b: classe ou tipo de armadura, r: raridade, n: nível, m: melhorias do ferreiro}.
@@ -123,7 +131,7 @@ return [
         'chanceMonstro' => 0.08,            // chance de um monstro soltar item ao morrer
         'chanceBau' => ['comum' => 0.5, 'raro' => 0.9, 'segredo' => 1], 'bauMelhor' => ['comum' => 0, 'raro' => 1, 'segredo' => 2],
     ],
-    'alasProntas' => [0, 1, 2, 3], // as portas para alas que ainda não existem avisam "em breve"
+    'alasProntas' => [0, 1, 2, 3, 4], // as portas para alas que ainda não existem avisam "em breve"
     'vila' => ['pergaminho' => 7, 'sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
     // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada
     'pedidos' => [

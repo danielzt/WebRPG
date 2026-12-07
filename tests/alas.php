@@ -72,3 +72,8 @@ $a3 = Ala::ler(__DIR__ . '/../src/mundo/ala3.txt');
 $torre = array_values(array_filter($a3->objetos, fn($o) => $o['tipo'] === 'porta'))[0] ?? null;
 check('ala 3: a porta da torre pede as três páginas', $torre && $torre['props']['chave'] === 'selo1+selo2+selo3');
 check('ala 3: o Observatório fica na altura 8 e o Grimório está nas tabelas', $a3->alturaChao(30, 18) === 8 && isset(Campanhas::tabelas()['guardioes']['grimorio']));
+
+// ala 4: a grade da Toca abre com as três alavancas, e a escadaria começa no alto (a porta da ala fica na altura vizinha)
+$a4 = Ala::ler(__DIR__ . '/../src/mundo/ala4.txt');
+check('ala 4: três alavancas abrem a grade da Toca', count(array_filter($a4->objetos, fn($o) => $o['tipo'] === 'alavanca' && ($o['props']['abre'] ?? '') === '35,17')) === 3 && $a4->casa(35, 17) === 'G');
+check('ala 4: a porta da escadaria fica na altura 8', $a4->alturaChao(55, 47) === 8 && isset(Campanhas::tabelas()['guardioes']['rainha-aranha']));

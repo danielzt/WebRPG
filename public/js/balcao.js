@@ -4,7 +4,7 @@ import * as I from './itens.js';
 
 const QUEM = {
   mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
-  dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', santuario: 'Santuário', mochila: 'Mochila',
+  dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', santuario: 'Santuário', mochila: 'Mochila',
 };
 
 function h(tag, props = {}, ...filhos) {
@@ -25,7 +25,7 @@ function h(tag, props = {}, ...filhos) {
  */
 export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast }) {
   const v = jogo.vila, f = jogo.ficha;
-  if (!['mercador', 'ferreira', 'curandeira', 'cozinheiro', 'bibliotecario', 'mural', 'santuario', 'mochila'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (!['mercador', 'ferreira', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
   const fazer = (fn) => () => { msg.textContent = fn() || ''; desenhar(); };
@@ -56,6 +56,10 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast }) {
         const c = I.custoMelhorar(T, item);
         l.push(linha(descreve(item), botao(c === null ? 'No máximo' : `Melhorar ${c} ouro`, () => v.melhorar(t), c === null)));
       }
+    }
+    if (quem === 'carcereiro') {
+      l.push(h('h3', {}, 'Armaduras pesadas'));
+      for (const item of v.pesadas()) l.push(linha(descreve(item), botao(`${I.preco(T, item)} ouro`, () => v.comprar(item))));
     }
     if (quem === 'bibliotecario') l.push(linha(h('span', {}, h('b', {}, 'Pergaminho de magia'), ' · recupera toda a mana'), botao(`${T.vila.pergaminho} ouro`, () => v.pergaminho())));
     if (quem === 'cozinheiro') l.push(linha(h('span', {}, h('b', {}, 'Sopa da casa'), ' · recupera toda a vida'), botao(`${T.vila.sopa} ouro`, () => v.sopa())));

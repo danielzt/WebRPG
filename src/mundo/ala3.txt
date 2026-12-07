@@ -85,8 +85,8 @@ H  24,11 12x13 nome="Observatório" piso=mosaico:#2A3A5A:#E8B84A teto=ceu ceu=no
 ; ---- portas da ala ----
 saida 11,50 ala=2 chegada=46,1 olha=sul
 saida 12,50 ala=2 chegada=47,1 olha=sul
-saida 20,0 ala=4 chegada=1,1
-saida 21,0 ala=4 chegada=1,1
+saida 20,0 ala=4 chegada=55,45 olha=norte chave=onix
+saida 21,0 ala=4 chegada=56,45 olha=norte chave=onix
 porta torre 23,10 chave=selo1+selo2+selo3
 
 ; ---- A · Átrio (santuário 1) ----

@@ -33,8 +33,12 @@ export function montarAla(ala) {
   const salas = Object.fromEntries(ala.salas.map((s) => [s.letra, s]));
   const salaDe = (x, y) => salas[(ala.salaDe[y] ?? '')[x]] ?? null;
   const props = (x, y) => salaDe(x, y)?.props ?? {};
-  const aberto = (x, y) => CHAO.includes(casa(x, y)) || casa(x, y) === 'C';
-  const alturaChao = (x, y) => (/[1-8]/.test(casa(x, y)) ? +casa(x, y) * 0.25 : 0);
+  // grade G que uma alavanca abre: é um portão (fechado até abrir), não uma grade fixa
+  const portaoG = new Set(ala.objetos.filter((o) => o.tipo === 'alavanca').map((o) => String(o.props.abre)).filter((xy) => casa(...xy.split(',').map(Number)) === 'G'));
+  const aberto = (x, y) => CHAO.includes(casa(x, y)) || casa(x, y) === 'C' || portaoG.has(`${x},${y}`);
+  const alturaNum = (x, y) => (/[1-8]/.test(casa(x, y)) ? +casa(x, y) * 0.25 : 0);
+  // a porta da ala fica na altura do chão vizinho (a mesma regra de Ala::alturaChao)
+  const alturaChao = (x, y) => (casa(x, y) === 'X' ? Math.max(0, ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => alturaNum(x + dx, y + dy))) : alturaNum(x, y));
   const partes = (v, padrao) => String(v || padrao).split(':');
   const tetoDe = (x, y) => {
     const p = props(x, y);
@@ -235,7 +239,7 @@ export function montarAla(ala) {
   // grades de ferro (G) e portões com chave (K): uma tela transparente no meio da casa, atravessando a passagem
   for (const [x, y, h, alto] of grades) {
     const [dx, dy] = aberto(x, y - 1) || aberto(x, y + 1) ? [0, 1] : [1, 0];
-    const k = casa(x, y) === 'K' ? 'portao:' + x + ',' + y : 'grade';
+    const k = casa(x, y) === 'K' || portaoG.has(`${x},${y}`) ? 'portao:' + x + ',' + y : 'grade';
     lotes.has(k) || lotes.set(k, { tex: tex('grade', () => arte.grade()), transparente: true, pos: [], uv: [], cor: [] });
     face(lotes.get(k), x, y, dx, dy, h, h + alto, { v0: 0, v1: 1, recuo: 0.5, passos: 9 });
   }
@@ -329,7 +333,7 @@ export function montarAla(ala) {
   const ocupadas = new Set();
   for (const o of ala.objetos) {
     const x = centro(o.x), z = centro(o.y);
-    const nome = ['decor', 'monstro', 'guardiao', 'npc'].includes(o.tipo) ? o.nome : o.tipo === 'chave' && o.nome.startsWith('selo') ? 'selo' : o.tipo;
+    const nome = o.props.desenho && arte.SPRITES[o.props.desenho] ? o.props.desenho : ['decor', 'monstro', 'guardiao', 'npc'].includes(o.tipo) ? o.nome : o.tipo === 'chave' && o.nome.startsWith('selo') ? 'selo' : o.tipo;
     if (OCUPA.includes(nome)) ocupadas.add(`${Math.floor(o.x)},${Math.floor(o.y)}`);
     if (o.tipo === 'monstro' || o.tipo === 'guardiao' || !arte.SPRITES[nome]) continue;
     const s = criarSprite(nome, x, z, o.props.cor);
@@ -344,7 +348,7 @@ export function montarAla(ala) {
   const nevoa = new THREE.FogExp2(new THREE.Color(corNevoa).getHex(), numero(forca, 0.07) * 1.4);
 
   const fechadas = new Set();
-  for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) if ('KS'.includes(casa(x, y))) fechadas.add(`${x},${y}`);
+  for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) if ('KS'.includes(casa(x, y)) || portaoG.has(`${x},${y}`)) fechadas.add(`${x},${y}`);
   const bloqueia = (x, y) => !aberto(x, y) || casa(x, y) === 'C' || ocupadas.has(`${x},${y}`) || fechadas.has(`${x},${y}`);
   /** Onde um monstro pode andar: chão livre fora das salas seguras (santuários). */
   const andavelMonstro = (x, y) => !bloqueia(x, y) && !props(x, y).segura;

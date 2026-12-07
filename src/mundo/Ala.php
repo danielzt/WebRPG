@@ -119,7 +119,16 @@ final class Ala
     public function altura(): int { return (int) (explode('x', $this->info['tamanho'] ?? '0x0')[1] ?? 0); }
     public function casa(int $x, int $y): string { return $this->grade[$y][$x] ?? '#'; }
     public function ehChao(int $x, int $y): bool { return str_contains(self::CHAO, $this->casa($x, $y)); }
-    public function alturaChao(int $x, int $y): int { $c = $this->casa($x, $y); return ctype_digit($c) ? (int) $c : 0; }
+    public function alturaChao(int $x, int $y): int
+    {
+        $c = $this->casa($x, $y);
+        if ($c === 'X') { // a porta da ala fica na altura do chão vizinho (a escadaria da ala 4 começa no alto)
+            $h = 0;
+            foreach ([[1, 0], [-1, 0], [0, 1], [0, -1]] as [$dx, $dy]) { $v = $this->casa($x + $dx, $y + $dy); if (ctype_digit($v)) $h = max($h, (int) $v); }
+            return $h;
+        }
+        return ctype_digit($c) ? (int) $c : 0;
+    }
 
     public function salaEm(int $x, int $y): ?array
     {

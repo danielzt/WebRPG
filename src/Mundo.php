@@ -122,7 +122,10 @@ final class Mundo
                     if (!is_string($ev[$tipo] ?? null) || !preg_match('/^(\d):(\d{1,3}),(\d{1,3})$/', $ev[$tipo], $m) || (int) $m[1] !== $n) return null;
                     return [(int) $m[2], (int) $m[3]];
                 };
-                if (($xy = $casa('abrir')) && in_array($ala->casa(...$xy), ['K', 'S'], true) && !in_array($ev['abrir'], $s['abertas'], true)) $s['abertas'][] = $ev['abrir'];
+                // abre: porta K, passagem S, a própria alavanca (puxada) ou a grade que ela abre
+                $daAlavanca = fn(array $xy) => (bool) array_filter($ala->objetos, fn($o) => $o['tipo'] === 'alavanca'
+                    && ([(int) $o['x'], (int) $o['y']] === $xy || ($o['props']['abre'] ?? '') === "{$xy[0]},{$xy[1]}"));
+                if (($xy = $casa('abrir')) && (in_array($ala->casa(...$xy), ['K', 'S'], true) || $daAlavanca($xy)) && !in_array($ev['abrir'], $s['abertas'], true)) $s['abertas'][] = $ev['abrir'];
                 if (($xy = $casa('acender')) && !in_array($ev['acender'], $s['acesos'], true)
                     && array_filter($ala->objetos, fn($o) => $o['tipo'] === 'santuario' && [(int) $o['x'], (int) $o['y']] === $xy)) $s['acesos'][] = $ev['acender'];
                 $g = $ev['guardiao'] ?? null;

@@ -9,7 +9,7 @@ const VIZ8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -
 const porNivel = ([base, por], n) => base + por * n;
 const SOM_ATAQUE = { arco: 'espada', golpe: 'maca', flecha: 'flecha', dardo: 'dardo' };
 const angDif = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-const NOME_CHAVE = { despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
+const NOME_CHAVE = { real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
 const nomeChave = (id) => NOME_CHAVE[id] || 'Chave de ' + id[0].toUpperCase() + id.slice(1);
 /** Número fixo a partir de um texto: o baú dá sempre o mesmo ouro, sem sorteio. */
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
@@ -373,6 +373,69 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     };
     chefe = c;
   }
+  /**
+   * A Rainha Aranha (ala 4). Fase 1: anda pela borda da toca (m.voando: a IA normal não mexe nela), para, incha e
+   * cospe teia (prende o herói). Fase 2 (metade): desce, chama aranhas e caça como um monstro comum.
+   * Fraqueza: perto de uma tocha acesa (tochas da toca, acesas com Usar) fica tonta.
+   */
+  const tochas = ala.objetos.filter((o) => o.tipo === 'decor' && o.nome === 'tochao').map((o) => ({ x: o.x + 0.5, z: o.y + 0.5, acesa: false }));
+  if (gDef && guardiaoObj.nome === 'rainha-aranha' && !G.guardioes.includes(guardiaoObj.nome)) {
+    const g = gDef;
+    const sala = mundo.salaDe(guardiaoObj.x, guardiaoObj.y), [sx, sy, sw, sh] = [sala.x, sala.y, sala.l ?? sala.largura ?? 18, sala.a ?? sala.altura ?? 16];
+    const borda = 0.9, x0 = sx + borda, x1 = sx + sw - borda, z0 = sy + borda, z1 = sy + sh - borda, volta = 2 * (x1 - x0 + z1 - z0);
+    const naBorda = (s) => { s = ((s % volta) + volta) % volta; const a = x1 - x0, b = z1 - z0;
+      return s < a ? [x0 + s, z0] : s < a + b ? [x1, z0 + s - a] : s < 2 * a + b ? [x1 - (s - a - b), z1] : [x0, z1 - (s - 2 * a - b)]; };
+    const m = criarMonstro(guardiaoObj.nome, { ...T.monstros.aranha, nome: g.nome, velocidade: g.velocidade, alcance: 1.3, raio: 0.5 }, g.nivel, ...naBorda(0),
+      { vida: g.vida, dano: g.dano, tamanho: 1.4, desenho: guardiaoObj.nome, chefe: 'rainha', coroa: true });
+    m.voando = true; m.estado = 'dorme';
+    const teias = [];
+    const c = { fase: 1, m, s: 0, t: g.teia.cada, estado: 'anda', filhasT: 0, luzT: 0, rotulo: () => (c.fase === 2 ? 'no chão' : '') };
+    const cuspir = () => {
+      const d = Math.hypot(h.x - m.x, h.z - m.z) || 1;
+      teias.push({ s: mundo.criarSprite('teia-bola', m.x, m.z), x: m.x, z: m.z, y: m.sprite.position.y - 0.2, dx: (h.x - m.x) / d, dz: (h.z - m.z) / d, resta: g.teia.alcance });
+      som('teia', m);
+    };
+    const chamarFilhas = () => {
+      if (monstros.filter((o) => o.doChefe && o.vida > 0).length >= 6) return;
+      for (let i = 0; i < g.filhas.n; i++) {
+        const a = Math.random() * Math.PI * 2, x = m.x + Math.cos(a) * 1.2, z = m.z + Math.sin(a) * 1.2;
+        if (!mundo.andavelMonstro(...casaDe(x, z))) continue;
+        const f2 = criarMonstro('aranha', T.monstros.aranha, g.nivel - 3, x, z, { vida: g.filhas.vida, dano: g.filhas.dano, tamanho: 0.7 });
+        f2.doChefe = true; f2.estado = 'vem';
+      }
+      toast('Os ovos racharam: aranhas!', 1.5); som('pagina', m);
+    };
+    c.passo = (dt) => {
+      for (const t of [...teias]) {
+        const k = g.teia.velocidade * dt;
+        t.x += t.dx * k; t.z += t.dz * k; t.resta -= k; t.s.position.set(t.x, t.y, t.z);
+        const acertou = m.vida > 0 && Math.hypot(h.x - t.x, h.z - t.z) < 0.45 && !h.noAr;
+        if (acertou) { ferirHeroi(comNivel(g.teia.dano, g.nivel, f.nivel), m); if (!h.morto) { h.preso = g.teia.prende; toast('Preso na teia!', 1); } }
+        if (acertou || t.resta <= 0 || mundo.parede(t.x, t.z)) { t.s.removeFromParent(); teias.splice(teias.indexOf(t), 1); }
+      }
+      if (m.vida <= 0) return;
+      const naArena = mundo.salaDe(...casaDe(h.x, h.z))?.letra === arena;
+      if (m.estado === 'dorme') { if (naArena) { m.estado = 'vem'; toast(`${g.nome}! Acenda as tochas da toca (Usar): a luz a deixa tonta.`, 4); } return; }
+      // fraqueza: a luz das tochas acesas
+      c.luzT -= dt;
+      if (c.luzT <= 0 && tochas.some((t) => t.acesa && Math.hypot(t.x - m.x, t.z - m.z) < g.luz.raio)) {
+        m.tonto = g.luz.tonta; c.luzT = g.luz.espera; m.voo = 0; toast('A luz da tocha deixou a Rainha tonta!', 1.5); som('forno', m);
+      }
+      if (c.fase === 1 && m.vida <= m.vidaMax / 2) { c.fase = 2; m.voando = false; m.voo = 0; m.estado = 'vem'; c.filhasT = 0; toast('A Rainha desceu ao chão!', 2); }
+      if (c.fase === 2) { c.filhasT -= dt; if (c.filhasT <= 0) { c.filhasT = g.filhas.cada; chamarFilhas(); } return; }
+      if (m.tonto > 0) { m.tonto -= dt; return; } // tonta: para e fica ao alcance (desce da parede)
+      m.voo = 0.5;
+      c.t -= dt;
+      if (c.estado === 'anda') {
+        c.s += g.velocidade * dt * (Math.sin(performance.now() / 4000) > -0.3 ? 1 : -1); // às vezes volta
+        [m.x, m.z] = naBorda(c.s);
+        if (c.t <= 0 && naArena) { c.estado = 'aviso'; c.t = g.teia.aviso; m.estado = 'aviso'; m.sprite.scale.multiplyScalar(1.15); }
+      } else if (c.t <= 0) { // incha e cospe
+        m.sprite.scale.copy(m.escala); m.estado = 'vem'; cuspir(); c.estado = 'anda'; c.t = g.teia.cada;
+      }
+    };
+    chefe = c;
+  }
   /** Fase 2: o rei se divide; quando a gosma com a coroa cai sem filhas, o Guardião foi vencido. */
   const dividir = (m) => {
     const g = gDef, filhas = m.chefe === 'rei' ? ['media', 2] : m.chefe === 'media' ? ['pequena', 2] : null;
@@ -666,7 +729,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const usar = () => {
     // o mais perto, até 1,5 casa
     let melhor = null, dMelhor = 1.5;
-    for (const v of objetos) { const d = Math.hypot(v.x - h.x, v.z - h.z); if (d < dMelhor && v.sprite.visible && ['bau', 'pergaminho', 'estatua', 'santuario', 'npc', 'alavanca'].includes(v.o.tipo)) { melhor = v; dMelhor = d; } }
+    for (const v of objetos) { const d = Math.hypot(v.x - h.x, v.z - h.z); if (d < dMelhor && v.sprite.visible && (['bau', 'pergaminho', 'estatua', 'santuario', 'npc', 'alavanca'].includes(v.o.tipo) || v.o.nome === 'tochao')) { melhor = v; dMelhor = d; } }
     if (melhor) {
       const o = melhor.o;
       if (o.tipo === 'bau') {
@@ -687,11 +750,21 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (o.tipo === 'estatua') toast(`Um morador virou pedra (${o.nome.replace(/-/g, ' ')}). Quando a ala for liberada, ele volta.`, 3);
       if (o.tipo === 'santuario') efeitos.balcao?.('santuario');
       if (o.tipo === 'npc') efeitos.balcao?.(o.nome, o.props.fala);
+      if (o.nome === 'tochao') { // as tochas da Toca: acesas, deixam a Rainha tonta (a luz é de cada aparelho, como a luta)
+        const t = tochas.find((t) => Math.floor(t.x) === Math.floor(o.x) && Math.floor(t.z) === Math.floor(o.y));
+        if (t.acesa) { toast('Já está acesa.', 1); return; }
+        t.acesa = true; melhor.sprite.material.map = mundo.spriteTex('braseiro'); som('forno', t);
+        toast('Tocha acesa! Atraia a Rainha para perto dela.', 2.5);
+      }
       if (o.tipo === 'alavanca') {
-        const [ax, ay] = String(o.props.abre).split(',').map(Number);
-        if (G.abertas.includes(nomeAbertura(ax, ay))) { toast('A alavanca já foi puxada.', 1.5); return; }
-        abrirPorta(ax, ay); som('passagem');
-        toast(o.props.texto || 'Algo se abriu longe daqui…', 3);
+        // a alavanca puxada fica no grupo; o alvo (passagem ou grade) só abre quando todas as que apontam para ele foram puxadas
+        const [ax, ay] = String(o.props.abre).split(',').map(Number), k = nomeAbertura(o.x, o.y);
+        if (G.abertas.includes(k) || G.abertas.includes(nomeAbertura(ax, ay))) { toast(o.props.desenho ? 'Já está acesa.' : 'A alavanca já foi puxada.', 1.5); return; }
+        doGrupo('abertas', k, { abrir: k }); som('passagem');
+        if (o.props.desenho) melhor.sprite.material.map = mundo.spriteTex('braseiro');
+        const faltam = ala.objetos.filter((a) => a.tipo === 'alavanca' && a.props.abre === o.props.abre && !G.abertas.includes(nomeAbertura(a.x, a.y))).length;
+        if (!faltam) { abrirPorta(ax, ay); toast(o.props.texto || 'Algo se abriu longe daqui…', 3); }
+        else toast(`Uma alavanca puxada. Falta${faltam > 1 ? 'm' : ''} ${faltam}.`, 2.5);
       }
       return;
     }
@@ -800,6 +873,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       h.recEsq = Math.max(0.5, e.recarga - e.recargaPorAgilidade * at().agi);
       som('esquiva');
     }
+    if (h.preso > 0) { h.preso -= dt; mx = 0; mz = 0; } // a teia da Rainha Aranha prende
     if (h.esquiva) { mx = h.esquiva.dx * dt; mz = h.esquiva.dz * dt; h.esquiva.t -= dt; if (h.esquiva.t <= 0) h.esquiva = null; }
     if (h.escudo) { mx *= 0.5; mz *= 0.5; }
     const chao = mundo.alturaEm(h.x, h.z);
@@ -977,7 +1051,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     const faltam = portaChefe ? portaChefe.props.chave.split('+').filter((k) => !f.chaves.includes(k)) : [];
     if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y)) && faltam.length) return `Ache ${faltam.length > 1 ? `as ${faltam.length} páginas que faltam` : `a ${nomeChave(faltam[0])}`}${ala.info.dica ? ` (${ala.info.dica})` : ''}.`;
     if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return `Abra a entrada da ${mundo.salaDe(guardiaoObj.x, guardiaoObj.y)?.props.nome || 'arena'} (Usar perto dela).`;
-    return gDef ? `Vença o ${gDef.nome}.` : 'Explore a ala.';
+    return gDef ? `Vença ${gDef.artigo || "o"} ${gDef.nome}.` : 'Explore a ala.';
   };
   const corNivel = (n) => { const d = n - f.nivel; return d <= -2 ? 'facil' : d <= 1 ? 'igual' : d <= 3 ? 'forte' : 'perigo'; };
   function painel() {
@@ -1094,6 +1168,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const vila = {
     ouro: ouroAgora,
     estoque: () => I.estoque(T, dados.classe, G.guardioes.length),
+    /** O carcereiro (depois da ala 4): armaduras pesadas, azuis, no nível mais alto da loja. */
+    pesadas: () => ['malha', 'couro'].map((b) => ({ id: `pesada-${b}`, t: 'armadura', b, r: 'azul', n: I.nivelLoja(T, G.guardioes.length), m: 0 })),
     comprarPocao() { if (f.pocoes >= 99) return 'Não cabe mais poção.'; if (!gastar(T.vila.pocao)) return semOuro(T.vila.pocao); f.pocoes++; salvar(true); return 'Comprou uma poção.'; },
     comprar(item) {
       const p = I.preco(T, item);
