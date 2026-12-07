@@ -91,6 +91,7 @@ Cada linha é um retângulo com uma letra (`A`–`Z` e depois `a`–`z`). Uma ca
 | `piso2` | Piso das casas `,` | `piso2=pedra:#D2C29C` |
 | `parede` | `tijolo`, `pedra`, `arenito`, `ardosia`, `terracota`, `marmore`, `madeira`, `reboco`, `caverna` | `parede=marmore:#9C88B0` |
 | `teto` | `vigas:N`, `pedra:N`, `abobada:N` (N é a altura, de 2 a 6) ou `ceu` | `teto=abobada:4` |
+| `objetivo` | o texto do objetivo quando a ala não tem Guardião (os andares das Catacumbas) | `objetivo = Ache a escada que desce.` |
 | `chaves` | como chamar as chaves da porta do Guardião no objetivo, quando faltam várias (padrão: chaves) | `chaves = fitas` |
 | `ceu` | `dia`, `entardecer`, `noite` (só a céu aberto e nas janelas) | `ceu=noite` |
 | `luz` | `fria`, `quente`, `neutra`, mais a luz de fundo de 0 a 1 | `luz=quente:.35` |
@@ -113,7 +114,7 @@ Uma linha por objeto: o tipo, a posição e as propriedades. Sprites ficam no ce
 | `guardiao` | `guardiao <id> x,y arena=<sala>` | O chefe da ala. A arena fecha as portas durante a luta. |
 | `bau` | `bau x,y [comum\|raro\|segredo] [olha=norte]` | `segredo` é o baú atrás de uma passagem `S`. |
 | `chave` | `chave <id> x,y` | Pode ficar no chão, num baú (`bau ... chave=<id>`) ou com um monstro (`monstro ... leva=<id>`). |
-| `porta` | `porta <id> x,y chave=<id>` | Descreve uma casa `K`. Várias chaves juntas com `+` (`chave=selo1+selo2+selo3`): a porta só abre com todas. `frag1`…`frag5` são os fragmentos da Pedra da Aurora, que o herói traz das outras alas (`Ala::DE_FORA`). |
+| `porta` | `porta <id> x,y chave=<id>` | Descreve uma casa `K`. Várias chaves juntas com `+` (`chave=selo1+selo2+selo3`): a porta só abre com todas. `frag1`…`frag5` são os fragmentos da Pedra da Aurora, que o herói traz das outras alas (`Ala::DE_FORA`), e `coroa` a Chave das Catacumbas, de vencer Malvar. |
 | `saida` | `saida x,y ala=N chegada=x,y [olha=norte] [chave=<id>]` | Descreve uma casa `X`. Com `chave=`, só passa quem tem a chave (a de Bronze abre a ala 2). Uma ala fora de `alasProntas` (tabelas) avisa "em breve". |
 | `santuario` | `santuario x,y` | O altar com a chama. A sala em volta deve ser `segura`. |
 | `npc` | `npc <id> x,y fala="..." [depois=<guardião>]` | Moradores, vendedores, estátuas que voltam a ser gente. Com `depois=`, só aparece quando o grupo vence aquele Guardião. |

@@ -13,11 +13,19 @@ final class Ala
     const PROPS_SALA = ['piso', 'parede', 'teto'];
 
     /** Chaves que o herói traz de outras alas: os 5 fragmentos dos Guardiões (o portão do trono pede todos). */
-    const DE_FORA = ['frag1', 'frag2', 'frag3', 'frag4', 'frag5'];
+    const DE_FORA = ['frag1', 'frag2', 'frag3', 'frag4', 'frag5', 'coroa'];
+    const MAX_ALA = 999; // 0 a 6: a história; 7 em diante: os andares das Catacumbas
     public array $info = [];     // [ala]: chave => valor
     public array $grade = [];    // [mapa]: uma string por linha
     public array $salas = [];    // [salas]: letra, x, y, l, a, props (já com o que herdou da sala de fora)
     public array $objetos = [];  // [objetos]: tipo, nome, x, y, props, flags
+
+    /** A ala de número n: o arquivo da história ou o andar das Catacumbas, montado na hora. */
+    public static function numero(int $n): self
+    {
+        if ($n >= Catacumbas::PRIMEIRA && $n <= self::MAX_ALA) return self::doTexto(Catacumbas::texto($n));
+        return self::ler(__DIR__ . "/ala$n.txt");
+    }
 
     public static function ler(string $arquivo): self
     {
@@ -357,3 +365,5 @@ final class Ala
         ];
     }
 }
+
+require_once __DIR__ . '/Catacumbas.php';

@@ -26,6 +26,9 @@ final class Mundo
         // placar da taverna: uma linha por campanha que venceu o Guardião final (tempo desde a criação e os heróis)
         $db->exec('CREATE TABLE IF NOT EXISTS placar (
             campaign_id INTEGER PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE, segundos INTEGER NOT NULL, herois TEXT NOT NULL, quando INTEGER NOT NULL)');
+        // e o andar mais fundo de cada campanha nas Catacumbas
+        $db->exec('CREATE TABLE IF NOT EXISTS fundo (
+            campaign_id INTEGER PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE, andar INTEGER NOT NULL, herois TEXT NOT NULL, quando INTEGER NOT NULL)');
     }
 
     /** Os 10 melhores tempos (para quem tem um herói). */
@@ -33,7 +36,17 @@ final class Mundo
     {
         Campanhas::pelaChave($db, $in);
         $l = $db->query('SELECT segundos, herois, quando FROM placar ORDER BY segundos LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
-        return ['placar' => array_map(fn($r) => ['segundos' => (int) $r['segundos'], 'herois' => json_decode($r['herois'], true), 'quando' => (int) $r['quando']], $l)];
+        $f = $db->query('SELECT andar, herois, quando FROM fundo ORDER BY andar DESC, quando LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
+        return ['placar' => array_map(fn($r) => ['segundos' => (int) $r['segundos'], 'herois' => json_decode($r['herois'], true), 'quando' => (int) $r['quando']], $l),
+            'fundo' => array_map(fn($r) => ['andar' => (int) $r['andar'], 'herois' => json_decode($r['herois'], true), 'quando' => (int) $r['quando']], $f)];
+    }
+
+    /** Os heróis da campanha para o placar: nome, classe e nível. */
+    private static function heroisDoPlacar(PDO $db, int $campanha): array
+    {
+        $q = $db->prepare('SELECT nome, classe, ficha FROM heroes WHERE campaign_id = ? ORDER BY id');
+        $q->execute([$campanha]);
+        return array_map(fn($r) => ['nome' => $r['nome'], 'classe' => $r['classe'], 'nivel' => (int) (json_decode($r['ficha'], true)['nivel'] ?? 1)], $q->fetchAll(PDO::FETCH_ASSOC));
     }
 
     /** Os três pedidos do mural: completa com os que faltam, na ordem da tabela a partir de n (o mesmo que completarPedidos em itens.js). */
@@ -53,9 +66,8 @@ final class Mundo
     {
         static $cache = [];
         if (isset($cache[$n])) return $cache[$n];
-        $arquivo = __DIR__ . "/mundo/ala$n.txt";
-        if (!is_file($arquivo)) throw new ApiError('Ala não encontrada.', 404);
-        $ala = Ala::ler($arquivo)->comBando(Campanhas::tabelas()['bando']);
+        if ($n < Catacumbas::PRIMEIRA && !is_file(__DIR__ . "/mundo/ala$n.txt")) throw new ApiError('Ala não encontrada.', 404);
+        $ala = Ala::numero($n)->comBando(Campanhas::tabelas()['bando']);
         $t = Campanhas::tabelas()['monstros'];
         $nivelAla = (int) ($ala->info['nivel'] ?? 1); // "1-4" vale 1
         $monstros = [];
@@ -78,12 +90,17 @@ final class Mundo
     {
         $h = Campanhas::pelaChave($db, $in);
         $n = $in['ala'] ?? null;
-        if (!is_int($n) || $n < 0 || $n > 9) throw new ApiError('Ala inválida.');
+        if (!is_int($n) || $n < 0 || $n > Ala::MAX_ALA) throw new ApiError('Ala inválida.');
         [$ala, $def] = self::ala($n);
         $t = Campanhas::tabelas();
         $num = fn($v) => is_int($v) || is_float($v);
 
         return Db::tx($db, function () use ($db, $in, $h, $n, $ala, $def, $t, $num) {
+            if ($n >= Catacumbas::PRIMEIRA) { // o andar mais fundo da campanha
+                $a = Catacumbas::andar($n);
+                $db->prepare('INSERT INTO fundo (campaign_id, andar, herois, quando) VALUES (?, ?, ?, ?) ON CONFLICT(campaign_id) DO UPDATE SET andar = excluded.andar, herois = excluded.herois, quando = excluded.quando WHERE excluded.andar > fundo.andar')
+                    ->execute([$h['campaign_id'], $a, json_encode(self::heroisDoPlacar($db, $h['campaign_id']), JSON_UNESCAPED_UNICODE), time()]);
+            }
             $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
             $q->execute([$h['campaign_id']]);
             $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => [], 'mural' => ['pedidos' => [], 'n' => 0]];

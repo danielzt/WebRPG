@@ -1113,7 +1113,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (!saindo && mundo.casa(hx, hz) === 'X') {
       const s = ala.objetos.find((o) => o.tipo === 'saida' && Math.floor(o.x) === hx && Math.floor(o.y) === hz);
       // chave=: só passa quem tem a chave (a de Bronze do Rei abre as Cozinhas); alas ainda não feitas só avisam
-      const falta = s && (!T.alasProntas.includes(+s.props.ala) ? 'Esta ala ainda não está pronta. Em breve!'
+      const falta = s && (!T.alasProntas.includes(+s.props.ala) && +s.props.ala < 7 ? 'Esta ala ainda não está pronta. Em breve!'
         : s.props.chave && !f.chaves.includes(s.props.chave) ? `Fechado. Precisa da ${nomeChave(s.props.chave)}.` : '');
       if (falta) { if (!avisouSaida) toast(falta, 2.5); avisouSaida = true; }
       else if (s) { saindo = true; const [x, y] = String(s.props.chegada).split(',').map(Number); efeitos.viajar?.(+s.props.ala, x + 0.5, y + 0.5, OLHA[s.props.olha] ?? 0); }
@@ -1354,7 +1354,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (faltam.length && faltam.every((k) => k.startsWith('frag'))) return `Faltam ${faltam.length} fragmento${faltam.length > 1 ? 's' : ''} da Pedra da Aurora: cada Guardião das alas dá um.`;
     if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y)) && faltam.length) return `Ache ${faltam.length > 1 ? `as ${faltam.length} ${ala.info.chaves || 'chaves'} que faltam` : `a ${nomeChave(faltam[0])}`}${ala.info.dica ? ` (${ala.info.dica})` : ''}.`;
     if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return `Abra a entrada: ${mundo.salaDe(guardiaoObj.x, guardiaoObj.y)?.props.nome || 'arena'} (Usar perto dela).`;
-    return gDef ? `Vença ${[gDef.artigo ?? "o", gDef.nome].filter(Boolean).join(" ")}.` : 'Explore a ala.';
+    return gDef ? `Vença ${[gDef.artigo ?? "o", gDef.nome].filter(Boolean).join(" ")}.` : (ala.info.objetivo || 'Explore a ala.');
   };
   const corNivel = (n) => { const d = n - f.nivel; return d <= -2 ? 'facil' : d <= 1 ? 'igual' : d <= 3 ? 'forte' : 'perigo'; };
   function painel() {
@@ -1543,7 +1543,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     /** Para onde dá para viajar de um santuário: a Vila e os santuários acesos pelo grupo. */
     destinos() {
       const l = [{ nome: T.alas[0], ala: 0, x: null, z: null }];
-      for (const k of G.acesos) { const [n, xy] = k.split(':'), [x, y] = xy.split(',').map(Number); if (+n !== 0) l.push({ nome: `${T.alas[+n] || 'Ala ' + n} · santuário`, ala: +n, x: x + 0.5, z: y + 1.5 }); }
+      for (const k of G.acesos) { const [n, xy] = k.split(':'), [x, y] = xy.split(',').map(Number); if (+n !== 0) l.push({ nome: `${T.alas[+n] || (+n >= 7 ? `Catacumbas, andar ${+n - 6}` : 'Ala ' + n)} · santuário`, ala: +n, x: x + 0.5, z: y + 1.5 }); }
       return l.filter((d) => !(d.ala === ala.numero && (d.x === null || Math.hypot(d.x - h.x, d.z - h.z) < 3)));
     },
   };

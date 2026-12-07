@@ -195,7 +195,7 @@ final class Campanhas
         $teto = array_sum($antiga['atributos']) + $antiga['pontos'] + ($f['nivel'] - $antiga['nivel']) * $t['pontosPorNivel'];
         if ($soma + $f['pontos'] > $teto) throw $erro('pontos demais');
         foreach (['vida', 'mana'] as $k) if (!($f[$k] === null || ($num($f[$k] ?? null) && $f[$k] >= 0 && $f[$k] <= 10_000))) throw $erro($k);
-        if (!$int($f['ala'] ?? null, 0, 9)) throw $erro('ala');
+        if (!$int($f['ala'] ?? null, 0, Ala::MAX_ALA)) throw $erro('ala');
         $ponto = fn($p) => $p === null || (is_array($p) && $num($p['x'] ?? null) && $num($p['z'] ?? null) && abs($p['x']) < 200 && abs($p['z']) < 200);
         if (!$ponto($f['pos'] ?? null) || !$ponto($f['santuario'] ?? null)) throw $erro('posição');
         foreach (['baus', 'chaves', 'fragmentos'] as $k) {
@@ -204,7 +204,7 @@ final class Campanhas
             foreach ($l as $v) if (!(is_string($v) && strlen($v) <= 40) && !$int($v, 0, 99)) throw $erro($k);
         }
         $saco = $f['saco'] ?? null;
-        if ($saco !== null && !($ponto($saco) && $int($saco['ala'] ?? null, 0, 9) && $int($saco['ouro'] ?? null, 0, 10_000_000) && $int($saco['pocoes'] ?? null, 0, 99))) throw $erro('saco');
+        if ($saco !== null && !($ponto($saco) && $int($saco['ala'] ?? null, 0, Ala::MAX_ALA) && $int($saco['ouro'] ?? null, 0, 10_000_000) && $int($saco['pocoes'] ?? null, 0, 99))) throw $erro('saco');
         if ($saco !== null) foreach (['arma', 'armadura'] as $k) if (($saco[$k] ?? null) !== null && !self::conferirItem($saco[$k], self::tabelas())) throw $erro('saco');
         $limpa = fn($p) => $p === null ? null : array_intersect_key($p, ['x' => 1, 'z' => 1, 'a' => 1, 'ala' => 1, 'ouro' => 1, 'pocoes' => 1]);
         // itens (marco 7): fichas antigas não têm, e entram vazias

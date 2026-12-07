@@ -130,3 +130,7 @@ $p = Mundo::placar($db, ['token' => $t2])['placar'];
 check('vencer Malvar grava o placar uma vez, com os dois heróis', count($p) === 1 && array_column($p[0]['herois'], 'nome') === ['Ana', 'Bia'] && $p[0]['segundos'] >= 0);
 $semToken = false; try { Mundo::placar($db, []); } catch (ApiError $e) { $semToken = true; }
 check('o placar pede o token de um herói', $semToken);
+Mundo::consultar($db, ['token' => $t, 'ala' => 9, 'pos' => ['x' => 1.5, 'z' => 1.5]]);
+Mundo::consultar($db, ['token' => $t, 'ala' => 8, 'pos' => ['x' => 1.5, 'z' => 1.5]]);
+$f = Mundo::placar($db, ['token' => $t])['fundo'];
+check('o placar guarda o andar mais fundo das Catacumbas (e não desce)', count($f) === 1 && $f[0]['andar'] === 3);

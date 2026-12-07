@@ -83,3 +83,10 @@ $a5 = Ala::ler(__DIR__ . '/../src/mundo/ala5.txt');
 $cav = array_values(array_filter($a5->objetos, fn($o) => $o['tipo'] === 'guardiao'))[0];
 check('ala 5: o Cavaleiro começa numa casa escura', $a5->casa((int) $cav['x'], (int) $cav['y']) === ',' && $cav['nome'] === 'cavaleiro-onix');
 check('ala 5: três fitas, cada uma com uma armadura', count(array_filter($a5->objetos, fn($o) => str_starts_with($o['props']['leva'] ?? '', 'fita-'))) === 3);
+
+// Catacumbas: os andares montados ao acaso são alas válidas, iguais para todos, e a Vila chega na chegada do andar 1
+foreach ([7, 8, 12, 30, 106] as $n) check("catacumbas: o andar " . Catacumbas::andar($n) . " é uma ala válida", Ala::numero($n)->erros() === []);
+check('catacumbas: o mesmo andar sai igual', Catacumbas::texto(9) === Catacumbas::texto(9) && Catacumbas::texto(9) !== Catacumbas::texto(10));
+$vila = Ala::ler(__DIR__ . '/../src/mundo/ala0.txt');
+$porta = array_values(array_filter($vila->objetos, fn($o) => $o['tipo'] === 'saida' && (int) $o['props']['ala'] === 7))[0];
+check('catacumbas: a porta da Vila chega na chegada do andar 1', $porta['props']['chegada'] === Ala::numero(7)->info['chegada']);

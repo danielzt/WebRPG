@@ -19,9 +19,9 @@ T~~~~~~~~~~~~~~~~~~~....~~~~~~~~~~~~~~~~~~~T
 T..........................................T
 T..........................................T
 T..........................................T
-T..........................................T
-T..........................................T
-T..........................................T
+T.........................................TT
+T.........................................KX
+T.........................................TT
 Thhhhwhhhh........................hhhhwhhhhT
 Thhwhhhwhh........................hhhhhhhhhT
 Thhhhhhhhh........................h.......hT
@@ -144,3 +144,9 @@ decor arvore 19,34
 decor arvore 24,34
 decor carrinho 23,33
 decor feno 23,32
+
+; ---- a porta das Catacumbas, no muro leste: abre com a Chave das Catacumbas (vencer Malvar) ----
+porta catacumbas 42,9 chave=coroa
+saida 43,9 ala=7 chegada=6,18 olha=norte   ; a chegada do andar 1 (tests/alas.php confere)
+decor teia 41,8
+decor vela 41,10
