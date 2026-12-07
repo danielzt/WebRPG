@@ -315,6 +315,9 @@ final class Ala
      * sala e na mesma altura, com o mesmo grupo e nível. Sem sorteio: a ordem da busca decide, então servidor e
      * cliente veem as mesmas posições (o id do monstro é a casa dele).
      */
+    /** Quantos monstros por monstro escrito, com tantos heróis: 3 até 3 heróis, 4 com 4-5, 5 com 6-7, 6 com 8. */
+    public static function bandoPara(int $base, int $herois): int { return $base + intdiv(max(0, min(8, $herois) - 2), 2); }
+
     public function comBando(int $fator): self
     {
         if ($fator <= 1) return $this;

@@ -13,6 +13,7 @@ final class Mundo
 {
     const PASSO_MAX = 10;   // s contados por consulta: um aparelho que sumiu não faz o relógio pular
     const VISTO_HA = 60;    // s: herói que consultou há menos que isso ainda está na ala (para renascer)
+    const ATIVO_HA = 600;   // s: herói que jogou há menos que isso conta no tamanho do grupo
     const AMIGO_HA = 10;    // s: amigo que consultou há menos que isso aparece na tela
     const AJUDA_DURA = 30;  // s que um pedido de ajuda fica valendo
     const RECEBER_MAX = 2000; // venda ou pedido: limite simples contra trapaça
@@ -62,12 +63,13 @@ final class Mundo
     private static function pedido(array $todos, string $id): ?array { foreach ($todos as $p) if ($p['id'] === $id) return $p; return null; }
 
     /** A ala e os monstros comuns dela pela casa de origem, com a vida cheia (a mesma conta do combate.js). */
-    private static function ala(int $n): array
+    private static function ala(int $n, ?int $bando = null): array
     {
         static $cache = [];
-        if (isset($cache[$n])) return $cache[$n];
+        $bando ??= Campanhas::tabelas()['bando'];
+        if (isset($cache["$n:$bando"])) return $cache["$n:$bando"];
         if ($n < Catacumbas::PRIMEIRA && !is_file(__DIR__ . "/mundo/ala$n.txt")) throw new ApiError('Ala não encontrada.', 404);
-        $ala = Ala::numero($n)->comBando(Campanhas::tabelas()['bando']);
+        $ala = Ala::numero($n)->comBando($bando);
         $t = Campanhas::tabelas()['monstros'];
         $nivelAla = (int) ($ala->info['nivel'] ?? 1); // "1-4" vale 1
         $monstros = [];
@@ -80,7 +82,7 @@ final class Mundo
         $gs = Campanhas::tabelas()['guardioes'];
         foreach ($ala->objetos as $o) if ($o['tipo'] === 'guardiao' && isset($gs[$o['nome']]) && $o['nome'] !== 'rei-gosmas')
             $monstros['guardiao'] = ['x' => $o['x'] + 0.5, 'z' => $o['y'] + 0.5, 'vida' => (int) $gs[$o['nome']]['vida'], 'final' => !empty($gs[$o['nome']]['final'])];
-        return $cache[$n] = [$ala, $monstros];
+        return $cache["$n:$bando"] = [$ala, $monstros];
     }
 
     /**
@@ -133,6 +135,14 @@ final class Mundo
             $relogio = $s['relogio'][$k];
 
             $eu = (string) $h['id'];
+            // o tamanho do grupo nesta ala (mais monstros e mais fortes): decidido quando alguém entra com a ala vazia,
+            // pelos heróis que jogaram nos últimos 10 min, e fica o mesmo enquanto houver gente nela (todos veem os mesmos monstros)
+            $outrosNaAla = array_filter($s['pos'], fn($p, $id) => (string) $id !== $eu && $p['ala'] === $n && $p['t'] > time() - self::VISTO_HA, ARRAY_FILTER_USE_BOTH);
+            $entrando = ($s['pos'][$eu]['ala'] ?? null) !== $n || ($s['pos'][$eu]['t'] ?? 0) <= time() - self::VISTO_HA;
+            if (!isset($s['herois'][$k]) || (!$outrosNaAla && $entrando))
+                $s['herois'][$k] = max(1, min($t['grupo']['max'], count(array_filter($s['pos'], fn($p, $id) => (string) $id === $eu || $p['t'] > time() - self::ATIVO_HA, ARRAY_FILTER_USE_BOTH))));
+            $grupo = $s['herois'][$k];
+            [$ala, $def] = self::ala($n, Ala::bandoPara($t['bando'], $grupo));
             $p = $in['pos'] ?? null;
             $int = fn($v, int $max) => is_int($v) ? max(0, min($max, $v)) : 0;
             if (is_array($p) && $num($p['x'] ?? null) && $num($p['z'] ?? null)) $s['pos'][$eu] = [
@@ -216,16 +226,18 @@ final class Mundo
             $q->execute([$h['campaign_id'], $n]);
             $linhas = [];
             foreach ($q->fetchAll() as $l) $linhas[$l['id']] = $l;
-            // Malvar: a vida cresce com os heróis na ala quando a luta começa (o combate.js faz a mesma conta com os amigos que vê)
-            if (!empty($def['guardiao']['final']) && !isset($linhas['guardiao'])) {
+            // o Guardião: a vida cresce 40% por herói na ala (até 8) quando a luta começa; o combate.js pega a vida daqui
+            if (isset($def['guardiao']) && !isset($linhas['guardiao'])) {
                 $aqui = count(array_filter($s['pos'], fn($p) => $p['ala'] === $n && $p['t'] > time() - self::AMIGO_HA));
                 $def['guardiao']['vida'] = (int) round($def['guardiao']['vida'] * (0.6 + 0.4 * max(1, min(8, $aqui))));
             }
             $grava = $db->prepare('INSERT OR REPLACE INTO castle_monsters (campaign_id, ala, id, x, z, vida, morreu) VALUES (?, ?, ?, ?, ?, ?, ?)');
-            $vivo = function ($m) use ($def, &$linhas) {
+            $maisVida = 1 + $t['grupo']['vida'] * ($grupo - 1);
+            $vivo = function ($m) use ($def, &$linhas, $maisVida) {
                 $id = is_array($m) ? ($m['id'] ?? null) : null;
                 if (!is_string($id) || !isset($def[$id])) return null;
-                $l = $linhas[$id] ?? ['id' => $id, 'x' => $def[$id]['x'], 'z' => $def[$id]['z'], 'vida' => $def[$id]['vida'], 'morreu' => null];
+                $vida = $id === 'guardiao' ? $def[$id]['vida'] : (int) round($def[$id]['vida'] * $maisVida); // a do Guardião cresce pelos heróis presentes
+                $l = $linhas[$id] ?? ['id' => $id, 'x' => $def[$id]['x'], 'z' => $def[$id]['z'], 'vida' => $vida, 'morreu' => null];
                 return $l['vida'] > 0 ? $l : null;
             };
             $lista = fn(string $k) => is_array($in[$k] ?? []) && count($in[$k] ?? []) <= 200 ? ($in[$k] ?? []) : throw new ApiError('Monstros inválidos.');
@@ -265,6 +277,7 @@ final class Mundo
                 'grupo' => ['abertas' => $s['abertas'], 'acesos' => $s['acesos'], 'guardioes' => $s['guardioes'], 'baus' => $s['baus'],
                     'quebrados' => array_values(array_filter(array_keys($s['quebrados']), fn($q) => str_starts_with($q, "$n:")))],
                 'ouro' => $s['ouro'][$eu] ?? 0,
+                'herois' => $grupo,
                 'mural' => $s['mural']['pedidos'],
                 'amigos' => array_values(array_map(fn($id, $p) => ['id' => (int) $id] + array_diff_key($p, ['t' => 1, 'ala' => 1]),
                     array_keys($amigos = array_filter($s['pos'], fn($p, $id) => (string) $id !== $eu && $p['ala'] === $n && $p['t'] > time() - self::AMIGO_HA, ARRAY_FILTER_USE_BOTH)), $amigos)),

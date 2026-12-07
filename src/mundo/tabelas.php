@@ -184,7 +184,9 @@ return [
         'armario' => ['vida' => 6, 'resto' => 'destrocos'], 'cadeira' => ['vida' => 2, 'resto' => 'destrocos'],
     ],
     'quebrar' => ['ouroChance' => 0.35, 'ouro' => [1, 3], 'pocaoChance' => 0.05], // o que sai de dentro
-    'bando' => 3,           // cada monstro escrito na ala vira 3 (Ala::comBando)
+    'bando' => 3,           // cada monstro escrito na ala vira 3 (Ala::comBando), mais 1 a cada 2 heróis além de 2 (Ala::bandoPara)
+    // grupo grande: cada monstro com +25% de vida e +8% de dano por herói além do primeiro (até 8 heróis)
+    'grupo' => ['vida' => 0.25, 'dano' => 0.08, 'max' => 8],
     'monstroAcorda' => 9,   // casas de caminho até o herói para o grupo acordar
     'monstroDesiste' => 16, // longe assim, ele volta para casa
     'renascer' => 1800,     // s de jogo na ala (só conta com herói nela) até o monstro morto voltar

@@ -94,11 +94,15 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     monstros.push(m);
     return m;
   };
+  // grupo grande (estado.herois, decidido pelo servidor ao entrar na ala): mais vida e mais dano, a mesma conta de Mundo.php
+  const grupo = Math.max(1, Math.min(T.grupo.max, estado.herois || 1));
+  const maisVida = 1 + T.grupo.vida * (grupo - 1), maisDano = 1 + T.grupo.dano * (grupo - 1);
   // o servidor só manda os monstros fora do normal; os outros estão cheios na casa de origem
   const doServidor = new Map(estado.monstros.map((s) => [s.id, s]));
   for (const o of ala.objetos) {
     if (o.tipo !== 'monstro' || !T.monstros[o.nome]) continue;
-    const m = criarMonstro(o.nome, T.monstros[o.nome], parseInt(o.props.nivel, 10) || nivelAla, o.x + 0.5, o.y + 0.5, { grupo: o.props.grupo, cor: o.props.cor, desenho: T.monstros[o.nome].disfarce ? 'armadura' : undefined, nome: o.props.nome || (o.props.leva ? `${T.monstros[o.nome].nome} Ladrão` : undefined) });
+    const nv = parseInt(o.props.nivel, 10) || nivelAla, dm = T.monstros[o.nome];
+    const m = criarMonstro(o.nome, dm, nv, o.x + 0.5, o.y + 0.5, { vida: Math.round(Math.round(porNivel(dm.vida, nv)) * maisVida), dano: porNivel(dm.dano, nv) * maisDano, grupo: o.props.grupo, cor: o.props.cor, desenho: T.monstros[o.nome].disfarce ? 'armadura' : undefined, nome: o.props.nome || (o.props.leva ? `${T.monstros[o.nome].nome} Ladrão` : undefined) });
     m.leva = o.props.leva || null;
     m.id = `${o.x},${o.y}`; m.origem = [m.x, m.z];
     const s = doServidor.get(m.id);
@@ -1483,7 +1487,9 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       const vida = v.vida - danos.reduce((t, d) => t + (d.id === m.id ? d.valor : 0), 0); // o que eu ainda não mandei
       if (m.coroa) { // o Guardião: só a vida vem do servidor (o movimento é o roteiro de cada aparelho)
         if (m.vida > 0 && v.vida <= 0) { m.vida = 0; m.sprite.visible = false; fumaca(m.x, m.z, m.sprite.position.y); vencerGuardiao(); }
-        else if (m.vida > 0) m.vida = Math.max(Math.min(m.vida, vida), chefe?.piso?.() ?? 0);
+        else if (m.vida > 0 && s.has(m.id)) { // a vida (que cresce com o grupo) é a do servidor, menos o que eu ainda não mandei
+          m.vidaMax = Math.max(m.vidaMax, v.vida); m.vida = Math.max(vida, chefe?.piso?.() ?? 0);
+        }
         continue;
       }
       m.servidor = meu(m) ? null : [v.x, v.z];

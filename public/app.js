@@ -9,6 +9,7 @@ import { criarJogo } from './js/combate.js';
 import * as arte from './js/arte.js';
 import * as sons from './js/sons.js';
 import { abrirBalcao } from './js/balcao.js';
+import { criarBoneco } from './js/bonecos.js';
 
 THREE.ColorManagement.enabled = false; // contas de cor direto no sRGB, como na cena de referência
 
@@ -52,11 +53,30 @@ const anel = $('#joystick'), bolinha = anel.firstElementChild;
 
 // ---------- som: o navegador só deixa tocar depois de um toque ou tecla ----------
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, sons.ligar, { capture: true });
-const botaoSom = $('#som');
-const mostrarSom = () => { botaoSom.textContent = sons.ligado() ? 'SOM' : 'MUDO'; botaoSom.setAttribute('aria-pressed', String(!sons.ligado())); };
-const alternarSom = () => { sons.alternar(); mostrarSom(); };
-botaoSom.addEventListener('pointerdown', (e) => { e.stopPropagation(); alternarSom(); });
-mostrarSom();
+// ---------- menu: câmera, som e sair (botão MENU, ou Esc/Tab no teclado) ----------
+const menu = $('#menu');
+let terceira = localStorage.getItem('lume.camera') === '3';
+const mostrarMenu = () => {
+  menu.querySelector('.camera').textContent = `Câmera: ${terceira ? '3ª pessoa (vê o herói)' : '1ª pessoa'}`;
+  menu.querySelector('.som').textContent = `Som: ${sons.ligado() ? 'ligado' : 'desligado'}`;
+  menu.querySelector('.dica').textContent = controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M liga e desliga o som.';
+};
+const mostrarSom = () => mostrarMenu();
+const alternarSom = () => { sons.alternar(); mostrarMenu(); };
+const trocarCamera = () => { terceira = !terceira; localStorage.setItem('lume.camera', terceira ? '3' : '1'); mostrarMenu(); };
+const abrirMenu = (abrir = menu.hidden) => { menu.hidden = !abrir; if (abrir) { mostrarMenu(); document.exitPointerLock?.(); } };
+$('#abrirMenu').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (jogo) abrirMenu(); });
+menu.querySelector('.continuar').addEventListener('click', () => { abrirMenu(false); if (controles.modo !== 'toque') controles.travarMouse(); });
+menu.querySelector('.camera').addEventListener('click', trocarCamera);
+menu.querySelector('.som').addEventListener('click', alternarSom);
+menu.querySelector('.sair').addEventListener('click', async () => {
+  // salva a ficha e o que falta do mundo, e volta para a lista (recarregar limpa a cena, a música e a tela cheia)
+  const j = jogo; jogo = null;
+  try { const { dados, ok } = j.paraEnviar(); await api('mundo', { token, ...dados }); ok(); await api('salvar', { token, ficha: j.fichaParaSalvar() }); } catch {}
+  if (document.fullscreenElement) await document.exitFullscreen?.().catch(() => {});
+  location.replace(location.pathname);
+});
+mostrarMenu();
 telas.addEventListener('click', (e) => { if (e.target.closest('button')) sons.som('clique'); });
 
 // ---------- painel: avisos, números de dano, ferimento ----------
@@ -109,16 +129,18 @@ let rodando = false;
 async function iniciar(tk, alaN = null) {
   token = tk;
   const { heroi } = await api('eu', { token });
-  const ala = await api('ala?n=' + (alaN ?? q.get('ala') ?? heroi.ficha.ala ?? 1));
+  // primeiro o mundo (diz o tamanho do grupo nesta ala), depois a ala com o bando desse tamanho
+  const n = Number(alaN ?? q.get('ala') ?? heroi.ficha.ala ?? 1);
+  const estado = await api('mundo', { token, ala: n });
+  const ala = await api(`ala?n=${n}&herois=${estado.herois || 1}`);
   mundo = montarAla(ala);
   cena.add(mundo.cena);
   if (mundo.ceu) cena.add(mundo.ceu);
   cena.fog = mundo.nevoa;
   cena.background = mundo.nevoa.color;
-  const estado = await api('mundo', { token, ala: ala.numero });
   sons.musica(ala.info.musica || null);
   jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som, viajar, balcao: (quem, fala) => abrirBalcao(balcao, jogo, tabelas, quem, fala, { toast, aoViajar: (d) => viajar(d.ala, d.x, d.z), placar: () => api('placar', { token }) }) } });
-  if (q.has('teste')) Object.assign(window, { jogo, sons, mundo, renderer }); // para os testes automáticos
+  if (q.has('teste')) Object.assign(window, { jogo, sons, mundo, renderer, camera }); // para os testes automáticos
   if (q.get('pos')) {
     const [x, z, a] = q.get('pos').split(',').map(Number);
     Object.assign(jogo.heroi, { x, z, angulo: (a || 0) * Math.PI / 180, y: mundo.alturaEm(x, z) });
@@ -126,7 +148,7 @@ async function iniciar(tk, alaN = null) {
   armaImg = arte.sprite(arte.ARMAS[jogo.classe.arma]);
   $('#mira').hidden = !['flecha', 'dardo'].includes(jogo.classe.ataque.tipo);
   $('#hab').textContent = jogo.classe.habilidades[0].nome.toUpperCase();
-  document.querySelectorAll('#habs button').forEach((b, i) => { b.textContent = `${i + 2} ${jogo.classe.habilidades[i + 1].nome}`.toUpperCase(); });
+  document.querySelectorAll('#habs button:not(#hab)').forEach((b, i) => { b.textContent = jogo.classe.habilidades[i + 1].nome.toUpperCase(); });
   $('#esquiva').textContent = heroi.classe === 'guardiao' ? 'ESCUDO' : 'ESQUIVA';
   $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1-5 habilidades · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · H pedir ajuda · M som · Espaço pular`;
   $('#campanha').textContent = heroi.chave ? `Chave ${heroi.chave}` : 'Campanha aberta';
@@ -204,7 +226,7 @@ function abrirFicha(abrir = ficha.hidden) {
 ficha.querySelector('.fechar').addEventListener('click', () => abrirFicha(false));
 ficha.querySelector('.mochila').addEventListener('click', () => { abrirFicha(false); abrirBalcao(balcao, jogo, tabelas, 'mochila', null, { toast, aoViajar: () => {} }); });
 $('#nivel').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (jogo) abrirFicha(); });
-addEventListener('keydown', (e) => { if (e.code === 'Escape' && !ficha.hidden) abrirFicha(false); if (e.code === 'Escape' && !balcao.hidden) { balcao.hidden = true; balcao.replaceChildren(); } });
+addEventListener('keydown', (e) => { if (e.code === 'Escape' && !menu.hidden) abrirMenu(false); if (e.code === 'Escape' && !ficha.hidden) abrirFicha(false); if (e.code === 'Escape' && !balcao.hidden) { balcao.hidden = true; balcao.replaceChildren(); } });
 
 // ---------- o painel a cada quadro (só mexe no DOM quando o texto muda) ----------
 const escrever = (el, texto) => { if (el.textContent !== texto) el.textContent = texto; };
@@ -218,7 +240,7 @@ function atualizarPainel(p) {
   escrever($('#ouro'), `${p.ouro} ouro · ${p.pocoes} poções`);
   escrever($('#objetivo'), p.objetivo);
   $('#hab').classList.toggle('esperando', !p.habilidades[0].pronta); escrever($('#hab'), p.habilidades[0].nome.toUpperCase());
-  document.querySelectorAll('#habs button').forEach((b, i) => { const hb = p.habilidades[i + 1]; b.hidden = !hb.liberada; b.classList.toggle('esperando', !hb.pronta); escrever(b, `${i + 2} ${hb.nome}`.toUpperCase()); });
+  document.querySelectorAll('#habs button:not(#hab)').forEach((b, i) => { const hb = p.habilidades[i + 1]; b.hidden = !hb.liberada; b.classList.toggle('esperando', !hb.pronta); escrever(b, hb.nome.toUpperCase()); });
   const ef = $('#efeitos'); ef.hidden = !p.efeitos; escrever(ef, p.efeitos);
   const ch = $('#chefe');
   ch.hidden = !p.chefe;
@@ -242,6 +264,23 @@ function atualizarPainel(p) {
   if (!aviso.hidden && performance.now() > avisoAte) aviso.hidden = true;
 }
 
+// ---------- o próprio herói, visto de fora na câmera em 3ª pessoa ----------
+let boneco = null, bonecoDe = null, bonecoAntes = null, bonecoGolpes = 0, bonecoPulso = 0, bonecoT = 0;
+function meuBoneco(h, dt) {
+  if (bonecoDe !== jogo) { // ala nova: a cena é outra
+    boneco?.removeFromParent();
+    boneco = criarBoneco(jogo.classeId); mundo.cena.add(boneco); bonecoDe = jogo; bonecoAntes = [h.x, h.z]; bonecoGolpes = h.golpes;
+  }
+  boneco.visible = terceira && !(h.morto > 0);
+  if (!boneco.visible) return;
+  const vel = Math.hypot(h.x - bonecoAntes[0], h.z - bonecoAntes[1]) / Math.max(dt, 0.001); bonecoAntes = [h.x, h.z];
+  if (h.golpes !== bonecoGolpes) { bonecoGolpes = h.golpes; bonecoPulso = 0.25; }
+  bonecoPulso = Math.max(0, bonecoPulso - dt); bonecoT += dt;
+  boneco.anda(bonecoT, Math.min(1, vel / 3)); boneco.golpe(bonecoPulso / 0.25);
+  boneco.position.set(h.x, h.y, h.z); boneco.rotation.y = Math.PI - h.angulo;
+  boneco.tingir(...mundo.luzEm(h.x, h.z));
+}
+
 // ---------- laço ----------
 const fpsEl = q.has('fps') ? $('#fps') : null;
 if (fpsEl) fpsEl.hidden = false;
@@ -253,15 +292,31 @@ function quadro(agora) {
   const c = controles.ler();
   if (c.ficha) abrirFicha();
   if (c.mudo) alternarSom();
-  if (ficha.hidden && balcao.hidden) jogo.passo(dt, c);
+  if (c.camera) trocarCamera();
+  if (c.menu) abrirMenu();
+  if (ficha.hidden && balcao.hidden && menu.hidden) jogo.passo(dt, c);
   const h = jogo.heroi;
   const tremor = h.tremor > 0 ? (Math.random() - 0.5) * 0.05 : 0;
-  camera.position.set(h.x + tremor, h.y + OLHO + tremor, h.z); // sem balanço ao andar: fazia as texturas tremerem
   camera.rotation.set(h.olhar, -h.angulo, 0, 'YXZ');
+  camera.position.set(h.x + tremor, h.y + OLHO + tremor, h.z); // sem balanço ao andar: fazia as texturas tremerem
+  meuBoneco(h, dt);
+  if (terceira) { // atrás e um pouco acima do herói; chega mais perto se uma parede ficar no meio
+    // gira em volta de um ponto acima da cabeça, olhando de leve para baixo: o herói fica inteiro na metade de baixo da tela
+    camera.position.set(h.x, h.y + 0.95, h.z); camera.rotation.x -= 0.14; // a vista é estreita no alto (70° na horizontal): longe o bastante para caber o herói inteiro
+    const atras = new THREE.Vector3(0, 0, 1).applyEuler(camera.rotation);
+    let d = 0;
+    while (d < 4.5) {
+      const p = camera.position.clone().addScaledVector(atras, d + 0.1);
+      // só parede (e chão alto) param a câmera: baús, mesas e estátuas ficam na frente sem empurrá-la
+      if ([[-.15, -.15], [.15, -.15], [.15, .15], [-.15, .15]].some(([ox, oz]) => mundo.parede(p.x + ox, p.z + oz) || mundo.alturaEm(p.x + ox, p.z + oz) > p.y - 0.3)) break;
+      d += 0.1;
+    }
+    camera.position.addScaledVector(atras, d);
+  }
   mundo.ceu?.position.copy(camera.position);
   sons.ouvir(h.x, h.z, h.angulo);
   renderer.render(cena, camera);
-  desenharArma(h);
+  if (terceira) armaCv.getContext('2d').clearRect(0, 0, armaCv.width, armaCv.height); else desenharArma(h);
   atualizarPainel(jogo.painel());
 
   const j = controles.joystick;

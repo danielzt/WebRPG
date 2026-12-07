@@ -142,3 +142,19 @@ $r = $g2($t2, [['id' => 'guardiao', 'valor' => 50]]);
 check('o dano dos dois heróis no Guardião soma na mesma vida', $achar($r, 'guardiao')['vida'] === Campanhas::tabelas()['guardioes']['cozinheiro-pedra']['vida'] - 150);
 $r = Mundo::consultar($db, ['token' => $t, 'ala' => 6, 'pos' => ['x' => 15.5, 'z' => 20.5], 'danos' => [['id' => 'guardiao', 'valor' => 1]]]);
 check('a vida do Malvar com 1 herói na ala é 60% + 40%', $achar($r, 'guardiao')['vida'] === Campanhas::tabelas()['guardioes']['malvar']['vida'] - 1);
+
+// com dois heróis na ala quando a luta começa, o Guardião tem 40% a mais de vida
+foreach ([$t, $t2] as $tk) Mundo::consultar($db, ['token' => $tk, 'ala' => 3, 'pos' => ['x' => 11.5, 'z' => 44.5]]);
+$r = Mundo::consultar($db, ['token' => $t, 'ala' => 3, 'pos' => ['x' => 11.5, 'z' => 44.5], 'danos' => [['id' => 'guardiao', 'valor' => 1]]]);
+$gr = array_values(array_filter(Ala::ler(__DIR__ . '/../src/mundo/ala3.txt')->objetos, fn($o) => $o['tipo'] === 'guardiao'))[0]['nome'];
+check('com 2 heróis na ala o Guardião tem 40% a mais de vida', $achar($r, 'guardiao')['vida'] === (int) round(Campanhas::tabelas()['guardioes'][$gr]['vida'] * 1.4) - 1);
+
+// grupo grande: o tamanho é decidido ao entrar na ala vazia; mais monstros por bando e mais vida em cada um
+check('bando: 3 até 3 heróis, 4 com 4, 6 com 8', Ala::bandoPara(3, 1) === 3 && Ala::bandoPara(3, 3) === 3 && Ala::bandoPara(3, 4) === 4 && Ala::bandoPara(3, 8) === 6);
+$r = Mundo::consultar($db, ['token' => $t, 'ala' => 4, 'pos' => ['x' => 5.5, 'z' => 5.5]]);
+check('a ala diz quantos heróis contam (os 2 que jogaram agora)', $r['herois'] === 2);
+$mon = array_values(array_filter(Ala::numero(4)->comBando(3)->objetos, fn($o) => $o['tipo'] === 'monstro'))[0];
+$id = "{$mon['x']},{$mon['y']}";
+$r = Mundo::consultar($db, ['token' => $t, 'ala' => 4, 'danos' => [['id' => $id, 'valor' => 1]]]);
+$tm = Campanhas::tabelas()['monstros'][$mon['nome']]; $nv = (int) ($mon['props']['nivel'] ?? 0) ?: (int) Ala::numero(4)->info['nivel'];
+check('com 2 heróis o monstro tem 25% a mais de vida', $achar($r, $id)['vida'] === (int) round(round($tm['vida'][0] + $tm['vida'][1] * $nv) * 1.25) - 1);
