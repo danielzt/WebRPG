@@ -20,7 +20,7 @@ Quando aprovado, entra na tabela de marcos do `plano.md` e o §11.1 é atualizad
 3. **Entrar numa campanha** (minha ou do lobby) mostra os heróis dela:
    - os **meus** (criados neste navegador) podem ser escolhidos para jogar;
    - os dos outros aparecem apagados, só para saber quem está lá;
-   - **+ Criar herói** cria um herói meu (até 4 heróis por campanha, somando todo mundo).
+   - **+ Criar herói** cria um herói meu (até 8 heróis por campanha, somando todo mundo).
 4. **Durante o jogo**, o topo da tela mostra a chave das campanhas fechadas (`Chave KTRBMX`), para passar a quem
    quiser entrar. Nas abertas, mostra *Campanha aberta*.
 5. **Se o navegador perder os dados**, a pessoa perde o acesso às campanhas e aos heróis dela. Aceito por agora.

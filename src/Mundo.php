@@ -219,7 +219,7 @@ final class Mundo
             // Malvar: a vida cresce com os heróis na ala quando a luta começa (o combate.js faz a mesma conta com os amigos que vê)
             if (!empty($def['guardiao']['final']) && !isset($linhas['guardiao'])) {
                 $aqui = count(array_filter($s['pos'], fn($p) => $p['ala'] === $n && $p['t'] > time() - self::AMIGO_HA));
-                $def['guardiao']['vida'] = (int) round($def['guardiao']['vida'] * (0.6 + 0.4 * max(1, min(4, $aqui))));
+                $def['guardiao']['vida'] = (int) round($def['guardiao']['vida'] * (0.6 + 0.4 * max(1, min(8, $aqui))));
             }
             $grava = $db->prepare('INSERT OR REPLACE INTO castle_monsters (campaign_id, ala, id, x, z, vida, morreu) VALUES (?, ?, ?, ?, ?, ?, ?)');
             $vivo = function ($m) use ($def, &$linhas) {

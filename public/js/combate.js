@@ -4,6 +4,7 @@
 // O mundo da campanha (monstros, portas, santuários, Guardiões) vem de api/mundo: paraEnviar() diz o que mudou, receber() aplica a resposta.
 import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
 import * as I from './itens.js';
+import { criarBoneco } from './bonecos.js';
 
 const VIZ8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const VIZ_CRUZ = VIZ8.slice(0, 4);
@@ -552,7 +553,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
    */
   if (gDef && guardiaoObj.nome === 'malvar' && !G.guardioes.includes(guardiaoObj.nome)) {
     const g = gDef, E = g.espelhos;
-    const herois = 1 + [...amigos.values()].length; // os amigos na mesma ala quando a luta começa
+    const herois = Math.min(8, 1 + amigos.size); // os amigos na mesma ala quando a luta começa
     const vida = Math.round(g.vida * (0.6 + 0.4 * herois));
     const m = criarMonstro('malvar', { ...T.monstros['armadura-viva'], nome: g.nome, raio: 0.45, disfarce: undefined }, g.nivel, guardiaoObj.x + 0.5, guardiaoObj.y + 1.5,
       { vida, dano: g.dano, tamanho: 1.3, desenho: 'malvar', chefe: 'malvar', coroa: true });
@@ -1291,12 +1292,16 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     // amigos: deslizam até onde o servidor diz (as consultas vêm a cada 500 ms)
     for (const a of amigos.values()) {
       const k = Math.min(1, dt * 8);
+      const vel = Math.hypot(a.tx - a.x, a.tz - a.z) * k / Math.max(dt, 0.001); // casas por segundo neste quadro
       a.x += (a.tx - a.x) * k; a.z += (a.tz - a.z) * k;
       a.pulso = Math.max(0, a.pulso - dt);
-      const e = 1 + a.pulso * 0.6;
-      a.sprite.scale.set(a.escala.x * e, a.escala.y / e, 1);
-      a.sprite.position.set(a.x, mundo.alturaEm(a.x, a.z) + a.sprite.scale.y / 2, a.z);
-      a.sprite.material.color.setRGB(...mundo.luzEm(a.x, a.z));
+      // o boneco vira para onde o amigo olha (pelo caminho mais curto) e balança braços e pernas ao andar
+      let d = (Math.PI - (a.ta ?? 0)) - a.sprite.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+      a.sprite.rotation.y += d * Math.min(1, dt * 10);
+      a.passo = (a.passo || 0) + dt; a.sprite.anda(a.passo, Math.min(1, vel / 3));
+      a.sprite.golpe(a.pulso / 0.25);
+      a.sprite.position.set(a.x, mundo.alturaEm(a.x, a.z), a.z);
+      a.sprite.tingir(...mundo.luzEm(a.x, a.z));
     }
     for (const m of monstros) {
       if (m.vida <= 0) continue;
@@ -1495,8 +1500,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       vistos.add(a.id);
       let o = amigos.get(a.id);
       if (!o) {
-        const sprite = mundo.criarSprite('heroi-' + a.classe, a.x, a.z);
-        o = { sprite, escala: sprite.scale.clone(), x: a.x, z: a.z, pulso: 0, golpes: a.golpes };
+        const sprite = criarBoneco(a.classe); sprite.rotation.y = Math.PI - (a.a ?? 0); mundo.cena.add(sprite);
+        o = { sprite, x: a.x, z: a.z, pulso: 0, golpes: a.golpes };
         amigos.set(a.id, o);
       }
       if (a.golpes > o.golpes) { // atacou: o desenho pula, e flecha ou dardo aparecem (só para ver; o dano é o que o servidor somou)
@@ -1510,7 +1515,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
           projeteis.push({ s: sp, x: a.x + dx * 0.4, y, z: a.z + dz * 0.4, dx, dy: 0, dz, v: at2.velocidade, resta: at2.alcance, dano: 0, visual: true });
         }
       }
-      Object.assign(o, { id: a.id, nome: a.nome, classe: a.classe, nivel: a.nivel, vida: a.vida, vidaMax: a.vidaMax, golpes: a.golpes, tx: a.x, tz: a.z });
+      Object.assign(o, { id: a.id, nome: a.nome, classe: a.classe, nivel: a.nivel, vida: a.vida, vidaMax: a.vidaMax, golpes: a.golpes, tx: a.x, tz: a.z, ta: a.a });
     }
     for (const [id, o] of amigos) if (!vistos.has(id)) { o.sprite.removeFromParent(); amigos.delete(id); }
     for (const a of r.ajudas) {

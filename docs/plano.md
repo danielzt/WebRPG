@@ -196,7 +196,7 @@ Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você d
 É um app separado do Family Games, com a mesma tecnologia: PHP 8.2+ e SQLite (PDO), API JSON e polling. Algumas peças pequenas são **copiadas** do Family Games e adaptadas, em vez de compartilhadas entre os repositórios: `Db.php` (transação), `ApiError`, o roteador da API, o laço de consulta e o helper `h()` do front.
 
 - **Campanhas, não salas:** a tabela `campaigns` guarda o código, a criação, o último acesso e o estado leve. Ninguém "começa a partida": entrar na campanha já é jogar.
-- **Heróis:** a tabela `heroes` (campanha, nome, classe, ficha em JSON, token). Até 4 por campanha. O token só é dado a quem cria o herói e fica no navegador (`lume.campanhas`): só joga com o herói quem tem o token. Perder os dados do navegador perde o acesso (depois, uma conta de usuário guarda essa lista).
+- **Heróis:** a tabela `heroes` (campanha, nome, classe, ficha em JSON, token). Até 8 por campanha. O token só é dado a quem cria o herói e fica no navegador (`lume.campanhas`): só joga com o herói quem tem o token. Perder os dados do navegador perde o acesso (depois, uma conta de usuário guarda essa lista).
 - **Campanha aberta ou fechada:** a aberta aparece no lobby em *Jogando agora* enquanto alguém joga; a fechada tem uma chave de 6 letras e só entra quem a digitar.
 - **Nome do jogador:** o Family Games roda no mesmo domínio (`verticegames.com`), então o jogo pode ler o nome salvo por ele no aparelho e já preencher a tela.
 - **Senha:** `zana`, a proteção contra as crianças, conferida no servidor no lobby, ao criar campanha, ao abrir uma e ao criar herói. O aparelho guarda a senha depois do primeiro acerto.

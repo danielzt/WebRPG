@@ -77,7 +77,7 @@ export function abrirTelas(raiz, tabelas, aoJogar) {
           const meu = s.herois.find((m) => m.id === x.id);
           if (meu) linha.append(h('div', { class: 'heroi' }, h('span', {}, h('b', {}, x.nome), ` ${descreve(x)}`), jogarCom(meu.token)));
         }
-        linha.append(h('button', { class: 'link', onclick: () => telaCampanha(c) }, c.herois.length < 4 ? 'Abrir (criar herói)' : 'Abrir'));
+        linha.append(h('button', { class: 'link', onclick: () => telaCampanha(c) }, c.herois.length < 8 ? 'Abrir (criar herói)' : 'Abrir'));
       }).catch((e) => {
         if (e.status === 404) { salvas.esquecer(s.codigo); linha.append(h('p', {}, 'Esta campanha não existe mais.')); }
         else linha.append(h('p', {}, errorText(e)));
@@ -119,7 +119,7 @@ export function abrirTelas(raiz, tabelas, aoJogar) {
     mostrar(h('h1', {}, c.chave ? `Chave ${c.chave}` : 'Campanha aberta'),
       h('p', {}, c.chave ? 'Passe a chave para quem for jogar junto.' : 'Aparece em "Jogando agora" enquanto alguém joga.'),
       h('div', { class: 'lista' }, lista.length ? lista : h('p', {}, 'Ainda não tem heróis. Crie o primeiro!')),
-      c.herois.length < 4 && h('button', { class: meus.length ? '' : 'principal', onclick: () => telaCriar(c) }, '+ Criar herói'),
+      c.herois.length < 8 && h('button', { class: meus.length ? '' : 'principal', onclick: () => telaCriar(c) }, '+ Criar herói'),
       h('button', { class: 'link', onclick: telaLobby }, 'Voltar ao lobby'), erro);
   }
 

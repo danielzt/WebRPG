@@ -229,7 +229,7 @@ function atualizarPainel(p) {
   nomes.forEach((d, i) => {
     const n = p.nomes[i];
     if (!n) { d.hidden = true; return; }
-    const [l, t, naFrente] = projetar(n.m.x, n.m.sprite.position.y + n.m.sprite.scale.y / 2 + 0.12, n.m.z);
+    const [l, t, naFrente] = projetar(n.m.x, n.m.sprite.position.y + (n.m.sprite.altura ?? n.m.sprite.scale.y / 2) + 0.12, n.m.z);
     d.hidden = !naFrente;
     d.style.left = l + '%'; d.style.top = t + '%';
     d.className = 'nome ' + n.cor;

@@ -9,7 +9,7 @@ final class Campanhas
 {
     const SENHA = 'zana';
     const LETRAS = 'BCDFGHJKLMNPQRSTVWXZ'; // sem vogais (nada de palavrão sem querer) e sem letras que se confundem
-    const MAX_HEROIS = 4;
+    const MAX_HEROIS = 8;
     const DIAS_SEM_USO = 90;
     const JOGANDO_HA = 120; // s: campanha com alguém que consultou o mundo há menos que isso aparece em "Jogando agora"
 

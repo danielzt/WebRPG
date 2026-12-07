@@ -51,8 +51,8 @@ check('mochila cheia demais não salva', $erro(fn() => Campanhas::salvar($db, ['
 Campanhas::salvar($db, ['token' => $t, 'ficha' => ['arma' => ['dano' => 999] + $espada] + $com]);
 check('campo extra do item é jogado fora', !isset(Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['arma']['dano']));
 
-for ($i = 0; $i < 3; $i++) Campanhas::criarHeroi($db, $base + ['nome' => "H$i", 'classe' => 'mago', 'atributos' => $pontos]);
-check('no máximo 4 heróis', $erro(fn() => Campanhas::criarHeroi($db, $base + ['nome' => 'Quinto', 'classe' => 'mago', 'atributos' => $pontos]))?->status === 409);
+for ($i = 0; $i < 7; $i++) Campanhas::criarHeroi($db, $base + ['nome' => "H$i", 'classe' => 'mago', 'atributos' => $pontos]);
+check('no máximo 8 heróis', $erro(fn() => Campanhas::criarHeroi($db, $base + ['nome' => 'Nono', 'classe' => 'mago', 'atributos' => $pontos]))?->status === 409);
 
 // campanha fechada: só pela chave, e nunca no lobby
 $f = Campanhas::criar($db, ['senha' => 'zana', 'aberta' => false]);
