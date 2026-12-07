@@ -122,9 +122,10 @@ async function iniciar(tk, alaN = null) {
   }
   armaImg = arte.sprite(arte.ARMAS[jogo.classe.arma]);
   $('#mira').hidden = !['flecha', 'dardo'].includes(jogo.classe.ataque.tipo);
-  $('#hab').textContent = jogo.classe.habilidade.nome.toUpperCase();
+  $('#hab').textContent = jogo.classe.habilidades[0].nome.toUpperCase();
+  document.querySelectorAll('#habs button').forEach((b, i) => { b.textContent = `${i + 2} ${jogo.classe.habilidades[i + 1].nome}`.toUpperCase(); });
   $('#esquiva').textContent = heroi.classe === 'guardiao' ? 'ESCUDO' : 'ESQUIVA';
-  $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1 ${jogo.classe.habilidade.nome} · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · H pedir ajuda · M som · Espaço pular`;
+  $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1-5 habilidades · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · H pedir ajuda · M som · Espaço pular`;
   $('#campanha').textContent = heroi.chave ? `Chave ${heroi.chave}` : 'Campanha aberta';
   telas.hidden = true;
   toast(`${ala.nome}. ${jogo.painel().objetivo}`, 4);
@@ -213,7 +214,9 @@ function atualizarPainel(p) {
   escrever($('#nivel'), p.pontos ? `${p.nivel}+` : String(p.nivel));
   escrever($('#ouro'), `${p.ouro} ouro · ${p.pocoes} poções`);
   escrever($('#objetivo'), p.objetivo);
-  $('#hab').classList.toggle('esperando', !p.habilidade.pronta);
+  $('#hab').classList.toggle('esperando', !p.habilidades[0].pronta);
+  document.querySelectorAll('#habs button').forEach((b, i) => { const hb = p.habilidades[i + 1]; b.hidden = !hb.liberada; b.classList.toggle('esperando', !hb.pronta); });
+  const ef = $('#efeitos'); ef.hidden = !p.efeitos; escrever(ef, p.efeitos);
   const ch = $('#chefe');
   ch.hidden = !p.chefe;
   if (p.chefe) { escrever(ch.querySelector('span'), p.chefe.fase === 2 ? `${p.chefe.nome} · a coroa` : p.chefe.nome); barra(ch.querySelector('i'), p.chefe.vida); }

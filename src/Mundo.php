@@ -25,6 +25,18 @@ final class Mundo
             x REAL NOT NULL, z REAL NOT NULL, vida INTEGER NOT NULL, morreu REAL, PRIMARY KEY (campaign_id, ala, id))');
     }
 
+    /** Os três pedidos do mural: completa com os que faltam, na ordem da tabela a partir de n (o mesmo que completarPedidos em itens.js). */
+    public static function completarPedidos(array $todos, array $lista, int $n): array
+    {
+        $lista = array_values(array_filter($lista, fn($p) => self::pedido($todos, $p['id'] ?? '') !== null));
+        for ($i = 0; count($lista) < 3 && $i < count($todos); $i++) {
+            $p = $todos[($n + $i) % count($todos)];
+            if (!in_array($p['id'], array_column($lista, 'id'), true)) $lista[] = ['id' => $p['id'], 'feito' => 0];
+        }
+        return $lista;
+    }
+    private static function pedido(array $todos, string $id): ?array { foreach ($todos as $p) if ($p['id'] === $id) return $p; return null; }
+
     /** A ala e os monstros comuns dela pela casa de origem, com a vida cheia (a mesma conta do combate.js). */
     private static function ala(int $n): array
     {
@@ -63,7 +75,8 @@ final class Mundo
         return Db::tx($db, function () use ($db, $in, $h, $n, $ala, $def, $t, $num) {
             $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
             $q->execute([$h['campaign_id']]);
-            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => []];
+            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => [], 'mural' => ['pedidos' => [], 'n' => 0]];
+            $s['mural']['pedidos'] = self::completarPedidos($t['pedidos'], $s['mural']['pedidos'], $s['mural']['n']);
             if (!is_array($s['ouro'])) $s['ouro'] = []; // por herói
             $q = $db->prepare('SELECT id FROM heroes WHERE campaign_id = ?');
             $q->execute([$h['campaign_id']]);
@@ -132,6 +145,23 @@ final class Mundo
                     $s['quebrados'][$ev['quebrar']] = $relogio;
                     if (is_int($ev['ouro'] ?? null) && $ev['ouro'] > 0) $darOuro(min($t['quebrar']['ouro'][1], $ev['ouro']));
                 }
+                // mural do grupo: matar ou quebrar conta para todos; entregar dá o ouro a todos (o XP fica com quem entrega, no cliente)
+                $alvos = array_column($t['pedidos'], 'alvo');
+                if (is_string($ev['contar'] ?? null) && in_array($ev['contar'], $alvos, true)) {
+                    foreach ($s['mural']['pedidos'] as &$p) { $d = self::pedido($t['pedidos'], $p['id']); if ($d['alvo'] === $ev['contar']) $p['feito'] = min($d['quantos'], $p['feito'] + 1); }
+                    unset($p);
+                }
+                if (is_string($ev['entregar'] ?? null)) {
+                    foreach ($s['mural']['pedidos'] as $i => $p) {
+                        $d = self::pedido($t['pedidos'], $p['id']);
+                        if ($p['id'] !== $ev['entregar'] || $p['feito'] < $d['quantos']) continue;
+                        $darOuro($d['ouro']);
+                        array_splice($s['mural']['pedidos'], $i, 1);
+                        $s['mural']['n']++;
+                        $s['mural']['pedidos'] = self::completarPedidos($t['pedidos'], $s['mural']['pedidos'], $s['mural']['n']);
+                        break;
+                    }
+                }
                 // o ouro do próprio herói: gastar na vila (nunca fica negativo) e receber de venda ou de pedido do mural
                 if (is_int($ev['gastar'] ?? null) && $ev['gastar'] > 0 && $ev['gastar'] <= 100_000) $s['ouro'][$eu] = max(0, ($s['ouro'][$eu] ?? 0) - $ev['gastar']);
                 if (is_int($ev['receber'] ?? null) && $ev['receber'] > 0 && $ev['receber'] <= self::RECEBER_MAX) $s['ouro'][$eu] = ($s['ouro'][$eu] ?? 0) + $ev['receber'];
@@ -187,6 +217,7 @@ final class Mundo
                 'grupo' => ['abertas' => $s['abertas'], 'acesos' => $s['acesos'], 'guardioes' => $s['guardioes'], 'baus' => $s['baus'],
                     'quebrados' => array_values(array_filter(array_keys($s['quebrados']), fn($q) => str_starts_with($q, "$n:")))],
                 'ouro' => $s['ouro'][$eu] ?? 0,
+                'mural' => $s['mural']['pedidos'],
                 'amigos' => array_values(array_map(fn($id, $p) => ['id' => (int) $id] + array_diff_key($p, ['t' => 1, 'ala' => 1]),
                     array_keys($amigos = array_filter($s['pos'], fn($p, $id) => (string) $id !== $eu && $p['ala'] === $n && $p['t'] > time() - self::AMIGO_HA, ARRAY_FILTER_USE_BOTH)), $amigos)),
                 'ajudas' => array_values(array_filter($s['ajudas'], fn($a) => $a['de'] !== $eu && $a['ala'] === $n)),

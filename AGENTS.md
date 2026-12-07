@@ -44,7 +44,7 @@ RPG de ação cooperativo em 3D, com visual pixelado (estilo "Aventura 16-bit").
 
 - **No PC é Docker; em produção, PHP nativo** (`docs/deploy.md`). Suba com `docker compose up -d` e abra <http://localhost:8090/webrpg/>.
 - `docker compose exec web php tests/run.php` (ou `php tests/run.php` onde houver PHP) roda tudo: as regras e o teste das alas (`docs/alas/formato.md` §5).
-- `node --test tests/js` roda os testes unitários do JS (itens, loja, pedidos, desenhos). Pede o Docker no ar, porque lê as tabelas de `localhost:8090`.
+- `node --test tests/js` roda os testes unitários do JS (itens, loja, pedidos, desenhos, habilidades). Pede o Docker no ar, porque lê as tabelas de `localhost:8090`.
 - Rode depois de qualquer mudança em `src/` ou numa ala. Lógica nova não trivial ganha um teste pequeno.
 - Mudança visual: compare com a imagem de referência da ala e diga ao usuário o que conferir na tela.
 

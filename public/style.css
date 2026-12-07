@@ -63,7 +63,14 @@ body[data-modo="teclado"] #ajuda, body[data-modo="teclado"] #som { display: none
 #botoes button { width: 64px; height: 50px; background: rgba(42, 26, 16, .8); border: 3px solid #E8B84A; box-shadow: 0 0 0 2px #2A1A10; color: #FFF4DC; font: 700 10px 'Trebuchet MS', sans-serif; }
 #botoes #atacar { grid-row: 1 / span 2; grid-column: 3; height: 108px; width: 84px; background: #B5402F; border-color: #FFE08A; font-size: 14px; }
 #botoes #hab { background: #5B3F98; } #botoes #hab.esperando { opacity: .45; }
-#botoes button:active { transform: translateY(2px); }
+#botoes button:active, #habs button:active { transform: translateY(2px); }
+#habs { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: 132px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+#habs button { min-width: 84px; height: 34px; padding: 0 8px; background: rgba(91, 63, 152, .85); border: 2px solid #E8B84A; color: #FFF4DC; font: 700 10px 'Trebuchet MS', sans-serif; }
+#habs button[hidden] { display: none; }
+#habs button.esperando { opacity: .45; }
+body[data-modo="teclado"] #habs { display: none; }
+#efeitos { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); margin: 0; padding: 2px 10px; background: rgba(91, 63, 152, .8); border: 2px solid #E8B84A; font: 700 11px 'Trebuchet MS', sans-serif; }
+#efeitos[hidden] { display: none; }
 #teclas { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 3px 12px; max-width: 90%;
   background: rgba(42, 26, 16, .75); border: 2px solid #8A5A34; font-size: 11px; text-align: center; animation: some 1s 12s forwards; }
 @keyframes some { to { opacity: 0; visibility: hidden; } } /* a dica sai da frente depois de 12 s */

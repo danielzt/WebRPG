@@ -6,9 +6,9 @@
 const TECLAS = {
   KeyW: 'frente', ArrowUp: 'frente', KeyS: 'tras', ArrowDown: 'tras', KeyA: 'esq', KeyD: 'dir',
   ArrowLeft: 'girarEsq', KeyQ: 'girarEsq', ArrowRight: 'girarDir', KeyE: 'girarDir',
-  Space: 'pular', KeyJ: 'atacar', KeyF: 'usar', Digit1: 'hab', KeyR: 'pocao', KeyI: 'ficha', KeyH: 'ajuda', KeyM: 'mudo', ShiftLeft: 'correr', ShiftRight: 'correr', KeyC: 'esquiva',
+  Space: 'pular', KeyJ: 'atacar', KeyF: 'usar', Digit1: 'hab1', Digit2: 'hab2', Digit3: 'hab3', Digit4: 'hab4', Digit5: 'hab5', KeyR: 'pocao', KeyI: 'ficha', KeyH: 'ajuda', KeyM: 'mudo', ShiftLeft: 'correr', ShiftRight: 'correr', KeyC: 'esquiva',
 };
-const UM_TOQUE = ['atacar', 'usar', 'esquiva', 'pular', 'hab', 'pocao', 'ficha', 'ajuda', 'mudo']; // valem uma vez por aperto
+const UM_TOQUE = ['atacar', 'usar', 'esquiva', 'pular', 'hab1', 'hab2', 'hab3', 'hab4', 'hab5', 'pocao', 'ficha', 'ajuda', 'mudo']; // valem uma vez por aperto
 const RAIO_JOYSTICK = 46;      // px: arrastar isso é andar na velocidade máxima
 const GIRO_POR_PIXEL = 0.009;  // rad por px arrastado na metade direita
 const MOUSE_POR_PIXEL = 0.0025; // rad por px do mouse preso
@@ -110,7 +110,7 @@ export function criarControles(area, { aoMudarModo } = {}) {
         frente, lado, giroTecla, giroArrasto: giroAcumulado, olhar: olharAcumulado, pular: pedidos.has('pular'),
         atacar: pedidos.has('atacar') || apertadas.has('atacar'),
         usar: pedidos.has('usar'), esquiva: pedidos.has('esquiva'), segurandoEsquiva: apertadas.has('esquiva'), correr: apertadas.has('correr'),
-        hab: pedidos.has('hab'), pocao: pedidos.has('pocao'), ficha: pedidos.has('ficha'), ajuda: pedidos.has('ajuda'), mudo: pedidos.has('mudo'),
+        hab: [1, 2, 3, 4, 5].findIndex((n) => pedidos.has('hab' + n)), // -1: nenhuma pocao: pedidos.has('pocao'), ficha: pedidos.has('ficha'), ajuda: pedidos.has('ajuda'), mudo: pedidos.has('mudo'),
       };
       giroAcumulado = 0; olharAcumulado = 0;
       pedidos.clear();

@@ -84,6 +84,20 @@ check('gastar mais do que tem zera, nunca negativo', $ouro($mundo($t, ['eventos'
 check('receber demais é ignorado', $ouro($mundo($t, ['eventos' => [['receber' => 50_000], ['gastar' => -5]]])) === 0);
 $mundo($t, ['eventos' => [['receber' => $a0]]]);
 
+// mural do grupo: o que um faz conta para todos; entregar dá o ouro a todos
+$r = $mundo($t);
+check('mural tem três pedidos, começando pelas gosmas', count($r['mural']) === 3 && $r['mural'][0]['id'] === 'gosmas');
+$mundo($t, ['eventos' => array_fill(0, 6, ['contar' => 'gosma'])]);
+$r = $mundo($t2, ['eventos' => array_fill(0, 6, ['contar' => 'gosma'])]);
+check('as gosmas dos dois somam no mesmo pedido', $r['mural'][0]['feito'] === 12);
+check('alvo inventado não conta', $mundo($t, ['eventos' => [['contar' => 'dragao']]])['mural'] === $r['mural']);
+check('pedido não passa do total', $mundo($t, ['eventos' => [['contar' => 'gosma']]])['mural'][0]['feito'] === 12);
+$a0 = $ouro($mundo($t)); $b0 = $ouro($mundo($t2));
+$r = $mundo($t2, ['eventos' => [['entregar' => 'gosmas']]]);
+check('entregar dá o ouro aos dois', $ouro($r) === $b0 + 25 && $ouro($mundo($t)) === $a0 + 25);
+check('o pedido entregue sai e entra outro', count($r['mural']) === 3 && !in_array('gosmas', array_column($r['mural'], 'id'), true));
+check('entregar de novo ou o que não está pronto não dá ouro', $ouro($mundo($t, ['eventos' => [['entregar' => 'gosmas'], ['entregar' => 'ratos']]])) === $a0 + 25);
+
 // decorações quebradas: do grupo, com o ouro de dentro para todos, e voltam pelo relógio
 $a0 = $ouro($mundo($t)); $b0 = $ouro($mundo($t2));
 $r = $mundo($t, ['eventos' => [['quebrar' => '1:44,61', 'ouro' => 2]]]);

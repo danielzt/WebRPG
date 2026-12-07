@@ -38,14 +38,16 @@ $espada = ['id' => 'abc123', 't' => 'arma', 'b' => 'guerreiro', 'r' => 'verde', 
 $couro = ['id' => 'def456', 't' => 'armadura', 'b' => 'couro', 'r' => 'comum', 'n' => 1, 'm' => 0];
 $salva = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
 check('ficha antiga sem itens ainda salva', Campanhas::salvar($db, ['token' => $t, 'ficha' => array_diff_key($salva, ['mochila' => 1, 'arma' => 1, 'armadura' => 1, 'pedidos' => 1])]) !== null);
-Campanhas::salvar($db, ['token' => $t, 'ficha' => ['mochila' => [$couro], 'arma' => $espada, 'armadura' => null, 'pedidos' => [['id' => 'gosmas', 'feito' => 3]]] + $salva]);
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['mochila' => [$couro], 'arma' => $espada, 'armadura' => null] + $salva]);
 $com = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
-check('itens e pedidos salvos', $com['arma'] === $espada && $com['mochila'] === [$couro] && $com['pedidos'] === [['id' => 'gosmas', 'feito' => 3]]);
+check('itens salvos', $com['arma'] === $espada && $com['mochila'] === [$couro]);
 foreach ([['r' => 'roxo'], ['m' => 4], ['b' => 'pirata'], ['n' => 0], ['id' => str_repeat('x', 13)], ['t' => 'anel']] as $ruim) {
     check('item inválido não salva: ' . json_encode($ruim), $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['arma' => $ruim + $espada] + $com])) !== null);
 }
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['saco' => ['ala' => 1, 'x' => 3.5, 'z' => 7.5, 'ouro' => 0, 'pocoes' => 2, 'arma' => $espada, 'armadura' => null]] + $com]);
+check('saco guarda a arma de quem caiu', Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['saco']['arma'] === $espada);
+check('saco com item inválido não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['saco' => ['ala' => 1, 'x' => 3.5, 'z' => 7.5, 'ouro' => 0, 'pocoes' => 2, 'arma' => ['r' => 'roxo'] + $espada]] + $com])) !== null);
 check('mochila cheia demais não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['mochila' => array_fill(0, 13, $couro)] + $com])) !== null);
-check('pedido inventado não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['pedidos' => [['id' => 'dragao', 'feito' => 1]]] + $com])) !== null);
 Campanhas::salvar($db, ['token' => $t, 'ficha' => ['arma' => ['dano' => 999] + $espada] + $com]);
 check('campo extra do item é jogado fora', !isset(Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['arma']['dano']));
 

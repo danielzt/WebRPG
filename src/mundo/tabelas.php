@@ -22,23 +22,47 @@ return [
         'guerreiro' => [
             'nome' => 'Guerreiro', 'principal' => 'for', 'arma' => 'espada', 'descricao' => 'Espada que acerta todos na frente. Aguenta e bate forte.',
             'ataque' => ['tipo' => 'arco', 'dano' => [2, 0.8], 'atributo' => 'for', 'alcance' => 1.7, 'abertura' => 0.9, 'recarga' => 0.5],
-            'habilidade' => ['id' => 'golpeForte', 'nome' => 'Golpe Forte', 'recarga' => 6, 'mana' => 0, 'multiplica' => 2.5],
+            'habilidades' => [
+                ['id' => 'golpeForte', 'nome' => 'Golpe Forte', 'nivel' => 1, 'recarga' => 6, 'mana' => 0, 'multiplica' => 2.5],
+                ['id' => 'investida', 'nome' => 'Investida', 'nivel' => 3, 'recarga' => 8, 'mana' => 0, 'distancia' => 3.5, 'multiplica' => 1.5, 'tonto' => 1],
+                ['id' => 'furia', 'nome' => 'Fúria', 'nivel' => 5, 'recarga' => 20, 'mana' => 0, 'duracao' => 6, 'multiplica' => 1.5, 'rapido' => 0.6],
+                ['id' => 'giratorio', 'nome' => 'Golpe Giratório', 'nivel' => 7, 'recarga' => 9, 'mana' => 0, 'raio' => 2.1, 'multiplica' => 1.8],
+                ['id' => 'golpeFinal', 'nome' => 'Golpe Final', 'nivel' => 9, 'recarga' => 25, 'mana' => 0, 'multiplica' => 5],
+            ],
         ],
         'guardiao' => [
             'nome' => 'Guardião', 'principal' => 'vig', 'arma' => 'maca', 'descricao' => 'Maça e escudo: segurar a esquiva levanta o escudo e bloqueia o que vem da frente.',
             'ataque' => ['tipo' => 'golpe', 'dano' => [2, 0.6], 'atributo' => 'for', 'alcance' => 1.6, 'abertura' => 0.6, 'recarga' => 0.55],
             'escudo' => 0.8, // tira 80% do dano que vem da frente
-            'habilidade' => ['id' => 'provocar', 'nome' => 'Provocar', 'recarga' => 10, 'mana' => 0, 'raio' => 8, 'duracao' => 4, 'protege' => 0.5],
+            'habilidades' => [
+                ['id' => 'provocar', 'nome' => 'Provocar', 'nivel' => 1, 'recarga' => 10, 'mana' => 0, 'raio' => 8, 'duracao' => 4, 'protege' => 0.5],
+                ['id' => 'bloqueio', 'nome' => 'Bloqueio Perfeito', 'nivel' => 3, 'recarga' => 10, 'mana' => 0, 'duracao' => 2, 'devolve' => 0.5], // bloqueia tudo e devolve metade
+                ['id' => 'muralha', 'nome' => 'Muralha', 'nivel' => 5, 'recarga' => 18, 'mana' => 0, 'duracao' => 6, 'protege' => 0.5],
+                ['id' => 'segundaChance', 'nome' => 'Segunda Chance', 'nivel' => 7, 'recarga' => 60, 'mana' => 0, 'duracao' => 12, 'volta' => 0.3],
+                ['id' => 'golpeEscudo', 'nome' => 'Golpe de Escudo', 'nivel' => 9, 'recarga' => 8, 'mana' => 0, 'multiplica' => 1.5, 'tonto' => 2.5],
+            ],
         ],
         'arqueiro' => [
             'nome' => 'Arqueiro', 'principal' => 'agi', 'arma' => 'arco', 'descricao' => 'Flechas de longe. Rápido e com a melhor esquiva.',
             'ataque' => ['tipo' => 'flecha', 'dano' => [1, 0.8], 'atributo' => 'agi', 'alcance' => 14, 'velocidade' => 12, 'recarga' => 0.6],
-            'habilidade' => ['id' => 'tiroDuplo', 'nome' => 'Tiro Duplo', 'recarga' => 5, 'mana' => 0, 'abertura' => 0.12],
+            'habilidades' => [
+                ['id' => 'tiroDuplo', 'nome' => 'Tiro Duplo', 'nivel' => 1, 'recarga' => 5, 'mana' => 0, 'abertura' => 0.12],
+                ['id' => 'armadilha', 'nome' => 'Armadilha', 'nivel' => 3, 'recarga' => 12, 'mana' => 0, 'multiplica' => 3, 'tonto' => 3, 'dura' => 40],
+                ['id' => 'veneno', 'nome' => 'Flecha Envenenada', 'nivel' => 5, 'recarga' => 8, 'mana' => 0, 'porSegundo' => 0.6, 'duracao' => 5],
+                ['id' => 'passoLeve', 'nome' => 'Passo Leve', 'nivel' => 7, 'recarga' => 20, 'mana' => 0, 'duracao' => 5, 'rapido' => 1.3], // invisível até atacar
+                ['id' => 'chuva', 'nome' => 'Chuva de Flechas', 'nivel' => 9, 'recarga' => 18, 'mana' => 0, 'longe' => 5, 'raio' => 2.4, 'multiplica' => 2.5],
+            ],
         ],
         'mago' => [
             'nome' => 'Mago', 'principal' => 'int', 'arma' => 'cajado', 'descricao' => 'Dardo Arcano de longe e magias com mana. A primeira é Cura.',
             'ataque' => ['tipo' => 'dardo', 'dano' => [1, 0.7], 'atributo' => 'int', 'alcance' => 12, 'velocidade' => 9, 'recarga' => 0.55],
-            'habilidade' => ['id' => 'cura', 'nome' => 'Cura', 'recarga' => 2, 'mana' => 4, 'cura' => [4, 1]], // 4 + Inteligência
+            'habilidades' => [
+                ['id' => 'cura', 'nome' => 'Cura', 'nivel' => 1, 'recarga' => 2, 'mana' => 4, 'cura' => [4, 1]], // 4 + Inteligência
+                ['id' => 'lentidao', 'nome' => 'Lentidão', 'nivel' => 3, 'recarga' => 6, 'mana' => 5, 'alcance' => 6, 'abertura' => 0.8, 'duracao' => 5, 'lento' => 0.4],
+                ['id' => 'bolaFogo', 'nome' => 'Bola de Fogo', 'nivel' => 5, 'recarga' => 4, 'mana' => 8, 'raio' => 1.8, 'multiplica' => 2],
+                ['id' => 'escudoArcano', 'nome' => 'Escudo Arcano', 'nivel' => 7, 'recarga' => 20, 'mana' => 10, 'duracao' => 8, 'absorve' => [10, 3]], // 10 + 3 × Inteligência
+                ['id' => 'relampago', 'nome' => 'Relâmpago', 'nivel' => 9, 'recarga' => 6, 'mana' => 12, 'alcance' => 8, 'salto' => 3, 'saltos' => 3, 'multiplica' => 2, 'cai' => 0.8],
+            ],
         ],
     ],
     // comportamento: corpo (vem até você), enxame (rápido, em bando), mergulho (voa e mergulha com aviso)

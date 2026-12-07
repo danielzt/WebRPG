@@ -290,6 +290,8 @@ export const SPRITES = {
   barraca: { altura: 1.2, cor: 'R', pal: { R: '#C0392B', w: '#F3E3BF', P: '#6A4A2E', W: '#5A3A22', o: '#B08050', p: '#C04F8A', g: '#3AA060' }, rows: ['RwRwRwRwRwRw', 'RwRwRwRwRwRw', '.RwRwRwRwRw.', '.P........P.', '.P........P.', '.P........P.', '.WWWWWWWWWW.', '.WpogpogpoW.', '.WooooooooW.', '.WooooooooW.'] },
   bigorna: { altura: .45, pal: { k: '#3A3A44', K: '#6B6F7A', r: '#FF7A30', W: '#5A3A22' }, rows: ['kKKKKKKKKk..', '.kkKKKKKkkkk', '...kKKKk....', '...kkkkk....', '..WWWWWWW...', '..WWWWWWW...'] },
   caldeirao: { altura: .5, brilha: true, pal: { k: '#2A2A30', K: '#4A4A55', g: '#6FD87A', G: '#B8F7A0' }, rows: ['..g.G..g..', '.gGgggGgg.', 'kKKKKKKKKk', 'kKggGggGKk', 'kKKKKKKKKk', '.kKKKKKKk.', '..kkkkkk..', '.k......k.'] },
+  armadilha: { altura: .14, pal: { k: '#3A3A44', K: '#8A8A98', W: '#6A4A2E' }, rows: ['K.K.K.K.K.', 'kKkKkKkKkK', 'WWWWWWWWWW'] },
+  'bola-fogo': { altura: .32, brilha: true, pal: { r: '#C0392B', o: '#FF7A30', y: '#FFE08A', w: '#FFFFFF' }, rows: ['..rrrr..', '.roooor.', 'roooyyor', 'royywyor', 'royywyor', 'roooyyor', '.roooor.', '..rrrr..'] },
   destrocos: { altura: .16, pal: { W: '#5A3A22', w: '#9A6A3E', Y: '#6B6F7A' }, rows: ['..w....W..', '.Ww..wW...', 'WwYwwWwYw.', 'wWwWYwwWwW'] },
   cacos: { altura: .1, pal: { k: '#4A3020', W: '#9A6A3E', F: '#C9785A' }, rows: ['.W...F..', 'WkF.WkW.', 'kWFkWFkW'] },
   toco: { altura: .3, pal: { b: '#5A3A22', B: '#7A5232', y: '#C9A06A', L: '#2F6B2C' }, rows: ['.yyyyyy.', 'byyBByyb', 'bBbBBbBb', 'bBbBBbBb', 'LbBbbBbL'] },
