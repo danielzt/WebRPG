@@ -116,7 +116,7 @@ async function iniciar(tk, alaN = null) {
   cena.fog = mundo.nevoa;
   cena.background = mundo.nevoa.color;
   const estado = await api('mundo', { token, ala: ala.numero });
-  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som, viajar, balcao: (quem, fala) => abrirBalcao(balcao, jogo, tabelas, quem, fala, { toast, aoViajar: (d) => viajar(d.ala, d.x, d.z) }) } });
+  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som, viajar, balcao: (quem, fala) => abrirBalcao(balcao, jogo, tabelas, quem, fala, { toast, aoViajar: (d) => viajar(d.ala, d.x, d.z), placar: () => api('placar', { token }) }) } });
   if (q.has('teste')) Object.assign(window, { jogo, sons, mundo }); // para os testes automáticos
   if (q.get('pos')) {
     const [x, z, a] = q.get('pos').split(',').map(Number);

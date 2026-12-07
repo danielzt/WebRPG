@@ -121,3 +121,12 @@ check('ouro antigo da ficha fica com o herói, uma vez só', $ouro($r) === $ante
 check('ficha antiga passa o progresso para o grupo', in_array('1:66,8', $r['grupo']['abertas'], true) && in_array('1:7,27', $r['grupo']['acesos'], true));
 check('e sai da ficha', !isset(Campanhas::eu($db, ['token' => $t2])['heroi']['ficha']['abertas']));
 check('token errado é 401', (function () use ($db) { try { Mundo::consultar($db, ['token' => 'x', 'ala' => 1]); } catch (ApiError $e) { return $e->status === 401; } return false; })());
+
+// o fim: vencer Malvar (ala 6) grava a campanha no placar, uma vez, com os heróis; o placar pede um token
+check('placar vazio antes do fim', Mundo::placar($db, ['token' => $t])['placar'] === []);
+Mundo::consultar($db, ['token' => $t, 'ala' => 6, 'pos' => ['x' => 15.5, 'z' => 72.5], 'eventos' => [['guardiao' => 'malvar']]]);
+Mundo::consultar($db, ['token' => $t2, 'ala' => 6, 'pos' => ['x' => 15.5, 'z' => 72.5], 'eventos' => [['guardiao' => 'malvar']]]);
+$p = Mundo::placar($db, ['token' => $t2])['placar'];
+check('vencer Malvar grava o placar uma vez, com os dois heróis', count($p) === 1 && array_column($p[0]['herois'], 'nome') === ['Ana', 'Bia'] && $p[0]['segundos'] >= 0);
+$semToken = false; try { Mundo::placar($db, []); } catch (ApiError $e) { $semToken = true; }
+check('o placar pede o token de um herói', $semToken);

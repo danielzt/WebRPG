@@ -113,7 +113,7 @@ Uma linha por objeto: o tipo, a posição e as propriedades. Sprites ficam no ce
 | `guardiao` | `guardiao <id> x,y arena=<sala>` | O chefe da ala. A arena fecha as portas durante a luta. |
 | `bau` | `bau x,y [comum\|raro\|segredo] [olha=norte]` | `segredo` é o baú atrás de uma passagem `S`. |
 | `chave` | `chave <id> x,y` | Pode ficar no chão, num baú (`bau ... chave=<id>`) ou com um monstro (`monstro ... leva=<id>`). |
-| `porta` | `porta <id> x,y chave=<id>` | Descreve uma casa `K`. Várias chaves juntas com `+` (`chave=selo1+selo2+selo3`): a porta só abre com todas. |
+| `porta` | `porta <id> x,y chave=<id>` | Descreve uma casa `K`. Várias chaves juntas com `+` (`chave=selo1+selo2+selo3`): a porta só abre com todas. `frag1`…`frag5` são os fragmentos da Pedra da Aurora, que o herói traz das outras alas (`Ala::DE_FORA`). |
 | `saida` | `saida x,y ala=N chegada=x,y [olha=norte] [chave=<id>]` | Descreve uma casa `X`. Com `chave=`, só passa quem tem a chave (a de Bronze abre a ala 2). Uma ala fora de `alasProntas` (tabelas) avisa "em breve". |
 | `santuario` | `santuario x,y` | O altar com a chama. A sala em volta deve ser `segura`. |
 | `npc` | `npc <id> x,y fala="..." [depois=<guardião>]` | Moradores, vendedores, estátuas que voltam a ser gente. Com `depois=`, só aparece quando o grupo vence aquele Guardião. |

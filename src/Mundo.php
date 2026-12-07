@@ -23,6 +23,17 @@ final class Mundo
         $db->exec('CREATE TABLE IF NOT EXISTS castle_monsters (
             campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE, ala INTEGER NOT NULL, id TEXT NOT NULL,
             x REAL NOT NULL, z REAL NOT NULL, vida INTEGER NOT NULL, morreu REAL, PRIMARY KEY (campaign_id, ala, id))');
+        // placar da taverna: uma linha por campanha que venceu o Guardião final (tempo desde a criação e os heróis)
+        $db->exec('CREATE TABLE IF NOT EXISTS placar (
+            campaign_id INTEGER PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE, segundos INTEGER NOT NULL, herois TEXT NOT NULL, quando INTEGER NOT NULL)');
+    }
+
+    /** Os 10 melhores tempos (para quem tem um herói). */
+    public static function placar(PDO $db, array $in): array
+    {
+        Campanhas::pelaChave($db, $in);
+        $l = $db->query('SELECT segundos, herois, quando FROM placar ORDER BY segundos LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
+        return ['placar' => array_map(fn($r) => ['segundos' => (int) $r['segundos'], 'herois' => json_decode($r['herois'], true), 'quando' => (int) $r['quando']], $l)];
     }
 
     /** Os três pedidos do mural: completa com os que faltam, na ordem da tabela a partir de n (o mesmo que completarPedidos em itens.js). */
@@ -132,6 +143,14 @@ final class Mundo
                 if (is_string($g) && !in_array($g, $s['guardioes'], true) && array_filter($ala->objetos, fn($o) => $o['tipo'] === 'guardiao' && $o['nome'] === $g)) {
                     $s['guardioes'][] = $g;
                     $darOuro($t['guardioes'][$g]['ouro'] ?? 0);
+                    if ($t['guardioes'][$g]['final'] ?? false) { // o fim: grava o tempo da campanha no placar
+                        $q = $db->prepare('SELECT h.nome, h.classe, h.ficha, c.criada FROM heroes h JOIN campaigns c ON c.id = h.campaign_id WHERE h.campaign_id = ? ORDER BY h.id');
+                        $q->execute([$h['campaign_id']]);
+                        $hs = $q->fetchAll(PDO::FETCH_ASSOC);
+                        $herois = array_map(fn($r) => ['nome' => $r['nome'], 'classe' => $r['classe'], 'nivel' => (int) (json_decode($r['ficha'], true)['nivel'] ?? 1)], $hs);
+                        $db->prepare('INSERT OR IGNORE INTO placar (campaign_id, segundos, herois, quando) VALUES (?, ?, ?, ?)')
+                            ->execute([$h['campaign_id'], max(0, time() - (int) ($hs[0]['criada'] ?? time())), json_encode($herois, JSON_UNESCAPED_UNICODE), time()]);
+                    }
                 }
                 // baú: o primeiro que abre dá o ouro a todos (dentro da faixa do tipo); depois fica vazio para todos
                 if (($xy = $casa('bau')) && !in_array($ev['bau'], $s['baus'], true)) {

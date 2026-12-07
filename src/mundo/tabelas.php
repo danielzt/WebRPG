@@ -118,6 +118,21 @@ return [
             'espelho' => ['tonto' => 3.5, 'guarda' => 2], 'espada' => ['cada' => 4.5, 'alcance' => 7, 'velocidade' => 8, 'dano' => 16],
             'fase2' => 0.6, 'fase3' => 0.25, 'par' => ['n' => 2, 'cada' => 16],
             'xp' => 1000, 'ouro' => 400, 'fragmento' => 5, 'chave' => 'dourada'],
+        // o fim (ala 6). Vida = vida × (0,6 + 0,4 × heróis na ala). Fase 1 (100–66%): orbes em leque, chama a guarda e,
+        // a cada tanto, para e se admira no espelho (a Pose: só aí leva dano cheio). Fase 2 (66–33%): some num dos 4
+        // espelhos dos cantos; os falsos atiram raios, o tapete ondula; quebrar o verdadeiro o derruba tonto. Fase 3:
+        // voa pela sala; perto da luz dos pedestais os heróis batem mais; chuva de coroas, investida de capa, "Minha coroa!".
+        'malvar' => ['nome' => 'Malvar', 'artigo' => '', 'nivel' => 20, 'vida' => 1600, 'dano' => 18, 'final' => true, 'velocidade' => 2.4,
+            'orbes' => ['n' => 5, 'cada' => 3.2, 'abertura' => 0.9, 'velocidade' => 3.6, 'dano' => 14],
+            'guarda' => ['n' => 2, 'cada' => 16, 'max' => 4],
+            'pose' => ['cada' => 14, 'dura' => 3, 'fora' => 0.35, 'dentro' => 1.5],
+            'fase2' => 0.66, 'fase3' => 0.33,
+            'espelhos' => ['vida' => 120, 'tonto' => 5, 'raio' => ['cada' => 2.6, 'velocidade' => 8, 'dano' => 12], 'onda' => ['cada' => 6, 'velocidade' => 7, 'dano' => 16]],
+            'voo' => ['rapido' => 0.1, 'mais' => 1.5],
+            'coroas' => ['cada' => 3, 'n' => 4, 'aviso' => 1.0, 'raio' => 0.9, 'dano' => 15],
+            'capa' => ['cada' => 7, 'aviso' => 0.8, 'velocidade' => 9, 'dano' => 22],
+            'luz' => ['raio' => 3, 'mais' => 1.5, 'fora' => 0.6], 'minhaCoroa' => ['cada' => 15, 'parado' => 3.5, 'mais' => 2],
+            'xp' => 2000, 'ouro' => 600, 'chave' => 'coroa'],
     ],
     // itens (marco 7): arma da classe e armadura, com raridade pela cor do nome. Um item é
     // {id, t: arma|armadura, b: classe ou tipo de armadura, r: raridade, n: nível, m: melhorias do ferreiro}.
@@ -143,7 +158,7 @@ return [
         'chanceMonstro' => 0.08,            // chance de um monstro soltar item ao morrer
         'chanceBau' => ['comum' => 0.5, 'raro' => 0.9, 'segredo' => 1], 'bauMelhor' => ['comum' => 0, 'raro' => 1, 'segredo' => 2],
     ],
-    'alasProntas' => [0, 1, 2, 3, 4, 5], // as portas para alas que ainda não existem avisam "em breve"
+    'alasProntas' => [0, 1, 2, 3, 4, 5, 6], // as portas para alas que ainda não existem avisam "em breve"
     'vila' => ['pergaminho' => 7, 'sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
     // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada
     'pedidos' => [

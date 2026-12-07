@@ -44,6 +44,7 @@ try {
         'POST eu' => Campanhas::eu($db, $in),
         'POST salvar' => Campanhas::salvar($db, $in),
         'POST mundo' => Mundo::consultar($db, $in),
+        'POST placar' => Mundo::placar($db, $in),
         default => throw new ApiError('Rota desconhecida.', 404),
     });
 } catch (ApiError $e) {

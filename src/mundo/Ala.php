@@ -12,6 +12,8 @@ final class Ala
         'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho', 'globo', 'atril', 'telescopio', 'braseiro'];
     const PROPS_SALA = ['piso', 'parede', 'teto'];
 
+    /** Chaves que o herói traz de outras alas: os 5 fragmentos dos Guardiões (o portão do trono pede todos). */
+    const DE_FORA = ['frag1', 'frag2', 'frag3', 'frag4', 'frag5'];
     public array $info = [];     // [ala]: chave => valor
     public array $grade = [];    // [mapa]: uma string por linha
     public array $salas = [];    // [salas]: letra, x, y, l, a, props (já com o que herdou da sala de fora)
@@ -207,6 +209,7 @@ final class Ala
         // 10: chaves e portas batem
         $existe = [];
         foreach ($this->objetos as $o) foreach (self::chavesDe($o) as $k) if ($o['tipo'] !== 'alavanca') $existe[$k] = true;
+        foreach (self::DE_FORA as $k) $existe[$k] = true;
         $usadas = [];
         foreach ($this->objetos as $o) {
             if ($o['tipo'] === 'porta') {
@@ -220,7 +223,7 @@ final class Ala
                 if ($this->casa($ax, $ay) !== 'G' && $this->casa($ax, $ay) !== 'S') $anota('chave', "alavanca {$o['nome']} abre $ax,$ay, que não é grade nem passagem");
             }
         }
-        foreach (array_keys($existe) as $k) if (!isset($usadas[$k])) $anota('chave', "a chave '$k' não abre nenhuma porta");
+        foreach (array_keys($existe) as $k) if (!isset($usadas[$k]) && !in_array($k, self::DE_FORA, true)) $anota('chave', "a chave '$k' não abre nenhuma porta");
 
         // 4 e 9: tudo alcançável da chegada, com as chaves na ordem e sem pulos
         if (!preg_match('/^(\d+),(\d+)$/', $this->info['chegada'] ?? '', $m) || !$this->ehChao((int) $m[1], (int) $m[2])) {
@@ -263,7 +266,7 @@ final class Ala
     /** Busca em largura a partir da chegada; repete enquanto achar chave nova. Devolve "x,y" => true. */
     private function alcancaveis(int $cx, int $cy): array
     {
-        $chaves = [];
+        $chaves = array_fill_keys(self::DE_FORA, true); // os fragmentos vêm das alas de antes
         do {
             $visto = ["$cx,$cy" => true];
             $fila = [[$cx, $cy]];

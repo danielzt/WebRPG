@@ -10,7 +10,7 @@ const VIZ_CRUZ = VIZ8.slice(0, 4);
 const porNivel = ([base, por], n) => base + por * n;
 const SOM_ATAQUE = { arco: 'espada', golpe: 'maca', flecha: 'flecha', dardo: 'dardo' };
 const angDif = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-const NOME_CHAVE = { 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
+const NOME_CHAVE = { coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
 const nomeChave = (id) => NOME_CHAVE[id] || 'Chave de ' + id[0].toUpperCase() + id.slice(1);
 /** Número fixo a partir de um texto: o baú dá sempre o mesmo ouro, sem sorteio. */
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
@@ -536,6 +536,180 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     };
     chefe = c;
   }
+  /**
+   * Malvar (ala 6), o fim. Fase 1 no estrado: orbes em leque, a guarda desce das sacadas e a Pose (só aí leva dano
+   * cheio). Fase 2: some nos 4 espelhos dos cantos (só o verdadeiro tem sombra no chão); os falsos atiram raios e o
+   * tapete ondula; quebrar o verdadeiro o derruba tonto no tapete. Fase 3: voa pela sala; perto da luz dos pedestais
+   * ele aparece e apanha mais; chuva de coroas, investida de capa e "Minha coroa!" (para de costas).
+   */
+  if (gDef && guardiaoObj.nome === 'malvar' && !G.guardioes.includes(guardiaoObj.nome)) {
+    const g = gDef, E = g.espelhos;
+    const herois = 1 + [...amigos.values()].length; // os amigos na mesma ala quando a luta começa
+    const vida = Math.round(g.vida * (0.6 + 0.4 * herois));
+    const m = criarMonstro('malvar', { ...T.monstros['armadura-viva'], nome: g.nome, raio: 0.45, disfarce: undefined }, g.nivel, guardiaoObj.x + 0.5, guardiaoObj.y + 1.5,
+      { vida, dano: g.dano, tamanho: 1.3, desenho: 'malvar', chefe: 'malvar', coroa: true });
+    m.voando = true; m.voo = 0; m.estado = 'dorme';
+    m.sprite.material.transparent = true;
+    const naSala = (o) => mundo.salaDe(o.x, o.y)?.letra === arena;
+    const vEspelhos = mundo.objetos.filter((v) => v.o.nome === 'espelho-grande');
+    const luzes = ala.objetos.filter((o) => o.nome === 'pedestal' && naSala(o)).map((o) => [o.x + 0.5, o.y + 0.5]);
+    const tiros = [], quedas = [];
+    const c = {
+      fase: 1, m, estado: 'trono', t: 0, alvo: [m.x, m.z], orbes: 2, guarda: 6, pose: g.pose.cada, espelhos: [], ondaT: E.onda.cada, onda: null,
+      coroas: g.coroas.cada, capa: g.capa.cada, minha: g.minhaCoroa.cada, toque: 0,
+      rotulo: () => ['', 'o rei de mentira', 'os espelhos', 'sem plateia'][c.fase],
+      // quanto do golpe dos heróis entra: fora da Pose quase nada; tonto ou de costas, dobrado; na fase 3, a luz dos pedestais
+      mult: () => {
+        if (c.estado === 'pose' || c.estado === 'tonto') return g.pose.dentro;
+        if (c.estado === 'coroa') return g.minhaCoroa.mais;
+        if (c.fase === 1) return g.pose.fora;
+        if (c.fase === 3) return perto() ? g.luz.mais : g.luz.fora;
+        return 1;
+      },
+    };
+    const perto = () => luzes.some(([x, z]) => Math.hypot(h.x - x, h.z - z) < g.luz.raio);
+    const atirarEm = (desenho, ang, vel, dano, alcance = 16) =>
+      tiros.push({ s: mundo.criarSprite(desenho, m.x, m.z), x: m.x, z: m.z, dx: Math.sin(ang), dz: -Math.cos(ang), vel, dano, resta: alcance });
+    const angHeroi = (x = m.x, z = m.z) => Math.atan2(h.x - x, -(h.z - z));
+    const irPara = (x, z, vel, dt) => { const dx = x - m.x, dz = z - m.z, d = Math.hypot(dx, dz); if (d > 0.05) { const k = Math.min(d, vel * dt) / d; m.x += dx * k; m.z += dz * k; } return d; };
+    const sumir = (sim) => { m.sumida = sim ? 999 : 0; m.sprite.visible = !sim; };
+    const entrarNoEspelho = () => { // escolhe um espelho inteiro para ser o verdadeiro
+      const inteiros = c.espelhos.filter((e) => e.vida > 0);
+      for (const e of inteiros) { e.real = false; e.sombra.visible = false; }
+      const r = inteiros[Math.floor(Math.random() * inteiros.length)];
+      r.real = true; r.sombra.visible = true; sumir(true); c.estado = 'espelhos';
+    };
+    const comecarFase2 = () => {
+      c.fase = 2; toast('Malvar sumiu nos espelhos! Só o verdadeiro tem sombra no chão.', 3); som('passagem');
+      for (const v of vEspelhos) {
+        v.sprite.visible = false;
+        const x = v.o.x + 0.5, z = v.o.y + 0.5, cx = 16, cz = 20, d = Math.hypot(cx - x, cz - z);
+        const e = criarMonstro('espelho', { ...T.monstros['armadura-viva'], nome: 'Espelho', raio: 0.5, disfarce: undefined }, g.nivel, x, z, { vida: E.vida, dano: 0, tamanho: 1.2, desenho: 'espelho-malvar' });
+        Object.assign(e, { voando: true, espelho: true, premiado: true, estado: 'vem', tiro: Math.random() * E.raio.cada });
+        e.sombra = mundo.criarSprite('sombra-chao', x + (cx - x) / d * 0.9, z + (cz - z) / d * 0.9);
+        c.espelhos.push(e);
+      }
+      entrarNoEspelho();
+    };
+    c.passo = (dt) => {
+      // tiros e coroas caindo (continuam mesmo com ele no chão)
+      for (const t of [...tiros]) {
+        const k = t.vel * dt; t.x += t.dx * k; t.z += t.dz * k; t.resta -= k; t.s.position.set(t.x, 0.7, t.z);
+        const acertou = Math.hypot(h.x - t.x, h.z - t.z) < 0.45 && !h.noAr;
+        if (acertou) ferirHeroi(comNivel(t.dano, g.nivel, f.nivel), m);
+        if (acertou || t.resta <= 0 || mundo.parede(t.x, t.z)) { t.s.removeFromParent(); tiros.splice(tiros.indexOf(t), 1); }
+      }
+      for (const q of [...quedas]) {
+        q.t -= dt;
+        if (q.t <= 0 && !q.caiu) { q.caiu = true; q.t = 0.5; q.s.removeFromParent(); q.s = mundo.criarSprite('coroa-caida', q.x, q.z); som('maca', q);
+          if (Math.hypot(h.x - q.x, h.z - q.z) < g.coroas.raio) ferirHeroi(comNivel(g.coroas.dano, g.nivel, f.nivel), m); }
+        else if (q.t <= 0) { q.s.removeFromParent(); quedas.splice(quedas.indexOf(q), 1); }
+      }
+      if (c.onda) { // a onda do tapete corre do trono até a porta; pule ou saia do tapete
+        c.onda.z += E.onda.velocidade * dt; c.onda.s.forEach((s) => (s.position.z = c.onda.z));
+        if (!c.onda.pegou && Math.abs(h.z - c.onda.z) < 0.45 && h.x > 14 && h.x < 18 && !h.noAr) { c.onda.pegou = true; ferirHeroi(comNivel(E.onda.dano, g.nivel, f.nivel), m); }
+        if (c.onda.z > 41) { c.onda.s.forEach((s) => s.removeFromParent()); c.onda = null; }
+      }
+      if (m.vida <= 0) return;
+      const naArena = mundo.salaDe(...casaDe(h.x, h.z))?.letra === arena;
+      if (m.estado === 'dorme') {
+        if (naArena && h.z < 28) { m.estado = 'vem'; toast('Malvar: "Ah, visitas. Ninguém avisou que vinham. Eu teria me penteado."', 4); som('aviso-armadura-viva', m); }
+        return;
+      }
+      const pv = m.vida / m.vidaMax;
+      if (c.fase === 1 && pv <= g.fase2) comecarFase2();
+      if (c.fase === 2) {
+        m.vida = Math.max(m.vida, Math.ceil(m.vidaMax * (g.fase3 + 0.01))); // só passa da fase quebrando os espelhos
+        for (const e of c.espelhos) {
+          if (e.vida <= 0 && !e.fim) {
+            e.fim = true; e.sombra.removeFromParent();
+            if (e.real) { sumir(false); m.x = 16; m.z = 20; c.estado = 'tonto'; c.t = E.tonto; toast('Era o verdadeiro! Malvar caiu no tapete, tonto. Batam!', 2.5); som('bloqueio', m); }
+            else toast('Era um falso.', 1.2);
+          }
+          if (e.vida > 0 && !e.real && (e.tiro -= dt) <= 0) { // os falsos atiram raios retos
+            e.tiro = E.raio.cada; const a = angHeroi(e.x, e.z);
+            tiros.push({ s: mundo.criarSprite('raio-verde', e.x, e.z), x: e.x, z: e.z, dx: Math.sin(a), dz: -Math.cos(a), vel: E.raio.velocidade, dano: E.raio.dano, resta: 30 });
+            som('dardo', e);
+          }
+        }
+        if ((c.ondaT -= dt) <= 0 && !c.onda) { c.ondaT = E.onda.cada; c.onda = { z: 6, s: [14.5, 15.5, 16.5, 17.5].map((x) => mundo.criarSprite('onda', x, 6)) }; toast('O tapete ondula!', 1); }
+        if (c.estado === 'tonto') {
+          if ((c.t -= dt) > 0) return;
+          if (c.espelhos.some((e) => e.vida > 0)) { entrarNoEspelho(); toast('Ele voltou para os espelhos!', 1.5); return; }
+        } else if (c.espelhos.some((e) => e.vida > 0)) return;
+        // os 4 quebrados: fase 3
+        c.fase = 3; sumir(false); m.vida = Math.min(m.vida, Math.floor(m.vidaMax * g.fase3)); c.estado = 'voa'; m.voo = 0.9;
+        toast('Malvar: "Sem plateia?!" Fiquem na luz dos pedestais!', 3); return;
+      }
+      if (c.fase === 1) {
+        if (c.estado === 'pose') { if ((c.t -= dt) <= 0) { c.estado = 'trono'; toast('Malvar terminou de se admirar.', 1); } return; }
+        if (c.estado === 'aviso') { if ((c.t -= dt) <= 0) { // o leque de orbes
+          m.sprite.scale.copy(m.escala); c.estado = 'trono'; const a0 = angHeroi(), n = g.orbes.n;
+          for (let i = 0; i < n; i++) atirarEm('orbe', a0 + (i - (n - 1) / 2) * (g.orbes.abertura / (n - 1)), g.orbes.velocidade, g.orbes.dano);
+          som('runas', m); } return; }
+        // passeia pelo estrado
+        if (irPara(...c.alvo, g.velocidade * 0.5, dt) < 0.1) c.alvo = [11 + Math.random() * 10, 2 + Math.random() * 3];
+        if ((c.pose -= dt) <= 0) { c.pose = g.pose.cada; c.estado = 'pose'; c.t = g.pose.dura; toast('Malvar parou para se admirar no espelho de mão. Agora!', 2); som('nivel', m); return; }
+        if ((c.guarda -= dt) <= 0) {
+          c.guarda = g.guarda.cada;
+          for (const [x, z] of [[3.5, 18.5], [28.5, 18.5]].slice(0, g.guarda.n)) if (monstros.filter((o) => o.doChefe && o.vida > 0).length < g.guarda.max) {
+            const a = criarMonstro('armadura-viva', T.monstros['armadura-viva'], g.nivel - 2, x, z, { cor: '#D8B860' }); a.doChefe = true; a.estado = 'vem'; acordar(a);
+          }
+          toast('Malvar: "Guardas!"', 1.5);
+        }
+        if ((c.orbes -= dt) <= 0 && naArena) { c.orbes = g.orbes.cada; c.estado = 'aviso'; c.t = 0.6; m.sprite.scale.multiplyScalar(1.1); }
+        return;
+      }
+      // fase 3: voa pela sala inteira; na luz dos pedestais fica bem visível
+      const rapido = pv < g.voo.rapido ? g.voo.mais : 1;
+      m.sprite.material.opacity = perto() || c.estado === 'coroa' ? 1 : 0.35;
+      if (c.estado === 'coroa') { // "Minha coroa!": vai buscar e fica parado de costas
+        if (c.coroaS && irPara(c.coroaS.position.x, c.coroaS.position.z, g.velocidade * 1.5, dt) < 0.3) { c.coroaS.removeFromParent(); c.coroaS = null; c.t = g.minhaCoroa.parado; }
+        if (!c.coroaS && (c.t -= dt) <= 0) { c.estado = 'voa'; m.voo = 0.9; }
+        return;
+      }
+      if (c.estado === 'aviso-capa') { if ((c.t -= dt) <= 0) { m.sprite.scale.copy(m.escala); c.estado = 'capa'; c.t = 1.2; c.pegou = false; } return; }
+      if (c.estado === 'capa') {
+        const k = g.capa.velocidade * dt * rapido, nx = m.x + c.dir[0] * k, nz = m.z + c.dir[1] * k;
+        if (mundo.salaDe(...casaDe(nx, nz))?.letra === arena && !mundo.parede(nx, nz)) { m.x = nx; m.z = nz; }
+        if (!c.pegou && Math.hypot(h.x - m.x, h.z - m.z) < 0.9) { c.pegou = true; ferirHeroi(comNivel(g.capa.dano, g.nivel, f.nivel), m); h.tremor = 0.3; }
+        if ((c.t -= dt) <= 0) c.estado = 'voa';
+        return;
+      }
+      if (irPara(h.x, h.z, g.velocidade * rapido, dt) < 1.1 && (c.toque -= dt) <= 0) { c.toque = 1.5; ferirHeroi(comNivel(g.dano, g.nivel, f.nivel), m); }
+      if ((c.coroas -= dt * rapido) <= 0) {
+        c.coroas = g.coroas.cada;
+        for (let i = 0; i < g.coroas.n; i++) {
+          const x = h.x + (Math.random() - 0.5) * 5, z = h.z + (Math.random() - 0.5) * 5;
+          if (mundo.salaDe(...casaDe(x, z))?.letra === arena) quedas.push({ x, z, t: g.coroas.aviso, s: mundo.criarSprite('sombra-chao', x, z) });
+        }
+      }
+      if ((c.capa -= dt * rapido) <= 0) {
+        c.capa = g.capa.cada; const a = angHeroi(); c.dir = [Math.sin(a), -Math.cos(a)];
+        c.estado = 'aviso-capa'; c.t = g.capa.aviso; m.sprite.scale.multiplyScalar(1.15); toast('Investida de capa!', 0.8); return;
+      }
+      if ((c.minha -= dt) <= 0) {
+        c.minha = g.minhaCoroa.cada; c.estado = 'coroa'; m.voo = 0;
+        let x = 16, z = 20; for (let i = 0; i < 10; i++) { x = 4 + Math.random() * 24; z = 8 + Math.random() * 30; if (mundo.andavelMonstro(...casaDe(x, z))) break; }
+        c.coroaS = mundo.criarSprite('coroa-caida', x, z); c.t = g.minhaCoroa.parado;
+        toast('Malvar: "Minha coroa!" Ele vai buscar, de costas.', 2);
+      }
+    };
+    c.fugir = () => { // o fim: encolhe até o tamanho de um rato e foge por um buraquinho no estrado
+      for (const t of tiros.splice(0)) t.s.removeFromParent();
+      for (const q of quedas.splice(0)) q.s.removeFromParent();
+      c.onda?.s.forEach((s) => s.removeFromParent()); c.onda = null; c.coroaS?.removeFromParent();
+      for (const e of c.espelhos) e.sombra?.removeFromParent();
+      const s = mundo.criarSprite('malvar', m.x, m.z); let k = 1;
+      const id = setInterval(() => {
+        k = Math.max(0.2, k - 0.04); s.scale.copy(m.escala).multiplyScalar(k);
+        const d = Math.hypot(16 - s.position.x, 4 - s.position.z) || 1;
+        if (k <= 0.2) { s.position.x += (16 - s.position.x) / d * 0.25; s.position.z += (4 - s.position.z) / d * 0.25; }
+        if (k <= 0.2 && d < 0.4) { clearInterval(id); s.removeFromParent(); }
+      }, 50);
+    };
+    chefe = c;
+  }
   /** Fase 2: o rei se divide; quando a gosma com a coroa cai sem filhas, o Guardião foi vencido. */
   const dividir = (m) => {
     const g = gDef, filhas = m.chefe === 'rei' ? ['media', 2] : m.chefe === 'media' ? ['pequena', 2] : null;
@@ -556,6 +730,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const fumaca = (x, z, y) => { const s = mundo.criarSprite('fumaca', x, z); s.position.y = y; s.material.transparent = true; fumacas.push({ s, t: 0, base: s.scale.clone() }); };
   const ferirMonstro = (m, valor, fogo = false) => {
     if (m.vida <= 0 || m.sumida > 0) return;
+    if (m.chefe === 'malvar') valor *= chefe.mult();
     if (m.chefe === 'cavaleiro' && m.tonto > 0) valor *= gDef.espelho.guarda; // bateu no espelho: guarda aberta
     if (m.chefe === 'grimorio') valor *= (fogo ? gDef.fogo : 1) * (chefe.fase === 2 ? gDef.aberto : 1); // fraqueza: fogo; lendo, fica aberto
     const d = Math.max(1, Math.round(comNivel(valor, f.nivel, m.nivel) * (0.9 + Math.random() * 0.2)));
@@ -624,11 +799,22 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     const g = gDef;
     for (const m of monstros) if ((m.chefe || m.doChefe || m.doCaldeirao) && m.vida > 0) { m.vida = 0; m.sprite.visible = false; fumaca(m.x, m.z, m.sprite.position.y); }
     doGrupo('guardioes', guardiaoObj.nome, { guardiao: guardiaoObj.nome });
-    if (!f.fragmentos.includes(g.fragmento)) f.fragmentos.push(g.fragmento);
+    if (g.fragmento && !f.fragmentos.includes(g.fragmento)) f.fragmentos.push(g.fragmento);
     if (!f.chaves.includes(g.chave)) f.chaves.push(g.chave);
     ganharXp(g.xp);
-    toast(`Você venceu o ${g.nome}! +${g.ouro} ouro para todos, o fragmento ${g.fragmento} da Pedra da Aurora e a ${nomeChave(g.chave)}.${f.pontos ? ' Aperte I para usar os pontos.' : ''}`, 6);
+    for (const v of objetos) { // quem aparece com a vitória (os baús do estrado, o morador que volta a ser gente)
+      if (v.o.props.depois === guardiaoObj.nome) v.sprite.visible = true;
+      if (v.o.tipo === 'estatua' && v.o.props.vira) v.sprite.visible = false;
+    }
     salvar(true);
+    if (g.final) { // o fim do jogo
+      chefe?.fugir?.();
+      toast('Malvar encolheu até o tamanho de um rato: "Isso não fica assim!" E fugiu por um buraquinho no estrado.', 4);
+      setTimeout(() => toast('A Pedra da Aurora se monta no alto do trono. A cúpula se abre, e a luz da manhã acende o castelo inteiro!', 5), 4200);
+      setTimeout(() => efeitos.balcao?.('final'), 9500);
+      return;
+    }
+    toast(`Você venceu o ${g.nome}! +${g.ouro} ouro para todos, o fragmento ${g.fragmento} da Pedra da Aurora e a ${nomeChave(g.chave)}.${f.pontos ? ' Aperte I para usar os pontos.' : ''}`, 6);
   };
 
   // ---------- ataques do herói ----------
@@ -776,6 +962,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const objetos = mundo.objetos;
   const portas = ala.objetos.filter((o) => o.tipo === 'porta');
   const nomeAbertura = (x, y) => `${ala.numero}:${x},${y}`;
+  const tem = (k) => (/^frag\d$/.test(k) ? f.fragmentos.includes(+k.slice(4)) : f.chaves.includes(k)); // fragN: o fragmento N da Pedra
   const abrirDoGrupo = () => { for (const k of G.abertas) { const [n, xy] = k.split(':'); if (+n === ala.numero) mundo.abrir(...xy.split(',').map(Number)); } casaHeroi = ''; };
   abrirDoGrupo();
   for (const v of objetos) {
@@ -890,10 +1077,11 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (c === 'S' && !G.abertas.includes(nomeAbertura(x, y))) { abrirPorta(x, y); toast('Uma passagem secreta!', 2); som('passagem'); return; }
       if (c === 'K' && !G.abertas.includes(nomeAbertura(x, y))) {
         const porta = portas.find((o) => o.x === x && o.y === y);
-        const precisa = (porta?.props.chave || '').split('+').filter((k) => !f.chaves.includes(k));
+        const precisa = (porta?.props.chave || '').split('+').filter((k) => !tem(k));
+        if (precisa.length && precisa.every((k) => k.startsWith('frag'))) { toast(`Fechado. Os 5 pedestais esperam os fragmentos da Pedra da Aurora: faltam ${precisa.length}.`, 3); return; }
         if (precisa.length) { toast(`Fechado. Precisa da ${precisa.map(nomeChave).join(' e da ')}.`, 2); return; }
         for (const o of portas) if (o.props.chave === porta.props.chave && !G.abertas.includes(nomeAbertura(o.x, o.y))) abrirPorta(o.x, o.y);
-        toast('A chave abriu a grade!', 2);
+        toast(porta.props.chave.startsWith('frag') ? 'Os 5 fragmentos se encaixam nos pedestais, brilhando. O portão abre!' : 'A chave abriu a grade!', 3);
         som('grade');
         return;
       }
@@ -1159,12 +1347,14 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   /** O que o painel mostra. */
   const objetivo = () => {
     if (ala.numero === 0) return 'Vila de Lume. Fale com os moradores (F) ou siga pela ponte ao norte para o castelo.';
+    if (gDef?.final && G.guardioes.includes(guardiaoObj.nome)) return 'O castelo está livre! O placar fica na taverna da Vila.';
     if (gDef && G.guardioes.includes(guardiaoObj.nome)) return `Ala liberada! A ${nomeChave(gDef.chave)} abre a próxima ala${T.alasProntas.includes(ala.numero + 1) ? ', pela porta ao norte' : ' (em breve)'}.`;
     const portaChefe = portas[0];
-    const faltam = portaChefe ? portaChefe.props.chave.split('+').filter((k) => !f.chaves.includes(k)) : [];
+    const faltam = portaChefe ? portaChefe.props.chave.split('+').filter((k) => !tem(k)) : [];
+    if (faltam.length && faltam.every((k) => k.startsWith('frag'))) return `Faltam ${faltam.length} fragmento${faltam.length > 1 ? 's' : ''} da Pedra da Aurora: cada Guardião das alas dá um.`;
     if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y)) && faltam.length) return `Ache ${faltam.length > 1 ? `as ${faltam.length} ${ala.info.chaves || 'chaves'} que faltam` : `a ${nomeChave(faltam[0])}`}${ala.info.dica ? ` (${ala.info.dica})` : ''}.`;
     if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return `Abra a entrada: ${mundo.salaDe(guardiaoObj.x, guardiaoObj.y)?.props.nome || 'arena'} (Usar perto dela).`;
-    return gDef ? `Vença ${gDef.artigo || "o"} ${gDef.nome}.` : 'Explore a ala.';
+    return gDef ? `Vença ${[gDef.artigo ?? "o", gDef.nome].filter(Boolean).join(" ")}.` : 'Explore a ala.';
   };
   const corNivel = (n) => { const d = n - f.nivel; return d <= -2 ? 'facil' : d <= 1 ? 'igual' : d <= 3 ? 'forte' : 'perigo'; };
   function painel() {

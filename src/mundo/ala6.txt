@@ -1,0 +1,161 @@
+; Ala 6 · Sala do Trono. Escrita a partir de docs/alas/ala6-trono.md (a grade saiu de um gerador uma vez);
+; agora este texto é a fonte: mude aqui, não regenere.
+; Diferenças do documento: 32x75 (a Sala do Trono tem os 28x40 do documento); o portão pede os 5 fragmentos como as
+; chaves frag1..frag5 (Ala::DE_FORA); os 4 espelhos dos cantos são `decor espelho-grande` que viram alvos na fase 2.
+[ala]
+numero = 6
+nome = Sala do Trono
+tamanho = 32x75
+cor = #D8B860
+nivel = 20
+chegada = 15,72
+olhar = norte
+dica = os 5 fragmentos da Pedra da Aurora abrem o Portão do Trono
+musica = trono
+chaves = fragmentos
+
+[mapa]
+###P###P####B######B###P###P####
+##,.,.,.,.444444444444,.,.,.,.##
+#V.,.,.,.,444444444444.,.,.,.,V#
+##,.,.,.,.444444444444,.,.,.,.##
+#B.,.,.,.22222222222222,.,.,.,B#
+#V,.,.,.,22222111122222.,.,.,.V#
+##.,.,.,.,.,.,rrrr.,.,.,.,.,.,##
+#B,.,.,.,.,.,.rrrr,.,.,.,.,.,.B#
+#V.,.,.,.,.,.,rrrr.,.,.,.,.,.,V#
+##,.,.,.,.,.,.rrrr,.,.,.,.,.,.##
+#B.,.,C,.,.,.,rrrr.,.,.,.C.,.,B#
+#V,.,.,.,.,.,.rrrr,.,.,.,.,.,.V#
+##.,.,.,.,.,.,rrrr.,.,.,.,.,.,##
+#B,.,.,.,.,.,.rrrr,.,.,.,.,.,.B#
+#V444,.,.,.,.,rrrr.,.,.,.,.444V#
+##444.C.,.,.,.rrrr,.,.,.,C,444##
+#B444,.,.,.,.,rrrr.,.,.,.,.444B#
+#V444.,.,.,.,.rrrr,.,.,.,.,444V#
+##444,.,.,.,.,rrrr.,.,.,.,.444##
+#B444.,.,.,.,.rrrr,.,.,.,.,444B#
+#V444,C,.,.,.,rrrr.,.,.,.C.444V#
+##444.,.,.,.,.rrrr,.,.,.,.,444##
+#B444,.,.,.,.,rrrr.,.,.,.,.444B#
+#V333.,.,.,.,.rrrr,.,.,.,.,333V#
+##222,.,.,.,.,rrrr.,.,.,.,.222##
+#B111.C.,.,.,.rrrr,.,.,.,C,111B#
+#V.,.,.,.,.,.,rrrr.,.,.,.,.,.,V#
+##,.,.,.,.,.,.rrrr,.,.,.,.,.,.##
+#B.,.,.,.,.,.,rrrr.,.,.,.,.,.,B#
+#V,.,.,.,.,.,.rrrr,.,.,.,.,.,.V#
+##.,.,C,.,.,.,rrrr.,.,.,.C.,.,##
+#B,.,.,.,.,.,.rrrr,.,.,.,.,.,.B#
+#V.,.,.,.,.,.,rrrr.,.,.,.,.,.,V#
+##,.,.,.,.,.,.rrrr,.,.,.,.,.,.##
+#B.,.,.,.,.,.,rrrr.,.,.,.,.,.,B#
+#V,.,.C.,.,.,.rrrr,.,.,.,C,.,.V#
+##.,.,.,.,.,.,rrrr.,.,.,.,.,.,##
+#B,.,.,.,.,.,.rrrr,.,.,.,.,.,.B#
+#V.,.,.,.,.,.,rrrr.,.,.,.,.,.,V#
+##,.,.,.,.,.,.rrrr,.,.,.,.,.,.##
+##.,.,.,.,.,.,rrrr.,.,.,.,.,.,##
+##############KKKK##############
+##########,,,,rrrr,,,,##########
+##########,,,,rrrr,,,,##########
+#########B,,,,rrrr,,,,B#########
+##########,,,,rrrr,,,,##########
+##########,,,,rrrr,,,,##########
+##########,,,,rrrr,,,,##########
+###############DD###############
+############rrrrrrrr############
+###########PrrrrrrrrP###########
+############rrrrrrrr############
+###########PrrrrrrrrP###########
+############rrrrrrrr############
+###########PrrrrrrrrP###########
+############rrrrrrrr############
+###########PrrrrrrrrP###########
+############rrrrrrrr############
+###########PrrrrrrrrP###########
+############rrrrrrrr############
+###########PrrrrrrrrP###########
+############rrrrrrrr############
+############rrrrrrrr############
+##########E#E##DD##E#E##########
+#########,,,,,rrrr,,,,,#########
+########E,,,,,rrrr,,,,,E########
+#########,,,,,rrrr,,,,,#########
+########E,,,,,rrrr,,,,,E########
+#########,,,,,rrrr,,,,,#########
+########E,,,,,rrrr,,,,,E########
+#########,,,,,rrrr,,,,,#########
+########E,,,,,rrrr,,,,,E########
+#########,,,,,rrrr,,,,,#########
+#########,,,,,rrrr,,,,,#########
+##########E#E##XX##E#E##########
+
+[salas]
+c  0,0   32x75 nome="Sala do Trono" piso=marmore:#D8B860:#D8B860 piso2=marmore:#3A2A4A:#3A2A4A parede=marmore:#C9A45A teto=abobada:6 luz=quente:.8 ceu=noite nevoa=#24141C:.045 tapete=#A8243A:#F2C14E estandarte=#A8243A:#F2C14E quadros=retrato
+D  2,1   28x40 nome="Sala do Trono" luz=quente:.85
+C  10,42 12x6  nome="Portão do Trono" segura luz=quente:.6
+B  12,49 8x14  nome="Galeria do Malvar" teto=abobada:5 luz=quente:.7
+A  9,64  14x10 nome="Antecâmara dos Espelhos" segura teto=abobada:4 luz=quente:.8
+
+[objetos]
+; ---- portas ----
+saida 15,74 ala=5 chegada=29,1 olha=sul
+saida 16,74 ala=5 chegada=30,1 olha=sul
+porta trono 14,41 chave=frag1+frag2+frag3+frag4+frag5
+porta trono 15,41 chave=frag1+frag2+frag3+frag4+frag5
+porta trono 16,41 chave=frag1+frag2+frag3+frag4+frag5
+porta trono 17,41 chave=frag1+frag2+frag3+frag4+frag5
+
+; ---- A · Antecâmara dos Espelhos (o último santuário) ----
+santuario 11,70
+decor candelabro 9,64
+decor candelabro 22,64
+decor candelabro 9,73
+decor candelabro 22,73
+decor vaso 20,70
+estatua rei-apontando 13,66 vira=rei
+npc rei 13,66 depois=malvar fala="Bem... alguém aí sabe fazer sopa?"
+pergaminho 20,67 texto="Bilhete do Malvar: Não toquem em nada. Principalmente em mim."
+bau 21,72 comum
+
+; ---- B · Galeria do Malvar ----
+decor candelabro 12,49
+decor candelabro 19,49
+decor estatua-rei 15,55
+decor armadura 12,58 cor=#D8B860
+decor armadura 19,58 cor=#D8B860
+bau 12,51 raro
+bau 19,51 raro
+monstro armadura-viva 13,53 grupo=a1 nivel=20 cor=#D8B860
+monstro armadura-viva 18,57 grupo=a2 nivel=20 cor=#D8B860
+monstro sombra 16,60 grupo=s1 nivel=20
+
+; ---- C · Portão do Trono: 5 pedestais, um por fragmento ----
+decor pedestal 11,45
+decor pedestal 13,43
+decor pedestal 18,43
+decor pedestal 20,45
+decor pedestal 15,46
+bau 21,47 comum
+
+; ---- D · Sala do Trono (arena) ----
+guardiao malvar 15,2 arena=D
+decor trono 16,1
+decor braseiro 11,2
+decor braseiro 20,2
+decor lustre 15,12
+decor lustre 15,22
+decor lustre 15,32
+decor espelho-grande 2,1
+decor espelho-grande 29,1
+decor espelho-grande 2,40
+decor espelho-grande 29,40
+; os pedestais da fase 3: a luz dos fragmentos, em arco na frente do estrado
+decor pedestal 7,9
+decor pedestal 11,11
+decor pedestal 15,12
+decor pedestal 20,11
+decor pedestal 24,9
+bau 10,1 raro depois=malvar
+bau 21,1 raro depois=malvar

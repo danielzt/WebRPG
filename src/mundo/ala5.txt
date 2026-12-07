@@ -77,8 +77,8 @@ E  48,10 11x22 nome="Jardim de Inverno" piso=grama piso2=pedra teto=ceu luz=quen
 ; ---- portas da ala ----
 saida 29,41 ala=4 chegada=12,46 olha=norte
 saida 30,41 ala=4 chegada=13,46 olha=norte
-saida 29,0 ala=6 chegada=1,1 chave=dourada
-saida 30,0 ala=6 chegada=1,1 chave=dourada
+saida 29,0 ala=6 chegada=15,72 olha=norte chave=dourada
+saida 30,0 ala=6 chegada=16,72 olha=norte chave=dourada
 porta baile 29,24 chave=fita-rosa+fita-dourada+fita-azul
 porta baile 30,24 chave=fita-rosa+fita-dourada+fita-azul
 

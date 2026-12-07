@@ -127,6 +127,7 @@ decor barril 9,27
 decor barril 9,30
 decor lampiao 3,27
 decor vela 5,28
+npc placar 3,29 fala="Os heróis que salvaram o castelo, do mais rápido ao mais lento."
 npc carcereiro 14,29 depois=rainha-aranha fala="Fiquei preso do lado de fora da minha própria cela! Quer uma armadura de verdade?"   ; quando a ala 4 é liberada
 npc bibliotecario 28,29 depois=grimorio fala="Silêncio, por favor. Bom, agora pode falar: aquele livro roxo não grita mais. Um pergaminho?"   ; quando a ala 3 é liberada
 npc cozinheiro 7,30 depois=cozinheiro-pedra fala="Ninguém elogiava a minha comida, e eu virei pedra de tanto esperar! Uma sopinha?"   ; o avô do Pipo, quando a ala 2 é liberada

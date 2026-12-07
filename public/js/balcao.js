@@ -4,8 +4,14 @@ import * as I from './itens.js';
 
 const QUEM = {
   mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
-  dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', santuario: 'Santuário', mochila: 'Mochila',
+  dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', rei: 'O rei', placar: 'Placar da Taverna', final: 'Fim! O Castelo Lume está livre', santuario: 'Santuário', mochila: 'Mochila',
 };
+
+/** Tempo da campanha, da criação até vencer Malvar: dias, horas e minutos. */
+export function tempo(s) {
+  const d = Math.floor(s / 86400), hs = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  return [d && `${d} dia${d > 1 ? 's' : ''}`, hs && `${hs} h`, `${m} min`].filter(Boolean).join(' ');
+}
 
 function h(tag, props = {}, ...filhos) {
   const el = document.createElement(tag);
@@ -23,9 +29,9 @@ function h(tag, props = {}, ...filhos) {
  * Abre a janela. quem: id do morador, 'santuario' ou 'mochila'. aoViajar(destino) troca de ala.
  * Devolve false se não há o que abrir (moradores que só falam: a fala vira aviso).
  */
-export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast }) {
+export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar }) {
   const v = jogo.vila, f = jogo.ficha;
-  if (!['mercador', 'ferreira', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (!['mercador', 'ferreira', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
   const fazer = (fn) => () => { msg.textContent = fn() || ''; desenhar(); };
@@ -64,6 +70,11 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast }) {
     if (quem === 'bibliotecario') l.push(linha(h('span', {}, h('b', {}, 'Pergaminho de magia'), ' · recupera toda a mana'), botao(`${T.vila.pergaminho} ouro`, () => v.pergaminho())));
     if (quem === 'cozinheiro') l.push(linha(h('span', {}, h('b', {}, 'Sopa da casa'), ' · recupera toda a vida'), botao(`${T.vila.sopa} ouro`, () => v.sopa())));
     if (quem === 'curandeira') l.push(linha(h('span', {}, 'Recupera toda a vida e a mana.'), botao(`Curar ${T.vila.cura} ouro`, () => v.curar())));
+    if (quem === 'final') {
+      l.push(h('p', {}, 'Malvar fugiu do tamanho de um rato, a Pedra da Aurora brilha no alto do trono e todo o castelo acendeu. O rei voltou a ser gente e já está perguntando por sopa.'));
+      l.push(h('p', {}, 'Obrigado por jogar!'));
+    }
+    if (quem === 'placar' || quem === 'final') l.push(tabelaPlacar);
     if (quem === 'mural') {
       l.push(h('p', {}, 'Pedidos dos moradores. Volte aqui quando terminar.'));
       for (const p of v.pedidos()) {
@@ -88,6 +99,13 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast }) {
     ouro.textContent = `${v.ouro()} ouro · ${f.pocoes} poções`;
   }
   const ouro = h('p', { class: 'ouro' });
+  // o placar vem do servidor: as campanhas que venceram Malvar, do tempo mais curto ao mais longo
+  const tabelaPlacar = h('div', {}, h('p', {}, 'Carregando o placar…'));
+  if ((quem === 'placar' || quem === 'final') && placar) {
+    placar().then((r) => tabelaPlacar.replaceChildren(h('h3', {}, 'Quem salvou o castelo mais rápido'),
+      ...(r.placar.length ? r.placar.map((p, i) => linha(h('span', {}, h('b', {}, `${i + 1}. ${tempo(p.segundos)}`), ' · ', p.herois.map((x) => `${x.nome} (nv ${x.nivel})`).join(', ')))) : [h('p', {}, 'Ninguém venceu Malvar ainda.')])))
+      .catch(() => tabelaPlacar.replaceChildren(h('p', {}, 'Sem conexão para ver o placar.')));
+  }
   const fechar = () => { raiz.hidden = true; raiz.replaceChildren(); };
   raiz.replaceChildren(h('h2', {}, QUEM[quem] || quem), fala ? h('p', { class: 'fala' }, `"${fala}"`) : '', ouro, corpo, msg,
     h('button', { type: 'button', class: 'fechar', onclick: fechar }, 'Fechar'));
