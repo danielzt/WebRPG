@@ -178,6 +178,19 @@ export function estandarte(cor = '#2F5FA8', emblema = '#F2C14E') {
 const QUADROS = {
   paisagem: (x, y) => { if (Math.hypot(x - 14, y - 5) < 3) return [255, 236, 170]; if (y > 12 + 3 * Math.sin(x * .5)) return y > 17 ? [62, 122, 58] : [95, 163, 90]; return mix([111, 188, 235], [216, 242, 255], y / 14); },
   retrato: (x, y) => { const f = ((x - 10) / 5) ** 2 + ((y - 10) / 6) ** 2; if (y > 17) return [126, 58, 90]; if (f < 1) { if (y === 9 && (x === 8 || x === 12)) return [27, 24, 48]; return y < 6 ? [232, 184, 74] : [241, 201, 160]; } return [59, 42, 74]; },
+  // Malvar se admirando: coroa pequena demais, bigode enrolado, manto roxo e a pedra verde do cetro
+  malvar: (x, y) => {
+    const f = ((x - 10) / 4.5) ** 2 + ((y - 9) / 5.5) ** 2;
+    if (y >= 2 && y <= 3 && x >= 8 && x <= 12 && (y === 3 || x % 2 === 0)) return [232, 184, 74];
+    if (y > 15) return x === 15 && y === 17 ? [79, 208, 138] : [107, 63, 160];
+    if (f < 1) {
+      if (y === 8 && (x === 8 || x === 12)) return [27, 24, 48];
+      if (y === 11 && x >= 7 && x <= 13 && x !== 10) return [58, 36, 24];
+      if (y === 10 && (x === 6 || x === 14)) return [58, 36, 24];
+      return y < 5 ? [58, 36, 24] : [241, 201, 160];
+    }
+    return mix([168, 36, 58], [90, 20, 34], y / 20);
+  },
   mar: (x, y) => { if (y > 15) return mix([47, 95, 168], [27, 50, 100], (y - 15) / 6); if (x > 6 && x < 13 && y > 5 - (x === 9 || x === 10 ? 3 : 0)) return [216, 196, 162]; return mix([242, 160, 120], [255, 224, 150], y / 15); },
 };
 export const TEMAS_QUADRO = Object.keys(QUADROS);
@@ -213,6 +226,19 @@ export function janela(ceu1 = '#6FBCEB', ceu2 = '#D8F2FF', moldura = '#D8C4A2') 
     if ((y >= 10 && y <= 26 && x >= 10 && x <= 21) || (y < 10 && r2 <= 36)) return (x === 15 || x === 16 || y === 18) ? mul(m, .5) : mix(a, b, y / 26);
     if (y === 27 && x >= 8 && x <= 23) return m;
     return VAZIO;
+  });
+}
+
+/** Lareira (casa F) vista da sala: boca de pedra com fogo; apagada, só cinza e lenha. */
+export function lareira(acesa = true) {
+  const pedra = hex('#8A7E6A'), escura = hex('#3A2A22'), fogo = [hex('#FFE08A'), hex('#FFB347'), hex('#E8603A')], cinza = hex('#6A6460'), lenha = hex('#5A3A22');
+  return tex((x, y) => {
+    const n = TS, dentro = x >= n * 0.2 && x < n * 0.8 && y >= n * 0.35;
+    if (!dentro) return ((x >> 2) + (y >> 3)) % 2 ? pedra : mul(pedra, .88);
+    if (y > n * 0.85 && (x + y) % 5 < 3) return lenha;
+    if (!acesa) return y > n * 0.8 ? cinza : escura;
+    const cx = Math.abs(x - n / 2) / (n * 0.3), alto = (n - y) / (n * 0.65) + cx * 0.6 + Math.sin(x * 1.7) * 0.08;
+    return alto < 0.45 ? fogo[0] : alto < 0.7 ? fogo[1] : alto < 0.95 ? fogo[2] : escura;
   });
 }
 
@@ -371,6 +397,8 @@ export const SPRITES = {
   'coroa-caida': { altura: .3, brilha: true, pal: { y: '#E8B84A', Y: '#FFE08A', r: '#D8344A' }, rows: ['y..Y..y', 'yy.Y.yy', 'yYyryYy', 'yyyyyyy'] },
   'sombra-chao': { altura: .08, pal: { k: '#1B1830' }, rows: ['..kkkkk..', 'kkkkkkkkk', '..kkkkk..'] },
   placar: { altura: .9, pal: { W: '#9A6A3E', w: '#6A4A2E', y: '#E8B84A', k: '#3A2A1A', p: '#F3E3BF' }, rows: ['WWWWWWWWWW', 'WppppppppW', 'WpkkpyyppW', 'WppppppppW', 'WpkkkpyypW', 'WppppppppW', 'WpkkpkkppW', 'WppppppppW', 'WWWWWWWWWW', '....w.....', '....w.....', '...www....'] },
+  morador: { altura: .88, cor: 'Cc', pal: { s: '#F1C9A0', k: '#2A1A10', h: '#7A4A2A', C: '#4A8A5A', c: '#2F6B3C', w: '#F3E3BF', b: '#5A3A22' }, rows: [
+    '...hhhh...', '..hhhhhh..', '..hsssshh.', '..skssks..', '..ssssss..', '...ssss...', '..CCwwCC..', '.CCCwwCCC.', 'sCCCCCCCCs', 's.CCCCCC.s', '..CCCCCC..', '..cccccc..', '..cc..cc..', '..cc..cc..', '..bb..bb..', '.bbb..bbb.'] },
   destrocos: { altura: .16, pal: { W: '#5A3A22', w: '#9A6A3E', Y: '#6B6F7A' }, rows: ['..w....W..', '.Ww..wW...', 'WwYwwWwYw.', 'wWwWYwwWwW'] },
   cacos: { altura: .1, pal: { k: '#4A3020', W: '#9A6A3E', F: '#C9785A' }, rows: ['.W...F..', 'WkF.WkW.', 'kWFkWFkW'] },
   toco: { altura: .3, pal: { b: '#5A3A22', B: '#7A5232', y: '#C9A06A', L: '#2F6B2C' }, rows: ['.yyyyyy.', 'byyBByyb', 'bBbBBbBb', 'bBbBBbBb', 'LbBbbBbL'] },

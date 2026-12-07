@@ -92,7 +92,7 @@ chaves = fragmentos
 ##########E#E##XX##E#E##########
 
 [salas]
-c  0,0   32x75 nome="Sala do Trono" piso=marmore:#D8B860:#D8B860 piso2=marmore:#3A2A4A:#3A2A4A parede=marmore:#C9A45A teto=abobada:6 luz=quente:.8 ceu=noite nevoa=#24141C:.045 tapete=#A8243A:#F2C14E estandarte=#A8243A:#F2C14E quadros=retrato
+c  0,0   32x75 nome="Sala do Trono" piso=marmore:#D8B860:#D8B860 piso2=marmore:#3A2A4A:#3A2A4A parede=marmore:#C9A45A teto=abobada:6 luz=quente:.8 ceu=noite nevoa=#24141C:.045 tapete=#A8243A:#F2C14E estandarte=#A8243A:#F2C14E quadros=malvar
 D  2,1   28x40 nome="Sala do Trono" luz=quente:.85
 C  10,42 12x6  nome="Portão do Trono" segura luz=quente:.6
 B  12,49 8x14  nome="Galeria do Malvar" teto=abobada:5 luz=quente:.7

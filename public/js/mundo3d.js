@@ -52,6 +52,14 @@ export function montarAla(ala) {
   const luzes = [];
   const tochas = [];
   const VIZ = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  // lareiras (F): fogo e luz; a que fica do lado de uma passagem aberta por alavanca apaga, então não ganha luz fixa no chão
+  const alvosAlavanca = new Set(ala.objetos.filter((o) => o.tipo === 'alavanca').map((o) => String(o.props.abre)));
+  const apagavel = (x, y) => VIZ.some(([dx, dy]) => alvosAlavanca.has(`${x + dx},${y + dy}`));
+  const apagadas = new Set();
+  for (let y = 0; y < ala.altura; y++) for (let x = 0; x < ala.largura; x++) {
+    if (casa(x, y) !== 'F' || apagavel(x, y)) continue;
+    for (const [dx, dy] of VIZ) if (aberto(x + dx, y + dy)) luzes.push([x + 0.5 + dx * 0.7, y + 0.5 + dy * 0.7, 3.6, 1.2]);
+  }
   for (let y = 0; y < ala.altura; y++) for (let x = 0; x < ala.largura; x++) {
     if (casa(x, y) !== 't') continue;
     for (const [dx, dy] of VIZ) if (aberto(x + dx, y + dy)) {
@@ -115,6 +123,7 @@ export function montarAla(ala) {
     W: [0.6, 1.5, () => ['janela', () => arte.janela()]],
     V: [0.6, 1.5, () => ['vitral', () => arte.janela('#8E6BD0', '#F28CA6', '#E8B84A')]],
     E: [0.4, 1.6, () => ['espelho', () => arte.janela('#A8B8D0', '#E8F0FF', '#C9CED6')]],
+    F: [0, 1.1, (x, y) => ['lareira:' + x + ',' + y, () => arte.lareira(!apagadas.has(`${x},${y}`))]],
   };
 
   // ---------- alturas: cada casa tem um "topo sólido" (onde para o que está em cima dela) ----------
@@ -254,7 +263,7 @@ export function montarAla(ala) {
     const m = new THREE.MeshBasicMaterial({ map: l.tex, vertexColors: true, side: THREE.DoubleSide, transparent: false, alphaTest: l.transparente ? 0.5 : 0 });
     const malha = new THREE.Mesh(g, m);
     cena.add(malha);
-    const sozinha = /^(portao|tampao):(.*)$/.exec(chave);
+    const sozinha = /^(portao|tampao|lareira):(.*)$/.exec(chave);
     if (sozinha) pecas.set(sozinha[2], malha);
     if (chave.startsWith('tampao:')) m.color.setScalar(1.1); // a pista: o tijolo solto é um pouco mais claro
   }
@@ -356,7 +365,16 @@ export function montarAla(ala) {
   const parede = (x, z) => { const cx = Math.floor(x), cz = Math.floor(z), c = casa(cx, cz); return !'~oG'.includes(c) && (!aberto(cx, cz) || fechadas.has(`${cx},${cz}`) || c === 'C'); };
   /** Uma decoração quebrada deixa de ocupar a casa (e volta a ocupar quando renasce). */
   const ocupar = (x, y, sim) => { if (sim) ocupadas.add(`${x},${y}`); else ocupadas.delete(`${x},${y}`); };
-  const abrir = (x, y) => { fechadas.delete(`${x},${y}`); const m = pecas.get(`${x},${y}`); if (m) m.visible = false; };
+  /** Fecha de novo uma passagem (as portas do trono durante a luta). */
+  const fechar = (x, y) => { fechadas.add(`${x},${y}`); const m = pecas.get(`${x},${y}`); if (m) m.visible = true; };
+  const abrir = (x, y) => {
+    fechadas.delete(`${x},${y}`); const m = pecas.get(`${x},${y}`); if (m) m.visible = false;
+    // a passagem dentro da lareira abriu: o fogo dela (casas F do lado) apaga
+    for (const [dx, dy] of VIZ) {
+      const k = `${x + dx},${y + dy}`, l = pecas.get(k);
+      if (casa(x + dx, y + dy) === 'F' && l && !apagadas.has(k)) { apagadas.add(k); l.material.map = tex('lareira-apagada', () => arte.lareira(false)); }
+    }
+  };
   /** O herói (raio r) pode ficar em (x, z) vindo da altura h? Não atravessa parede nem sobe mais de meia casa. */
   const podeEstar = (x, z, h, r = 0.22) => {
     for (const [ox, oz] of [[-r, -r], [r, -r], [r, r], [-r, r]]) {
@@ -376,7 +394,7 @@ export function montarAla(ala) {
   const olhar = { norte: 0, leste: Math.PI / 2, sul: Math.PI, oeste: -Math.PI / 2 }[ala.info.olhar] ?? 0;
 
   return {
-    cena, ceu, objetos, nevoa, luzEm, andavelMonstro, parede, abrir, casa, props, salaDe, largura: L, altura: A, podeEstar, criarSprite, criarFlecha, spriteTex, ocupar, ocupa: (x, y) => ocupadas.has(`${x},${y}`),
+    cena, ceu, objetos, nevoa, luzEm, andavelMonstro, parede, abrir, fechar, casa, props, salaDe, largura: L, altura: A, podeEstar, criarSprite, criarFlecha, spriteTex, ocupar, ocupa: (x, y) => ocupadas.has(`${x},${y}`),
     alturaEm: (x, z) => alturaChao(Math.floor(x), Math.floor(z)),
     inicio: { x: cx + 0.5, z: cy + 0.5, angulo: olhar },
   };

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Castelo Lume · prévia dos heróis</title>
+<style>body{margin:0;background:#1a1218;color:#f3e3bf;font:15px system-ui}canvas{display:block;width:100vw;height:80vh;image-rendering:pixelated}
+.r{display:flex;gap:2em;padding:.8em 1.2em}.r div{flex:1}b{color:#e8b84a}</style></head><body>
+<canvas id="c"></canvas>
+<div class="r"><div><b>A · Heróis de blocos</b> (esquerda): cabeça, corpo, braços e pernas em caixas com pixel art. Rosto na frente, cabelo atrás: dá para ver para onde olha de qualquer lado, e os braços e pernas balançam ao andar.</div>
+<div><b>B · Desenho com 4 lados + seta</b> (direita): o mesmo estilo chapado de hoje, mas com desenho de frente, costas e perfil, escolhido pelo ângulo com a câmera, e uma setinha no chão.</div></div>
+<script type="module">
+import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
+const cv = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas: cv }); r.setPixelRatio(1);
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#1a1218'); cena.fog = new THREE.FogExp2('#1a1218', .05);
+const cam = new THREE.PerspectiveCamera(60, 1, .1, 100);
+// chão xadrez
+const chao = document.createElement('canvas'); chao.width = chao.height = 16; const cx = chao.getContext('2d');
+for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { cx.fillStyle = (x >> 3 ^ y >> 3) & 1 ? '#7a7484' : '#8a8494'; cx.fillRect(x, y, 1, 1); }
+const tc = new THREE.CanvasTexture(chao); tc.magFilter = THREE.NearestFilter; tc.wrapS = tc.wrapT = THREE.RepeatWrapping; tc.repeat.set(12, 6);
+const p = new THREE.Mesh(new THREE.PlaneGeometry(24, 12), new THREE.MeshBasicMaterial({ map: tc })); p.rotation.x = -Math.PI / 2; cena.add(p);
+const muro = new THREE.Mesh(new THREE.PlaneGeometry(24, 3), new THREE.MeshBasicMaterial({ color: '#5a5664' })); muro.position.set(0, 1.5, -6); cena.add(muro);
+const div = new THREE.Mesh(new THREE.BoxGeometry(.1, .3, 12), new THREE.MeshBasicMaterial({ color: '#e8b84a' })); div.position.y = .15; cena.add(div);
+
+// pixel art: linhas de letras -> textura
+const pix = (rows, pal) => { const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length; const g = c.getContext('2d');
+  rows.forEach((l, y) => [...l].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; };
+const HEROIS = {
+  guerreiro: { pele: '#F1C9A0', cabelo: '#7A4A2A', roupa: '#C0392B', escura: '#8E2A20', calca: '#4A4A5A', bota: '#3A2A22', metal: '#C9CED6' },
+  mago: { pele: '#F1C9A0', cabelo: '#D8D8E8', roupa: '#5B3F98', escura: '#3E2A6E', calca: '#3E2A6E', bota: '#2A1A30', metal: '#6FE0FF' },
+};
+// ---------- A: blocos ----------
+function blocos(k) {
+  const c = HEROIS[k], P = { s: c.pele, h: c.cabelo, k: '#1B1830', m: '#A0563F', r: c.roupa, e: c.escura, c: c.calca, b: c.bota, w: '#F3E3BF', y: '#E8B84A' };
+  const face = pix(['hhhhhhhh', 'hhhhhhhh', 'hsssssh.', 'skkssksh'.replace('h', 's'), 'ssssssss', 'sssmmsss', 'ssssssss', 'ssssssss'].map((l) => l.replace('.', 'h')), P);
+  const nuca = pix(['hhhhhhhh', 'hhhhhhhh', 'hhhhhhhh', 'hhhhhhhh', 'hhhhhhhh', 'hhhhhhhh', 'hhhhhhhh', 'ssssssss'], P);
+  const lado = pix(['hhhhhhhh', 'hhhhhhhh', 'ssshhhhh', 'ssssshhh', 'sssssshh', 'ssssssss', 'ssssssss', 'ssssssss'], P);
+  const topo = pix(['hhhhhhhh'], P);
+  const peito = pix(k === 'mago' ? ['rrrwwrrr', 'rrrwwrrr', 'rrryyrrr', 'rrrwwrrr', 'eeeyyeee', 'rrrrrrrr'] : ['rrrrrrrr', 'rrwrrwrr', 'rrrwwrrr', 'rrrrrrrr', 'eeeyyeee', 'rrrrrrrr'], P);
+  const costas = pix(['rrrrrrrr', 'rrrrrrrr', 'rrrrrrrr', 'rrrrrrrr', 'eeeeeeee', 'rrrrrrrr'], P);
+  const M = (t) => new THREE.MeshBasicMaterial({ map: t }), cor = (h) => new THREE.MeshBasicMaterial({ color: h });
+  const g = new THREE.Group();
+  // ordem das faces da caixa: +x, -x, +y, -y, +z (frente), -z
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(.42, .42, .42), [M(lado), M(lado), M(topo), cor(c.pele), M(face), M(nuca)]);
+  cab.position.y = 1.12; g.add(cab);
+  const corpo = new THREE.Mesh(new THREE.BoxGeometry(.42, .5, .22), [cor(c.roupa), cor(c.roupa), cor(c.roupa), cor(c.roupa), M(peito), M(costas)]);
+  corpo.position.y = .66; g.add(corpo);
+  const membro = (larg, alt, mat, x, y) => { const piv = new THREE.Group(); piv.position.set(x, y, 0);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(larg, alt, larg), mat); m.position.y = -alt / 2; piv.add(m); g.add(piv); return piv; };
+  const bracoE = membro(.16, .48, [cor(c.roupa), cor(c.roupa), cor(c.roupa), cor(c.pele), cor(c.roupa), cor(c.escura)], -.29, .9);
+  const bracoD = membro(.16, .48, [cor(c.roupa), cor(c.roupa), cor(c.roupa), cor(c.pele), cor(c.roupa), cor(c.escura)], .29, .9);
+  const pernaE = membro(.18, .42, cor(c.calca), -.11, .42), pernaD = membro(.18, .42, cor(c.calca), .11, .42);
+  // arma na mão direita: espada ou cajado
+  const arma = new THREE.Mesh(new THREE.BoxGeometry(.05, k === 'mago' ? .9 : .6, .05), cor(k === 'mago' ? '#7A5232' : c.metal));
+  arma.position.set(0, -.45, .14); arma.rotation.x = Math.PI / 2.4; bracoD.add(arma);
+  if (k === 'mago') { const gema = new THREE.Mesh(new THREE.BoxGeometry(.12, .12, .12), cor(c.metal)); gema.position.set(0, -.9, .5); bracoD.add(gema); }
+  g.anda = (t, v) => { const a = Math.sin(t * 8) * .6 * v; bracoE.rotation.x = a; bracoD.rotation.x = -a * .5 - .3; pernaE.rotation.x = -a; pernaD.rotation.x = a; };
+  return g;
+}
+// ---------- B: desenho com 4 lados + seta ----------
+function quatroLados(k) {
+  const c = HEROIS[k], P = { s: c.pele, h: c.cabelo, k: '#1B1830', r: c.roupa, e: c.escura, c: c.calca, b: c.bota, y: '#E8B84A', w: '#F3E3BF' };
+  const frente = ['..hhhh..', '.hhhhhh.', '.hsssshh', '.skssks.', '..ssss..', '.rrwwrr.', 'srrrrrrs', 's.eyye.s', '..rrrr..', '..c..c..', '..c..c..', '.bb..bb.'];
+  const costas = ['..hhhh..', '.hhhhhh.', '.hhhhhh.', '.hhhhhh.', '..hhhh..', '.rrrrrr.', 'rrrrrrrr', 'r.eeee.r', '..rrrr..', '..c..c..', '..c..c..', '.bb..bb.'];
+  const perfil = ['..hhhh..', '.hhhhh..', '.hhsss..', '.hhsks..', '..ssss..', '..rrr...', '..rrrs..', '..eye...', '..rrr...', '..c.c...', '..c..c..', '.bb..bb.'];
+  const espelha = (rows) => rows.map((l) => [...l].reverse().join(''));
+  const tex = { frente: pix(frente, P), costas: pix(costas, P), dir: pix(perfil, P), esq: pix(espelha(perfil), P) };
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.frente })); s.scale.set(.9, 1.35, 1); s.position.y = .68;
+  const g = new THREE.Group(); g.add(s);
+  const seta = new THREE.Mesh(new THREE.ConeGeometry(.16, .4, 3), new THREE.MeshBasicMaterial({ color: c.roupa })); seta.rotation.x = Math.PI / 2; seta.position.set(0, .03, .55); seta.scale.y = .5;
+  g.add(seta);
+  g.vira = (anguloCamera) => { // ângulo entre para onde ele olha e de onde a câmera vê
+    let d = anguloCamera - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+    s.material.map = Math.abs(d) < Math.PI / 4 ? tex.frente : Math.abs(d) > 3 * Math.PI / 4 ? tex.costas : d > 0 ? tex.esq : tex.dir;
+    s.material.rotation = 0;
+  };
+  g.anda = (t, v) => { s.position.y = .68 + Math.abs(Math.sin(t * 8)) * .05 * v; };
+  return g;
+}
+// cena: em cada lado, um guerreiro que anda em círculo e um mago parado olhando para ele
+const A1 = blocos('guerreiro'), A2 = blocos('mago'), B1 = quatroLados('guerreiro'), B2 = quatroLados('mago');
+A2.position.set(-2.6, 0, -.6); B2.position.set(2.6, 0, -.6); cena.add(A1, A2, B1, B2);
+const olhar = (o, alvo) => { o.rotation.y = Math.atan2(alvo.position.x - o.position.x, alvo.position.z - o.position.z); };
+const tamanho = () => { const w = cv.clientWidth, h = cv.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+addEventListener('resize', tamanho); tamanho();
+const t0 = performance.now();
+r.setAnimationLoop(() => {
+  const t = (performance.now() - t0) / 1000;
+  for (const [o, cx2] of [[A1, -2.6], [B1, 2.6]]) { const a = t * .6; o.position.set(cx2 + Math.cos(a) * 1.4, 0, -.6 + Math.sin(a) * 1.4); o.rotation.y = -a + Math.PI; o.anda(t, 1); }
+  olhar(A2, A1); olhar(B2, B1); A2.anda(t, 0); B2.anda(t, 0);
+  const ca = t * .15; cam.position.set(Math.sin(ca) * 1.5, 1.9, 3.6 + Math.cos(ca) * .6); cam.lookAt(0, .6, -.6);
+  for (const b of [B1, B2]) b.vira(Math.atan2(cam.position.x - b.position.x, cam.position.z - b.position.z));
+  r.render(cena, cam);
+});
+</script></body></html>

@@ -122,3 +122,59 @@ export function som(nome, onde = null, vol = 1) {
   SONS[nome](g, ctx.currentTime + 0.005, 1 + (Math.random() - 0.5) * 0.12);
   setTimeout(() => g.disconnect(), 2000);
 }
+
+// ---------- música de fundo: um tema por ala ([ala] musica =), gerado aqui, baixinho e em loop ----------
+// Cada tema: escala (semitons a partir da tônica), tônica em Hz, andamento, compasso, timbre e quão cheia é a melodia.
+// A melodia sai de uma semente fixa por tema: o loop de 32 tempos é sempre o mesmo naquela ala.
+const TEMAS = {
+  vila: { escala: [0, 2, 4, 5, 7, 9, 11], tonica: 262, bpm: 96, compasso: 4, timbre: 'triangle', cheia: 0.7 },
+  patio: { escala: [0, 2, 4, 7, 9], tonica: 294, bpm: 112, compasso: 4, timbre: 'square', cheia: 0.65 },
+  cozinhas: { escala: [0, 2, 4, 5, 7, 9, 10], tonica: 247, bpm: 124, compasso: 4, timbre: 'square', cheia: 0.75 },
+  biblioteca: { escala: [0, 2, 3, 5, 7, 9, 10], tonica: 220, bpm: 76, compasso: 4, timbre: 'sine', cheia: 0.5 },
+  subterraneo: { escala: [0, 2, 3, 5, 7, 8, 10], tonica: 165, bpm: 68, compasso: 4, timbre: 'triangle', cheia: 0.35 },
+  saloes: { escala: [0, 2, 4, 5, 7, 9, 11], tonica: 262, bpm: 132, compasso: 3, timbre: 'triangle', cheia: 0.7 },
+  trono: { escala: [0, 2, 3, 5, 7, 8, 11], tonica: 196, bpm: 92, compasso: 4, timbre: 'square', cheia: 0.6 },
+  catacumbas: { escala: [0, 1, 3, 5, 7, 8, 10], tonica: 147, bpm: 64, compasso: 4, timbre: 'triangle', cheia: 0.3 },
+};
+let trilha = null, tema = null, passoMus = 0, proxima = 0, relogioMus = null, melodia = null;
+const semente = (s) => () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+/** Toca o tema da ala (null para). Só começa a soar depois de ligar() (um toque ou tecla). */
+export function musica(nome) {
+  if (nome === tema?.nome) return;
+  tema = TEMAS[nome] ? { nome, ...TEMAS[nome] } : null;
+  if (!tema) return;
+  // a melodia: um passeio pela escala, com pausas, sempre igual para o mesmo tema
+  const r = semente([...nome].reduce((t, c) => t * 31 + c.charCodeAt(0), 7));
+  let grau = 7;
+  melodia = Array.from({ length: 32 }, (_, i) => {
+    if (i % tema.compasso !== 0 && r() > tema.cheia) return null;
+    grau = Math.max(0, Math.min(13, grau + Math.round((r() - 0.5) * 4)));
+    return grau;
+  });
+  passoMus = 0; proxima = 0;
+  if (!relogioMus) relogioMus = setInterval(agendar, 100);
+}
+const freq = (grau) => { const e = tema.escala, oit = Math.floor(grau / e.length); return tema.tonica * 2 ** ((e[grau % e.length] + 12 * oit) / 12); };
+function nota(f, t, dur, vol, tipo) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = tipo; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(trilha); o.start(t); o.stop(t + dur + 0.05);
+}
+/** Agenda as melodia dos próximos 0,3 s (o setInterval sozinho atrasa). */
+function agendar() {
+  if (!ctx || !tema || ctx.state !== 'running') return;
+  if (!trilha) { trilha = ctx.createGain(); trilha.connect(saida); }
+  trilha.gain.value = mudo ? 0 : 0.11;
+  const tempo = 60 / tema.bpm / 2; // colcheias
+  if (proxima < ctx.currentTime) proxima = ctx.currentTime + 0.05;
+  while (proxima < ctx.currentTime + 0.3) {
+    const i = passoMus % melodia.length;
+    if (melodia[i] !== null) nota(freq(melodia[i]), proxima, tempo * 1.8, 0.35, tema.timbre);
+    if (i % (tema.compasso * 2) === 0) nota(freq(0) / 2, proxima, tempo * tema.compasso * 1.6, 0.4, 'sine'); // o baixo, na tônica
+    else if (tema.compasso === 3 && i % 2 === 0) nota(freq(4) / 2, proxima, tempo, 0.18, 'sine'); // a valsa: tum-pá-pá
+    passoMus++; proxima += tempo;
+  }
+}

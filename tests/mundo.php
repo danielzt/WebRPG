@@ -134,3 +134,11 @@ Mundo::consultar($db, ['token' => $t, 'ala' => 9, 'pos' => ['x' => 1.5, 'z' => 1
 Mundo::consultar($db, ['token' => $t, 'ala' => 8, 'pos' => ['x' => 1.5, 'z' => 1.5]]);
 $f = Mundo::placar($db, ['token' => $t])['fundo'];
 check('o placar guarda o andar mais fundo das Catacumbas (e não desce)', count($f) === 1 && $f[0]['andar'] === 3);
+
+// o Guardião tem uma vida só para o grupo (id 'guardiao'); a do Malvar cresce com os heróis na ala
+$g2 = fn($tk, $d) => Mundo::consultar($db, ['token' => $tk, 'ala' => 2, 'pos' => ['x' => 5.5, 'z' => 34.5], 'danos' => $d]);
+$g2($t, [['id' => 'guardiao', 'valor' => 100]]);
+$r = $g2($t2, [['id' => 'guardiao', 'valor' => 50]]);
+check('o dano dos dois heróis no Guardião soma na mesma vida', $achar($r, 'guardiao')['vida'] === Campanhas::tabelas()['guardioes']['cozinheiro-pedra']['vida'] - 150);
+$r = Mundo::consultar($db, ['token' => $t, 'ala' => 6, 'pos' => ['x' => 15.5, 'z' => 20.5], 'danos' => [['id' => 'guardiao', 'valor' => 1]]]);
+check('a vida do Malvar com 1 herói na ala é 60% + 40%', $achar($r, 'guardiao')['vida'] === Campanhas::tabelas()['guardioes']['malvar']['vida'] - 1);

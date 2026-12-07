@@ -169,6 +169,9 @@ monstro sombra 28,36 grupo=s4 nivel=11
 
 ; ---- G · Torre (santuário 2 no patamar do meio) ----
 santuario 33,5
+; a subida da torre não é de graça: um morcego no pé da rampa e uma sombra no meio dela
+monstro morcego 26,8 grupo=m9 nivel=10
+monstro sombra 27,4 grupo=s9 nivel=11
 bau 26,4 comum
 
 ; ---- H · Observatório (arena do Grimório Vivo) ----

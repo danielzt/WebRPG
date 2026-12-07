@@ -76,6 +76,10 @@ final class Mundo
             $nivel = (int) ($o['props']['nivel'] ?? 0) ?: $nivelAla;
             $monstros["{$o['x']},{$o['y']}"] = ['x' => $o['x'] + 0.5, 'z' => $o['y'] + 0.5, 'vida' => (int) round($t[$o['nome']]['vida'][0] + $t[$o['nome']]['vida'][1] * $nivel)];
         }
+        // o Guardião: uma vida só para o grupo (id 'guardiao'). O Rei das Gosmas se divide em pedaços e fica de fora.
+        $gs = Campanhas::tabelas()['guardioes'];
+        foreach ($ala->objetos as $o) if ($o['tipo'] === 'guardiao' && isset($gs[$o['nome']]) && $o['nome'] !== 'rei-gosmas')
+            $monstros['guardiao'] = ['x' => $o['x'] + 0.5, 'z' => $o['y'] + 0.5, 'vida' => (int) $gs[$o['nome']]['vida'], 'final' => !empty($gs[$o['nome']]['final'])];
         return $cache[$n] = [$ala, $monstros];
     }
 
@@ -212,6 +216,11 @@ final class Mundo
             $q->execute([$h['campaign_id'], $n]);
             $linhas = [];
             foreach ($q->fetchAll() as $l) $linhas[$l['id']] = $l;
+            // Malvar: a vida cresce com os heróis na ala quando a luta começa (o combate.js faz a mesma conta com os amigos que vê)
+            if (!empty($def['guardiao']['final']) && !isset($linhas['guardiao'])) {
+                $aqui = count(array_filter($s['pos'], fn($p) => $p['ala'] === $n && $p['t'] > time() - self::AMIGO_HA));
+                $def['guardiao']['vida'] = (int) round($def['guardiao']['vida'] * (0.6 + 0.4 * max(1, min(4, $aqui))));
+            }
             $grava = $db->prepare('INSERT OR REPLACE INTO castle_monsters (campaign_id, ala, id, x, z, vida, morreu) VALUES (?, ?, ?, ?, ?, ?, ?)');
             $vivo = function ($m) use ($def, &$linhas) {
                 $id = is_array($m) ? ($m['id'] ?? null) : null;

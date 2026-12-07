@@ -54,7 +54,7 @@ Cada caractere é uma casa. O material (cor e textura) vem da sala que contém a
 | `t` | parede com tocha | A tocha acende uma luz quente em volta. É a forma normal de iluminar. |
 | `E` | parede com espelho | Moldura prateada e reflexo azulado. Na Sala do Trono, os espelhos são parte da luta. |
 | `L` | estante | Estante cheia de livros de cores variadas, da altura da parede. |
-| `F` | lareira | Lareira de pedra com fogo e luz forte. Fica encostada numa parede. |
+| `F` | lareira | Lareira de pedra com fogo e luz forte. Fica encostada numa parede. Se uma alavanca abre a casa do lado (abre=), o fogo apaga quando ela abre. |
 | `G` | grade | Grade de ferro. Não deixa passar, mas deixa ver e atirar através. |
 | `H` | cerca viva | Arbusto baixo de 1 casa de altura, com flores. Dá para ver por cima. |
 | `T` | muralha | Muralha de pedra com ameias no alto. Usada a céu aberto. |
