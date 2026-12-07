@@ -1419,6 +1419,17 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return `Abra a entrada: ${mundo.salaDe(guardiaoObj.x, guardiaoObj.y)?.props.nome || 'arena'} (Usar perto dela).`;
     return gDef ? `Vença ${[gDef.artigo ?? "o", gDef.nome].filter(Boolean).join(" ")}.` : (ala.info.objetivo || 'Explore a ala.');
   };
+  /** Para onde a bússola aponta o objetivo: a saída seguinte, a porta do Guardião ou ele mesmo (as chaves não: achar é o jogo). */
+  const alvoObjetivo = () => {
+    const saida = (n) => { const o = ala.objetos.find((o) => o.tipo === 'saida' && +o.props.ala === n); return o && { x: o.x + 0.5, z: o.y + 0.5, nome: n >= 7 && ala.numero >= 7 ? 'Escada' : 'Saída' }; };
+    if (ala.numero === 0 || ala.numero >= 7) return saida(ala.numero + 1);
+    if (gDef && G.guardioes.includes(guardiaoObj.nome)) return gDef.final ? null : saida(ala.numero + 1);
+    const portaChefe = portas[0];
+    if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return { x: portaChefe.x + 0.5, z: portaChefe.y + 0.5, nome: 'Porta do Guardião' };
+    return guardiaoObj && { x: guardiaoObj.x + 0.5, z: guardiaoObj.y + 0.5, nome: gDef?.nome || 'Guardião' };
+  };
+  /** Ângulo de (x, z) visto do herói, no mesmo sentido de h.angulo (0 = norte, -z; π/2 = leste, +x). */
+  const angDe = (x, z) => Math.atan2(x - h.x, -(z - h.z));
   const corNivel = (n) => { const d = n - f.nivel; return d <= -2 ? 'facil' : d <= 1 ? 'igual' : d <= 3 ? 'forte' : 'perigo'; };
   function painel() {
     const coroa = monstros.find((m) => m.chefe && m.coroa && m.vida > 0);
@@ -1433,6 +1444,13 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         ...monstros.filter((m) => m.vida > 0 && Math.hypot(m.x - h.x, m.z - h.z) < 7).map((m) => ({ m, texto: `${m.nome} · nv ${m.nivel}`, cor: corNivel(m.nivel), vida: m.vida / m.vidaMax })),
         ...[...amigos.values()].map((a) => ({ m: a, texto: `${a.nome} · nv ${a.nivel}`, cor: 'amigo', vida: a.vidaMax ? a.vida / a.vidaMax : 1 })),
       ],
+      bussola: {
+        angulo: h.angulo,
+        marcas: [
+          ...[alvoObjetivo()].filter(Boolean).map((o) => ({ tipo: 'objetivo', nome: o.nome, ang: angDe(o.x, o.z), dist: Math.round(Math.hypot(o.x - h.x, o.z - h.z)) })),
+          ...[...amigos.values()].map((a) => ({ tipo: 'amigo', nome: a.nome, ang: angDe(a.x, a.z), dist: Math.round(Math.hypot(a.x - h.x, a.z - h.z)) })),
+        ],
+      },
       ajuda: alvoAjuda && { nome: alvoAjuda.nome, dist: Math.round(Math.hypot(alvoAjuda.x - h.x, alvoAjuda.z - h.z)),
         angulo: angDif(Math.atan2(alvoAjuda.x - h.x, -(alvoAjuda.z - h.z)) - h.angulo) },
     };

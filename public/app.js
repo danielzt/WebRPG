@@ -59,6 +59,7 @@ let terceira = localStorage.getItem('lume.camera') === '3';
 const mostrarMenu = () => {
   menu.querySelector('.camera').textContent = `Câmera: ${terceira ? '3ª pessoa (vê o herói)' : '1ª pessoa'}`;
   menu.querySelector('.som').textContent = `Som: ${sons.ligado() ? 'ligado' : 'desligado'}`;
+  menu.querySelector('.musica').textContent = `Música: ${sons.musicaLigada() ? 'ligada' : 'desligada'}`;
   menu.querySelector('.dica').textContent = controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M liga e desliga o som.';
 };
 const mostrarSom = () => mostrarMenu();
@@ -69,6 +70,7 @@ $('#abrirMenu').addEventListener('pointerdown', (e) => { e.stopPropagation(); if
 menu.querySelector('.continuar').addEventListener('click', () => { abrirMenu(false); if (controles.modo !== 'toque') controles.travarMouse(); });
 menu.querySelector('.camera').addEventListener('click', trocarCamera);
 menu.querySelector('.som').addEventListener('click', alternarSom);
+menu.querySelector('.musica').addEventListener('click', () => { sons.alternarMusica(); mostrarMenu(); });
 menu.querySelector('.sair').addEventListener('click', async () => {
   // salva a ficha e o que falta do mundo, e volta para a lista (recarregar limpa a cena, a música e a tela cheia)
   const j = jogo; jogo = null;
@@ -232,7 +234,33 @@ addEventListener('keydown', (e) => { if (e.code === 'Escape' && !menu.hidden) ab
 const escrever = (el, texto) => { if (el.textContent !== texto) el.textContent = texto; };
 const barra = (el, k) => { const v = Math.max(0, Math.min(1, k)) * 100 + '%'; if (el.style.width !== v) el.style.width = v; };
 const nomes = [];
+// ---------- bússola: 180° à frente; cada marca fica onde está o rumo dela (fora da vista, presa na borda) ----------
+const faixaBussola = $('#bussola .faixa'), marcasBussola = [];
+const CARDEAIS = [['N', 0, 'norte'], ['NE', 0.25, 'risco'], ['L', 0.5, ''], ['SE', 0.75, 'risco'], ['S', 1, ''], ['SO', -0.75, 'risco'], ['O', -0.5, ''], ['NO', -0.25, 'risco']];
+function desenharBussola(b) {
+  const itens = [
+    ...CARDEAIS.map(([t, k, c]) => ({ texto: t, ang: k * Math.PI, classe: c, preso: false })),
+    ...[...b.marcas].sort((p, q) => (p.tipo === 'objetivo') - (q.tipo === 'objetivo')).map((m) => ({ texto: m.tipo === 'objetivo' ? '◆' : '●', nome: m.dist, quem: m.tipo === 'amigo' ? m.nome : '', ang: m.ang, classe: m.tipo + ' marca', preso: true })),
+  ];
+  while (marcasBussola.length < itens.length) { const s = document.createElement('span'); faixaBussola.append(s); marcasBussola.push(s); }
+  marcasBussola.forEach((s, i) => {
+    const it = itens[i];
+    if (!it) { s.hidden = true; return; }
+    let d = it.ang - b.angulo; d = Math.atan2(Math.sin(d), Math.cos(d)); // -π..π, 0 = à frente
+    const fora = Math.abs(d) > Math.PI / 2;
+    s.hidden = fora && !it.preso;
+    if (s.hidden) return;
+    const x = 50 + Math.max(-1, Math.min(1, d / (Math.PI / 2))) * (it.preso ? 44 : 47);
+    const nome = it.quem && Math.abs(d) < 0.35 ? `${it.quem} ${it.nome}` : it.nome; // o nome do amigo só quando ele está quase à frente (senão encavala)
+    if (s.style.left !== x + '%') s.style.left = x + '%';
+    s.className = it.classe;
+    const texto = fora ? (d < 0 ? '◀' : '▶') + it.texto : it.texto;
+    if (s.dataset.t !== texto + (nome ?? '')) { s.dataset.t = texto + (nome ?? ''); s.textContent = texto; if (nome != null) { const sm = document.createElement('small'); sm.textContent = nome; s.append(sm); } }
+  });
+}
+
 function atualizarPainel(p) {
+  desenharBussola(p.bussola);
   barra($('#vida i'), p.vida / p.vidaMax); escrever($('#vida span'), `${Math.ceil(p.vida)}/${p.vidaMax}`);
   barra($('#mana i'), p.mana / p.manaMax); escrever($('#mana span'), `${Math.floor(p.mana)}/${p.manaMax}`);
   barra($('#xp i'), p.xp / p.xpProximo); escrever($('#xp span'), `XP ${p.xp}/${p.xpProximo}`);

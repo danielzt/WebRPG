@@ -25,6 +25,10 @@ export function ligar() {
 }
 export const ligado = () => !mudo;
 export function alternar() { mudo = !mudo; localStorage.setItem('lume.mudo', mudo ? '1' : '0'); return !mudo; }
+// a música de fundo liga e desliga à parte (os sons do jogo continuam)
+let semMusica = localStorage.getItem('lume.musica') === '0';
+export const musicaLigada = () => !semMusica;
+export function alternarMusica() { semMusica = !semMusica; localStorage.setItem('lume.musica', semMusica ? '0' : '1'); return !semMusica; }
 /** Onde o herói está e para onde olha (a cada quadro). */
 export function ouvir(x, z, a) { ouvinte = { x, z, a }; }
 
@@ -167,7 +171,7 @@ function nota(f, t, dur, vol, tipo) {
 function agendar() {
   if (!ctx || !tema || ctx.state !== 'running') return;
   if (!trilha) { trilha = ctx.createGain(); trilha.connect(saida); }
-  trilha.gain.value = mudo ? 0 : 0.11;
+  trilha.gain.value = mudo || semMusica ? 0 : 0.11;
   const tempo = 60 / tema.bpm / 2; // colcheias
   if (proxima < ctx.currentTime) proxima = ctx.currentTime + 0.05;
   while (proxima < ctx.currentTime + 0.3) {

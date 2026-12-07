@@ -16,13 +16,25 @@ button { font: inherit; color: inherit; }
 .barra i { position: absolute; inset: 0 auto 0 0; width: 0; }
 .barra span { position: relative; display: block; padding: 0 4px; font: 700 10px/12px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; }
 
-#objetivo { position: absolute; top: calc(6px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: 55%; padding: 3px 12px; text-align: center;
+/* bússola: faixa no alto com N/L/S/O, o objetivo (losango dourado) e os amigos (círculos azuis); fora da vista, presos na borda */
+#bussola { position: absolute; top: calc(6px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(380px, 46vw); height: 34px; overflow: hidden;
+  background: rgba(42, 26, 16, .78); border: 2px solid #8A5A34; pointer-events: none; }
+#bussola::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(255, 224, 138, .5); }
+#bussola .faixa { position: absolute; inset: 0; }
+#bussola span { position: absolute; top: 0; transform: translateX(-50%); line-height: 16px; font: 700 12px 'Trebuchet MS', sans-serif; color: #F3E3BF; text-shadow: 1px 1px 0 #000; white-space: nowrap; }
+#bussola span.norte { color: #FF8A6A; }
+#bussola span.risco { color: rgba(243, 227, 191, .45); font-size: 10px; }
+#bussola span.marca { top: 15px; } /* as marcas na linha de baixo, os pontos cardeais na de cima */
+#bussola span.objetivo { color: #FFE08A; font-size: 14px; }
+#bussola span.amigo { color: #8FE0FF; font-size: 13px; }
+#bussola span small { font-size: 9px; margin-left: 2px; }
+#objetivo { position: absolute; top: calc(46px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: 55%; padding: 3px 12px; text-align: center;
   background: rgba(42, 26, 16, .78); border: 2px solid #8A5A34; color: #FFE08A; font-size: 13px; }
 #objetivo:empty, #campanha:empty { display: none; }
 #campanha { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); padding: 2px 8px;
   background: rgba(42, 26, 16, .78); border: 2px solid #E8B84A; color: #FFE08A; font: 700 12px 'Trebuchet MS', sans-serif; letter-spacing: 1px; }
 body[data-modo="toque"] #campanha { top: calc(40px + env(safe-area-inset-top)); } /* abaixo do botão AJUDA */
-#chefe { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); width: 40%; text-align: center; font: 700 13px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; }
+#chefe { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); width: 40%; text-align: center; font: 700 13px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; }
 #chefe[hidden] { display: none; }
 #chefe .barra { height: 10px; margin-top: 2px; }
 #chefe i { background: #B5402F; }
@@ -45,7 +57,7 @@ body[data-modo="toque"] #campanha { top: calc(40px + env(safe-area-inset-top)); 
 
 #mira { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -3px 0 0 -3px; background: #FFF4DC; border: 1px solid #2A1A10; pointer-events: none; }
 #mira[hidden] { display: none; }
-#seta { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; color: #8FE0FF; font: 700 12px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+#seta { position: absolute; top: 110px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; color: #8FE0FF; font: 700 12px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; pointer-events: none; }
 #seta[hidden] { display: none; }
 #seta b { font-size: 26px; line-height: 26px; }
 #ajuda { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); padding: 4px 10px; background: rgba(42, 26, 16, .8);
