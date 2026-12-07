@@ -76,6 +76,29 @@ check('baú inventado não dá ouro', $ouro($mundo($t, ['eventos' => [['bau' => 
 $g = $ouro($mundo($t));
 check('o Guardião vencido já tinha dado o ouro uma vez', $ouro($mundo($t, ['eventos' => [['guardiao' => 'rei-gosmas']]])) === $g);
 
+// ouro do próprio herói: gastar na vila e receber de venda
+$a0 = $ouro($mundo($t)); $b0 = $ouro($mundo($t2));
+check('gastar tira só do meu ouro', $ouro($mundo($t, ['eventos' => [['gastar' => 2]]])) === $a0 - 2 && $ouro($mundo($t2)) === $b0);
+check('receber de venda é só meu', $ouro($mundo($t, ['eventos' => [['receber' => 5]]])) === $a0 + 3 && $ouro($mundo($t2)) === $b0);
+check('gastar mais do que tem zera, nunca negativo', $ouro($mundo($t, ['eventos' => [['gastar' => 99_999]]])) === 0);
+check('receber demais é ignorado', $ouro($mundo($t, ['eventos' => [['receber' => 50_000], ['gastar' => -5]]])) === 0);
+$mundo($t, ['eventos' => [['receber' => $a0]]]);
+
+// decorações quebradas: do grupo, com o ouro de dentro para todos, e voltam pelo relógio
+$a0 = $ouro($mundo($t)); $b0 = $ouro($mundo($t2));
+$r = $mundo($t, ['eventos' => [['quebrar' => '1:44,61', 'ouro' => 2]]]);
+check('barril quebrado fica quebrado para o grupo', in_array('1:44,61', $r['grupo']['quebrados'], true) && in_array('1:44,61', $mundo($t2)['grupo']['quebrados'], true));
+check('o ouro do barril vai para os dois', $ouro($mundo($t)) === $a0 + 2 && $ouro($mundo($t2)) === $b0 + 2);
+check('quebrar de novo não dá ouro', $ouro($mundo($t2, ['eventos' => [['quebrar' => '1:44,61', 'ouro' => 2]]])) === $b0 + 2);
+check('o ouro de dentro tem limite', $ouro($mundo($t, ['eventos' => [['quebrar' => '1:45,61', 'ouro' => 150]]])) === $a0 + 2 + 3);
+$r = $mundo($t, ['eventos' => [['quebrar' => '1:3,3'], ['quebrar' => '1:1,1']]]);
+check('item único (poço, pedestal, o feno da pista) não quebra', !array_filter($mundo($t, ['eventos' => [['quebrar' => '1:60,32'], ['quebrar' => '1:35,28'], ['quebrar' => '1:65,9']]])['grupo']['quebrados'], fn($q) => in_array($q, ['1:60,32', '1:35,28', '1:65,9'], true)));
+check('não quebra o que não existe', !array_filter($r['grupo']['quebrados'], fn($q) => in_array($q, ['1:3,3', '1:1,1'], true)));
+$estado = fn() => json_decode($db->query("SELECT state FROM campaigns WHERE id = (SELECT campaign_id FROM heroes WHERE token = '$t')")->fetchColumn(), true);
+$e = $estado(); $e['relogio']['1'] += 2000;
+$db->prepare("UPDATE campaigns SET state = ? WHERE id = (SELECT campaign_id FROM heroes WHERE token = ?)")->execute([json_encode($e), $t]);
+check('o barril volta pelo relógio', !in_array('1:44,61', $mundo($t)['grupo']['quebrados'], true));
+
 // ficha do marco 4, com o progresso do grupo dentro do herói
 $antes = $ouro($mundo($t2)); $daAna = $ouro($mundo($t));
 $db->prepare('UPDATE heroes SET ficha = json_set(ficha, \'$.abertas\', json(\'["1:66,8"]\'), \'$.acesos\', json(\'["1:7,27"]\'), \'$.guardioes\', json(\'[]\'), \'$.ouro\', 50) WHERE token = ?')->execute([$t2]);

@@ -94,8 +94,8 @@ J  27,0  18x17 nome="Fonte Real" piso=pedra:#C9BC9A:#B7A67E piso2=mosaico:#D2C29
 
 [objetos]
 ; ---- portas da ala ----
-saida 35,63 ala=0 chegada=22,2   ; shortcut: chegada na Vila a combinar quando a ala 0 for escrita
-saida 36,63 ala=0 chegada=22,2
+saida 35,63 ala=0 chegada=21,2 olha=sul
+saida 36,63 ala=0 chegada=22,2 olha=sul
 saida 35,0 ala=2 chegada=3,52
 saida 36,0 ala=2 chegada=3,52
 porta grade-fonte 35,16 chave=ferro
@@ -139,7 +139,7 @@ monstro rato 63,23 grupo=r1
 luz 60,11 raio=3 forca=.8 cor=#FFF0C0   ; o sol entrando pela porta
 decor feno 63,8
 decor feno 65,7
-decor feno 65,9 cor=#E8D080   ; a pista: um feno de cor diferente
+decor feno 65,9 cor=#E8D080 unico   ; a pista: um feno de cor diferente (unico: não quebra)
 bau 57,3 comum
 bau 68,8 segredo
 monstro morcego 58,8 grupo=m3

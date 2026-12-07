@@ -135,6 +135,10 @@ Sprites virados para a câmera, como os monstros. A IA deve usar à vontade: é 
 
 Um `decor` com `vida=N` vira alvo: leva dano e quebra. É assim que os espelhos da luta com Malvar funcionam.
 
+Além disso, quase toda decoração quebra com golpes e flechas: a lista e a vida de cada tipo ficam em `tabelas.php` (`quebraveis`). O que quebra fica quebrado para o grupo e volta junto com os monstros. Uma decoração que é pista de segredo leva a marca `unico` (`decor feno 65,9 cor=#E8D080 unico`) e não quebra.
+
+Cada `monstro` escrito vira um bando de 3 (`bando` em `tabelas.php`): as cópias nascem nas casas de chão livres mais perto, na mesma sala.
+
 ## 5. Regras que o teste confere (`tests/alas.php`)
 
 1. A grade tem exatamente o tamanho do cabeçalho, e a borda é toda bloqueada (só `X` pode ficar na borda).

@@ -1,0 +1,92 @@
+// A janela de conversa com os moradores da Vila e com o santuário (marco 7): loja, ferreiro, curandeira, mural,
+// viagem e a mochila (pela ficha). As contas ficam em combate.js (jogo.vila) e itens.js; aqui só a tela.
+import * as I from './itens.js';
+
+const QUEM = {
+  mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
+  dora: 'Velha Dora', pipo: 'Menino Pipo', santuario: 'Santuário', mochila: 'Mochila',
+};
+
+function h(tag, props = {}, ...filhos) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...filhos.flat().filter((x) => x != null && x !== false));
+  return el;
+}
+
+/**
+ * Abre a janela. quem: id do morador, 'santuario' ou 'mochila'. aoViajar(destino) troca de ala.
+ * Devolve false se não há o que abrir (moradores que só falam: a fala vira aviso).
+ */
+export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast }) {
+  const v = jogo.vila, f = jogo.ficha;
+  if (!['mercador', 'ferreira', 'curandeira', 'mural', 'santuario', 'mochila'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  const msg = h('p', { class: 'msg', role: 'status' });
+  const corpo = h('div', { class: 'itens' });
+  const fazer = (fn) => () => { msg.textContent = fn() || ''; desenhar(); };
+  const nomeCor = (item) => h('b', { style: `color:${I.raridade(T, item).cor}` }, I.nomeItem(T, item));
+  const descreve = (item) => {
+    const b = I.bonus(T, item), p = I.podeUsar(T, item, jogo.classeId, f.atributos);
+    const txt = item.t === 'arma' ? `+${Math.round(b.dano * 100)}% de dano` : `-${Math.round(b.defesa * 100)}% de dano recebido${b.mana ? `, +${b.mana} mana` : ''}`;
+    return h('span', {}, nomeCor(item), ` ${I.raridade(T, item).nome} · ${txt}`, p.ok ? '' : h('small', { class: 'falta' }, ` ${p.motivo}`));
+  };
+  const linha = (...filhos) => h('div', { class: 'item' }, ...filhos);
+  const botao = (texto, fn, desligado = false) => h('button', { type: 'button', onclick: fazer(fn), disabled: desligado }, texto);
+
+  function desenhar() {
+    const l = [];
+    if (quem === 'mercador') {
+      l.push(h('h3', {}, 'Comprar'));
+      l.push(linha(h('span', {}, h('b', {}, 'Poção'), ' · cura 40% da vida'), botao(`${T.vila.pocao} ouro`, () => v.comprarPocao())));
+      for (const item of v.estoque()) l.push(linha(descreve(item), botao(`${I.preco(T, item)} ouro`, () => v.comprar(item))));
+      l.push(h('h3', {}, 'Vender'));
+      if (!f.mochila.length) l.push(h('p', {}, 'A mochila está vazia.'));
+      for (const item of f.mochila) l.push(linha(descreve(item), botao(`Vender ${I.precoVenda(T, item)}`, () => v.vender(item.id))));
+    }
+    if (quem === 'ferreira') {
+      l.push(h('p', {}, 'Cada melhoria deixa o item 20% mais forte, até +3.'));
+      for (const t of ['arma', 'armadura']) {
+        const item = f[t];
+        if (!item) { l.push(linha(h('span', {}, `Sem ${t} equipada.`))); continue; }
+        const c = I.custoMelhorar(T, item);
+        l.push(linha(descreve(item), botao(c === null ? 'No máximo' : `Melhorar ${c} ouro`, () => v.melhorar(t), c === null)));
+      }
+    }
+    if (quem === 'curandeira') l.push(linha(h('span', {}, 'Recupera toda a vida e a mana.'), botao(`Curar ${T.vila.cura} ouro`, () => v.curar())));
+    if (quem === 'mural') {
+      l.push(h('p', {}, 'Pedidos dos moradores. Volte aqui quando terminar.'));
+      for (const p of v.pedidos()) {
+        l.push(linha(h('span', {}, h('b', {}, p.def.texto), ` · ${Math.min(p.feito, p.def.quantos)}/${p.def.quantos} · +${p.def.ouro} ouro, +${p.def.xp} XP`),
+          botao(p.pronto ? 'Entregar' : 'Em andamento', () => v.entregar(p.id), !p.pronto)));
+      }
+    }
+    if (quem === 'santuario') {
+      l.push(h('p', {}, 'O santuário cura. Daqui você pode viajar para a Vila e os santuários acesos.'));
+      const destinos = v.destinos();
+      if (!destinos.length) l.push(h('p', {}, 'Nenhum outro santuário aceso ainda.'));
+      for (const d of destinos) l.push(linha(h('span', {}, h('b', {}, d.nome)), h('button', { type: 'button', onclick: () => { fechar(); aoViajar(d); } }, 'Viajar')));
+    }
+    if (quem === 'mochila') {
+      l.push(h('h3', {}, 'Equipado'));
+      for (const t of ['arma', 'armadura']) l.push(f[t] ? linha(descreve(f[t]), botao('Guardar', () => v.tirar(t))) : linha(h('span', {}, t === 'arma' ? 'Arma inicial' : 'Sem armadura')));
+      l.push(h('h3', {}, `Mochila (${f.mochila.length}/${T.itens.mochila})`));
+      if (!f.mochila.length) l.push(h('p', {}, 'Vazia. Itens caem de monstros e baús, e o Mercador da Vila vende.'));
+      for (const item of f.mochila) l.push(linha(descreve(item), botao('Equipar', () => v.equipar(item.id))));
+    }
+    corpo.replaceChildren(...l);
+    ouro.textContent = `${v.ouro()} ouro · ${f.pocoes} poções`;
+  }
+  const ouro = h('p', { class: 'ouro' });
+  const fechar = () => { raiz.hidden = true; raiz.replaceChildren(); };
+  raiz.replaceChildren(h('h2', {}, QUEM[quem] || quem), fala ? h('p', { class: 'fala' }, `"${fala}"`) : '', ouro, corpo, msg,
+    h('button', { type: 'button', class: 'fechar', onclick: fechar }, 'Fechar'));
+  raiz.hidden = false;
+  document.exitPointerLock?.();
+  desenhar();
+  return true;
+}

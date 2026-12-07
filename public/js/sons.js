@@ -88,6 +88,7 @@ const SONS = {
   'rei-cai': (d, t, v) => { ruido(d, t, { dur: 0.6, f1: 380 * v, f2: 80, vol: 0.7 }); tom(d, t, { f1: 90 * v, f2: 38, dur: 0.5, tipo: 'sine', vol: 0.5 }); },
   dividir: (d, t, v) => notas(d, t, [300 * v, 200 * v, 420 * v, 250 * v, 350 * v], 0.06, { tipo: 'sine', vol: 0.3 }),
   ajuda: (d, t) => notas(d, t, [880, 0.0001, 880, 1175], 0.1, { tipo: 'square', vol: 0.12 }),
+  quebrar: (d, t, v) => { ruido(d, t, { dur: 0.22, f1: 1600 * v, f2: 300, filtro: 'bandpass', q: 1.2, vol: 0.45 }); tom(d, t, { f1: 160 * v, f2: 70, dur: 0.12, tipo: 'triangle', vol: 0.25 }); },
   clique: (d, t) => tom(d, t, { f1: 620, dur: 0.035, vol: 0.08 }),
 };
 SONS['aviso-rei-gosmas'] = SONS['aviso-gosma'];

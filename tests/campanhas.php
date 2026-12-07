@@ -33,6 +33,22 @@ check('lista com texto gigante não salva', $erro(fn() => Campanhas::salvar($db,
 $extra = Campanhas::salvar($db, ['token' => $t, 'ficha' => ['hack' => 1] + $salva]);
 check('chave desconhecida é jogada fora', !isset(Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['hack']));
 
+// itens (marco 7): mochila, arma, armadura e pedidos
+$espada = ['id' => 'abc123', 't' => 'arma', 'b' => 'guerreiro', 'r' => 'verde', 'n' => 2, 'm' => 1];
+$couro = ['id' => 'def456', 't' => 'armadura', 'b' => 'couro', 'r' => 'comum', 'n' => 1, 'm' => 0];
+$salva = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
+check('ficha antiga sem itens ainda salva', Campanhas::salvar($db, ['token' => $t, 'ficha' => array_diff_key($salva, ['mochila' => 1, 'arma' => 1, 'armadura' => 1, 'pedidos' => 1])]) !== null);
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['mochila' => [$couro], 'arma' => $espada, 'armadura' => null, 'pedidos' => [['id' => 'gosmas', 'feito' => 3]]] + $salva]);
+$com = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
+check('itens e pedidos salvos', $com['arma'] === $espada && $com['mochila'] === [$couro] && $com['pedidos'] === [['id' => 'gosmas', 'feito' => 3]]);
+foreach ([['r' => 'roxo'], ['m' => 4], ['b' => 'pirata'], ['n' => 0], ['id' => str_repeat('x', 13)], ['t' => 'anel']] as $ruim) {
+    check('item inválido não salva: ' . json_encode($ruim), $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['arma' => $ruim + $espada] + $com])) !== null);
+}
+check('mochila cheia demais não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['mochila' => array_fill(0, 13, $couro)] + $com])) !== null);
+check('pedido inventado não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['pedidos' => [['id' => 'dragao', 'feito' => 1]]] + $com])) !== null);
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['arma' => ['dano' => 999] + $espada] + $com]);
+check('campo extra do item é jogado fora', !isset(Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['arma']['dano']));
+
 for ($i = 0; $i < 3; $i++) Campanhas::criarHeroi($db, $base + ['nome' => "H$i", 'classe' => 'mago', 'atributos' => $pontos]);
 check('no máximo 4 heróis', $erro(fn() => Campanhas::criarHeroi($db, $base + ['nome' => 'Quinto', 'classe' => 'mago', 'atributos' => $pontos]))?->status === 409);
 

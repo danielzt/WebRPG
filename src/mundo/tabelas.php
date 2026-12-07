@@ -5,6 +5,7 @@
  */
 return [
     'heroi' => [
+        'nivelAgora' => 9,                  // teto de nível enquanto só a ala 1 existe (marco 7); sobe com as alas
         'atributoInicial' => 3, 'bonusClasse' => 2, 'pontosIniciais' => 5, 'pontosPorNivel' => 2, 'nivelMaximo' => 20,
         'xpPorNivel' => 20,                 // XP do nível n para o n+1: 20 × n²
         'vida' => [10, 4, 3],               // 10 + 4 × Vigor + 3 × nível
@@ -53,7 +54,56 @@ return [
             'media' => ['vida' => 26, 'dano' => 4, 'tamanho' => 0.7], 'pequena' => ['vida' => 9, 'dano' => 3, 'tamanho' => 0.45],
             'xp' => 120, 'ouro' => 60, 'fragmento' => 1, 'chave' => 'bronze'],
     ],
+    // itens (marco 7): arma da classe e armadura, com raridade pela cor do nome. Um item é
+    // {id, t: arma|armadura, b: classe ou tipo de armadura, r: raridade, n: nível, m: melhorias do ferreiro}.
+    'itens' => [
+        'raridades' => [ // chance em 100 ao cair; mult multiplica o bônus; o preço sobe com mult²
+            'comum' => ['nome' => 'Comum', 'cor' => '#E8ECF2', 'mult' => 1, 'chance' => 70],
+            'verde' => ['nome' => 'Incomum', 'cor' => '#6FD87A', 'mult' => 1.3, 'chance' => 22],
+            'azul' => ['nome' => 'Raro', 'cor' => '#6FB0FF', 'mult' => 1.7, 'chance' => 7],
+            'dourado' => ['nome' => 'Lendário', 'cor' => '#F2C14E', 'mult' => 2.3, 'chance' => 1],
+        ],
+        'armas' => ['guerreiro' => 'Espada', 'guardiao' => 'Maça', 'arqueiro' => 'Arco', 'mago' => 'Cajado'], // só a classe usa
+        'armaDano' => [0.1, 0.06],          // dano a mais: 10% + 6% por nível, vezes a raridade
+        'armaduras' => [
+            'couro' => ['nome' => 'Gibão de Couro', 'defesa' => [0.03, 0.012], 'pede' => 'agi'],
+            'malha' => ['nome' => 'Cota de Malha', 'defesa' => [0.05, 0.02], 'pede' => 'for'],
+            'manto' => ['nome' => 'Manto Encantado', 'defesa' => [0.02, 0.01], 'mana' => [2, 1], 'pede' => 'int'],
+        ],
+        'pede' => [3, 1],                   // um item de nível n pede 3 + n no atributo (a arma, no atributo da classe)
+        'defesaMax' => 0.6,
+        'melhorar' => 0.2, 'melhorarMax' => 3, // cada + do ferreiro: +20% no bônus, até +3
+        'preco' => [20, 12],                // (20 + 12 × nível) × mult²; o mercador compra pela metade
+        'mochila' => 12,
+        'chanceMonstro' => 0.08,            // chance de um monstro soltar item ao morrer
+        'chanceBau' => ['comum' => 0.5, 'raro' => 0.9, 'segredo' => 1], 'bauMelhor' => ['comum' => 0, 'raro' => 1, 'segredo' => 2],
+    ],
+    'vila' => ['pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
+    // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada
+    'pedidos' => [
+        ['id' => 'gosmas', 'texto' => 'Derrote 12 gosmas', 'alvo' => 'gosma', 'quantos' => 12, 'ouro' => 25, 'xp' => 30],
+        ['id' => 'ratos', 'texto' => 'Espante 15 ratos gigantes', 'alvo' => 'rato', 'quantos' => 15, 'ouro' => 25, 'xp' => 30],
+        ['id' => 'morcegos', 'texto' => 'Derrube 8 morcegos', 'alvo' => 'morcego', 'quantos' => 8, 'ouro' => 30, 'xp' => 40],
+        ['id' => 'goblins', 'texto' => 'Vença 6 goblins', 'alvo' => 'goblin', 'quantos' => 6, 'ouro' => 45, 'xp' => 60],
+        ['id' => 'quebrar', 'texto' => 'Quebre 10 caixas, barris ou vasos', 'alvo' => 'quebrar', 'quantos' => 10, 'ouro' => 15, 'xp' => 20],
+    ],
+    'alas' => ['Vila de Lume', 'Pátio e Jardins', 'Cozinhas e Adegas', 'Biblioteca e Torre', 'Subterrâneo', 'Salões Reais', 'Sala do Trono'],
     'baus' => ['comum' => [6, 12], 'raro' => [15, 25], 'segredo' => [25, 40], 'pocaoChance' => 0.5], // ouro de mín a máx
+    // o que quebra com golpes, e o que fica no lugar (null: some). Itens únicos (estátua do rei, poço, pedestal,
+    // santuário, baú, chave, pergaminho) não quebram, nem a decoração marcada `unico` na ala (uma pista). Volta junto com os monstros (renascer).
+    'quebraveis' => [
+        'barril' => ['vida' => 4, 'resto' => 'destrocos'], 'caixa' => ['vida' => 4, 'resto' => 'destrocos'],
+        'mesa' => ['vida' => 5, 'resto' => 'destrocos'], 'cama' => ['vida' => 5, 'resto' => 'destrocos'],
+        'banco' => ['vida' => 3, 'resto' => 'destrocos'], 'carrinho' => ['vida' => 6, 'resto' => 'destrocos'],
+        'bonecotreino' => ['vida' => 6, 'resto' => 'destrocos'], 'jarro' => ['vida' => 1, 'resto' => 'cacos'],
+        'vaso-flor' => ['vida' => 2, 'resto' => 'cacos'], 'lampiao' => ['vida' => 2, 'resto' => 'cacos'],
+        'feno' => ['vida' => 3, 'resto' => null], 'flores' => ['vida' => 1, 'resto' => null],
+        'cogumelos' => ['vida' => 1, 'resto' => null], 'vela' => ['vida' => 1, 'resto' => null],
+        'arvore' => ['vida' => 14, 'resto' => 'toco'], 'estatua-leao' => ['vida' => 16, 'resto' => 'escombros'],
+        'armario' => ['vida' => 6, 'resto' => 'destrocos'], 'cadeira' => ['vida' => 2, 'resto' => 'destrocos'],
+    ],
+    'quebrar' => ['ouroChance' => 0.35, 'ouro' => [1, 3], 'pocaoChance' => 0.05], // o que sai de dentro
+    'bando' => 3,           // cada monstro escrito na ala vira 3 (Ala::comBando)
     'monstroAcorda' => 7,   // casas de caminho até o herói para o grupo acordar
     'monstroDesiste' => 16, // longe assim, ele volta para casa
     'renascer' => 1800,     // s de jogo na ala (só conta com herói nela) até o monstro morto voltar

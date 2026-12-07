@@ -124,8 +124,9 @@ final class Campanhas
         if (array_sum($dist) !== $h['pontosIniciais']) throw new ApiError("Distribua exatamente {$h['pontosIniciais']} pontos.");
         $ficha = [
             'atributos' => $atributos, 'nivel' => 1, 'xp' => 0, 'pontos' => 0, 'ouro' => 0, 'pocoes' => $h['pocoesIniciais'],
-            'vida' => null, 'mana' => null, 'ala' => 1, 'pos' => null, 'santuario' => null,
+            'vida' => null, 'mana' => null, 'ala' => 0, 'pos' => null, 'santuario' => null, // começa na Vila
             'baus' => [], 'chaves' => [], 'fragmentos' => [], 'saco' => null, // portas, santuários e Guardiões são do grupo (Mundo)
+            'mochila' => [], 'arma' => null, 'armadura' => null, 'pedidos' => [],
         ];
         return Db::tx($db, function () use ($db, $c, $nome, $classe, $ficha) {
             $n = $db->prepare('SELECT COUNT(*) FROM heroes WHERE campaign_id = ?');
@@ -205,12 +206,34 @@ final class Campanhas
         $saco = $f['saco'] ?? null;
         if ($saco !== null && !($ponto($saco) && $int($saco['ala'] ?? null, 0, 9) && $int($saco['ouro'] ?? null, 0, 10_000_000) && $int($saco['pocoes'] ?? null, 0, 99))) throw $erro('saco');
         $limpa = fn($p) => $p === null ? null : array_intersect_key($p, ['x' => 1, 'z' => 1, 'a' => 1, 'ala' => 1, 'ouro' => 1, 'pocoes' => 1]);
+        // itens (marco 7): fichas antigas não têm, e entram vazias
+        $tabelas = self::tabelas();
+        $item = fn($i) => self::conferirItem($i, $tabelas) ?? throw $erro('item');
+        $mochila = $f['mochila'] ?? [];
+        if (!is_array($mochila) || !array_is_list($mochila) || count($mochila) > $tabelas['itens']['mochila']) throw $erro('mochila');
+        $pedidos = $f['pedidos'] ?? [];
+        $ids = array_column($tabelas['pedidos'], 'id');
+        if (!is_array($pedidos) || !array_is_list($pedidos) || count($pedidos) > 3) throw $erro('pedidos');
+        foreach ($pedidos as $p) if (!is_array($p) || !in_array($p['id'] ?? null, $ids, true) || !$int($p['feito'] ?? null, 0, 1000)) throw $erro('pedidos');
         // o ouro de cada herói fica na campanha (Mundo), porque os outros também põem ouro nele: a ficha guarda sempre 0
         return [
             'atributos' => array_intersect_key($at, $antiga['atributos']), 'nivel' => $f['nivel'], 'xp' => $f['xp'], 'pontos' => $f['pontos'],
             'ouro' => 0, 'pocoes' => $f['pocoes'], 'vida' => $f['vida'], 'mana' => $f['mana'], 'ala' => $f['ala'],
             'pos' => $limpa($f['pos']), 'santuario' => $limpa($f['santuario']), 'baus' => $f['baus'],
             'chaves' => $f['chaves'], 'fragmentos' => $f['fragmentos'], 'saco' => $limpa($saco),
+            'mochila' => array_map($item, $mochila), 'arma' => ($f['arma'] ?? null) === null ? null : $item($f['arma']),
+            'armadura' => ($f['armadura'] ?? null) === null ? null : $item($f['armadura']),
+            'pedidos' => array_map(fn($p) => ['id' => $p['id'], 'feito' => $p['feito']], $pedidos),
         ];
+    }
+
+    /** Um item da mochila (as mesmas regras de itemValido em public/js/itens.js). null: inválido. */
+    public static function conferirItem(mixed $i, array $t): ?array
+    {
+        if (!is_array($i) || !is_string($i['id'] ?? null) || strlen($i['id']) > 12) return null;
+        $tipoOk = ($i['t'] ?? null) === 'arma' ? isset($t['itens']['armas'][$i['b'] ?? '']) : (($i['t'] ?? null) === 'armadura' && isset($t['itens']['armaduras'][$i['b'] ?? '']));
+        $int = fn($v, $min, $max) => is_int($v) && $v >= $min && $v <= $max;
+        if (!$tipoOk || !isset($t['itens']['raridades'][$i['r'] ?? '']) || !$int($i['n'] ?? null, 1, $t['heroi']['nivelMaximo']) || !$int($i['m'] ?? null, 0, $t['itens']['melhorarMax'])) return null;
+        return ['id' => $i['id'], 't' => $i['t'], 'b' => $i['b'], 'r' => $i['r'], 'n' => $i['n'], 'm' => $i['m']];
     }
 }

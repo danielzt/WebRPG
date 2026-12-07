@@ -50,3 +50,13 @@ $pega('chave atrás da porta', Ala::doTexto($porta)->erros(), 'não se alcançam
 check('chave do lado de cá abre a porta', Ala::doTexto(str_replace('chave ferro 5,1', 'chave ferro 2,1', $porta))->erros() === []);
 check('sala de dentro herda piso', Ala::doTexto($exemplo)->salaEm(5, 2)['props']['piso'] === 'lajota');
 check('json traz a sala de cada casa', Ala::doTexto($exemplo)->json()['salaDe'][2] === '-AAABBBBAAA-');
+
+// bando: cada monstro escrito vira 3, em casas de chão diferentes, e a ala continua sem erros
+$a = Ala::ler(__DIR__ . '/../src/mundo/ala1.txt');
+$conta = fn() => array_values(array_filter($a->objetos, fn($o) => $o['tipo'] === 'monstro'));
+$antes = count($conta());
+$a->comBando(3);
+$m = $conta();
+check('bando triplica os monstros', count($m) === 3 * $antes);
+check('bando: cada monstro numa casa', count(array_unique(array_map(fn($o) => "{$o['x']},{$o['y']}", $m))) === count($m));
+check('bando: todos no chão e a ala sem erros', !array_filter($m, fn($o) => !$a->ehChao((int) $o['x'], (int) $o['y'])) && !$a->erros());

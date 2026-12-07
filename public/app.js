@@ -8,6 +8,7 @@ import { abrirTelas } from './js/telas.js';
 import { criarJogo } from './js/combate.js';
 import * as arte from './js/arte.js';
 import * as sons from './js/sons.js';
+import { abrirBalcao } from './js/balcao.js';
 
 THREE.ColorManagement.enabled = false; // contas de cor direto no sRGB, como na cena de referência
 
@@ -102,18 +103,19 @@ addEventListener('pagehide', () => { if (jogo) { beacon('api/salvar', { token, f
 
 // ---------- entrar na ala ----------
 let mundo = null;
-async function iniciar(tk) {
+let rodando = false;
+async function iniciar(tk, alaN = null) {
   token = tk;
   const { heroi } = await api('eu', { token });
-  const ala = await api('ala?n=' + (q.get('ala') || heroi.ficha.ala || 1));
+  const ala = await api('ala?n=' + (alaN ?? q.get('ala') ?? heroi.ficha.ala ?? 1));
   mundo = montarAla(ala);
   cena.add(mundo.cena);
   if (mundo.ceu) cena.add(mundo.ceu);
   cena.fog = mundo.nevoa;
   cena.background = mundo.nevoa.color;
   const estado = await api('mundo', { token, ala: ala.numero });
-  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som } });
-  if (q.has('teste')) Object.assign(window, { jogo, sons }); // para os testes automáticos
+  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som, viajar, balcao: (quem, fala) => abrirBalcao(balcao, jogo, tabelas, quem, fala, { toast, aoViajar: (d) => viajar(d.ala, d.x, d.z) }) } });
+  if (q.has('teste')) Object.assign(window, { jogo, sons, mundo }); // para os testes automáticos
   if (q.get('pos')) {
     const [x, z, a] = q.get('pos').split(',').map(Number);
     Object.assign(jogo.heroi, { x, z, angulo: (a || 0) * Math.PI / 180, y: mundo.alturaEm(x, z) });
@@ -127,8 +129,26 @@ async function iniciar(tk) {
   telas.hidden = true;
   toast(`${ala.nome}. ${jogo.painel().objetivo}`, 4);
   antes = performance.now();
-  requestAnimationFrame(quadro);
+  if (!rodando) { rodando = true; requestAnimationFrame(quadro); }
 }
+/** Troca de ala (porta X ou viagem do santuário): manda o que falta, salva a ficha já na outra ala e monta a nova. */
+let trocando = false;
+async function viajar(n, x, z, a = 0) {
+  if (trocando || !jogo) return;
+  trocando = true;
+  const j = jogo;
+  try {
+    const { dados, ok } = j.paraEnviar();
+    await api('mundo', { token, ...dados }); ok();
+    await api('salvar', { token, ficha: j.fichaParaViajar(n, x, z, a) });
+    jogo = null;
+    balcao.hidden = true;
+    cena.remove(mundo.cena); if (mundo.ceu) cena.remove(mundo.ceu);
+    await iniciar(token, n);
+  } catch (e) { if (!jogo) jogo = j; toast(errorText(e), 3); }
+  finally { trocando = false; }
+}
+const balcao = $('#balcao');
 const jogar = async (tk) => {
   // dentro do clique: tela cheia e deitado no celular, mouse preso no PC
   if (controles.modo === 'toque') {
@@ -178,8 +198,9 @@ function abrirFicha(abrir = ficha.hidden) {
   ficha.querySelector('.resumo').textContent = `Nível ${f.nivel} · vida ${jogo.vidaMax()} · mana ${jogo.manaMax()} · ${f.pontos ? `${f.pontos} ponto(s) para usar` : 'sem pontos para usar'}`;
 }
 ficha.querySelector('.fechar').addEventListener('click', () => abrirFicha(false));
+ficha.querySelector('.mochila').addEventListener('click', () => { abrirFicha(false); abrirBalcao(balcao, jogo, tabelas, 'mochila', null, { toast, aoViajar: () => {} }); });
 $('#nivel').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (jogo) abrirFicha(); });
-addEventListener('keydown', (e) => { if (e.code === 'Escape' && !ficha.hidden) abrirFicha(false); });
+addEventListener('keydown', (e) => { if (e.code === 'Escape' && !ficha.hidden) abrirFicha(false); if (e.code === 'Escape' && !balcao.hidden) { balcao.hidden = true; balcao.replaceChildren(); } });
 
 // ---------- o painel a cada quadro (só mexe no DOM quando o texto muda) ----------
 const escrever = (el, texto) => { if (el.textContent !== texto) el.textContent = texto; };
@@ -220,12 +241,13 @@ const fpsEl = q.has('fps') ? $('#fps') : null;
 if (fpsEl) fpsEl.hidden = false;
 let quadros = 0, tempoFps = 0, piorQuadro = 0, antes = 0;
 function quadro(agora) {
+  if (!jogo) { requestAnimationFrame(quadro); return; } // trocando de ala
   const dt = Math.min(0.05, (agora - antes) / 1000);
   antes = agora;
   const c = controles.ler();
   if (c.ficha) abrirFicha();
   if (c.mudo) alternarSom();
-  if (ficha.hidden) jogo.passo(dt, c);
+  if (ficha.hidden && balcao.hidden) jogo.passo(dt, c);
   const h = jogo.heroi;
   const tremor = h.tremor > 0 ? (Math.random() - 0.5) * 0.05 : 0;
   camera.position.set(h.x + tremor, h.y + OLHO + tremor, h.z); // sem balanço ao andar: fazia as texturas tremerem

@@ -296,6 +296,26 @@ export function montarAla(ala) {
     cena.add(s);
     return s;
   };
+  /**
+   * Flecha em 3D (haste, ponta e penas), apontada para (dx, dy, dz). Um sprite chapado aparecia de lado ao voar para longe.
+   * As peças são criadas uma vez só e repartidas por todas as flechas.
+   */
+  const pecasFlecha = (() => {
+    const mat = (c) => new THREE.MeshBasicMaterial({ color: c, fog: true });
+    const haste = new THREE.BoxGeometry(0.035, 0.035, 0.5), ponta = new THREE.ConeGeometry(0.045, 0.12, 4);
+    ponta.rotateX(Math.PI / 2); ponta.translate(0, 0, 0.3);
+    const pena = new THREE.BoxGeometry(0.11, 0.008, 0.12); pena.translate(0, 0, -0.2);
+    return { haste, ponta, pena, madeira: mat('#9A6A3E'), ferro: mat('#C9CED6'), branco: mat('#E8ECF2') };
+  })();
+  const criarFlecha = (x, y, z, dx, dy, dz) => {
+    const p = pecasFlecha, g = new THREE.Group();
+    const pena2 = new THREE.Mesh(p.pena, p.branco); pena2.rotation.z = Math.PI / 2;
+    g.add(new THREE.Mesh(p.haste, p.madeira), new THREE.Mesh(p.ponta, p.ferro), new THREE.Mesh(p.pena, p.branco), pena2);
+    g.position.set(x, y, z);
+    g.lookAt(x + dx, y + dy, z + dz); // +Z do grupo aponta para onde a flecha voa
+    cena.add(g);
+    return g;
+  };
   for (const [x, z, h] of tochas) {
     const s = criarSprite('tocha', x, z);
     s.position.y = h + 0.62;
@@ -305,7 +325,7 @@ export function montarAla(ala) {
   const ocupadas = new Set();
   for (const o of ala.objetos) {
     const x = centro(o.x), z = centro(o.y);
-    const nome = ['decor', 'monstro', 'guardiao'].includes(o.tipo) ? o.nome : o.tipo;
+    const nome = ['decor', 'monstro', 'guardiao', 'npc'].includes(o.tipo) ? o.nome : o.tipo;
     if (OCUPA.includes(nome)) ocupadas.add(`${Math.floor(o.x)},${Math.floor(o.y)}`);
     if (o.tipo === 'monstro' || o.tipo === 'guardiao' || !arte.SPRITES[nome]) continue;
     const s = criarSprite(nome, x, z, o.props.cor);
@@ -326,6 +346,8 @@ export function montarAla(ala) {
   const andavelMonstro = (x, y) => !bloqueia(x, y) && !props(x, y).segura;
   /** Projétil para aqui? Parede, cerca e portão fechado param; água, buraco e grade deixam passar. */
   const parede = (x, z) => { const cx = Math.floor(x), cz = Math.floor(z), c = casa(cx, cz); return !'~oG'.includes(c) && (!aberto(cx, cz) || fechadas.has(`${cx},${cz}`) || c === 'C'); };
+  /** Uma decoração quebrada deixa de ocupar a casa (e volta a ocupar quando renasce). */
+  const ocupar = (x, y, sim) => { if (sim) ocupadas.add(`${x},${y}`); else ocupadas.delete(`${x},${y}`); };
   const abrir = (x, y) => { fechadas.delete(`${x},${y}`); const m = pecas.get(`${x},${y}`); if (m) m.visible = false; };
   /** O herói (raio r) pode ficar em (x, z) vindo da altura h? Não atravessa parede nem sobe mais de meia casa. */
   const podeEstar = (x, z, h, r = 0.22) => {
@@ -346,7 +368,7 @@ export function montarAla(ala) {
   const olhar = { norte: 0, leste: Math.PI / 2, sul: Math.PI, oeste: -Math.PI / 2 }[ala.info.olhar] ?? 0;
 
   return {
-    cena, ceu, objetos, nevoa, luzEm, andavelMonstro, parede, abrir, casa, props, salaDe, largura: L, altura: A, podeEstar, criarSprite, spriteTex,
+    cena, ceu, objetos, nevoa, luzEm, andavelMonstro, parede, abrir, casa, props, salaDe, largura: L, altura: A, podeEstar, criarSprite, criarFlecha, spriteTex, ocupar, ocupa: (x, y) => ocupadas.has(`${x},${y}`),
     alturaEm: (x, z) => alturaChao(Math.floor(x), Math.floor(z)),
     inicio: { x: cx + 0.5, z: cy + 0.5, angulo: olhar },
   };

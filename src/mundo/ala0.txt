@@ -1,0 +1,142 @@
+; Ala 0 · Vila de Lume. Escrita a partir de docs/alas/ala0-vila.md (esboço, lugares, moradores e objetos de lá).
+; A grade foi desenhada uma vez e agora este texto é a fonte: mude aqui, não regenere.
+[ala]
+numero = 0
+nome = Vila de Lume
+tamanho = 44x36
+cor = #E8B84A
+nivel = 1
+chegada = 21,33          ; na estrada, ao sul da praça
+olhar = norte            ; de frente para a praça e o portão do castelo
+musica = vila
+
+[mapa]
+TTTTTTTTTTTTTTTTTTTTTXXTTTTTTTTTTTTTTTTTTTTT
+T.............TTT..........TTT.............T
+T.............TTT..........TTT.............T
+T..........................................T
+T~~~~~~~~~~~~~~~~~~~....~~~~~~~~~~~~~~~~~~~T
+T..........................................T
+T..........................................T
+T..........................................T
+T..........................................T
+T..........................................T
+T..........................................T
+Thhhhwhhhh........................hhhhwhhhhT
+Thhwhhhwhh........................hhhhhhhhhT
+Thhhhhhhhh........................h.......hT
+Thhwhhhwhh........................h.......hT
+Thhhhhhhhh........................w.......hT
+Thhwhhhwhh.........,,,,,,.........D.......hT
+Thhhhhhhhh.........,....,.........h.......hT
+Thhwhhhwhh.........,....,.........h.......hT
+Thhhhhhhhh.........,....,.........hhhwhhhwhT
+Thhwhhhwhh.........,,,,,,.........hhwhhhwhhT
+Thhhhhhhhh........................hhhhhhhhhT
+Thhwhhhwhh........................hhwhhhwhhT
+Thhhhhhhhh........................hhhhhhhhhT
+Thhwhhhwhh........................hhwhhhwhhT
+Thhhhhhhhh........................hhhhhhhhhT
+Thhhhhhhhhh......................HHHHHHHHHhT
+Th........h......................H.......HhT
+TF........D..............................HhT
+Th........h......................H.......HhT
+Th........h......................HHHHHHHHHhT
+Thhhhwhhhhh......................hhhhhhhhhhT
+Thhhhhhhhhhhhhhhhhh......hhhhhhhhhhhhhhhhhhT
+Thhhhhhhhhhhhhhhhhh......hhhhhhhhhhhhhhhhhhT
+Thhhhhhhhhhhhhhhhhh......hhhhhhhhhhhhhhhhhhT
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+
+[salas]
+A  0,0    44x36  nome="Vila de Lume" piso=pedra:#9A8E7A piso2=pedra:#B8AA90 parede=reboco:#EADFC4 teto=ceu ceu=dia luz=neutra:1 nevoa=#D6ECF7:.02 segura
+B  0,0    44x4   nome="Portão do Castelo" piso=grama parede=pedra:#A8A090 estandarte=#2F5FA8 segura
+C  20,4   4x1    nome="Ponte" piso=tabua segura
+D  1,5    10x6   nome="Forja da Ruta" piso=terra luz=quente:1 segura
+E  33,5   10x6   nome="Mural de Pedidos" segura
+F  10,11  24x15  nome="Praça" piso2=mosaico:#C9B890 segura
+G  35,13  7x6    nome="Casa da Curandeira" piso=tabua teto=vigas:3 luz=quente:.8 segura
+H  2,27   8x4    nome="Taverna O Caneco Torto" piso=tabua teto=vigas:3 luz=quente:.7 segura
+I  33,26  9x5    nome="Horta" piso=terra cerca=madeira segura
+J  19,31  6x4    nome="Estrada de Chegada" piso=terra segura
+
+[objetos]
+; ---- portão do castelo, ao norte: a ponte sobre o fosso e o portão para o Pátio ----
+saida 21,0 ala=1 chegada=36,61 olha=norte
+saida 22,0 ala=1 chegada=36,61 olha=norte
+decor estatua-leao 19,3
+decor estatua-leao 24,3
+decor arvore 3,2
+decor arvore 8,1
+decor arvore 35,1
+decor arvore 40,2
+decor flores 11,3 cor=#F28CA6
+decor flores 31,3 cor=#FFE08A
+
+; ---- forja da Ferreira Ruta, a noroeste ----
+npc ferreira 5,8 fala="Traz a espada que eu deixo ela mais teimosa que você."
+decor bigorna 4,7
+decor barril 2,9
+decor barril 2,8
+decor caixa 8,6
+luz 4,8 raio=4 forca=1.2 cor=#FF9A40
+
+; ---- mural de pedidos, a nordeste ----
+npc mural 38,7
+decor vela 37,7
+decor vela 39,7
+decor banco 37,9
+decor vaso-flor 34,6
+
+; ---- rua de cima ----
+decor arvore 14,7
+decor arvore 29,7
+decor flores 18,9 cor=#6FD87A
+decor flores 25,9 cor=#F28CA6
+
+; ---- praça: chafariz, santuário e a barraca do Mercador Teobaldo ----
+decor fonte 21,18
+santuario 21,21
+decor banco 17,22
+decor banco 26,22
+npc dora 17,21 fala="A Pedra da Aurora protegia o castelo. Malvar a quebrou em cinco pedaços."
+npc pipo 25,15 fala="Meu avô virou estátua na cozinha do castelo! Ele estava provando a sopa."
+decor barraca 11,14 cor=#C0392B
+npc mercador 12,15 fala="Poções fresquinhas! Bom, frescas. Bom, poções."
+decor caixa 10,15
+decor barril 10,13
+decor jarro 13,13
+decor vaso-flor 10,20
+decor vaso-flor 33,23
+decor arvore 13,24
+decor arvore 30,24
+
+; ---- casa da Curandeira Ilma, a leste (porta para a praça) ----
+npc curandeira 38,15 fala="Senta. Respira. Pronto, novo em folha. São 10 moedas."
+decor caldeirao 37,14
+decor cama 40,17
+decor vaso-flor 36,13
+decor vaso-flor 41,13
+decor flores 36,18 cor=#6FD87A
+decor flores 41,18 cor=#6FD87A
+
+; ---- taverna "O Caneco Torto", a sudoeste ----
+decor mesa 5,29
+decor mesa 7,28
+decor barril 9,27
+decor barril 9,30
+decor lampiao 3,27
+decor vela 5,28
+
+; ---- horta, a sudeste ----
+decor cogumelos 35,28
+decor flores 37,27 cor=#F28CA6
+decor flores 38,29 cor=#FFE08A
+decor bonecotreino 40,28   ; vestido de espantalho
+decor feno 34,29
+
+; ---- estrada de chegada ----
+decor arvore 19,34
+decor arvore 24,34
+decor carrinho 23,33
+decor feno 23,32

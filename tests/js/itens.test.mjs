@@ -1,0 +1,104 @@
+// Testes de public/js/itens.js: node --test tests/js
+// As tabelas vêm do servidor local (docker compose up), as mesmas que o jogo baixa.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as I from '../../public/js/itens.js';
+
+const URL = process.env.TABELAS_URL || 'http://localhost:8090/webrpg/api/tabelas';
+const T = await (await fetch(URL)).json();
+const arma = (n, r = 'comum', m = 0, b = 'guerreiro') => ({ id: 'x', t: 'arma', b, r, n, m });
+const armadura = (b, n, r = 'comum', m = 0) => ({ id: 'y', t: 'armadura', b, r, n, m });
+
+test('nome mostra tipo, nível e melhoria', () => {
+  assert.equal(I.nomeItem(T, arma(2)), 'Espada nv 2');
+  assert.equal(I.nomeItem(T, arma(3, 'azul', 2, 'arqueiro')), 'Arco nv 3 +2');
+  assert.equal(I.nomeItem(T, armadura('malha', 1)), 'Cota de Malha nv 1');
+});
+
+test('raridade e ferreiro aumentam o bônus', () => {
+  const comum = I.bonus(T, arma(3)).dano, verde = I.bonus(T, arma(3, 'verde')).dano, mais2 = I.bonus(T, arma(3, 'comum', 2)).dano;
+  assert.ok(comum > 0);
+  assert.ok(Math.abs(verde - comum * 1.3) < 1e-9);
+  assert.ok(Math.abs(mais2 - comum * 1.4) < 1e-9);
+  assert.ok(I.bonus(T, arma(5)).dano > I.bonus(T, arma(1)).dano, 'nível maior dá mais');
+});
+
+test('armadura dá defesa com teto, e o manto dá mana', () => {
+  assert.ok(I.bonus(T, armadura('couro', 1)).defesa > 0);
+  assert.equal(I.bonus(T, armadura('malha', 20, 'dourado', 3)).defesa, T.itens.defesaMax);
+  assert.ok(I.bonus(T, armadura('manto', 2)).mana > 0);
+  assert.equal(I.bonus(T, armadura('couro', 2)).mana, 0);
+  assert.deepEqual(I.bonus(T, null), { dano: 0, defesa: 0, mana: 0 });
+  const total = I.bonusEquipado(T, { arma: arma(2), armadura: armadura('malha', 2) });
+  assert.ok(total.dano > 0 && total.defesa > 0);
+});
+
+test('preço, venda pela metade e custo do ferreiro', () => {
+  const p = I.preco(T, arma(1));
+  assert.equal(p, T.itens.preco[0] + T.itens.preco[1]);
+  assert.equal(I.precoVenda(T, arma(1)), Math.floor(p / 2));
+  assert.ok(I.preco(T, arma(1, 'dourado')) > I.preco(T, arma(1, 'azul')));
+  assert.ok(I.custoMelhorar(T, arma(1, 'comum', 1)) > I.custoMelhorar(T, arma(1)));
+  assert.equal(I.custoMelhorar(T, arma(1, 'comum', T.itens.melhorarMax)), null);
+});
+
+test('item pede atributo e a arma é só da classe', () => {
+  const at = { for: 5, vig: 3, int: 3, agi: 3 };
+  assert.deepEqual(I.podeUsar(T, arma(2), 'guerreiro', at), { ok: true, motivo: '' });
+  assert.equal(I.podeUsar(T, arma(3), 'guerreiro', at).motivo, 'Pede Força 6 (você: 5)');
+  assert.equal(I.podeUsar(T, arma(1, 'comum', 0, 'mago'), 'guerreiro', at).ok, false);
+  assert.equal(I.podeUsar(T, armadura('manto', 1), 'guerreiro', at).ok, false);
+  assert.equal(I.podeUsar(T, armadura('manto', 1), 'guerreiro', { ...at, int: 4 }).ok, true);
+});
+
+test('sorteio de raridade segue as chances e "melhor" sobe degraus', () => {
+  assert.equal(I.sortearRaridade(T, 0), 'comum');
+  assert.equal(I.sortearRaridade(T, 0.69), 'comum');
+  assert.equal(I.sortearRaridade(T, 0.75), 'verde');
+  assert.equal(I.sortearRaridade(T, 0.95), 'azul');
+  assert.equal(I.sortearRaridade(T, 0.999), 'dourado');
+  assert.equal(I.sortearRaridade(T, 0, 2), 'azul');
+  assert.equal(I.sortearRaridade(T, 0.999, 2), 'dourado', 'não passa do último');
+});
+
+test('item que cai é válido e respeita a classe', () => {
+  const a = I.itemQueCai(T, 'mago', 3, [0.1, 0.5, 0.2]);
+  assert.equal(a.t, 'arma'); assert.equal(a.b, 'mago'); assert.equal(a.n, 3);
+  const b = I.itemQueCai(T, 'mago', 0, [0.9, 0.99, 0.2]);
+  assert.equal(b.t, 'armadura'); assert.equal(b.n, 1);
+  assert.ok(I.itemValido(T, a) && I.itemValido(T, b));
+});
+
+test('loja: níveis crescem com os Guardiões e param no teto', () => {
+  assert.equal(I.nivelLoja(T, 0), 4);
+  assert.equal(I.nivelLoja(T, 1), 7);
+  assert.equal(I.nivelLoja(T, 5), T.heroi.nivelAgora);
+  const e = I.estoque(T, 'arqueiro', 0);
+  assert.ok(e.every((i) => I.itemValido(T, i)));
+  assert.ok(e.filter((i) => i.t === 'arma').every((i) => i.b === 'arqueiro'));
+  assert.equal(new Set(e.map((i) => i.id)).size, e.length, 'ids únicos');
+  assert.equal(Math.max(...e.map((i) => i.n)), 4);
+});
+
+test('item inválido é recusado', () => {
+  assert.equal(I.itemValido(T, { ...arma(1), r: 'roxo' }), false);
+  assert.equal(I.itemValido(T, { ...arma(1), m: 9 }), false);
+  assert.equal(I.itemValido(T, { ...arma(1), b: 'pirata' }), false);
+  assert.equal(I.itemValido(T, { ...armadura('couro', 0) }), false);
+  assert.equal(I.itemValido(T, null), false);
+});
+
+test('pedidos: três de cada vez, contam e ficam prontos', () => {
+  const p = I.completarPedidos(T, []);
+  assert.equal(p.length, 3);
+  assert.equal(new Set(p.map((x) => x.id)).size, 3);
+  const d = I.pedidoDef(T, p[0]);
+  let prontos = [];
+  for (let i = 0; i < d.quantos; i++) prontos = I.contarPedido(T, p, d.alvo);
+  assert.deepEqual(prontos.map((x) => x.id), [d.id], 'fica pronto no último');
+  assert.ok(I.pedidoPronto(T, p[0]));
+  assert.deepEqual(I.contarPedido(T, p, d.alvo), [], 'pronto não conta mais');
+  const resto = I.completarPedidos(T, p.slice(1), 3);
+  assert.equal(resto.length, 3);
+  assert.ok(!resto.slice(0, 2).some((x) => x.id === p[0].id) || resto[2].id !== p[1].id);
+});

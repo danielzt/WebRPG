@@ -290,6 +290,43 @@ final class Ala
         return $this->ehChao($x, $y);
     }
 
+    /**
+     * Cada monstro comum vira um bando de $fator: as cópias ficam nas casas de chão livres mais perto dele, na mesma
+     * sala e na mesma altura, com o mesmo grupo e nível. Sem sorteio: a ordem da busca decide, então servidor e
+     * cliente veem as mesmas posições (o id do monstro é a casa dele).
+     */
+    public function comBando(int $fator): self
+    {
+        if ($fator <= 1) return $this;
+        $ocupada = [];
+        foreach ($this->objetos as $o) $ocupada[(int) $o['x'] . ',' . (int) $o['y']] = true;
+        $novos = [];
+        foreach ($this->objetos as $o) {
+            if ($o['tipo'] !== 'monstro') continue;
+            [$ox, $oy] = [(int) $o['x'], (int) $o['y']];
+            $sala = $this->salaEm($ox, $oy)['letra'] ?? null;
+            $falta = $fator - 1;
+            $fila = [[$ox, $oy]]; $visto = ["$ox,$oy" => true];
+            while ($fila && $falta > 0) {
+                [$x, $y] = array_shift($fila);
+                foreach ([[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]] as [$dx, $dy]) {
+                    [$nx, $ny] = [$x + $dx, $y + $dy];
+                    if (isset($visto["$nx,$ny"]) || abs($nx - $ox) > 4 || abs($ny - $oy) > 4) continue;
+                    $visto["$nx,$ny"] = true;
+                    if (!$this->ehChao($nx, $ny) || str_contains('DKSX', $this->casa($nx, $ny)) || $this->alturaChao($nx, $ny) !== $this->alturaChao($ox, $oy)
+                        || ($this->salaEm($nx, $ny)['letra'] ?? null) !== $sala) continue;
+                    $fila[] = [$nx, $ny];
+                    if (isset($ocupada["$nx,$ny"]) || $falta <= 0) continue;
+                    $ocupada["$nx,$ny"] = true;
+                    $novos[] = ['x' => (float) $nx, 'y' => (float) $ny] + $o;
+                    $falta--;
+                }
+            }
+        }
+        $this->objetos = [...$this->objetos, ...$novos];
+        return $this;
+    }
+
     /** O que o cliente recebe: a ala pronta, com a letra da sala de cada casa (- fora de sala). */
     public function json(): array
     {

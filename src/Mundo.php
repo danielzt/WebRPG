@@ -15,6 +15,7 @@ final class Mundo
     const VISTO_HA = 60;    // s: herói que consultou há menos que isso ainda está na ala (para renascer)
     const AMIGO_HA = 10;    // s: amigo que consultou há menos que isso aparece na tela
     const AJUDA_DURA = 30;  // s que um pedido de ajuda fica valendo
+    const RECEBER_MAX = 2000; // venda ou pedido: limite simples contra trapaça
     const OURO_MAX = 200;   // ouro de um evento só (monstro, saco antigo): limite simples contra trapaça
 
     public static function criarTabelas(PDO $db): void
@@ -31,7 +32,7 @@ final class Mundo
         if (isset($cache[$n])) return $cache[$n];
         $arquivo = __DIR__ . "/mundo/ala$n.txt";
         if (!is_file($arquivo)) throw new ApiError('Ala não encontrada.', 404);
-        $ala = Ala::ler($arquivo);
+        $ala = Ala::ler($arquivo)->comBando(Campanhas::tabelas()['bando']);
         $t = Campanhas::tabelas()['monstros'];
         $nivelAla = (int) ($ala->info['nivel'] ?? 1); // "1-4" vale 1
         $monstros = [];
@@ -62,7 +63,7 @@ final class Mundo
         return Db::tx($db, function () use ($db, $in, $h, $n, $ala, $def, $t, $num) {
             $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
             $q->execute([$h['campaign_id']]);
-            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => []];
+            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => []];
             if (!is_array($s['ouro'])) $s['ouro'] = []; // por herói
             $q = $db->prepare('SELECT id FROM heroes WHERE campaign_id = ?');
             $q->execute([$h['campaign_id']]);
@@ -125,7 +126,16 @@ final class Mundo
                         $darOuro(is_int($ev['ouro'] ?? null) ? max($faixa[0], min($faixa[1], $ev['ouro'])) : $faixa[0]);
                     }
                 }
-                if (!isset($ev['bau']) && is_int($ev['ouro'] ?? null) && $ev['ouro'] > 0 && $ev['ouro'] <= self::OURO_MAX) $darOuro($ev['ouro']);
+                // quebrou uma decoração: fica quebrada para o grupo (até renascer) e o ouro que caiu vai para todos
+                if (($xy = $casa('quebrar')) && !isset($s['quebrados'][$ev['quebrar']])
+                    && array_filter($ala->objetos, fn($o) => $o['tipo'] === 'decor' && isset($t['quebraveis'][$o['nome']]) && !in_array('unico', $o['flags'], true) && [(int) $o['x'], (int) $o['y']] === $xy)) {
+                    $s['quebrados'][$ev['quebrar']] = $relogio;
+                    if (is_int($ev['ouro'] ?? null) && $ev['ouro'] > 0) $darOuro(min($t['quebrar']['ouro'][1], $ev['ouro']));
+                }
+                // o ouro do próprio herói: gastar na vila (nunca fica negativo) e receber de venda ou de pedido do mural
+                if (is_int($ev['gastar'] ?? null) && $ev['gastar'] > 0 && $ev['gastar'] <= 100_000) $s['ouro'][$eu] = max(0, ($s['ouro'][$eu] ?? 0) - $ev['gastar']);
+                if (is_int($ev['receber'] ?? null) && $ev['receber'] > 0 && $ev['receber'] <= self::RECEBER_MAX) $s['ouro'][$eu] = ($s['ouro'][$eu] ?? 0) + $ev['receber'];
+                if (!isset($ev['bau']) && !isset($ev['quebrar']) && is_int($ev['ouro'] ?? null) && $ev['ouro'] > 0 && $ev['ouro'] <= self::OURO_MAX) $darOuro($ev['ouro']);
             }
 
             // monstros: o dano de todos soma na mesma vida; a posição vem do herói mais perto (o morto só volta pelo relógio)
@@ -168,10 +178,14 @@ final class Mundo
                 unset($linhas[$id]);
             }
 
+            // decorações quebradas desta ala voltam pelo mesmo relógio dos monstros
+            foreach ($s['quebrados'] as $q => $quando) if (str_starts_with($q, "$n:") && $relogio - $quando >= $t['renascer']) unset($s['quebrados'][$q]);
+
             $db->prepare('UPDATE campaigns SET state = ?, acesso = ? WHERE id = ?')->execute([json_encode($s), time(), $h['campaign_id']]);
             return [
                 'monstros' => array_values(array_map(fn($l) => ['id' => $l['id'], 'x' => (float) $l['x'], 'z' => (float) $l['z'], 'vida' => (int) $l['vida']], $linhas)),
-                'grupo' => ['abertas' => $s['abertas'], 'acesos' => $s['acesos'], 'guardioes' => $s['guardioes'], 'baus' => $s['baus']],
+                'grupo' => ['abertas' => $s['abertas'], 'acesos' => $s['acesos'], 'guardioes' => $s['guardioes'], 'baus' => $s['baus'],
+                    'quebrados' => array_values(array_filter(array_keys($s['quebrados']), fn($q) => str_starts_with($q, "$n:")))],
                 'ouro' => $s['ouro'][$eu] ?? 0,
                 'amigos' => array_values(array_map(fn($id, $p) => ['id' => (int) $id] + array_diff_key($p, ['t' => 1, 'ala' => 1]),
                     array_keys($amigos = array_filter($s['pos'], fn($p, $id) => (string) $id !== $eu && $p['ala'] === $n && $p['t'] > time() - self::AMIGO_HA, ARRAY_FILTER_USE_BOTH)), $amigos)),

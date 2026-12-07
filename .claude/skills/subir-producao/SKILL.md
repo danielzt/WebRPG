@@ -20,6 +20,7 @@ Pare e avise, sem commitar nem publicar, se qualquer passo falhar.
 2. **Testar**
    - `docker compose exec -T web php tests/run.php` precisa terminar em `ok`.
    - `node --check` em cada arquivo `public/*.js` e `public/js/*.js` alterado (não em `public/vendor/`).
+   - `node --test tests/js` (testes unitários do JS; pedem o servidor local no ar) precisa terminar sem falhas.
 
 3. **Commit no main**
    - `git add` só dos arquivos do trabalho (por nome ou pasta: `public`, `src`, `tests`, `docs`, `tools`, `deploy`, `docker`, `.claude/skills`, e os arquivos da raiz que mudaram, como `AGENTS.md`, `README.md`, `Dockerfile`, `compose.yaml`), nunca `git add -A` às cegas.
