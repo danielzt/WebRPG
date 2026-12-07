@@ -40,7 +40,7 @@ try {
         'POST campanha' => Campanhas::criar($db, $in),
         'POST herois' => Campanhas::herois($db, $in),
         'POST heroi' => Campanhas::criarHeroi($db, $in),
-        'POST entrar' => Campanhas::entrar($db, $in),
+        'POST lobby' => Campanhas::lobby($db, $in),
         'POST eu' => Campanhas::eu($db, $in),
         'POST salvar' => Campanhas::salvar($db, $in),
         'POST mundo' => Mundo::consultar($db, $in),

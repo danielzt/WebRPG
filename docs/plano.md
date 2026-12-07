@@ -158,7 +158,7 @@ Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você d
 - **No celular:** o combate roda no próprio celular, a 60 quadros por segundo: projéteis, colisão, inteligência dos monstros e dano.
 - **No servidor:** o celular manda os eventos a cada consulta, cerca de 2 vezes por segundo: "acertei o monstro 412 em 14", "levei 6", "o monstro 412 morreu", "o monstro 413 está em (x, y)". O servidor guarda o mundo.
 - **Feedback:** número de dano, monstro piscando, um tremor leve na tela, vibração no celular (`navigator.vibrate`, onde existir) e sons simples.
-- **Morrer:** o herói volta ao santuário com metade da vida e da mana. O saco com a arma, a armadura, as poções e o ouro fica onde ele caiu, e só o dono pega. O herói volta com o equipamento inicial e não perde XP. *Sugestão, falta confirmar: voltar ao último santuário aceso da ala.*
+- **Morrer:** o herói volta ao santuário com metade da vida e da mana. O saco com a arma, a armadura e as poções fica onde ele caiu (o ouro não cai: fica guardado na campanha), e só o dono pega. O herói volta com o equipamento inicial e não perde XP. *Sugestão, falta confirmar: voltar ao último santuário aceso da ala.*
 
 ## 9. Cooperativo (opção A)
 
@@ -169,8 +169,10 @@ Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você d
 - **Pedir ajuda:** os amigos da mesma ala recebem um aviso e uma seta com direção e distância.
 - **O que é compartilhado e o que é de cada um:**
   - **do grupo:** mapa visto, portas, alas liberadas, santuários acesos, a história e o mural
-  - **de cada herói:** XP, ouro, itens, baús (quem abre fica com o conteúdo) e o saco
-- **XP e ouro:** cada herói que acertou o monstro ganha XP e ouro inteiros quando ele morre.
+  - **do grupo também:** os baús (o primeiro que abre dá o ouro a todos; a poção e a chave ficam com quem abriu)
+  - **de cada herói:** XP, ouro, itens e o saco
+- **XP:** cada herói que acertou o monstro ganha o XP inteiro quando ele morre.
+- **Ouro (decidido em 2026-12-06):** cada herói tem a sua bolsa, mas todo ouro encontrado (monstro, baú, Guardião) vai **inteiro para cada herói da campanha**, sem dividir pelo número de heróis. Fica guardado na campanha (`campaigns.state`), não na ficha.
 - **Trapaça:** não há anticheat além de limites simples, como dano máximo por segundo e velocidade máxima. É um jogo de família.
 
 ## 10. Vendedores, santuários e ouro (tela 3)
@@ -194,9 +196,10 @@ Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você d
 É um app separado do Family Games, com a mesma tecnologia: PHP 8.2+ e SQLite (PDO), API JSON e polling. Algumas peças pequenas são **copiadas** do Family Games e adaptadas, em vez de compartilhadas entre os repositórios: `Db.php` (transação), `ApiError`, o roteador da API, o laço de consulta e o helper `h()` do front.
 
 - **Campanhas, não salas:** a tabela `campaigns` guarda o código, a criação, o último acesso e o estado leve. Ninguém "começa a partida": entrar na campanha já é jogar.
-- **Heróis:** a tabela `heroes` (campanha, nome, classe, ficha em JSON, token). Até 4 por campanha. Para voltar, basta tocar no herói na lista. O token novo fica no `localStorage`.
+- **Heróis:** a tabela `heroes` (campanha, nome, classe, ficha em JSON, token). Até 4 por campanha. O token só é dado a quem cria o herói e fica no navegador (`lume.campanhas`): só joga com o herói quem tem o token. Perder os dados do navegador perde o acesso (depois, uma conta de usuário guarda essa lista).
+- **Campanha aberta ou fechada:** a aberta aparece no lobby em *Jogando agora* enquanto alguém joga; a fechada tem uma chave de 6 letras e só entra quem a digitar.
 - **Nome do jogador:** o Family Games roda no mesmo domínio (`verticegames.com`), então o jogo pode ler o nome salvo por ele no aparelho e já preencher a tela.
-- **Senha:** `zana`, conferida no servidor ao criar campanha, ao entrar e ao criar herói. O aparelho guarda a senha depois do primeiro acerto.
+- **Senha:** `zana`, a proteção contra as crianças, conferida no servidor no lobby, ao criar campanha, ao abrir uma e ao criar herói. O aparelho guarda a senha depois do primeiro acerto.
 - **Apagar:** uma campanha some depois de **90 dias** sem ninguém entrar.
 - **Relógio do mundo:** cada consulta roda o `tick` da ala do herói, que renasce monstros e só conta tempo nas alas que têm alguém.
 - **Placar próprio:** o tempo da campanha até derrotar Malvar e o andar mais fundo nas Catacumbas.
@@ -251,7 +254,9 @@ Um marco por sessão de trabalho, ou menos. Status: ⬜ a fazer · 🔶 feito, e
 | 3 | **Ala 1 escrita.** A IA escreve `ala1.txt` a partir de `docs/alas/ala1-patio.md`. | O teste passa, a planta bate com o esboço, e andar pela ala parece `ala1-patio.png`. | ✅ conferido em 2026-12-06. `src/mundo/ala1.txt` escrita e o teste passa. O 3D ganhou céu, muralha com ameias, cerca viva, água, grade, verga nas portas e os desenhos da ala 1. Abrir em `/webrpg/` (a ala 1 é a padrão; `?ala=9` volta à sala de exemplo). |
 | 4 | **Herói e combate solo.** Senha, campanha, criar herói (4 classes), ataque e esquiva, monstros com aviso e comportamento, dano, XP, morrer com o saco. | Dá para ir da chegada até o Rei das Gosmas sozinho e vencer. | 🔶 pronto para testar. Telas de entrada (`public/js/telas.js`), números em `src/mundo/tabelas.php`, campanhas e fichas no servidor (`src/Campanhas.php`, senha `zana`), jogo da ala em `public/js/combate.js`: as 4 classes com ataque e 1ª habilidade, esquiva/escudo, poções, monstros que acordam em grupo e avisam antes de bater, XP e níveis com pontos (tecla I), baús, chave e grade, passagens secretas, santuários, cair e voltar com o saco, e o Rei das Gosmas em duas fases. Falta jogar de verdade a ala inteira com um herói nível 1 e acertar os números. Deixado para depois: monstros com a cor da ala, a fraqueza do Rei à água, portas da arena fechando na luta, habilidades do nível 3. |
 | 5 | **Persistência.** Monstros, baús e portas gravados no servidor, renascer, santuários. | Sair e voltar outro dia mantém o mundo. | 🔶 pronto para testar. `src/Mundo.php` e a rota `api/mundo`, consultada a cada 3 s e quando algo acontece: monstros com vida e posição em `castle_monsters` (sem linha = cheio na origem), renascendo depois de 30 min de jogo na ala e nunca a menos de 10 casas de um herói; portas, santuários acesos e Guardiões vencidos passam a ser do grupo, em `campaigns.state`. Baús, chaves, ouro e o saco continuam de cada herói. Testado em `tests/mundo.php` e no navegador. |
-| 6 | **Cooperativo.** Amigos na tela, vida compartilhada, quem manda na posição, pedir ajuda, polling de 500 ms. | Dois aparelhos (um celular e um PC) jogam a ala 1 juntos. | ⬜ |
+| 6 | **Cooperativo.** Amigos na tela, vida compartilhada, quem manda na posição, pedir ajuda, polling de 500 ms. | Dois aparelhos (um celular e um PC) jogam a ala 1 juntos. | 🔶 pronto para testar. `api/mundo` a cada 500 ms: amigos na tela (desenho da classe, nome e vida, suavizados), a vida do monstro é uma só (cada aparelho manda o dano e o servidor soma; quem acertou ganha XP e ouro inteiros), a posição do monstro vem do herói mais perto, pedir ajuda (H ou botão AJUDA) com aviso e seta. Testado com dois navegadores no PC; falta o teste com um celular e um PC. Atalho: cada aparelho luta com a sua cópia do Guardião (quem acertou ganha quando um vence). |
+| 6.1 | **Acesso pelo navegador e lobby** (`docs/plano-acesso-e-sons.md`, parte 1). | Um PC cria uma campanha fechada; um celular entra pela chave, cria o próprio herói e não escolhe o do PC. | 🔶 pronto para testar. Lobby com suas campanhas, jogando agora (as abertas), entrar por chave e nova campanha; a chave aparece no topo durante o jogo. Testado com três navegadores no PC. |
+| 6.2 | **Sons básicos** (`docs/plano-acesso-e-sons.md`, parte 2). | Cada ação da ala 1 tem som, e o aviso do monstro se ouve antes do golpe. | 🔶 pronto para ouvir. `public/js/sons.js`: cerca de 30 sons gerados no navegador (sem arquivos), com volume pela distância e lado; tecla M ou botão SOM desliga. Testado no navegador sem tela (os sons disparam); falta você ouvir e ajustar. |
 | 7 | **Vila e progresso.** `ala0.txt`, vendedores, ferreiro, mural, níveis até o 9, itens com raridade, viagem entre santuários. | Um ciclo completo: ala 1 → vila → comprar → voltar mais forte. | ⬜ |
 | 8 | **Ala 2**, com Guardião, falas e pergaminhos. | Teste, planta, referência e o Cozinheiro vencível. | ⬜ |
 | 9 | **Ala 3.** | Idem, com a torre de rampas funcionando. | ⬜ |

@@ -1,6 +1,8 @@
 <?php
 /**
- * Campanhas e heróis (plano §11.1). Entrar na campanha já é jogar: não há "começar partida".
+ * Campanhas e heróis (plano §11.1 e docs/plano-acesso-e-sons.md). Entrar na campanha já é jogar: não há "começar partida".
+ * A senha geral protege das crianças. A campanha aberta aparece no lobby enquanto alguém joga; a fechada só abre pela chave.
+ * O dono do herói é quem tem o token dele (o navegador que o criou): o token só é dado ao criar.
  * O herói guarda a ficha (nível, XP, ouro, saco…) em JSON; o cliente manda a ficha e o servidor confere os limites.
  */
 final class Campanhas
@@ -9,6 +11,7 @@ final class Campanhas
     const LETRAS = 'BCDFGHJKLMNPQRSTVWXZ'; // sem vogais (nada de palavrão sem querer) e sem letras que se confundem
     const MAX_HEROIS = 4;
     const DIAS_SEM_USO = 90;
+    const JOGANDO_HA = 120; // s: campanha com alguém que consultou o mundo há menos que isso aparece em "Jogando agora"
 
     public static function criarTabelas(PDO $db): void
     {
@@ -17,6 +20,10 @@ final class Campanhas
         $db->exec('CREATE TABLE IF NOT EXISTS heroes (
             id INTEGER PRIMARY KEY, campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
             nome TEXT NOT NULL, classe TEXT NOT NULL, ficha TEXT NOT NULL, token TEXT NOT NULL UNIQUE, criado INTEGER NOT NULL, acesso INTEGER NOT NULL)');
+        // chave da campanha fechada (vazia = aberta); bancos de antes dela ganham a coluna aqui
+        $colunas = array_column($db->query('PRAGMA table_info(campaigns)')->fetchAll(), 'name');
+        if (!in_array('chave', $colunas, true)) $db->exec('ALTER TABLE campaigns ADD COLUMN chave TEXT');
+        $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS campaigns_chave ON campaigns (chave) WHERE chave IS NOT NULL');
         Mundo::criarTabelas($db);
     }
 
@@ -31,39 +38,71 @@ final class Campanhas
         if (!is_string($in['senha'] ?? null) || !hash_equals(self::SENHA, mb_strtolower(trim($in['senha'])))) throw new ApiError('Senha errada.', 403);
     }
 
+    /** Letras sem vogais e sem repetir no banco: o código (5, interno) e a chave da fechada (6). */
+    private static function sortear(PDO $db, string $coluna, int $tamanho): string
+    {
+        do {
+            $v = '';
+            for ($i = 0; $i < $tamanho; $i++) $v .= self::LETRAS[random_int(0, strlen(self::LETRAS) - 1)];
+            $existe = $db->prepare("SELECT 1 FROM campaigns WHERE $coluna = ?");
+            $existe->execute([$v]);
+        } while ($existe->fetchColumn());
+        return $v;
+    }
+
+    /** Nova campanha: aberta (aparece no lobby) ou fechada (só pela chave). */
     public static function criar(PDO $db, array $in): array
     {
         self::conferirSenha($in);
-        return Db::tx($db, function () use ($db) {
+        $aberta = ($in['aberta'] ?? true) !== false;
+        return Db::tx($db, function () use ($db, $aberta) {
             $db->prepare('DELETE FROM campaigns WHERE acesso < ?')->execute([time() - self::DIAS_SEM_USO * 86400]);
-            do {
-                $codigo = '';
-                for ($i = 0; $i < 5; $i++) $codigo .= self::LETRAS[random_int(0, strlen(self::LETRAS) - 1)];
-                $existe = $db->prepare('SELECT 1 FROM campaigns WHERE codigo = ?');
-                $existe->execute([$codigo]);
-            } while ($existe->fetchColumn());
-            $db->prepare('INSERT INTO campaigns (codigo, criada, acesso) VALUES (?, ?, ?)')->execute([$codigo, time(), time()]);
-            return ['codigo' => $codigo, 'herois' => []];
+            $codigo = self::sortear($db, 'codigo', 5);
+            $chave = $aberta ? null : self::sortear($db, 'chave', 6);
+            $db->prepare('INSERT INTO campaigns (codigo, chave, criada, acesso) VALUES (?, ?, ?, ?)')->execute([$codigo, $chave, time(), time()]);
+            return ['codigo' => $codigo, 'chave' => $chave, 'herois' => []];
         });
     }
 
+    /** A campanha pela chave (fechada) ou pelo código (só a aberta). Erro igual nos dois casos: não diz se a fechada existe. */
     private static function campanha(PDO $db, array $in): array
     {
         self::conferirSenha($in);
-        $codigo = is_string($in['codigo'] ?? null) ? strtoupper(trim($in['codigo'])) : '';
-        $q = $db->prepare('SELECT * FROM campaigns WHERE codigo = ?');
-        $q->execute([$codigo]);
-        return $q->fetch() ?: throw new ApiError('Não achei essa campanha. Confira o código.', 404);
+        $texto = fn($k) => is_string($in[$k] ?? null) ? strtoupper(trim($in[$k])) : '';
+        if ($texto('chave') !== '') {
+            $q = $db->prepare('SELECT * FROM campaigns WHERE chave = ?');
+            $q->execute([$texto('chave')]);
+        } else {
+            $q = $db->prepare('SELECT * FROM campaigns WHERE codigo = ? AND chave IS NULL');
+            $q->execute([$texto('codigo')]);
+        }
+        return $q->fetch() ?: throw new ApiError('Não achei essa campanha. Confira a chave.', 404);
     }
 
-    /** Os heróis da campanha, para tocar num e jogar. */
+    /** Os heróis da campanha (sem tokens): o navegador sabe quais são dele. */
     public static function herois(PDO $db, array $in): array
     {
         $c = self::campanha($db, $in);
         $q = $db->prepare('SELECT id, nome, classe, ficha FROM heroes WHERE campaign_id = ? ORDER BY id');
         $q->execute([$c['id']]);
         $herois = array_map(fn($h) => ['id' => (int) $h['id'], 'nome' => $h['nome'], 'classe' => $h['classe'], 'nivel' => json_decode($h['ficha'], true)['nivel'] ?? 1], $q->fetchAll());
-        return ['codigo' => $c['codigo'], 'herois' => $herois];
+        return ['codigo' => $c['codigo'], 'chave' => $c['chave'], 'herois' => $herois];
+    }
+
+    /** "Jogando agora": as campanhas abertas com alguém no jogo há pouco, e quem está jogando. */
+    public static function lobby(PDO $db, array $in): array
+    {
+        self::conferirSenha($in);
+        $q = $db->prepare('SELECT codigo, state FROM campaigns WHERE chave IS NULL AND acesso > ? ORDER BY acesso DESC LIMIT 30');
+        $q->execute([time() - self::JOGANDO_HA]);
+        $lista = [];
+        foreach ($q->fetchAll() as $c) {
+            $pos = json_decode($c['state'], true)['pos'] ?? [];
+            $jogando = array_values(array_map(fn($p) => ['nome' => $p['nome'] ?? '?', 'classe' => $p['classe'] ?? '', 'nivel' => $p['nivel'] ?? 1, 'ala' => $p['ala']],
+                array_filter($pos, fn($p) => ($p['t'] ?? 0) > time() - self::JOGANDO_HA)));
+            if ($jogando) $lista[] = ['codigo' => $c['codigo'], 'herois' => $jogando];
+        }
+        return ['campanhas' => $lista];
     }
 
     public static function criarHeroi(PDO $db, array $in): array
@@ -100,20 +139,6 @@ final class Campanhas
         });
     }
 
-    /** Tocar no herói da lista: um token novo para este aparelho (o anterior deixa de valer). */
-    public static function entrar(PDO $db, array $in): array
-    {
-        $c = self::campanha($db, $in);
-        $id = $in['id'] ?? null;
-        $q = $db->prepare('SELECT id FROM heroes WHERE id = ? AND campaign_id = ?');
-        $q->execute([is_int($id) ? $id : -1, $c['id']]);
-        if (!$q->fetchColumn()) throw new ApiError('Herói não encontrado.', 404);
-        $token = bin2hex(random_bytes(16));
-        $db->prepare('UPDATE heroes SET token = ?, acesso = ? WHERE id = ?')->execute([$token, time(), $id]);
-        $db->prepare('UPDATE campaigns SET acesso = ? WHERE id = ?')->execute([time(), $c['id']]);
-        return ['token' => $token, 'heroi' => self::publico($db, $id)];
-    }
-
     public static function pelaChave(PDO $db, array $in): array
     {
         $q = $db->prepare('SELECT * FROM heroes WHERE token = ?');
@@ -139,10 +164,10 @@ final class Campanhas
 
     private static function publico(PDO $db, int $id): array
     {
-        $q = $db->prepare('SELECT h.id, h.nome, h.classe, h.ficha, c.codigo FROM heroes h JOIN campaigns c ON c.id = h.campaign_id WHERE h.id = ?');
+        $q = $db->prepare('SELECT h.id, h.nome, h.classe, h.ficha, c.codigo, c.chave FROM heroes h JOIN campaigns c ON c.id = h.campaign_id WHERE h.id = ?');
         $q->execute([$id]);
         $h = $q->fetch();
-        return ['id' => (int) $h['id'], 'nome' => $h['nome'], 'classe' => $h['classe'], 'campanha' => $h['codigo'], 'ficha' => json_decode($h['ficha'], true)];
+        return ['id' => (int) $h['id'], 'nome' => $h['nome'], 'classe' => $h['classe'], 'campanha' => $h['codigo'], 'chave' => $h['chave'], 'ficha' => json_decode($h['ficha'], true)];
     }
 
     /**
@@ -180,9 +205,10 @@ final class Campanhas
         $saco = $f['saco'] ?? null;
         if ($saco !== null && !($ponto($saco) && $int($saco['ala'] ?? null, 0, 9) && $int($saco['ouro'] ?? null, 0, 10_000_000) && $int($saco['pocoes'] ?? null, 0, 99))) throw $erro('saco');
         $limpa = fn($p) => $p === null ? null : array_intersect_key($p, ['x' => 1, 'z' => 1, 'a' => 1, 'ala' => 1, 'ouro' => 1, 'pocoes' => 1]);
+        // o ouro de cada herói fica na campanha (Mundo), porque os outros também põem ouro nele: a ficha guarda sempre 0
         return [
             'atributos' => array_intersect_key($at, $antiga['atributos']), 'nivel' => $f['nivel'], 'xp' => $f['xp'], 'pontos' => $f['pontos'],
-            'ouro' => $f['ouro'], 'pocoes' => $f['pocoes'], 'vida' => $f['vida'], 'mana' => $f['mana'], 'ala' => $f['ala'],
+            'ouro' => 0, 'pocoes' => $f['pocoes'], 'vida' => $f['vida'], 'mana' => $f['mana'], 'ala' => $f['ala'],
             'pos' => $limpa($f['pos']), 'santuario' => $limpa($f['santuario']), 'baus' => $f['baus'],
             'chaves' => $f['chaves'], 'fragmentos' => $f['fragmentos'], 'saco' => $limpa($saco),
         ];

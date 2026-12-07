@@ -1,13 +1,25 @@
-// Telas de entrada, todas deitadas: senha → campanha → heróis → criar herói → jogar (plano §11.1).
-// O aparelho lembra a senha, o código da campanha e o token do herói. aoJogar é chamado dentro do clique,
-// para o jogo poder pedir tela cheia e prender o mouse.
+// Telas de entrada, todas deitadas (docs/plano-acesso-e-sons.md): senha → lobby → campanha → criar herói → jogar.
+// O lobby tem quatro partes: suas campanhas, jogando agora (as abertas), entrar por chave e nova campanha.
+// O navegador guarda as campanhas e os tokens dos seus heróis: só joga com um herói quem tem o token dele.
+// aoJogar(token) é chamado dentro do clique, para o jogo poder pedir tela cheia e prender o mouse.
 import { api, errorText } from '../api.js';
 
-const guardar = {
-  get senha() { return localStorage.getItem('lume.senha'); }, set senha(v) { localStorage.setItem('lume.senha', v); },
-  get campanha() { return localStorage.getItem('lume.campanha'); }, set campanha(v) { localStorage.setItem('lume.campanha', v); },
-  get token() { return localStorage.getItem('lume.token'); }, set token(v) { v ? localStorage.setItem('lume.token', v) : localStorage.removeItem('lume.token'); },
+/** lume.campanhas = [{ codigo, chave, herois: [{ id, nome, classe, token }] }] */
+const salvas = {
+  ler() { try { return JSON.parse(localStorage.getItem('lume.campanhas')) || []; } catch { return []; } },
+  gravar(l) { localStorage.setItem('lume.campanhas', JSON.stringify(l)); },
+  /** Guarda a campanha (e o herói novo, se vier). */
+  lembrar(c, heroi = null) {
+    const l = this.ler();
+    let s = l.find((x) => x.codigo === c.codigo);
+    if (!s) l.push(s = { codigo: c.codigo, chave: c.chave || null, herois: [] });
+    if (heroi && !s.herois.some((x) => x.id === heroi.id)) s.herois.push(heroi);
+    this.gravar(l);
+  },
+  esquecer(codigo) { this.gravar(this.ler().filter((x) => x.codigo !== codigo)); },
+  daCampanha(codigo) { return this.ler().find((x) => x.codigo === codigo); },
 };
+const senha = { get: () => localStorage.getItem('lume.senha'), set: (v) => localStorage.setItem('lume.senha', v) };
 
 /** Elemento com atributos e filhos: h('button', { onclick }, 'Texto'). */
 function h(tag, props = {}, ...filhos) {
@@ -24,38 +36,91 @@ function h(tag, props = {}, ...filhos) {
 export function abrirTelas(raiz, tabelas, aoJogar) {
   const classes = tabelas.classes;
   const nomeAtributo = { for: 'Força', vig: 'Vigor', int: 'Inteligência', agi: 'Agilidade' };
-  const mostrar = (...filhos) => { raiz.replaceChildren(h('div', { class: 'cartao' }, ...filhos)); raiz.querySelector('input, button.principal')?.focus(); };
+  let tela = 0; // muda a cada tela: o lobby para de se atualizar quando sai dele
+  const mostrar = (...filhos) => { tela++; raiz.replaceChildren(h('div', { class: 'cartao' }, ...filhos)); raiz.querySelector('input, button.principal')?.focus(); };
   const erro = h('p', { class: 'erro', role: 'alert' });
-  const falhou = (e) => { erro.textContent = errorText(e); if (e.status === 403) guardar.senha = ''; if (e.status === 401) guardar.token = null; };
+  const falhou = (e) => { erro.textContent = errorText(e); if (e.status === 403) { senha.set(''); telaSenha(); } };
   const ocupado = async (botao, fn) => { botao.disabled = true; erro.textContent = ''; try { await fn(); } catch (e) { falhou(e); } finally { botao.disabled = false; } };
+  /** A campanha pela chave (fechada) ou pelo código (aberta). */
+  const pedirHerois = (c) => api('herois', { senha: senha.get(), ...(c.chave ? { chave: c.chave } : { codigo: c.codigo }) });
+  const descreve = (x) => `${classes[x.classe]?.nome || x.classe} · nível ${x.nivel}`;
+  const jogarCom = (token) => h('button', { class: 'principal jogar', onclick: () => aoJogar(token) }, 'Jogar');
 
   function telaSenha() {
     const campo = h('input', { type: 'password', autocomplete: 'off', placeholder: 'Senha', 'aria-label': 'Senha' });
     const botao = h('button', { class: 'principal', type: 'submit' }, 'Entrar');
     mostrar(h('h1', {}, 'Castelo Lume'), h('p', {}, 'Qual é a senha?'),
-      h('form', { onsubmit: (e) => { e.preventDefault(); ocupado(botao, async () => { await api('senha', { senha: campo.value }); guardar.senha = campo.value; telaCampanha(); }); } }, campo, botao), erro);
+      h('form', { onsubmit: (e) => { e.preventDefault(); ocupado(botao, async () => { await api('senha', { senha: campo.value }); senha.set(campo.value); telaLobby(); }); } }, campo, botao), erro);
   }
 
-  function telaCampanha() {
-    const campo = h('input', { maxlength: 5, placeholder: 'CÓDIGO', 'aria-label': 'Código da campanha', value: guardar.campanha || '', autocapitalize: 'characters' });
-    const entrar = h('button', { class: 'principal', type: 'submit' }, 'Entrar');
-    const nova = h('button', { type: 'button', onclick: () => ocupado(nova, async () => telaHerois(await api('campanha', { senha: guardar.senha }))) }, 'Criar campanha nova');
-    mostrar(h('h1', {}, 'Campanha'), h('p', {}, 'Para jogar junto, todos entram com o mesmo código.'),
-      h('form', { onsubmit: (e) => { e.preventDefault(); ocupado(entrar, async () => telaHerois(await api('herois', { senha: guardar.senha, codigo: campo.value }))); } }, campo, entrar),
-      h('p', { class: 'ou' }, 'ou'), nova, erro);
+  function telaLobby() {
+    const suas = h('div', { class: 'lista' }), agora = h('div', { class: 'lista' });
+    const chave = h('input', { maxlength: 6, placeholder: 'CHAVE', 'aria-label': 'Chave da campanha', autocapitalize: 'characters' });
+    const entrar = h('button', { type: 'submit' }, 'Entrar');
+    const nova = h('button', { class: 'principal', onclick: telaNova }, 'Nova campanha');
+    mostrar(h('h1', {}, 'Castelo Lume'), h('div', { class: 'lobby' },
+      h('section', {}, h('h2', {}, 'Suas campanhas'), suas),
+      h('section', {}, h('h2', {}, 'Jogando agora'), agora),
+      h('section', {}, h('h2', {}, 'Entrar por chave'),
+        h('form', { onsubmit: (e) => { e.preventDefault(); ocupado(entrar, async () => telaCampanha(await api('herois', { senha: senha.get(), chave: chave.value }))); } }, chave, entrar),
+        nova)), erro);
+    const minha = tela;
+
+    // suas campanhas: confere no servidor (nível dos heróis, campanha apagada depois de 90 dias)
+    const lista = salvas.ler();
+    if (!lista.length) suas.append(h('p', {}, 'Nenhuma ainda. Entre numa campanha ou comece uma nova.'));
+    for (const s of lista) {
+      const linha = h('div', { class: 'campanha' }, h('b', {}, s.chave ? `Chave ${s.chave}` : 'Campanha aberta'));
+      suas.append(linha);
+      pedirHerois(s).then((c) => {
+        for (const x of c.herois) {
+          const meu = s.herois.find((m) => m.id === x.id);
+          if (meu) linha.append(h('div', { class: 'heroi' }, h('span', {}, h('b', {}, x.nome), ` ${descreve(x)}`), jogarCom(meu.token)));
+        }
+        linha.append(h('button', { class: 'link', onclick: () => telaCampanha(c) }, c.herois.length < 4 ? 'Abrir (criar herói)' : 'Abrir'));
+      }).catch((e) => {
+        if (e.status === 404) { salvas.esquecer(s.codigo); linha.append(h('p', {}, 'Esta campanha não existe mais.')); }
+        else linha.append(h('p', {}, errorText(e)));
+      });
+    }
+
+    // jogando agora: as abertas com alguém no jogo; atualiza sozinho enquanto o lobby está na tela
+    const atualizar = async () => {
+      if (tela !== minha) return;
+      try {
+        const { campanhas } = await api('lobby', { senha: senha.get() });
+        if (tela !== minha) return;
+        agora.replaceChildren(...(campanhas.length ? campanhas.map((c) => h('div', { class: 'campanha' },
+          h('span', {}, c.herois.map((x) => `${x.nome} (${descreve(x)})`).join(', '), ` · ala ${c.herois[0].ala}`),
+          h('button', { onclick: (e) => ocupado(e.currentTarget, async () => telaCampanha(await api('herois', { senha: senha.get(), codigo: c.codigo }))) },
+            salvas.daCampanha(c.codigo) ? 'Abrir (sua)' : 'Entrar'))) : [h('p', {}, 'Ninguém jogando numa campanha aberta agora.')]));
+      } catch (e) { falhou(e); }
+      setTimeout(atualizar, 5000);
+    };
+    atualizar();
   }
 
-  function telaHerois(c) {
-    guardar.campanha = c.codigo;
+  function telaNova() {
+    const criar = (aberta) => (e) => ocupado(e.currentTarget, async () => telaCampanha(await api('campanha', { senha: senha.get(), aberta })));
+    mostrar(h('h1', {}, 'Nova campanha'), h('p', {}, 'Qualquer um pode entrar?'),
+      h('div', { class: 'escolha' },
+        h('button', { class: 'principal', onclick: criar(true) }, 'Sim, aberta', h('small', {}, 'Aparece em "Jogando agora" para todos')),
+        h('button', { class: 'principal', onclick: criar(false) }, 'Não, com chave', h('small', {}, 'Só entra quem souber a chave'))),
+      h('button', { class: 'link', onclick: telaLobby }, 'Voltar'), erro);
+  }
+
+  function telaCampanha(c) {
+    salvas.lembrar(c);
+    const meus = salvas.daCampanha(c.codigo).herois;
     const lista = c.herois.map((x) => {
-      const b = h('button', { class: 'heroi', onclick: () => ocupado(b, async () => { const r = await api('entrar', { senha: guardar.senha, codigo: c.codigo, id: x.id }); guardar.token = r.token; telaPronto(r.heroi); }) },
-        h('b', {}, x.nome), ` ${classes[x.classe]?.nome || x.classe} · nível ${x.nivel}`);
-      return b;
+      const meu = meus.find((m) => m.id === x.id);
+      return h('div', { class: meu ? 'heroi' : 'heroi outro' }, h('span', {}, h('b', {}, x.nome), ` ${descreve(x)}`), meu ? jogarCom(meu.token) : h('small', {}, 'de outro jogador'));
     });
-    mostrar(h('h1', {}, `Campanha ${c.codigo}`), h('p', {}, lista.length ? 'Toque no seu herói.' : 'Ainda não tem heróis. Crie o primeiro!'),
-      h('div', { class: 'lista' }, lista),
-      c.herois.length < 4 && h('button', { class: lista.length ? '' : 'principal', onclick: () => telaCriar(c) }, '+ Criar herói'),
-      h('button', { class: 'link', onclick: telaCampanha }, 'Outra campanha'), erro);
+    mostrar(h('h1', {}, c.chave ? `Chave ${c.chave}` : 'Campanha aberta'),
+      h('p', {}, c.chave ? 'Passe a chave para quem for jogar junto.' : 'Aparece em "Jogando agora" enquanto alguém joga.'),
+      h('div', { class: 'lista' }, lista.length ? lista : h('p', {}, 'Ainda não tem heróis. Crie o primeiro!')),
+      c.herois.length < 4 && h('button', { class: meus.length ? '' : 'principal', onclick: () => telaCriar(c) }, '+ Criar herói'),
+      h('button', { class: 'link', onclick: telaLobby }, 'Voltar ao lobby'), erro);
   }
 
   function telaCriar(c) {
@@ -82,27 +147,22 @@ export function abrirTelas(raiz, tabelas, aoJogar) {
       criar.disabled = sobra > 0;
     };
     criar.addEventListener('click', () => ocupado(criar, async () => {
-      const r = await api('heroi', { senha: guardar.senha, codigo: c.codigo, nome: nome.value, classe, atributos: pontos });
-      guardar.token = r.token; telaPronto(r.heroi);
+      const r = await api('heroi', { senha: senha.get(), ...(c.chave ? { chave: c.chave } : { codigo: c.codigo }), nome: nome.value, classe, atributos: pontos });
+      salvas.lembrar(c, { id: r.heroi.id, nome: r.heroi.nome, classe: r.heroi.classe, token: r.token });
+      telaCampanha(await pedirHerois(c));
     }));
     desenhar();
-    mostrar(h('h1', {}, 'Criar herói'), h('div', { class: 'colunas' }, h('div', {}, nome, cartoes), h('div', {}, linhas, resta, criar, h('button', { class: 'link', onclick: () => telaHerois(c) }, 'Voltar'))), erro);
-  }
-
-  function telaPronto(heroi) {
-    const jogar = h('button', { class: 'principal', onclick: () => aoJogar(heroi, guardar.token) }, 'Jogar');
-    mostrar(h('h1', {}, heroi.nome), h('p', {}, `${classes[heroi.classe].nome} · nível ${heroi.ficha.nivel} · campanha ${heroi.campanha}`), jogar,
-      h('button', { class: 'link', onclick: () => { guardar.token = null; telaCampanha(); } }, 'Trocar de herói'), erro);
+    mostrar(h('h1', {}, 'Criar herói'), h('div', { class: 'colunas' }, h('div', {}, nome, cartoes), h('div', {}, linhas, resta, criar, h('button', { class: 'link', onclick: () => telaCampanha(c) }, 'Voltar'))), erro);
   }
 
   (async () => {
-    if (guardar.token) {
-      try { return telaPronto((await api('eu', { token: guardar.token })).heroi); } catch (e) { if (e.status !== 401) { mostrar(h('p', {}, errorText(e))); return; } guardar.token = null; }
+    // até o marco 6 o aparelho guardava um herói só (lume.token): passa para a lista nova
+    const antigo = localStorage.getItem('lume.token');
+    if (antigo) {
+      try { const { heroi: x } = await api('eu', { token: antigo }); salvas.lembrar({ codigo: x.campanha, chave: x.chave }, { id: x.id, nome: x.nome, classe: x.classe, token: antigo }); } catch {}
+      localStorage.removeItem('lume.token'); localStorage.removeItem('lume.campanha');
     }
-    if (!guardar.senha) return telaSenha();
-    if (guardar.campanha) { try { return telaHerois(await api('herois', { senha: guardar.senha, codigo: guardar.campanha })); } catch (e) { falhou(e); } }
-    return guardar.senha ? telaCampanha() : telaSenha();
+    if (!senha.get()) return telaSenha();
+    telaLobby();
   })();
-
-  return { token: () => guardar.token };
 }

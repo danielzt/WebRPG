@@ -287,6 +287,19 @@ export const ESPADA = { pal: { w: '#E8ECF2', W: '#9FA8B8', Y: '#E8B84A', h: '#F1
   '..............wW', '.............wWw', '............wWw.', '...........wWw..', '..........wWw...', '.........wWw....', '........wWw.....', '.......wWw......', '...Y..wWw.......',
   '...YYwWw........', '....YYw.........', '...YYYYY........', '..hhb.YY........', '.hhhhb.Y........', 'hhhhhhb.........', 'hhhhhhh.........', 'hhhhhhh.........'] };
 
+// Os amigos no cooperativo: um desenho só de herói, com as cores e o chapéu de cada classe.
+const CORPO = ['...hhhhhh...', '...hehheh...', '...hhhhhh...', '....hhhh....', '..TTTTTTTT..', '.TTTTttTTTT.', 'hTTTTttTTTTh', 'hTTTTttTTTTh',
+  'h.BBBBBBBB.h', '..TTTTTTTT..', '..TTT..TTT..', '..LLL..LLL..', '..LLL..LLL..', '..FFF..FFF..'];
+const heroi = (chapeu, cores) => ({ altura: .95, pal: { h: '#F1C9A0', e: '#2A1A14', B: '#5A3A22', F: '#4A3020', ...cores }, rows: [...chapeu, ...CORPO] });
+const ELMO = ['....HHHH....', '...HHHHHH...'];
+export const HEROIS = {
+  guerreiro: heroi(ELMO, { H: '#9FA8B8', T: '#B5402F', t: '#7A2A1E', L: '#6B6F7A' }),
+  guardiao: heroi(ELMO, { H: '#E8B84A', T: '#2F5FA8', t: '#1F3F78', L: '#6B6F7A' }),
+  arqueiro: heroi(['...HHHHHH...', '..HHHHHHHH..'], { H: '#3E7A3A', T: '#5FA052', t: '#3E7A3A', L: '#7A5232' }),
+  mago: heroi(['.....HH.....', '....HHHH....', '..HHHHHHHH..'], { H: '#5B3F98', T: '#7E5BC0', t: '#5B3F98', L: '#7E5BC0' }),
+};
+for (const [k, v] of Object.entries(HEROIS)) SPRITES['heroi-' + k] = v;
+
 /** As armas na mão (desenhadas por cima da cena, no canto de baixo à direita) e o escudo do Guardião (à esquerda). */
 export const ARMAS = {
   espada: ESPADA,

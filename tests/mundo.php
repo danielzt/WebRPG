@@ -19,15 +19,16 @@ $andar = function (float $s) use ($db) {
 $r = $mundo($t);
 check('mundo novo: todos os monstros cheios na origem', $r['monstros'] === [] && $r['grupo']['abertas'] === []);
 
-$r = $mundo($t, ['monstros' => [['id' => '29,52', 'x' => 30.2, 'z' => 53.1, 'vida' => 4], ['id' => '0,0', 'x' => 1, 'z' => 1, 'vida' => 1]]]);
+$r = $mundo($t, ['danos' => [['id' => '29,52', 'valor' => 5], ['id' => '0,0', 'valor' => 1]], 'monstros' => [['id' => '29,52', 'x' => 30.2, 'z' => 53.1]]]);
 check('monstro ferido fica ferido e onde parou', $achar($r, '29,52') == ['id' => '29,52', 'x' => 30.2, 'z' => 53.1, 'vida' => 4]);
 check('monstro inventado é ignorado', $achar($r, '0,0') === null);
 check('o outro herói vê o mesmo monstro', $achar($mundo($t2), '29,52')['vida'] === 4);
-check('vida acima da cheia é cortada', $achar($mundo($t, ['monstros' => [['id' => '42,52', 'x' => 42.5, 'z' => 52.5, 'vida' => 999]]]), '42,52')['vida'] === 9);
+check('o dano dos dois soma na mesma vida', $achar($mundo($t2, ['danos' => [['id' => '29,52', 'valor' => 3]]]), '29,52')['vida'] === 1);
+check('dano absurdo é ignorado', $achar($mundo($t, ['danos' => [['id' => '42,52', 'valor' => 9999]]]), '42,52') === null);
 
-$mundo($t, ['monstros' => [['id' => '29,52', 'x' => 30, 'z' => 53, 'vida' => 0]]]);
-$r = $mundo($t, ['monstros' => [['id' => '29,52', 'x' => 30, 'z' => 53, 'vida' => 9]]]);
-check('morto não volta pelo aparelho', $achar($r, '29,52')['vida'] === 0);
+$mundo($t, ['danos' => [['id' => '29,52', 'valor' => 5]]]);
+$r = $mundo($t, ['monstros' => [['id' => '29,52', 'x' => 31, 'z' => 53]], 'danos' => [['id' => '29,52', 'valor' => 1]]]);
+check('morto não anda nem morre de novo', $achar($r, '29,52')['vida'] === 0 && $achar($r, '29,52')['x'] === 30.2);
 
 $andar(1700);
 check('ainda não renasce antes de 30 min de jogo', $achar($mundo($t), '29,52')['vida'] === 0);
@@ -52,9 +53,34 @@ check('santuário aceso vale para o grupo', $r['grupo']['acesos'] === ['1:61,53'
 check('Guardião vencido vale para o grupo', $r['grupo']['guardioes'] === ['rei-gosmas']);
 check('a outra heroína vê a grade aberta', $mundo($t2)['grupo']['abertas'] === ['1:35,16']);
 
-// ficha do marco 4, com o progresso do grupo dentro do herói
-$db->prepare('UPDATE heroes SET ficha = json_set(ficha, \'$.abertas\', json(\'["1:66,8"]\'), \'$.acesos\', json(\'["1:7,27"]\'), \'$.guardioes\', json(\'[]\')) WHERE token = ?')->execute([$t2]);
+// cooperativo: amigos na mesma ala e pedidos de ajuda
+$mundo($t, ['pos' => ['x' => 40.5, 'z' => 50.5, 'a' => 1.5, 'vida' => 20, 'vidaMax' => 25, 'nivel' => 2, 'golpes' => 7], 'ajuda' => true]);
 $r = $mundo($t2);
+$ana = $r['amigos'][0] ?? null;
+check('a amiga aparece com nome, classe e vida', count($r['amigos']) === 1 && $ana['nome'] === 'Ana' && $ana['classe'] === 'guerreiro' && $ana['vida'] === 20 && $ana['golpes'] === 7);
+check('quem consulta não se vê como amigo', !array_filter($mundo($t)['amigos'], fn($a) => $a['nome'] === 'Ana'));
+check('o pedido de ajuda chega para a amiga', ($r['ajudas'][0]['nome'] ?? '') === 'Ana' && $r['ajudas'][0]['x'] === 40.5);
+check('e não volta para quem pediu', $mundo($t)['ajudas'] === []);
+check('amigo de outra ala não aparece', Mundo::consultar($db, ['token' => $t2, 'ala' => 9, 'pos' => $longe])['amigos'] === []);
+
+// ouro: cada herói tem o seu, e todo ouro encontrado vai inteiro para todos da campanha
+$ouro = fn(array $r) => $r['ouro'];
+$a0 = $ouro($mundo($t)); $b0 = $ouro($mundo($t2));
+check('ouro de monstro vai inteiro para os dois', $ouro($mundo($t, ['eventos' => [['ouro' => 3]]])) === $a0 + 3 && $ouro($mundo($t2)) === $b0 + 3);
+check('ouro absurdo é ignorado', $ouro($mundo($t, ['eventos' => [['ouro' => 5000], ['ouro' => -2]]])) === $a0 + 3);
+$r = $mundo($t2, ['eventos' => [['bau' => '1:30,58', 'ouro' => 9]]]);
+check('baú dá o ouro aos dois e fica aberto para o grupo', $ouro($r) === $b0 + 12 && $ouro($mundo($t)) === $a0 + 12 && $r['grupo']['baus'] === ['1:30,58']);
+check('o mesmo baú não dá ouro duas vezes', $ouro($mundo($t, ['eventos' => [['bau' => '1:30,58', 'ouro' => 9]]])) === $a0 + 12);
+check('baú pede ouro dentro da faixa do tipo', $ouro($mundo($t, ['eventos' => [['bau' => '1:64,56', 'ouro' => 999]]])) === $a0 + 24);
+check('baú inventado não dá ouro', $ouro($mundo($t, ['eventos' => [['bau' => '1:3,3', 'ouro' => 9]]])) === $a0 + 24);
+$g = $ouro($mundo($t));
+check('o Guardião vencido já tinha dado o ouro uma vez', $ouro($mundo($t, ['eventos' => [['guardiao' => 'rei-gosmas']]])) === $g);
+
+// ficha do marco 4, com o progresso do grupo dentro do herói
+$antes = $ouro($mundo($t2)); $daAna = $ouro($mundo($t));
+$db->prepare('UPDATE heroes SET ficha = json_set(ficha, \'$.abertas\', json(\'["1:66,8"]\'), \'$.acesos\', json(\'["1:7,27"]\'), \'$.guardioes\', json(\'[]\'), \'$.ouro\', 50) WHERE token = ?')->execute([$t2]);
+$r = $mundo($t2);
+check('ouro antigo da ficha fica com o herói, uma vez só', $ouro($r) === $antes + 50 && $ouro($mundo($t2)) === $antes + 50 && $ouro($mundo($t)) === $daAna);
 check('ficha antiga passa o progresso para o grupo', in_array('1:66,8', $r['grupo']['abertas'], true) && in_array('1:7,27', $r['grupo']['acesos'], true));
 check('e sai da ficha', !isset(Campanhas::eu($db, ['token' => $t2])['heroi']['ficha']['abertas']));
 check('token errado é 401', (function () use ($db) { try { Mundo::consultar($db, ['token' => 'x', 'ala' => 1]); } catch (ApiError $e) { return $e->status === 401; } return false; })());

@@ -9,7 +9,7 @@ return [
         'xpPorNivel' => 20,                 // XP do nível n para o n+1: 20 × n²
         'vida' => [10, 4, 3],               // 10 + 4 × Vigor + 3 × nível
         'mana' => [0, 2, 1],                // 2 × Inteligência + nível
-        'velocidade' => [2.4, 0.04],        // casas/s: 2,4 + 0,04 × Agilidade
+        'velocidade' => [3.4, 0.04],        // casas/s: 3,4 + 0,04 × Agilidade
         'corrida' => 1.6,                   // segurando Shift
         'defesaPorVigor' => 0.02,           // cada ponto de Vigor tira 2% do dano recebido
         'manaPorSegundo' => 0.5,

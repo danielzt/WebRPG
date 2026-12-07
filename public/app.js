@@ -7,6 +7,7 @@ import { criarControles } from './js/controles.js';
 import { abrirTelas } from './js/telas.js';
 import { criarJogo } from './js/combate.js';
 import * as arte from './js/arte.js';
+import * as sons from './js/sons.js';
 
 THREE.ColorManagement.enabled = false; // contas de cor direto no sRGB, como na cena de referência
 
@@ -41,12 +42,21 @@ ajustar();
 // ---------- controles e botões de toque ----------
 const controles = criarControles(hud, { aoMudarModo: (m) => { document.body.dataset.modo = m; } });
 document.body.dataset.modo = controles.modo;
-for (const b of document.querySelectorAll('#botoes [data-acao]')) {
+for (const b of document.querySelectorAll('#hud [data-acao]')) {
   const acao = b.dataset.acao;
   b.addEventListener('pointerdown', (e) => { e.stopPropagation(); b.setPointerCapture(e.pointerId); controles.segurar(acao, true); });
   for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => controles.segurar(acao, false));
 }
 const anel = $('#joystick'), bolinha = anel.firstElementChild;
+
+// ---------- som: o navegador só deixa tocar depois de um toque ou tecla ----------
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, sons.ligar, { capture: true });
+const botaoSom = $('#som');
+const mostrarSom = () => { botaoSom.textContent = sons.ligado() ? 'SOM' : 'MUDO'; botaoSom.setAttribute('aria-pressed', String(!sons.ligado())); };
+const alternarSom = () => { sons.alternar(); mostrarSom(); };
+botaoSom.addEventListener('pointerdown', (e) => { e.stopPropagation(); alternarSom(); });
+mostrarSom();
+telas.addEventListener('click', (e) => { if (e.target.closest('button')) sons.som('clique'); });
 
 // ---------- painel: avisos, números de dano, ferimento ----------
 const aviso = $('#aviso');
@@ -74,26 +84,27 @@ async function salvar() {
   salvando = false;
   if (deNovo) { deNovo = false; salvar(); }
 }
-// ---------- o mundo da campanha: monstros e progresso do grupo (uma consulta por vez, a cada 3 s ou quando algo acontece) ----------
+// ---------- o mundo da campanha: monstros, progresso do grupo e amigos (uma consulta por vez, a cada 500 ms ou quando algo acontece) ----------
 let consultando = false, consultarDeNovo = false;
 async function sincronizar() {
   if (!jogo) return;
   if (consultando) { consultarDeNovo = true; return; }
   consultando = true;
   const envio = jogo.paraEnviar();
-  try { jogo.receber(await api('mundo', { token, ...envio.dados })); envio.ok(); }
+  try { const r = await api('mundo', { token, ...envio.dados }); envio.ok(); jogo.receber(r); }
   catch (e) { if (e.status === 401) toast('Este herói entrou em outro aparelho. Recarregue a página.', 3); } // o resto vai de novo na próxima
   consultando = false;
   if (consultarDeNovo) { consultarDeNovo = false; sincronizar(); }
 }
-setInterval(sincronizar, 3000);
+setInterval(sincronizar, 500);
 const beacon = (rota, dados) => navigator.sendBeacon?.(rota, new Blob([JSON.stringify(dados)], { type: 'application/json' }));
 addEventListener('pagehide', () => { if (jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });
 
 // ---------- entrar na ala ----------
 let mundo = null;
-async function iniciar(heroi, tk) {
+async function iniciar(tk) {
   token = tk;
+  const { heroi } = await api('eu', { token });
   const ala = await api('ala?n=' + (q.get('ala') || heroi.ficha.ala || 1));
   mundo = montarAla(ala);
   cena.add(mundo.cena);
@@ -101,8 +112,8 @@ async function iniciar(heroi, tk) {
   cena.fog = mundo.nevoa;
   cena.background = mundo.nevoa.color;
   const estado = await api('mundo', { token, ala: ala.numero });
-  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar } });
-  if (q.has('teste')) window.jogo = jogo; // para os testes automáticos
+  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som } });
+  if (q.has('teste')) Object.assign(window, { jogo, sons }); // para os testes automáticos
   if (q.get('pos')) {
     const [x, z, a] = q.get('pos').split(',').map(Number);
     Object.assign(jogo.heroi, { x, z, angulo: (a || 0) * Math.PI / 180, y: mundo.alturaEm(x, z) });
@@ -111,20 +122,21 @@ async function iniciar(heroi, tk) {
   $('#mira').hidden = !['flecha', 'dardo'].includes(jogo.classe.ataque.tipo);
   $('#hab').textContent = jogo.classe.habilidade.nome.toUpperCase();
   $('#esquiva').textContent = heroi.classe === 'guardiao' ? 'ESCUDO' : 'ESQUIVA';
-  $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1 ${jogo.classe.habilidade.nome} · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · Espaço pular`;
+  $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1 ${jogo.classe.habilidade.nome} · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · H pedir ajuda · M som · Espaço pular`;
+  $('#campanha').textContent = heroi.chave ? `Chave ${heroi.chave}` : 'Campanha aberta';
   telas.hidden = true;
   toast(`${ala.nome}. ${jogo.painel().objetivo}`, 4);
   antes = performance.now();
   requestAnimationFrame(quadro);
 }
-const jogar = async (heroi, tk) => {
+const jogar = async (tk) => {
   // dentro do clique: tela cheia e deitado no celular, mouse preso no PC
   if (controles.modo === 'toque') {
     document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
   } else controles.travarMouse();
-  try { await iniciar(heroi, tk); } catch (e) { telas.hidden = false; toast(errorText(e), 4); }
+  try { await iniciar(tk); } catch (e) { telas.hidden = false; document.exitPointerLock?.(); toast(errorText(e), 4); }
 };
-if (q.get('token')) api('eu', { token: q.get('token') }).then((r) => iniciar(r.heroi, q.get('token')));
+if (q.get('token')) iniciar(q.get('token'));
 else abrirTelas(telas, tabelas, jogar);
 
 // ---------- a arma na mão ----------
@@ -197,6 +209,9 @@ function atualizarPainel(p) {
     escrever(d.firstChild, n.texto);
     barra(d.lastChild, n.vida);
   });
+  const seta = $('#seta');
+  seta.hidden = !p.ajuda;
+  if (p.ajuda) { seta.firstChild.style.transform = `rotate(${p.ajuda.angulo}rad)`; escrever(seta.lastChild, `${p.ajuda.nome} · ${p.ajuda.dist} casas`); }
   if (!aviso.hidden && performance.now() > avisoAte) aviso.hidden = true;
 }
 
@@ -209,12 +224,14 @@ function quadro(agora) {
   antes = agora;
   const c = controles.ler();
   if (c.ficha) abrirFicha();
+  if (c.mudo) alternarSom();
   if (ficha.hidden) jogo.passo(dt, c);
   const h = jogo.heroi;
   const tremor = h.tremor > 0 ? (Math.random() - 0.5) * 0.05 : 0;
   camera.position.set(h.x + tremor, h.y + OLHO + tremor, h.z); // sem balanço ao andar: fazia as texturas tremerem
   camera.rotation.set(h.olhar, -h.angulo, 0, 'YXZ');
   mundo.ceu?.position.copy(camera.position);
+  sons.ouvir(h.x, h.z, h.angulo);
   renderer.render(cena, camera);
   desenharArma(h);
   atualizarPainel(jogo.painel());

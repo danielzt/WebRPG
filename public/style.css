@@ -18,7 +18,10 @@ button { font: inherit; color: inherit; }
 
 #objetivo { position: absolute; top: calc(6px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: 55%; padding: 3px 12px; text-align: center;
   background: rgba(42, 26, 16, .78); border: 2px solid #8A5A34; color: #FFE08A; font-size: 13px; }
-#objetivo:empty { display: none; }
+#objetivo:empty, #campanha:empty { display: none; }
+#campanha { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); padding: 2px 8px;
+  background: rgba(42, 26, 16, .78); border: 2px solid #E8B84A; color: #FFE08A; font: 700 12px 'Trebuchet MS', sans-serif; letter-spacing: 1px; }
+body[data-modo="toque"] #campanha { top: calc(40px + env(safe-area-inset-top)); } /* abaixo do botão AJUDA */
 #chefe { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); width: 40%; text-align: center; font: 700 13px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; }
 #chefe[hidden] { display: none; }
 #chefe .barra { height: 10px; margin-top: 2px; }
@@ -37,10 +40,19 @@ button { font: inherit; color: inherit; }
 .nome { position: absolute; transform: translate(-50%, -100%); text-align: center; font: 700 10px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; white-space: nowrap; pointer-events: none; }
 .nome[hidden] { display: none; }
 .nome i { display: block; height: 3px; margin: 1px auto 0; width: 40px; background: #C0392B; max-width: 40px; }
+.nome.amigo { color: #8FE0FF; } .nome.amigo i { background: #3AA86A; }
 .nome.facil { color: #B8B4AC; } .nome.igual { color: #FFF; } .nome.forte { color: #FFB347; } .nome.perigo { color: #FF5A4A; }
 
 #mira { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -3px 0 0 -3px; background: #FFF4DC; border: 1px solid #2A1A10; pointer-events: none; }
 #mira[hidden] { display: none; }
+#seta { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; color: #8FE0FF; font: 700 12px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+#seta[hidden] { display: none; }
+#seta b { font-size: 26px; line-height: 26px; }
+#ajuda { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); padding: 4px 10px; background: rgba(42, 26, 16, .8);
+  border: 2px solid #8FE0FF; color: #8FE0FF; font: 700 11px 'Trebuchet MS', sans-serif; }
+#som { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(80px + env(safe-area-inset-right)); padding: 4px 10px; background: rgba(42, 26, 16, .8);
+  border: 2px solid #E8B84A; color: #FFE08A; font: 700 11px 'Trebuchet MS', sans-serif; }
+body[data-modo="teclado"] #ajuda, body[data-modo="teclado"] #som { display: none; }
 #joystick { position: absolute; width: 100px; height: 100px; margin: -50px 0 0 -50px; border-radius: 50%;
   border: 3px solid rgba(232, 184, 74, .55); background: rgba(42, 26, 16, .35); pointer-events: none; }
 #joystick[hidden] { display: none; }
@@ -85,7 +97,17 @@ body[data-modo="teclado"] #botoes, body[data-modo="toque"] #teclas { display: no
 .cartao button.link { background: none; border: 0; text-decoration: underline; color: #F3E3BF; }
 .cartao .erro { color: #FF8A7A; min-height: 1em; }
 .cartao .lista { display: grid; gap: 6px; }
-.cartao .heroi { min-width: 280px; padding: 10px; font-size: 16px; }
+.cartao .heroi { display: flex; gap: 10px; align-items: center; justify-content: space-between; min-width: 240px; text-align: left; }
+.cartao .heroi.outro { opacity: .55; }
+.cartao .heroi button.jogar { padding: 4px 16px; font-size: 14px; }
+.cartao .lobby { display: grid; grid-template-columns: 1.3fr 1.3fr 1fr; gap: 16px; align-items: start; text-align: left; width: min(92vw, 900px); }
+.cartao .lobby section { display: grid; gap: 8px; align-content: start; }
+.cartao .lobby h2 { margin: 0; font-size: 16px; color: #FFE08A; }
+.cartao .lobby input { width: 7em; text-transform: uppercase; letter-spacing: 3px; }
+.cartao .campanha { display: grid; gap: 6px; padding: 8px; background: rgba(42, 26, 16, .6); border: 2px solid #8A5A34; font-size: 13px; }
+.cartao .escolha { display: flex; gap: 12px; }
+.cartao .escolha button { display: grid; gap: 4px; }
+.cartao .escolha small { font: 12px 'Trebuchet MS', sans-serif; color: #F3E3BF; }
 .cartao .colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; text-align: left; }
 .cartao .colunas > div { display: grid; gap: 8px; }
 .cartao .classes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

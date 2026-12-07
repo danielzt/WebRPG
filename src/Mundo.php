@@ -3,13 +3,19 @@
  * O mundo de cada campanha (plano §7 e §11.2). O aparelho joga; o servidor guarda:
  * - monstros: posição e vida em castle_monsters. Sem linha = vivo, na casa de origem e com vida cheia,
  *   então renascer é apagar a linha. O id é a casa de origem ("x,y") na ala.
- * - o que é do grupo, em campaigns.state: portas abertas, santuários acesos e Guardiões vencidos.
+ * - o que é do grupo, em campaigns.state: portas abertas, santuários acesos, Guardiões vencidos e baús abertos.
+ * - o ouro de cada herói (ouro[id]): todo ouro encontrado vai inteiro para cada herói da campanha, sem dividir.
  * - o relógio de cada ala, que só anda enquanto há herói nela (a ala vazia fica congelada).
+ * - cooperativo (plano §9): onde cada herói está, para os amigos o verem, e os pedidos de ajuda.
+ *   A vida do monstro é uma só: cada aparelho manda o dano que deu e o servidor soma.
  */
 final class Mundo
 {
     const PASSO_MAX = 10;   // s contados por consulta: um aparelho que sumiu não faz o relógio pular
-    const VISTO_HA = 60;    // s: herói que consultou há menos que isso ainda está na ala
+    const VISTO_HA = 60;    // s: herói que consultou há menos que isso ainda está na ala (para renascer)
+    const AMIGO_HA = 10;    // s: amigo que consultou há menos que isso aparece na tela
+    const AJUDA_DURA = 30;  // s que um pedido de ajuda fica valendo
+    const OURO_MAX = 200;   // ouro de um evento só (monstro, saco antigo): limite simples contra trapaça
 
     public static function criarTabelas(PDO $db): void
     {
@@ -38,9 +44,11 @@ final class Mundo
     }
 
     /**
-     * A consulta do jogo. Entra: token, ala, pos {x, z}, monstros [{id, x, z, vida}] que mudaram,
-     * eventos [{abrir: "1:35,16"} | {acender: "1:61,53"} | {guardiao: "rei-gosmas"}].
-     * Sai: os monstros da ala fora do normal (os outros estão cheios na origem) e o progresso do grupo.
+     * A consulta do jogo, a cada 500 ms. Entra: token, ala, pos {x, z, a, vida, vidaMax, nivel, golpes},
+     * danos [{id, valor}] desde a última consulta, monstros [{id, x, z}] dos quais este herói é o mais perto,
+     * eventos [{abrir: "1:35,16"} | {acender: "1:61,53"} | {guardiao: "rei-gosmas"} | {bau: "1:30,58", ouro} | {ouro}] e ajuda: true.
+     * Sai: os monstros da ala fora do normal (os outros estão cheios na origem), o progresso do grupo,
+     * os amigos na mesma ala e os pedidos de ajuda deles.
      */
     public static function consultar(PDO $db, array $in): array
     {
@@ -54,12 +62,20 @@ final class Mundo
         return Db::tx($db, function () use ($db, $in, $h, $n, $ala, $def, $t, $num) {
             $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
             $q->execute([$h['campaign_id']]);
-            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => []];
+            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => []];
+            if (!is_array($s['ouro'])) $s['ouro'] = []; // por herói
+            $q = $db->prepare('SELECT id FROM heroes WHERE campaign_id = ?');
+            $q->execute([$h['campaign_id']]);
+            $todos = $q->fetchAll(PDO::FETCH_COLUMN);
+            $darOuro = function (int $n) use (&$s, $todos) { foreach ($todos as $id) $s['ouro'][(string) $id] = ($s['ouro'][(string) $id] ?? 0) + $n; };
 
             // fichas do marco 4 guardavam o progresso do grupo no herói: passa para a campanha uma vez
+            // e os baús abertos de cada herói passam a ser do grupo; o ouro da ficha passa a ser guardado aqui
             $ficha = json_decode($h['ficha'], true);
-            if (isset($ficha['abertas'])) {
-                foreach (['abertas', 'acesos', 'guardioes'] as $k) { $s[$k] = array_values(array_unique([...$s[$k], ...($ficha[$k] ?? [])])); unset($ficha[$k]); }
+            if (isset($ficha['abertas']) || ($ficha['ouro'] ?? 0) > 0 || ($ficha['baus'] ?? [])) {
+                foreach (['abertas', 'acesos', 'guardioes', 'baus'] as $k) { $s[$k] = array_values(array_unique([...$s[$k], ...($ficha[$k] ?? [])])); unset($ficha[$k]); }
+                $s['ouro'][(string) $h['id']] = ($s['ouro'][(string) $h['id']] ?? 0) + ($ficha['ouro'] ?? 0);
+                $ficha['ouro'] = 0; $ficha['baus'] = [];
                 $db->prepare('UPDATE heroes SET ficha = ? WHERE id = ?')->execute([json_encode($ficha), $h['id']]);
             }
 
@@ -70,8 +86,18 @@ final class Mundo
             $s['tick'][$k] = $agora;
             $relogio = $s['relogio'][$k];
 
+            $eu = (string) $h['id'];
             $p = $in['pos'] ?? null;
-            if (is_array($p) && $num($p['x'] ?? null) && $num($p['z'] ?? null)) $s['pos'][(string) $h['id']] = ['ala' => $n, 'x' => $p['x'], 'z' => $p['z'], 't' => time()];
+            $int = fn($v, int $max) => is_int($v) ? max(0, min($max, $v)) : 0;
+            if (is_array($p) && $num($p['x'] ?? null) && $num($p['z'] ?? null)) $s['pos'][$eu] = [
+                'ala' => $n, 'x' => $p['x'], 'z' => $p['z'], 't' => time(), 'a' => $num($p['a'] ?? null) ? $p['a'] : 0,
+                'nome' => $h['nome'], 'classe' => $h['classe'], 'vida' => $int($p['vida'] ?? null, 10_000), 'vidaMax' => $int($p['vidaMax'] ?? null, 10_000),
+                'nivel' => $int($p['nivel'] ?? null, 99), 'golpes' => $int($p['golpes'] ?? null, PHP_INT_MAX),
+            ];
+            if (($in['ajuda'] ?? false) === true && isset($s['pos'][$eu])) {
+                $s['ajudas'][] = ['n' => ++$s['ajudaN'], 'de' => $eu, 'nome' => $h['nome'], 'ala' => $n, 'x' => $s['pos'][$eu]['x'], 'z' => $s['pos'][$eu]['z'], 't' => time()];
+            }
+            $s['ajudas'] = array_values(array_filter($s['ajudas'], fn($a) => $a['t'] > time() - self::AJUDA_DURA));
 
             // eventos do grupo, conferidos na planta da ala
             $eventos = $in['eventos'] ?? [];
@@ -86,27 +112,49 @@ final class Mundo
                 if (($xy = $casa('acender')) && !in_array($ev['acender'], $s['acesos'], true)
                     && array_filter($ala->objetos, fn($o) => $o['tipo'] === 'santuario' && [(int) $o['x'], (int) $o['y']] === $xy)) $s['acesos'][] = $ev['acender'];
                 $g = $ev['guardiao'] ?? null;
-                if (is_string($g) && !in_array($g, $s['guardioes'], true) && array_filter($ala->objetos, fn($o) => $o['tipo'] === 'guardiao' && $o['nome'] === $g)) $s['guardioes'][] = $g;
+                if (is_string($g) && !in_array($g, $s['guardioes'], true) && array_filter($ala->objetos, fn($o) => $o['tipo'] === 'guardiao' && $o['nome'] === $g)) {
+                    $s['guardioes'][] = $g;
+                    $darOuro($t['guardioes'][$g]['ouro'] ?? 0);
+                }
+                // baú: o primeiro que abre dá o ouro a todos (dentro da faixa do tipo); depois fica vazio para todos
+                if (($xy = $casa('bau')) && !in_array($ev['bau'], $s['baus'], true)) {
+                    $bau = array_values(array_filter($ala->objetos, fn($o) => $o['tipo'] === 'bau' && [(int) $o['x'], (int) $o['y']] === $xy))[0] ?? null;
+                    if ($bau) {
+                        $s['baus'][] = $ev['bau'];
+                        $faixa = $t['baus'][$bau['flags'][0] ?? 'comum'] ?? $t['baus']['comum'];
+                        $darOuro(is_int($ev['ouro'] ?? null) ? max($faixa[0], min($faixa[1], $ev['ouro'])) : $faixa[0]);
+                    }
+                }
+                if (!isset($ev['bau']) && is_int($ev['ouro'] ?? null) && $ev['ouro'] > 0 && $ev['ouro'] <= self::OURO_MAX) $darOuro($ev['ouro']);
             }
 
-            // monstros que o aparelho mudou (o morto só volta pelo relógio)
+            // monstros: o dano de todos soma na mesma vida; a posição vem do herói mais perto (o morto só volta pelo relógio)
             $q = $db->prepare('SELECT id, x, z, vida, morreu FROM castle_monsters WHERE campaign_id = ? AND ala = ?');
             $q->execute([$h['campaign_id'], $n]);
             $linhas = [];
             foreach ($q->fetchAll() as $l) $linhas[$l['id']] = $l;
             $grava = $db->prepare('INSERT OR REPLACE INTO castle_monsters (campaign_id, ala, id, x, z, vida, morreu) VALUES (?, ?, ?, ?, ?, ?, ?)');
-            $monstros = $in['monstros'] ?? [];
-            if (!is_array($monstros) || count($monstros) > 200) throw new ApiError('Monstros inválidos.');
-            foreach ($monstros as $m) {
+            $vivo = function ($m) use ($def, &$linhas) {
                 $id = is_array($m) ? ($m['id'] ?? null) : null;
-                if (!is_string($id) || !isset($def[$id])) continue;
-                if (!$num($m['x'] ?? null) || !$num($m['z'] ?? null) || !is_int($m['vida'] ?? null)) continue;
-                if (isset($linhas[$id]) && $linhas[$id]['vida'] <= 0) continue;
-                $x = max(0, min($ala->largura(), $m['x'])); $z = max(0, min($ala->altura(), $m['z']));
-                $vida = max(0, min($def[$id]['vida'], $m['vida']));
-                $morreu = $vida <= 0 ? $relogio : null;
-                $grava->execute([$h['campaign_id'], $n, $id, $x, $z, $vida, $morreu]);
-                $linhas[$id] = ['id' => $id, 'x' => $x, 'z' => $z, 'vida' => $vida, 'morreu' => $morreu];
+                if (!is_string($id) || !isset($def[$id])) return null;
+                $l = $linhas[$id] ?? ['id' => $id, 'x' => $def[$id]['x'], 'z' => $def[$id]['z'], 'vida' => $def[$id]['vida'], 'morreu' => null];
+                return $l['vida'] > 0 ? $l : null;
+            };
+            $lista = fn(string $k) => is_array($in[$k] ?? []) && count($in[$k] ?? []) <= 200 ? ($in[$k] ?? []) : throw new ApiError('Monstros inválidos.');
+            foreach ($lista('danos') as $d) {
+                if (!($l = $vivo($d)) || !is_int($d['valor'] ?? null) || $d['valor'] < 1 || $d['valor'] > 500) continue;
+                $l['vida'] = max(0, $l['vida'] - $d['valor']);
+                $l['morreu'] = $l['vida'] <= 0 ? $relogio : null;
+                $linhas[$l['id']] = $l;
+            }
+            foreach ($lista('monstros') as $m) {
+                if (!($l = $vivo($m)) || !$num($m['x'] ?? null) || !$num($m['z'] ?? null)) continue;
+                $l['x'] = max(0, min($ala->largura(), $m['x'])); $l['z'] = max(0, min($ala->altura(), $m['z']));
+                $linhas[$l['id']] = $l;
+            }
+            foreach ([...$lista('danos'), ...$lista('monstros')] as $m) {
+                $id = $m['id'] ?? null;
+                if (is_string($id) && isset($linhas[$id])) { $l = $linhas[$id]; $grava->execute([$h['campaign_id'], $n, $id, $l['x'], $l['z'], $l['vida'], $l['morreu']]); }
             }
 
             // renascer: morto há tempo bastante de jogo nesta ala, e nenhum herói perto da casa de origem
@@ -123,7 +171,11 @@ final class Mundo
             $db->prepare('UPDATE campaigns SET state = ?, acesso = ? WHERE id = ?')->execute([json_encode($s), time(), $h['campaign_id']]);
             return [
                 'monstros' => array_values(array_map(fn($l) => ['id' => $l['id'], 'x' => (float) $l['x'], 'z' => (float) $l['z'], 'vida' => (int) $l['vida']], $linhas)),
-                'grupo' => ['abertas' => $s['abertas'], 'acesos' => $s['acesos'], 'guardioes' => $s['guardioes']],
+                'grupo' => ['abertas' => $s['abertas'], 'acesos' => $s['acesos'], 'guardioes' => $s['guardioes'], 'baus' => $s['baus']],
+                'ouro' => $s['ouro'][$eu] ?? 0,
+                'amigos' => array_values(array_map(fn($id, $p) => ['id' => (int) $id] + array_diff_key($p, ['t' => 1, 'ala' => 1]),
+                    array_keys($amigos = array_filter($s['pos'], fn($p, $id) => (string) $id !== $eu && $p['ala'] === $n && $p['t'] > time() - self::AMIGO_HA, ARRAY_FILTER_USE_BOTH)), $amigos)),
+                'ajudas' => array_values(array_filter($s['ajudas'], fn($a) => $a['de'] !== $eu && $a['ala'] === $n)),
             ];
         });
     }
