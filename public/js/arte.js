@@ -347,6 +347,18 @@ export const SPRITES = {
   'ossos-de-peixe': { altura: .2, pal: { w: '#E8E0D0' }, rows: ['w.w.w.w...', '.wwwwwwwww', 'w.w.w.w..w'] },
   picareta: { altura: .55, pal: { k: '#5A5A64', K: '#9A9AA8', W: '#7A5434' }, rows: ['.KKKKKK.', 'Kk..W..k', '....W...', '....W...', '....W...', '....W...', '....W...'] },
   carcereiro: { altura: .92, pal: { s: '#F1C9A0', k: '#2A1A10', b: '#5A3A22', c: '#5A5A64', C: '#3A3A44', y: '#C9962E' }, rows: ['..bbbbbb..', '..bssssb..', '..sksksb..', '..ssssss..', '...bbbb...', '.cccccccc.', 'sccccccccs', 'sccyyyyccs', '.cccccccc.', '.cccccccc.', '.CCCCCCCC.', '.CCCCCCCC.', '..CC..CC..', '..CC..CC..', '..bb..bb..', '.bbb..bbb.'] },
+  'armadura-viva': { altura: .95, pal: { W: '#B8BCC8', w: '#6B6F7A', k: '#1B1830', Y: '#E8B84A', r: '#8E6BD0', v: '#D8B0FF' }, rows: [
+    '......r......', '.....rr......', '....WWWWW....', '....WvkvW....', '....WWWWW....', '..WWWWWWWWW..', '.WwWWWYWWWwW.', '.Ww.WWYWW.wW.', '.W..WWWWW..WW', '....WwwwW..WW', '....WW.WW..W.', '....WW.WW....', '...WWW.WWW...'] },
+  'cavaleiro-onix': { altura: 1.25, pal: { K: '#2A2438', k: '#14101C', w: '#5A5070', r: '#8E6BD0', R: '#B48CF0', v: '#E0C8FF', Y: '#E8B84A', s: '#C9CED6' }, rows: [
+    '.......RR......', '......RrR......', '.....rR........', '....KKKKK......', '....KvkvK......', '....KKKKK....s.', '..KKKKKKKKK..s.', '.KwKKKYKKKwK.s.', '.Kw.KKYKK.wKYYY', '.K..KKKKK..K.k.', '....KwwwK......', '....KK.KK......', '....KK.KK......', '...KKK.KKK.....'] },
+  'espada-giro': { altura: .5, brilha: true, pal: { s: '#E8F0FF', S: '#9AA4B8', Y: '#E8B84A' }, rows: ['s.....s', '.s...s.', '..sYs..', '..YYY..', '..sYs..', '.s...s.', 's.....s'] },
+  'brilho-casa': { altura: .12, brilha: true, pal: { v: '#C9A0FF', V: '#8E6BD0' }, rows: ['VvVvVvVvV', 'vVvVvVvVv'] },
+  princesa: { altura: .9, pal: { s: '#F1C9A0', k: '#2A1A10', y: '#E8B84A', Y: '#FFE08A', p: '#C77DD0', P: '#8E4A9E', h: '#8A5A2A' }, rows: ['....y.y.y..', '....yyyyy..', '...hhhhhhh.', '...hsksksh.', '...hsssssh.', '....hsssh..', '.....ppp...', '....ppYpp..', '...sppppps.', '...ppppppp.', '..pppPpppP.', '..ppppppppp', 'pppPpppPppp', 'ppppppppppp'] },
+  piano: { altura: .75, pal: { k: '#1B1830', K: '#3A3448', w: '#F4F0E8', Y: '#E8B84A' }, rows: ['KKKKKKKKKKKK.', 'KkkkkkkkkkkKK', 'KYYYYYYYYYYKK', 'wkwkwwkwkwkwK', 'wwwwwwwwwwwwK', 'KKKKKKKKKKKKK', '.K........K..', '.K........K..'] },
+  harpa: { altura: .9, pal: { Y: '#E8B84A', y: '#B88A2A', w: '#F3E3BF' }, rows: ['YYYYY...', 'Y.w.yY..', 'Y.w.w.Y.', 'Y.w.w.wY', 'Y.w.w.wY', 'Y.w.w.Y.', 'Y.w.wY..', 'Y.wY....', 'YYY.....', 'yyyy....'] },
+  arbusto: { altura: .5, pal: { L: '#2F6B2C', G: '#5FA35A', g: '#7BC86A', p: '#C77DD0' }, rows: ['...GGGG...', '.GGgGGpGG.', 'GGpGGGgGGG', 'GgGGLGGGpG', 'GGGLGGgGGG', '.LGGGLGGL.', '..LLLLLL..'] },
+  penteadeira: { altura: .75, pal: { W: '#9A6A3E', w: '#6A4A2E', E: '#C8D8F0', e: '#A8B8D0', Y: '#E8B84A' }, rows: ['..YYYYY..', '..YEeEY..', '..YeEeY..', '..YEeEY..', '..YYYYY..', 'WWWWWWWWW', 'WwYwWwYwW', 'WWWWWWWWW', 'W.......W', 'w.......w'] },
+  borboleta: { altura: .25, brilha: true, pal: { p: '#F28CA6', y: '#FFE08A', k: '#1B1830' }, rows: ['pp.k.pp', 'ppykypp', '.ppkpp.', '.p.k.p.'] },
   destrocos: { altura: .16, pal: { W: '#5A3A22', w: '#9A6A3E', Y: '#6B6F7A' }, rows: ['..w....W..', '.Ww..wW...', 'WwYwwWwYw.', 'wWwWYwwWwW'] },
   cacos: { altura: .1, pal: { k: '#4A3020', W: '#9A6A3E', F: '#C9785A' }, rows: ['.W...F..', 'WkF.WkW.', 'kWFkWFkW'] },
   toco: { altura: .3, pal: { b: '#5A3A22', B: '#7A5232', y: '#C9A06A', L: '#2F6B2C' }, rows: ['.yyyyyy.', 'byyBByyb', 'bBbBBbBb', 'bBbBBbBb', 'LbBbbBbL'] },

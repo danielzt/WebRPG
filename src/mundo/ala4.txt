@@ -83,8 +83,8 @@ A  54,33 4x14  nome="Escadaria" teto=pedra:2.5 luz=quente:.55
 ; ---- portas da ala ----
 saida 55,47 ala=3 chegada=20,1 olha=sul
 saida 56,47 ala=3 chegada=21,1 olha=sul
-saida 12,47 ala=5 chegada=1,1
-saida 13,47 ala=5 chegada=1,1
+saida 12,47 ala=5 chegada=29,39 olha=norte chave=real
+saida 13,47 ala=5 chegada=30,39 olha=norte chave=real
 
 ; ---- as três alavancas baixam a grade da Toca ----
 alavanca tuneis 13,15 abre=35,17

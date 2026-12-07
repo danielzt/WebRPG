@@ -4,7 +4,7 @@ import * as I from './itens.js';
 
 const QUEM = {
   mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
-  dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', santuario: 'Santuário', mochila: 'Mochila',
+  dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', santuario: 'Santuário', mochila: 'Mochila',
 };
 
 function h(tag, props = {}, ...filhos) {

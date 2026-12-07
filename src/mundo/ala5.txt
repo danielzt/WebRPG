@@ -1,0 +1,185 @@
+; Ala 5 · Salões Reais. Escrita a partir de docs/alas/ala5-saloes.md (a grade saiu de um gerador uma vez);
+; agora este texto é a fonte: mude aqui, não regenere.
+; Diferenças do documento: 60x42 em vez de 76x64; a Galeria dos Reis fica por cima do baile, com as duas escadarias
+; do Vestíbulo subindo pelos lados dele (sem sacadas abertas: dali daria para atirar no Cavaleiro sem entrar);
+; a Porta Dourada (ala 6) sai da Galeria. No baile, ',' são as casas escuras do xadrez, as únicas em que o Cavaleiro pisa.
+[ala]
+numero = 5
+nome = Salões Reais
+tamanho = 60x42
+cor = #8C6F9A
+nivel = 15-19
+chegada = 29,39
+olhar = norte
+dica = Galeria dos Reis (lá em cima), Quartos Reais (pela Capela) e Jardim de Inverno
+musica = saloes
+chaves = fitas
+
+[mapa]
+##############W##W##W##W##W##XX#W##W##W##W##W###############
+#.........###4444444444444444444444444444444444#############
+#.........#.#4444444444444444444444444444444444#############
+#.........S.#4444444444444444444444444444444444#############
+#.........#.#4444444444444444444444444444444444#############
+#.........###44####P####P##########P####P####44#############
+#.........###44##P.,.,.,.2222222222,.,.,.,P##44#############
+#.........###44##E,.,.,.,2222222222.,.,.,.E##44#############
+#.........###44##E.C.,.,.1111111111,.,.,C,E##44#############
+#.........###44##P,.,.,.,.,.,.,.,.,.,.,.,.P##44WWWWWWWWWWWWW
+#.........###44##E.,.,.,.,.,.,.,.,.,.,.,.,E##44W...........W
+#.........###44##E,.,.,.,.,.,.,.,.,.,.,.,.E##44W...........W
+#.........###44##P.,.,.,.,.,.,.,.,.,.,.,.,P##44W...........W
+#####D#######33##E,.,.,.,.,.,.,.,.,.,.,.,.E##33W...........W
+#..........##33##E.,.,.,.,.,.,.,.,.,.,.,.,E##33W...........W
+V..........##33##P,.,.,.,.,.,.,.,.,.,.,.,.P##33W...........W
+#..........##33##E.,.,.,.,.,.,.,.,.,.,.,.,E##33W..HHH......W
+V..........##22##E,.,.,.,.,.,.,.,.,.,.,.,.E##22W...........W
+#..........##22##P.,.,.,.,.,.,.,.,.,.,.,.,P##22W...........W
+V..........##22##E,.,.,.,.,.,.,.,.,.,.,.,.E##22W...........W
+#..........##22##E.,.,.,.,.,.,.,.,.,.,.,.,E##22W...........W
+V..........##11##P,C,.,.,.,.,.,.,.,.,.,.C.P##11W...........W
+#..........##11##E.,.,.,.,.,.,.,.,.,.,.,.,E##11W...........W
+V..........##11##E,.,.,.,.,.,.,.,.,.,.,.,.E##11W.......HHH.W
+#..........##11###BEEBEEBEEBEKKEEBEEBEEBEE###11W...........W
+V..........##..###########........###########..W...........W
+#..........D...###########........###########..D...........W
+#..........##..###########........###########..W...........W
+#############..##############DD##############..W...........W
+#############..................................W...........W
+#############..................................W...........W
+############E..................................W...........W
+#############..................................WWWWWWWWWWWWW
+############E..................................E############
+#############..................................#############
+##########..S..................................#############
+#############..................................#############
+############E..................................E############
+#############..................................#############
+############E..................................E############
+#############..................................#############
+##############V#V############XX#############################
+
+[salas]
+c  0,0   60x42 nome="Salões Reais" piso=marmore:#E8DFF0:#8C6F9A parede=marmore:#9C88B0 teto=abobada:5 luz=quente:.78 ceu=entardecer nevoa=#2A2036:.05 tapete=#7E3A8E:#E8B84A quadros=retrato
+A  13,29 34x12 nome="Grande Vestíbulo"
+s  13,5  2x24  nome="Escadaria Oeste" piso=tabua:#4A3040:#5A3A4A
+t  45,5  2x24  nome="Escadaria Leste" piso=tabua:#4A3040:#5A3A4A
+B  13,1  34x4  nome="Galeria dos Reis" piso=tabua:#4A3040:#5A3A4A luz=quente:.7
+F  18,6  24x18 nome="Salão de Baile" piso=marmore:#EDE4F2:#EDE4F2 piso2=marmore:#5A4A6A:#5A4A6A teto=abobada:6 luz=quente:.75 estandarte=#7E3A8E:#E8B84A quadros=retrato,paisagem
+h  26,25 8x3   nome="Antessala do Baile" segura
+C  1,14  10x14 nome="Capela" piso=lajota:#D8D0E0:#B8A8C8 parede=pedra:#D8D0C8 teto=abobada:6 luz=neutra:.75
+D  1,1   9x12  nome="Quartos Reais" piso=tabua:#6A4A40:#7A5A48 parede=reboco:#C8B4D8 teto=vigas:3 luz=quente:.6 quadros=paisagem
+q  11,2  1x3   nome="Atrás do Guarda-roupa" piso=tabua:#6A4A40:#7A5A48 parede=reboco:#C8B4D8 teto=vigas:3
+e  10,35 2x1   nome="Atrás do Espelho"
+E  48,10 11x22 nome="Jardim de Inverno" piso=grama piso2=pedra teto=ceu luz=quente:.85
+
+[objetos]
+; ---- portas da ala ----
+saida 29,41 ala=4 chegada=12,46 olha=norte
+saida 30,41 ala=4 chegada=13,46 olha=norte
+saida 29,0 ala=6 chegada=1,1 chave=dourada
+saida 30,0 ala=6 chegada=1,1 chave=dourada
+porta baile 29,24 chave=fita-rosa+fita-dourada+fita-azul
+porta baile 30,24 chave=fita-rosa+fita-dourada+fita-azul
+
+; ---- A · Grande Vestíbulo (santuário 1 junto aos vitrais) ----
+santuario 15,39
+decor lustre 29,34
+decor lustre 20,34
+decor lustre 38,34
+decor estatua-rei 25,30
+decor estatua-rei 34,30
+decor vaso-flor 13,29
+decor vaso-flor 46,29
+decor armadura 20,30
+decor armadura 39,30
+estatua dama-tropecando 22,37 vira=princesa
+npc princesa 22,37 depois=cavaleiro-onix fala="Eu tropecei no vestido no meio da valsa e virei pedra! Obrigada. Malvar está na Sala do Trono, atrás da Porta Dourada."
+bau 44,39 comum
+bau 10,35 segredo
+monstro armadura-viva 41,33 grupo=a1 nivel=16
+monstro goblin 26,33 grupo=g1 nivel=17
+
+; ---- escadarias ----
+decor candelabro 13,20
+decor candelabro 46,20
+
+; ---- B · Galeria dos Reis ----
+decor candelabro 16,1
+decor candelabro 43,1
+decor armadura 25,1
+decor armadura 35,1
+bau 13,1 comum
+bau 46,4 comum
+monstro armadura-viva 20,2 grupo=a2 nivel=17
+monstro armadura-viva 30,2 grupo=a3 nivel=18 leva=fita-rosa nome="Armadura da Fita Rosa"
+monstro sombra 38,3 grupo=s1 nivel=16
+monstro livro 43,3 grupo=l1 nivel=17 cor=#8C6F9A
+
+; ---- F · Salão de Baile (arena) ----
+guardiao cavaleiro-onix 30,15 arena=F
+decor lustre 29,14
+decor lustre 23,11
+decor lustre 36,11
+decor piano 27,6
+decor harpa 32,6
+decor estatua 20,12
+decor estatua 39,12
+decor estatua 20,18
+decor estatua 39,18
+
+; ---- h · Antessala ----
+decor vaso-flor 26,25
+decor vaso-flor 33,25
+
+; ---- C · Capela (santuário 2) ----
+santuario 5,16
+decor piano 9,15
+decor lustre 5,20
+decor vela 3,15
+decor vela 7,15
+decor vela 1,18
+decor vela 10,18
+decor banco 3,21
+decor banco 7,21
+decor banco 3,23
+decor banco 7,23
+decor banco 3,25
+decor banco 7,25
+pergaminho 1,24 texto="Do diário do rei: meu conselheiro Malvar diz que a magia do castelo é dele. Ontem ele olhou a coroa por tempo demais."
+bau 10,27 comum
+
+; ---- D · Quartos Reais (a fita dourada; o guarda-roupa esconde a coroa velha) ----
+decor cama 2,2
+decor cama 2,8
+decor armario 9,3
+decor penteadeira 6,1
+decor lampiao 1,5
+decor vaso-flor 9,12
+bau 1,12 comum
+bau 11,3 segredo
+monstro armadura-viva 6,6 grupo=a4 nivel=18 leva=fita-dourada nome="Armadura da Fita Dourada"
+monstro sombra 3,10 grupo=s2 nivel=16
+monstro sombra 8,10 grupo=s3 nivel=17
+monstro goblin 8,4 grupo=g2 nivel=18
+
+; ---- E · Jardim de Inverno (vidro; a fita azul) ----
+decor fonte 53,20
+decor arvore 49,11
+decor arvore 57,11
+decor arvore 49,30
+decor arbusto 54,13
+decor arbusto 50,24
+decor arbusto 57,27
+decor flores 51,18
+decor flores 56,18
+decor flores 52,29
+decor banco 55,16
+decor borboleta 52,14
+decor borboleta 56,25
+bau 48,10 comum
+bau 58,31 raro
+monstro armadura-viva 53,22 grupo=a5 nivel=18 leva=fita-azul nome="Armadura da Fita Azul"
+monstro gosma 50,13 grupo=m1 nivel=15 cor=#8C6F9A
+monstro gosma 57,29 grupo=m2 nivel=16 cor=#8C6F9A
+monstro livro 51,27 grupo=l2 nivel=16 cor=#8C6F9A

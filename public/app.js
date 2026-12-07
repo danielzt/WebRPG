@@ -216,8 +216,8 @@ function atualizarPainel(p) {
   escrever($('#nivel'), p.pontos ? `${p.nivel}+` : String(p.nivel));
   escrever($('#ouro'), `${p.ouro} ouro · ${p.pocoes} poções`);
   escrever($('#objetivo'), p.objetivo);
-  $('#hab').classList.toggle('esperando', !p.habilidades[0].pronta);
-  document.querySelectorAll('#habs button').forEach((b, i) => { const hb = p.habilidades[i + 1]; b.hidden = !hb.liberada; b.classList.toggle('esperando', !hb.pronta); });
+  $('#hab').classList.toggle('esperando', !p.habilidades[0].pronta); escrever($('#hab'), p.habilidades[0].nome.toUpperCase());
+  document.querySelectorAll('#habs button').forEach((b, i) => { const hb = p.habilidades[i + 1]; b.hidden = !hb.liberada; b.classList.toggle('esperando', !hb.pronta); escrever(b, `${i + 2} ${hb.nome}`.toUpperCase()); });
   const ef = $('#efeitos'); ef.hidden = !p.efeitos; escrever(ef, p.efeitos);
   const ch = $('#chefe');
   ch.hidden = !p.chefe;

@@ -100,6 +100,7 @@ const SONS = {
 };
 SONS['aviso-rei-gosmas'] = SONS['aviso-gosma'];
 SONS['aviso-livro'] = SONS.pagina;
+SONS['aviso-armadura-viva'] = SONS['aviso-cavaleiro-onix'] = SONS.bloqueio;
 SONS['aviso-aranha'] = SONS['aviso-rainha-aranha'] = (d, t, v) => tom(d, t, { f1: 1900 * v, f2: 2600, dur: 0.1, tipo: 'square', vol: 0.08 });
 SONS['aviso-sombra'] = (d, t, v) => tom(d, t, { f1: 300 * v, f2: 90, dur: 0.35, tipo: 'sine', vol: 0.25, ataque: 0.05 });
 SONS['aviso-golem'] = SONS['aviso-cozinheiro-pedra'] = (d, t, v) => { tom(d, t, { f1: 70 * v, f2: 50, dur: 0.3, tipo: 'sawtooth', vol: 0.25 }); ruido(d, t, { dur: 0.25, f1: 300, vol: 0.3 }); };

@@ -72,7 +72,7 @@ test('item que cai é válido e respeita a classe', () => {
 test('loja: níveis crescem com os Guardiões e param no teto', () => {
   assert.equal(I.nivelLoja(T, 0), 4);
   assert.equal(I.nivelLoja(T, 1), 7);
-  assert.equal(I.nivelLoja(T, 5), T.heroi.nivelAgora);
+  assert.equal(I.nivelLoja(T, 9), T.heroi.nivelAgora);
   const e = I.estoque(T, 'arqueiro', 0);
   assert.ok(e.every((i) => I.itemValido(T, i)));
   assert.ok(e.filter((i) => i.t === 'arma').every((i) => i.b === 'arqueiro'));

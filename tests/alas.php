@@ -77,3 +77,9 @@ check('ala 3: o Observatório fica na altura 8 e o Grimório está nas tabelas',
 $a4 = Ala::ler(__DIR__ . '/../src/mundo/ala4.txt');
 check('ala 4: três alavancas abrem a grade da Toca', count(array_filter($a4->objetos, fn($o) => $o['tipo'] === 'alavanca' && ($o['props']['abre'] ?? '') === '35,17')) === 3 && $a4->casa(35, 17) === 'G');
 check('ala 4: a porta da escadaria fica na altura 8', $a4->alturaChao(55, 47) === 8 && isset(Campanhas::tabelas()['guardioes']['rainha-aranha']));
+
+// ala 5: as portas do baile pedem as três fitas, e o Cavaleiro começa numa casa escura do xadrez
+$a5 = Ala::ler(__DIR__ . '/../src/mundo/ala5.txt');
+$cav = array_values(array_filter($a5->objetos, fn($o) => $o['tipo'] === 'guardiao'))[0];
+check('ala 5: o Cavaleiro começa numa casa escura', $a5->casa((int) $cav['x'], (int) $cav['y']) === ',' && $cav['nome'] === 'cavaleiro-onix');
+check('ala 5: três fitas, cada uma com uma armadura', count(array_filter($a5->objetos, fn($o) => str_starts_with($o['props']['leva'] ?? '', 'fita-'))) === 3);

@@ -91,6 +91,7 @@ Cada linha é um retângulo com uma letra (`A`–`Z` e depois `a`–`z`). Uma ca
 | `piso2` | Piso das casas `,` | `piso2=pedra:#D2C29C` |
 | `parede` | `tijolo`, `pedra`, `arenito`, `ardosia`, `terracota`, `marmore`, `madeira`, `reboco`, `caverna` | `parede=marmore:#9C88B0` |
 | `teto` | `vigas:N`, `pedra:N`, `abobada:N` (N é a altura, de 2 a 6) ou `ceu` | `teto=abobada:4` |
+| `chaves` | como chamar as chaves da porta do Guardião no objetivo, quando faltam várias (padrão: chaves) | `chaves = fitas` |
 | `ceu` | `dia`, `entardecer`, `noite` (só a céu aberto e nas janelas) | `ceu=noite` |
 | `luz` | `fria`, `quente`, `neutra`, mais a luz de fundo de 0 a 1 | `luz=quente:.35` |
 | `nevoa` | cor e força | `nevoa=#140C0A:.14` |

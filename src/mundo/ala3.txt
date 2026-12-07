@@ -11,6 +11,7 @@ nivel = 7-11
 chegada = 11,48          ; no Átrio, logo depois da porta que vem das Cozinhas
 olhar = norte
 dica = Sala de Leitura, Mezanino e atrás de uma estante do Salão Sul
+chaves = páginas
 musica = biblioteca
 
 [mapa]

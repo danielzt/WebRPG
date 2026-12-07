@@ -5,7 +5,9 @@
  */
 return [
     'heroi' => [
-        'nivelAgora' => 15,                 // teto de nível de hoje (até a ala 4); sobe com as alas
+        'nivelAgora' => 20,                 // teto de nível de hoje (até a ala 5); sobe com as alas
+        // habilidade melhorada (nome com +): 10 níveis depois de liberar. Multiplica dano/cura, duração, raio e recarga.
+        'melhora' => ['niveis' => 10, 'mais' => 1.4, 'dura' => 1.3, 'raio' => 1.2, 'recarga' => 0.75],
         'atributoInicial' => 3, 'bonusClasse' => 2, 'pontosIniciais' => 5, 'pontosPorNivel' => 2, 'nivelMaximo' => 20,
         'xpPorNivel' => 20,                 // XP do nível n para o n+1: 20 × n²
         'vida' => [10, 4, 3],               // 10 + 4 × Vigor + 3 × nível
@@ -77,6 +79,8 @@ return [
         'sombra' => ['nome' => 'Sombra', 'vida' => [16, 6], 'dano' => [6, 2], 'velocidade' => 1.7, 'alcance' => 1.1, 'aviso' => 0.5, 'recarga' => 1.4, 'xp' => [12, 3], 'ouro' => [3, 2], 'comportamento' => 'sombra', 'raio' => 0.3, 'some' => 1.3, 'cada' => [3, 5.5]],
         // ala 4: redondinha, de olhos grandes; anda rápido e morde
         'aranha' => ['nome' => 'Aranha', 'vida' => [12, 4.5], 'dano' => [5, 1.8], 'velocidade' => 2.0, 'alcance' => 0.9, 'aviso' => 0.45, 'recarga' => 1.4, 'xp' => [9, 3], 'ouro' => [2, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
+        // ala 5: parada como armadura de enfeite até o herói chegar a 'disfarce' casas; então os olhos brilham roxo
+        'armadura-viva' => ['nome' => 'Armadura Viva', 'artigo' => 'a', 'vida' => [22, 6], 'dano' => [6, 2], 'velocidade' => 1.5, 'alcance' => 1.0, 'aviso' => 0.6, 'recarga' => 1.6, 'xp' => [12, 3], 'ouro' => [3, 1], 'comportamento' => 'corpo', 'raio' => 0.35, 'disfarce' => 2.4],
         'goblin' => ['nome' => 'Goblin', 'vida' => [15, 6], 'dano' => [4.8, 1.6], 'velocidade' => 1.79, 'alcance' => 1.4, 'aviso' => 0.51, 'recarga' => 1.27, 'xp' => [8, 3], 'ouro' => [3, 2], 'comportamento' => 'corpo', 'raio' => 0.28],
     ],
     'guardioes' => [
@@ -106,6 +110,14 @@ return [
             'teia' => ['cada' => 2.2, 'aviso' => 0.7, 'velocidade' => 7, 'prende' => 1.0, 'dano' => 10, 'alcance' => 14],
             'filhas' => ['n' => 4, 'cada' => 9, 'vida' => 30, 'dano' => 7], 'luz' => ['raio' => 1.8, 'tonta' => 2.5, 'espera' => 5],
             'xp' => 700, 'ouro' => 300, 'fragmento' => 4, 'chave' => 'real'],
+        // só pisa nas casas escuras do xadrez (',') em passos de valsa: 3 tempos parado, no 4º avança (fase 1: 2 casas
+        // em cruz; fase 2, a 60%: 1 casa na diagonal e joga a espada, que volta). Golpeia em cruz com aviso nas casas.
+        // Investida em linha reta: se bater num espelho (E) fica tonto e de guarda aberta. Fase 3 (25%): chama 2 armaduras.
+        'cavaleiro-onix' => ['nome' => 'Cavaleiro de Ônix', 'nivel' => 19, 'vida' => 1300, 'dano' => 20, 'tempo' => 0.42,
+            'cruz' => ['aviso' => 0.75, 'alcance' => 2], 'investida' => ['cada' => 7, 'aviso' => 0.8, 'velocidade' => 10, 'dano' => 28],
+            'espelho' => ['tonto' => 3.5, 'guarda' => 2], 'espada' => ['cada' => 4.5, 'alcance' => 7, 'velocidade' => 8, 'dano' => 16],
+            'fase2' => 0.6, 'fase3' => 0.25, 'par' => ['n' => 2, 'cada' => 16],
+            'xp' => 1000, 'ouro' => 400, 'fragmento' => 5, 'chave' => 'dourada'],
     ],
     // itens (marco 7): arma da classe e armadura, com raridade pela cor do nome. Um item é
     // {id, t: arma|armadura, b: classe ou tipo de armadura, r: raridade, n: nível, m: melhorias do ferreiro}.
@@ -131,7 +143,7 @@ return [
         'chanceMonstro' => 0.08,            // chance de um monstro soltar item ao morrer
         'chanceBau' => ['comum' => 0.5, 'raro' => 0.9, 'segredo' => 1], 'bauMelhor' => ['comum' => 0, 'raro' => 1, 'segredo' => 2],
     ],
-    'alasProntas' => [0, 1, 2, 3, 4], // as portas para alas que ainda não existem avisam "em breve"
+    'alasProntas' => [0, 1, 2, 3, 4, 5], // as portas para alas que ainda não existem avisam "em breve"
     'vila' => ['pergaminho' => 7, 'sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
     // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada
     'pedidos' => [
