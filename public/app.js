@@ -219,7 +219,7 @@ function atualizarPainel(p) {
   const ef = $('#efeitos'); ef.hidden = !p.efeitos; escrever(ef, p.efeitos);
   const ch = $('#chefe');
   ch.hidden = !p.chefe;
-  if (p.chefe) { escrever(ch.querySelector('span'), p.chefe.fase === 2 ? `${p.chefe.nome} · a coroa` : p.chefe.nome); barra(ch.querySelector('i'), p.chefe.vida); }
+  if (p.chefe) { escrever(ch.querySelector('span'), p.chefe.fase2 ? `${p.chefe.nome} · ${p.chefe.fase2}` : p.chefe.nome); barra(ch.querySelector('i'), p.chefe.vida); }
   $('#morte').hidden = !p.morto;
   // nome e nível sobre os monstros perto
   while (nomes.length < p.nomes.length) { const d = document.createElement('div'); d.className = 'nome'; d.innerHTML = '<span></span><i></i>'; $('#nomes').append(d); nomes.push(d); }

@@ -7,6 +7,7 @@ tamanho = 72x64
 cor = #7F8C6A
 nivel = 1-4
 chegada = 36,61          ; logo depois do portão sul, vindo da Vila
+dica = no labirinto de cerca viva
 olhar = norte            ; de frente para o labirinto, com a fonte por cima da cerca
 musica = patio
 
@@ -96,8 +97,8 @@ J  27,0  18x17 nome="Fonte Real" piso=pedra:#C9BC9A:#B7A67E piso2=mosaico:#D2C29
 ; ---- portas da ala ----
 saida 35,63 ala=0 chegada=21,2 olha=sul
 saida 36,63 ala=0 chegada=22,2 olha=sul
-saida 35,0 ala=2 chegada=3,52
-saida 36,0 ala=2 chegada=3,52
+saida 35,0 ala=2 chegada=5,34 olha=norte chave=bronze
+saida 36,0 ala=2 chegada=6,34 olha=norte chave=bronze
 porta grade-fonte 35,16 chave=ferro
 porta grade-fonte 36,16 chave=ferro
 

@@ -4,7 +4,7 @@ import * as I from './itens.js';
 
 const QUEM = {
   mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
-  dora: 'Velha Dora', pipo: 'Menino Pipo', santuario: 'Santuário', mochila: 'Mochila',
+  dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', santuario: 'Santuário', mochila: 'Mochila',
 };
 
 function h(tag, props = {}, ...filhos) {
@@ -25,7 +25,7 @@ function h(tag, props = {}, ...filhos) {
  */
 export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast }) {
   const v = jogo.vila, f = jogo.ficha;
-  if (!['mercador', 'ferreira', 'curandeira', 'mural', 'santuario', 'mochila'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (!['mercador', 'ferreira', 'curandeira', 'cozinheiro', 'mural', 'santuario', 'mochila'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
   const fazer = (fn) => () => { msg.textContent = fn() || ''; desenhar(); };
@@ -57,6 +57,7 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast }) {
         l.push(linha(descreve(item), botao(c === null ? 'No máximo' : `Melhorar ${c} ouro`, () => v.melhorar(t), c === null)));
       }
     }
+    if (quem === 'cozinheiro') l.push(linha(h('span', {}, h('b', {}, 'Sopa da casa'), ' · recupera toda a vida'), botao(`${T.vila.sopa} ouro`, () => v.sopa())));
     if (quem === 'curandeira') l.push(linha(h('span', {}, 'Recupera toda a vida e a mana.'), botao(`Curar ${T.vila.cura} ouro`, () => v.curar())));
     if (quem === 'mural') {
       l.push(h('p', {}, 'Pedidos dos moradores. Volte aqui quando terminar.'));

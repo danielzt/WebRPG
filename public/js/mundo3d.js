@@ -11,7 +11,7 @@ const OCUPA = ['bau', 'mesa', 'mesa-longa', 'barril', 'caixa', 'armario', 'cama'
 const FOGO = [1.2, 0.95, 0.65];
 const TINTAS = { quente: [1.15, 1, 0.85], fria: [0.85, 0.95, 1.15], neutra: [1, 1, 1] };
 // decorações sem desenho em arte.SPRITES simplesmente não aparecem (o teste das alas não depende disso)
-const LUZ_DE_DECOR = { vela: [2, 0.6], candelabro: [2.6, 0.8], lustre: [4, 1.1], braseiro: [3.4, 1.3], lampiao: [2.6, 0.8] };
+const LUZ_DE_DECOR = { forno: [3.2, 1.1], vela: [2, 0.6], candelabro: [2.6, 0.8], lustre: [4, 1.1], braseiro: [3.4, 1.3], lampiao: [2.6, 0.8] };
 
 /** mipmap: paredes, pisos e céu sim; sprites não (de longe o contorno sumiria). */
 export function textura(canvas, mipmap = true) {
@@ -272,12 +272,15 @@ export function montarAla(ala) {
 
   // ---------- sprites ----------
   const texSprite = new Map();
+  const misturar = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
   /** cor troca a cor-base do desenho (a letra em def.cor), como as flores e o feno com cor=. */
   const spriteTex = (nome, branco = false, cor = null) => {
     const chave = nome + (branco ? ':branco' : '') + (cor ? ':' + cor : '');
     if (!texSprite.has(chave)) {
       const def = arte.SPRITES[nome];
-      const pintado = cor && def.cor ? { ...def, pal: { ...def.pal, [def.cor]: cor } } : def;
+      // def.cor: a letra que recebe a cor; uma 2ª e uma 3ª letra, se houver, ficam com um tom mais claro e um mais escuro
+      const tons = cor && def.cor ? [cor, misturar(cor, '#FFFFFF', 0.35), misturar(cor, '#000000', 0.35)] : [];
+      const pintado = tons.length ? { ...def, pal: { ...def.pal, ...Object.fromEntries([...def.cor].map((l, i) => [l, tons[i]])) } } : def;
       texSprite.set(chave, textura(arte.sprite(pintado, { branco }), false));
     }
     return texSprite.get(chave);

@@ -70,6 +70,7 @@ return [
         'gosma'  => ['nome' => 'Gosma', 'vida' => [6, 3], 'dano' => [2, 1], 'velocidade' => 1.1, 'alcance' => 0.9, 'aviso' => 0.5, 'recarga' => 1.4, 'xp' => [4, 2], 'ouro' => [1, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
         'rato'   => ['nome' => 'Rato Gigante', 'vida' => [3, 2], 'dano' => [1, 1], 'velocidade' => 2.3, 'alcance' => 0.8, 'aviso' => 0.3, 'recarga' => 1.0, 'xp' => [2, 1], 'ouro' => [0, 1], 'comportamento' => 'enxame', 'raio' => 0.22],
         'morcego' => ['nome' => 'Morcego', 'vida' => [4, 2], 'dano' => [2, 1], 'velocidade' => 1.8, 'alcance' => 0.7, 'aviso' => 0.6, 'recarga' => 2.6, 'xp' => [4, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6],
+        'golem'  => ['nome' => 'Golem', 'vida' => [20, 6], 'dano' => [5, 1.5], 'velocidade' => 0.9, 'alcance' => 1.1, 'aviso' => 0.9, 'recarga' => 2.0, 'xp' => [14, 4], 'ouro' => [4, 2], 'comportamento' => 'corpo', 'raio' => 0.34],
         'goblin' => ['nome' => 'Goblin', 'vida' => [10, 4], 'dano' => [3, 1], 'velocidade' => 1.6, 'alcance' => 1.4, 'aviso' => 0.6, 'recarga' => 1.5, 'xp' => [8, 3], 'ouro' => [3, 2], 'comportamento' => 'corpo', 'raio' => 0.28],
     ],
     'guardioes' => [
@@ -77,6 +78,13 @@ return [
         'rei-gosmas' => ['nome' => 'Rei das Gosmas', 'nivel' => 4, 'vida' => 110, 'dano' => 7, 'ondaRaio' => 1.7, 'avisoPulo' => 0.9, 'descanso' => 1.6,
             'media' => ['vida' => 26, 'dano' => 4, 'tamanho' => 0.7], 'pequena' => ['vida' => 9, 'dano' => 3, 'tamanho' => 0.45],
             'xp' => 120, 'ouro' => 60, 'fragmento' => 1, 'chave' => 'bronze'],
+        // fase 1: atira pães de pedra em arco (a sombra mostra onde caem) e mexe o caldeirão, que solta gosmas;
+        // fase 2 (metade da vida): investida com as panelas, e fica tonto se errar. Perto de um forno fica vermelho e lento.
+        'cozinheiro-pedra' => ['nome' => 'Cozinheiro de Pedra', 'nivel' => 7, 'vida' => 320, 'dano' => 9, 'velocidade' => 1.1,
+            'pao' => ['dano' => 6, 'raio' => 0.9, 'voo' => 1.1, 'intervalo' => 1.9], 'caldeirao' => ['cada' => 3, 'gosmas' => 2, 'vida' => 14, 'dano' => 3],
+            'investida' => ['aviso' => 0.8, 'velocidade' => 8, 'dura' => 1.3, 'dano' => 14, 'tonto' => 2, 'intervalo' => 2.2],
+            'forno' => ['raio' => 1.8, 'lento' => 0.5, 'dura' => 3],
+            'xp' => 260, 'ouro' => 120, 'fragmento' => 2, 'chave' => 'prata'],
     ],
     // itens (marco 7): arma da classe e armadura, com raridade pela cor do nome. Um item é
     // {id, t: arma|armadura, b: classe ou tipo de armadura, r: raridade, n: nível, m: melhorias do ferreiro}.
@@ -102,7 +110,8 @@ return [
         'chanceMonstro' => 0.08,            // chance de um monstro soltar item ao morrer
         'chanceBau' => ['comum' => 0.5, 'raro' => 0.9, 'segredo' => 1], 'bauMelhor' => ['comum' => 0, 'raro' => 1, 'segredo' => 2],
     ],
-    'vila' => ['pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
+    'alasProntas' => [0, 1, 2], // as portas para alas que ainda não existem avisam "em breve"
+    'vila' => ['sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
     // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada
     'pedidos' => [
         ['id' => 'gosmas', 'texto' => 'Derrote 12 gosmas', 'alvo' => 'gosma', 'quantos' => 12, 'ouro' => 25, 'xp' => 30],

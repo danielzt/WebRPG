@@ -89,9 +89,13 @@ const SONS = {
   dividir: (d, t, v) => notas(d, t, [300 * v, 200 * v, 420 * v, 250 * v, 350 * v], 0.06, { tipo: 'sine', vol: 0.3 }),
   ajuda: (d, t) => notas(d, t, [880, 0.0001, 880, 1175], 0.1, { tipo: 'square', vol: 0.12 }),
   quebrar: (d, t, v) => { ruido(d, t, { dur: 0.22, f1: 1600 * v, f2: 300, filtro: 'bandpass', q: 1.2, vol: 0.45 }); tom(d, t, { f1: 160 * v, f2: 70, dur: 0.12, tipo: 'triangle', vol: 0.25 }); },
+  pao: (d, t, v) => ruido(d, t, { dur: 0.35, f1: 500 * v, f2: 1400, filtro: 'bandpass', q: 2, vol: 0.25, ataque: 0.08 }),
+  panelas: (d, t, v) => { for (const k of [0, 0.16]) { tom(d, t + k, { f1: 1180 * v, dur: 0.25, tipo: 'square', vol: 0.12 }); tom(d, t + k, { f1: 1730 * v, dur: 0.3, tipo: 'triangle', vol: 0.12 }); ruido(d, t + k, { dur: 0.1, f1: 4000, filtro: 'highpass', vol: 0.2 }); } },
+  forno: (d, t, v) => ruido(d, t, { dur: 0.7, f1: 3000 * v, f2: 6000, filtro: 'highpass', vol: 0.25, ataque: 0.05 }),
   clique: (d, t) => tom(d, t, { f1: 620, dur: 0.035, vol: 0.08 }),
 };
 SONS['aviso-rei-gosmas'] = SONS['aviso-gosma'];
+SONS['aviso-golem'] = SONS['aviso-cozinheiro-pedra'] = (d, t, v) => { tom(d, t, { f1: 70 * v, f2: 50, dur: 0.3, tipo: 'sawtooth', vol: 0.25 }); ruido(d, t, { dur: 0.25, f1: 300, vol: 0.3 }); };
 
 /** Toca um som. onde = { x, z } dá volume pela distância e lado; vol multiplica (amigos mais baixos). */
 export function som(nome, onde = null, vol = 1) {

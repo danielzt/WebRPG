@@ -318,7 +318,9 @@ final class Ala
                     $fila[] = [$nx, $ny];
                     if (isset($ocupada["$nx,$ny"]) || $falta <= 0) continue;
                     $ocupada["$nx,$ny"] = true;
-                    $novos[] = ['x' => (float) $nx, 'y' => (float) $ny] + $o;
+                    $copia = ['x' => (float) $nx, 'y' => (float) $ny] + $o;
+                    unset($copia['props']['leva']); // a chave fica só com o monstro escrito
+                    $novos[] = $copia;
                     $falta--;
                 }
             }

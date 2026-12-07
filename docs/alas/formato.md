@@ -16,6 +16,7 @@ tamanho = 64x56          ; largura x altura da grade, em casas
 cor = #A8835A            ; cor da ala: monstros e detalhes
 nivel = 4-7
 chegada = 3,52           ; casa onde o herói aparece ao entrar pela porta da ala anterior
+dica = com o goblin ladrão, nas adegas   ; onde está a chave da arena (aparece no objetivo)
 olhar = norte            ; para onde ele olha ao chegar
 musica = cozinhas
 
@@ -112,9 +113,9 @@ Uma linha por objeto: o tipo, a posição e as propriedades. Sprites ficam no ce
 | `bau` | `bau x,y [comum\|raro\|segredo] [olha=norte]` | `segredo` é o baú atrás de uma passagem `S`. |
 | `chave` | `chave <id> x,y` | Pode ficar no chão, num baú (`bau ... chave=<id>`) ou com um monstro (`monstro ... leva=<id>`). |
 | `porta` | `porta <id> x,y chave=<id>` | Descreve uma casa `K`. Várias chaves juntas com `+` (`chave=selo1+selo2+selo3`): a porta só abre com todas. |
-| `saida` | `saida x,y ala=N chegada=x,y` | Descreve uma casa `X`. |
+| `saida` | `saida x,y ala=N chegada=x,y [olha=norte] [chave=<id>]` | Descreve uma casa `X`. Com `chave=`, só passa quem tem a chave (a de Bronze abre a ala 2). Uma ala fora de `alasProntas` (tabelas) avisa "em breve". |
 | `santuario` | `santuario x,y` | O altar com a chama. A sala em volta deve ser `segura`. |
-| `npc` | `npc <id> x,y fala="..."` | Moradores, vendedores, estátuas que voltam a ser gente. |
+| `npc` | `npc <id> x,y fala="..." [depois=<guardião>]` | Moradores, vendedores, estátuas que voltam a ser gente. Com `depois=`, só aparece quando o grupo vence aquele Guardião. |
 | `estatua` | `estatua <pose> x,y [vira=<npc>]` | Um morador petrificado numa pose engraçada. Com `vira=`, volta a ser gente quando a ala é liberada. |
 | `pergaminho` | `pergaminho x,y texto="..."` | Pedaço da história. |
 | `decor` | `decor <tipo> x,y [olha=...] [cor=...]` | Os sprites de enfeite listados abaixo. |
@@ -132,6 +133,8 @@ Sprites virados para a câmera, como os monstros. A IA deve usar à vontade: é 
 - **Natureza:** `arvore`, `pinheiro`, `arbusto`, `flores` (`cor=`), `cogumelos`, `pedras`, `poca`, `estrela-cadente` (só no céu)
 - **Água e pedra:** `fonte`, `poco`, `estatua-rei`, `estatua-leao`, `pedestal` (para os fragmentos)
 - **Específicos de uma ala:** `lencol` (varal que tapa a visão), `balde`, `telescopio`, `escada-biblioteca`, `partitura`, `borboleta` (animado), `picareta`, `trilho-fim`, `espelho-grande` (com `vida=N`, pode quebrar)
+
+Monstros também aceitam `cor=`: a gosma de sabão e o golem de gelo da ala 2 são os mesmos desenhos pintados (`cor` no desenho, em `arte.js`, diz quais letras da paleta mudam).
 
 Um `decor` com `vida=N` vira alvo: leva dano e quebra. É assim que os espelhos da luta com Malvar funcionam.
 

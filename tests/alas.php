@@ -60,3 +60,9 @@ $m = $conta();
 check('bando triplica os monstros', count($m) === 3 * $antes);
 check('bando: cada monstro numa casa', count(array_unique(array_map(fn($o) => "{$o['x']},{$o['y']}", $m))) === count($m));
 check('bando: todos no chão e a ala sem erros', !array_filter($m, fn($o) => !$a->ehChao((int) $o['x'], (int) $o['y'])) && !$a->erros());
+
+// a chave que um monstro leva (leva=) fica só com o monstro escrito, não com as cópias do bando
+$a2 = Ala::ler(__DIR__ . '/../src/mundo/ala2.txt')->comBando(3);
+check('bando: só um goblin leva a Chave da Despensa', count(array_filter($a2->objetos, fn($o) => ($o['props']['leva'] ?? null) === 'despensa')) === 1);
+check('ala 2: o Cozinheiro de Pedra é o Guardião e está nas tabelas', ($g = array_values(array_filter($a2->objetos, fn($o) => $o['tipo'] === 'guardiao'))) && $g[0]['nome'] === 'cozinheiro-pedra'
+    && isset(Campanhas::tabelas()['guardioes']['cozinheiro-pedra']));

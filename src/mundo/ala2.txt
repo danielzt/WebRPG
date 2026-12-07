@@ -1,0 +1,232 @@
+; Ala 2 · Cozinhas e Adegas. Escrita a partir de docs/alas/ala2-cozinhas.md (a grade saiu de um gerador uma vez,
+; com o labirinto dos corredores de semente fixa); agora este texto é a fonte: mude aqui, não regenere.
+; Diferenças do documento: 64x37 em vez de 64x56 (sem sobras), a porta do Pátio dá na Despensa, e as adegas
+; ficam no mesmo nível (shortcut: a escada é só o nome da sala; descer meia casa pede chão negativo, que o formato não tem).
+[ala]
+numero = 2
+nome = Cozinhas e Adegas
+tamanho = 64x37
+cor = #A8835A
+nivel = 4-7
+chegada = 5,34           ; na Despensa, logo depois da porta que vem do Pátio
+olhar = norte
+dica = com o goblin ladrão, nas adegas
+musica = cozinhas
+
+[mapa]
+######W###W###W###W###W###################t###XX###t############
+####.....................#......#.....#................#.......#
+####.....................#......#.....#................#.......#
+####.....................D......S.....#................#.......#
+####.....................#......#.....B................B.......#
+#..F.....................#......#.....#................#.......#
+#..S...rrrrrrrrrrrrrrr...##############................#.......#
+#..F...rrrrrrrrrrrrrrr...#............#................#.......#
+####...rrrrrrrrrrrrrrr...#............#................#.......#
+####.....................B............#................#.......#
+####.....................#............#................#.......#
+####.....................#............#................#.......#
+####.....................B............#................#.......#
+####.....................#............#................#.......#
+####.....................#............#................#.......#
+#####t###D#P#####P###D#########D#####t#########K###########D####
+#.#...#...........#...#...................#.................#.##
+#.###.#.###.#####.#.###.#########.#.#####.#.#####.#.#####.#.#.##
+#...#.#.#...#.....#.........#...#.#.#...#...#...#.#...#...#.#.##
+###.#.#.#.###.#####.#########.#.#.#.#.#.#####.#.#.#####.###.#.##
+#.#.#...#.#.#...#.....#.......#.#.#...#.....#.#.#.#...#.#.#.#.##
+#.#.#####.#.###.#######.#######.###.#.#######.#.#.#.#.#.#.#.#.##
+#.........#.............#...........#.........#.....#...#.....##
+###t#D#######t#D###########t#############t###########t##########
+#............#....#................#............#..............#
+#L...........#....#................#............#..............#
+#L...........#....t................#............#..............#
+#L...........#....#................#............D..............#
+#L...........#....#....C......C....#............#..............#
+#............#....D................#............#..............#
+#............t....#................D............#..............#
+#............#....#................#............################
+#............######....C......C....#............################
+#............######................#............################
+#............######................#............################
+#............######................#............################
+#####XX#########################################################
+
+[salas]
+; a ala toda (paredes e portas entre salas); as salas de dentro herdam o que não disserem
+c  0,0   64x37 nome="Cozinhas e Adegas" piso=pedra:#8A7A6A:#6A5A4A parede=arenito:#B08A62 teto=vigas:2.5 luz=quente:.5
+A  4,1   21x14 nome="Salão do Banquete" piso=lajota:#A0563F:#CDA77E teto=vigas:4 ceu=entardecer luz=quente:.8 tapete=#7A2A3A:#E8B84A estandarte=#7A2A3A quadros=caca,natureza-morta
+n  1,5   2x3   nome="Dentro da Lareira" piso=pedra:#3A2A20:#2A1A10 teto=pedra:2 luz=quente:.35
+B  26,1  6x5   nome="Copa" piso=lajota:#A0563F:#CDA77E teto=vigas:2.5 luz=quente:.6
+b  33,1  5x5   nome="Despensa Escondida" piso=tabua:#6A5040:#7E5E48 teto=vigas:2 luz=quente:.4
+D  26,7  12x8  nome="Lavanderia" piso=lajota:#9AA4A8:#B8C0C4 parede=reboco:#E8E0D0 teto=vigas:2.5 luz=neutra:.7 nevoa=#D8D0C0:.08
+I  39,1  16x14 nome="Grande Cozinha" piso=xadrez:#CDA77E:#A0563F teto=vigas:3.5 luz=quente:.85 estandarte=#E8B84A
+J  56,1  7x14  nome="Sala dos Criados" piso=tabua:#6A5040:#7E5E48 parede=reboco:#E8E0D0 teto=vigas:2.5 luz=quente:.7 segura
+C  1,16  61x7  nome="Corredores dos Criados" piso=pedra:#8A7A6A:#6A5A4A parede=tijolo:#9A6A4A teto=pedra:2 luz=quente:.45
+E  1,24  12x12 nome="Despensa" piso=tabua:#6A5040:#7E5E48 parede=madeira teto=vigas:2.5 luz=quente:.55
+F  14,24 4x8   nome="Escada das Adegas" parede=tijolo:#8E5A44 teto=pedra:2 luz=quente:.4
+G  19,24 16x12 nome="Adega dos Vinhos" piso=tabua:#6A5040:#7E5E48 parede=tijolo:#8E5A44 teto=vigas:2.5 luz=quente:.36 nevoa=#140C0A:.14
+H  36,24 12x12 nome="Adega Fria" piso=pedra:#8A94A4:#6A7484 parede=pedra:#7A8494 teto=abobada:2.5 luz=fria:.4 nevoa=#140C0A:.14
+k  49,24 14x7  nome="Antessala da Adega" parede=tijolo:#8E5A44 teto=pedra:2 luz=quente:.5 segura
+
+[objetos]
+; ---- portas da ala ----
+saida 5,36 ala=1 chegada=35,1 olha=sul
+saida 6,36 ala=1 chegada=36,1 olha=sul
+saida 46,0 ala=3 chegada=1,1
+saida 47,0 ala=3 chegada=1,1
+porta cozinha 47,15 chave=despensa
+
+; ---- A · Salão do Banquete: a mesa posta e congelada no meio do jantar ----
+decor mesa-longa 8,7
+decor mesa-longa 11,7
+decor mesa-longa 14,7
+decor mesa-longa 17,7
+decor mesa-longa 20,7
+decor cadeira 9,6
+decor cadeira 12,6
+decor cadeira 15,6
+decor cadeira 18,6
+decor cadeira 9,8
+decor cadeira 12,8
+decor cadeira 15,8
+decor cadeira 18,8
+decor candelabro 7,6
+decor candelabro 21,8
+decor lustre 10,4
+decor lustre 18,4
+decor lustre 14,11
+estatua colher-na-boca 10,5
+estatua brindando 16,5
+estatua cochilando-na-sopa 13,9
+estatua cortando-o-assado 19,9
+estatua servindo-vinho 6,9
+estatua lambendo-o-prato 22,5
+bau 22,7 comum   ; embaixo da ponta da mesa
+monstro goblin 8,12 grupo=b1 nivel=5
+monstro goblin 13,12 grupo=b1 nivel=5
+monstro goblin 19,12 grupo=b1 nivel=5
+monstro goblin 21,3 grupo=b2 nivel=5
+
+; ---- dentro da lareira: só abre com o fogo apagado (a alavanca da Adega Fria) ----
+bau 1,6 segredo
+
+; ---- B · Copa, e a despensa atrás do armário (um prato caído é a pista) ----
+decor armario 31,2
+decor pilha-pratos 31,4 unico
+decor jarro 27,1
+decor caixa 27,5
+bau 35,3 segredo
+decor queijos 36,1
+decor saco-farinha 34,5
+
+; ---- D · Lavanderia: varais de lençóis e gosmas de sabão ----
+decor lencol 29,9
+decor lencol 33,9
+decor lencol 29,12
+decor lencol 33,12
+decor caldeirao 36,8
+decor jarro 27,13
+decor poca 31,11
+decor poca 35,13
+bau 36,13 comum
+monstro gosma 28,10 grupo=s1 nivel=4 cor=#E8F4F8
+monstro gosma 31,8 grupo=s1 nivel=4 cor=#E8F4F8
+monstro gosma 35,11 grupo=s2 nivel=5 cor=#E8F4F8
+
+; ---- I · Grande Cozinha (arena do Guardião) ----
+guardiao cozinheiro-pedra 47,6 arena=I
+decor forno 40,2
+decor forno 53,2
+decor forno 53,13
+decor caldeirao 46,9
+decor panelas 43,1
+decor panelas 50,1
+decor mesa 41,12
+decor pilha-pratos 42,13
+decor saco-farinha 40,13
+decor barril 54,7
+estatua provando-a-sopa 47,10 vira=cozinheiro
+
+; ---- J · Sala dos Criados (santuário 2) ----
+santuario 59,4
+pergaminho 57,2 texto="O cozinheiro jurou que a sopa de Malvar levava uma pitada de pó de estrela. Ninguém mais provou nada desde então."
+decor cama 57,8
+decor cama 57,11
+decor cama 61,11
+decor armario 61,14
+decor vela 61,7
+decor vela 57,14
+
+; ---- C · Corredores dos Criados: ratos em enxames ----
+bau 27,18 comum   ; um beco sem saída
+decor caixa 3,16
+decor saco 23,22
+decor caixa 39,22
+decor saco 55,16
+decor vela 17,16
+decor vela 45,20
+monstro rato 7,16 grupo=r1 nivel=4
+monstro rato 19,20 grupo=r2 nivel=4
+monstro rato 33,22 grupo=r3 nivel=4
+monstro rato 41,18 grupo=r4 nivel=5
+monstro rato 51,22 grupo=r5 nivel=5
+monstro rato 55,18 grupo=r6 nivel=5
+
+; ---- E · Despensa (chegada do Pátio) ----
+decor queijos 3,25
+decor queijos 3,28
+decor saco-farinha 10,25
+decor saco-farinha 11,25
+decor saco-farinha 11,26
+decor barril 11,31
+decor barril 11,32
+decor caixa 2,31
+decor lampiao 7,24
+bau 10,28 comum
+monstro rato 4,25 grupo=r7 nivel=4
+monstro rato 8,25 grupo=r7 nivel=5
+
+; ---- F · Escada das Adegas ----
+decor vela 14,24
+decor vela 17,31
+monstro morcego 16,27 grupo=m1 nivel=5
+
+; ---- G · Adega dos Vinhos: o goblin ladrão com a Chave da Despensa ----
+decor barril 20,25
+decor barril 21,25
+decor barril 22,25
+decor barril 26,25
+decor barril 27,25
+decor barril 28,25
+decor barril 32,25
+decor barril 33,25
+decor barril 20,34
+decor barril 20,33
+decor candelabro 26,30
+decor teia 19,24
+decor teia 34,24
+decor teia 34,35
+bau 33,34 raro
+monstro goblin 27,33 grupo=l1 nivel=6 leva=despensa
+monstro goblin 25,32 grupo=l1 nivel=6
+monstro goblin 32,28 grupo=l2 nivel=5
+monstro morcego 26,27 grupo=m2 nivel=5
+
+; ---- H · Adega Fria, e a alavanca que apaga a lareira do salão ----
+alavanca lareira 46,25 abre=3,6 texto="Um chiado longe: a lareira do Salão do Banquete se apagou."
+decor cristal 37,25
+decor cristal 46,34
+decor caixa 39,25 cor=#A8D8F8
+decor caixa 40,25 cor=#A8D8F8
+decor queijos 44,34
+decor teia 36,35
+bau 37,34 comum
+monstro golem 40,31 grupo=o1 nivel=6 cor=#A8D8F8
+monstro golem 43,28 grupo=o2 nivel=7 cor=#A8D8F8
+
+; ---- k · Antessala da Adega (santuário 1) ----
+santuario 57,27
+decor vela 50,25
+decor vela 61,29
+decor banco 53,29
