@@ -56,4 +56,6 @@ return [
     'baus' => ['comum' => [6, 12], 'raro' => [15, 25], 'segredo' => [25, 40], 'pocaoChance' => 0.5], // ouro de mín a máx
     'monstroAcorda' => 7,   // casas de caminho até o herói para o grupo acordar
     'monstroDesiste' => 16, // longe assim, ele volta para casa
+    'renascer' => 1800,     // s de jogo na ala (só conta com herói nela) até o monstro morto voltar
+    'renascerLonge' => 10,  // casas: nunca renasce com herói mais perto que isso da origem
 ];

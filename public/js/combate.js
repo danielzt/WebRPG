@@ -1,6 +1,7 @@
 // O jogo de uma ala, solo (marco 4): o herói, os monstros, os projéteis, baús, chaves, santuários, o saco e o Guardião.
 // Os números vêm de api/tabelas (src/mundo/tabelas.php). A ficha do herói é a do servidor: este arquivo muda
 // a ficha e chama salvar(); a tela (app.js) só desenha a câmera e o painel a partir de jogo.heroi e jogo.painel().
+// O mundo da campanha (monstros, portas, santuários, Guardiões) vem de api/mundo: paraEnviar() diz o que mudou, receber() aplica a resposta.
 import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
 
 const VIZ8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -10,9 +11,12 @@ const nomeChave = (id) => 'Chave de ' + id[0].toUpperCase() + id.slice(1);
 /** Número fixo a partir de um texto: o baú dá sempre o mesmo ouro, sem sorteio. */
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 
-export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) {
+export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, estado }) {
   const T = tabelas, TH = T.heroi, classe = T.classes[dados.classe], f = dados.ficha;
-  const { toast, numero, ferido, salvar } = efeitos;
+  const { toast, numero, ferido, salvar, sincronizar } = efeitos;
+  const G = estado.grupo; // do grupo: abertas, acesos, guardioes
+  const eventos = [];
+  const doGrupo = (lista, valor, ev) => { if (!G[lista].includes(valor)) { G[lista].push(valor); eventos.push(ev); sincronizar(); } };
   const nivelAla = parseInt(String(ala.info.nivel || '1'), 10) || 1;
   const chaveAla = (o) => `${ala.numero}:${Math.floor(o.x)},${Math.floor(o.y)}`;
   const casaDe = (x, z) => [Math.floor(x), Math.floor(z)];
@@ -60,9 +64,15 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) 
     monstros.push(m);
     return m;
   };
+  // o servidor só manda os monstros fora do normal; os outros estão cheios na casa de origem
+  const doServidor = new Map(estado.monstros.map((s) => [s.id, s]));
   for (const o of ala.objetos) {
     if (o.tipo !== 'monstro' || !T.monstros[o.nome]) continue;
-    criarMonstro(o.nome, T.monstros[o.nome], parseInt(o.props.nivel, 10) || nivelAla, o.x + 0.5, o.y + 0.5, { grupo: o.props.grupo });
+    const m = criarMonstro(o.nome, T.monstros[o.nome], parseInt(o.props.nivel, 10) || nivelAla, o.x + 0.5, o.y + 0.5, { grupo: o.props.grupo });
+    m.id = `${o.x},${o.y}`; m.origem = [m.x, m.z];
+    const s = doServidor.get(m.id);
+    if (s) { m.x = s.x; m.z = s.z; m.vida = s.vida; m.sprite.visible = s.vida > 0; }
+    m.enviado = { x: m.x, z: m.z, vida: m.vida };
   }
 
   // mapa de distâncias (em casas) até o herói: os monstros descem por ele e contornam paredes e cercas
@@ -133,7 +143,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) 
   const gDef = guardiaoObj && T.guardioes[guardiaoObj.nome];
   let chefe = null; // { fase, m (o rei, na fase 1), sombra, estado, t, de, para }
   const arena = guardiaoObj?.props.arena;
-  if (gDef && !f.guardioes.includes(guardiaoObj.nome)) {
+  if (gDef && !G.guardioes.includes(guardiaoObj.nome)) {
     const m = criarMonstro(guardiaoObj.nome, { ...T.monstros.gosma, nome: gDef.nome }, gDef.nivel, guardiaoObj.x + 0.5, guardiaoObj.y + 0.5,
       { vida: gDef.vida, dano: gDef.dano, tamanho: 1.6, desenho: guardiaoObj.nome, chefe: 'rei', coroa: true });
     const sombra = new THREE.Mesh(new THREE.CircleGeometry(gDef.ondaRaio, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }));
@@ -208,13 +218,14 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) 
     const xp = Math.max(1, Math.round(comNivel(porNivel(m.def.xp, m.nivel), m.nivel, f.nivel)));
     const ouro = Math.round(porNivel(m.def.ouro, m.nivel));
     f.ouro += ouro;
+    sincronizar();
     toast(`+${xp} XP${ouro ? ` · +${ouro} ouro` : ''}`, 1);
     ganharXp(xp);
   };
   const vencerGuardiao = () => {
     const g = gDef;
     for (const m of monstros) if (m.chefe && m.vida > 0) { m.vida = 0; m.sprite.visible = false; fumaca(m.x, m.z, m.sprite.position.y); }
-    f.guardioes.push(guardiaoObj.nome);
+    doGrupo('guardioes', guardiaoObj.nome, { guardiao: guardiaoObj.nome });
     if (!f.fragmentos.includes(g.fragmento)) f.fragmentos.push(g.fragmento);
     if (!f.chaves.includes(g.chave)) f.chaves.push(g.chave);
     f.ouro += g.ouro;
@@ -266,8 +277,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) 
   const objetos = mundo.objetos;
   const portas = ala.objetos.filter((o) => o.tipo === 'porta');
   const nomeAbertura = (x, y) => `${ala.numero}:${x},${y}`;
-  for (const o of portas) if (f.abertas.includes(nomeAbertura(o.x, o.y))) mundo.abrir(o.x, o.y);
-  for (const k of f.abertas) { const [n, xy] = k.split(':'); if (+n === ala.numero) mundo.abrir(...xy.split(',').map(Number)); }
+  const abrirDoGrupo = () => { for (const k of G.abertas) { const [n, xy] = k.split(':'); if (+n === ala.numero) mundo.abrir(...xy.split(',').map(Number)); } casaHeroi = ''; };
+  abrirDoGrupo();
   for (const v of objetos) {
     if (v.o.tipo === 'bau' && f.baus.includes(chaveAla(v.o))) v.sprite.material.map = mundo.spriteTex('bau-aberto');
     if (v.o.tipo === 'chave' && f.chaves.includes(v.o.nome)) v.sprite.visible = false;
@@ -279,7 +290,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) 
   };
   mostrarSaco();
 
-  const abrirPorta = (x, y) => { mundo.abrir(x, y); f.abertas.push(nomeAbertura(x, y)); casaHeroi = ''; salvar(true); };
+  const abrirPorta = (x, y) => { mundo.abrir(x, y); doGrupo('abertas', nomeAbertura(x, y), { abrir: nomeAbertura(x, y) }); casaHeroi = ''; };
   const usar = () => {
     // o mais perto, até 1,5 casa
     let melhor = null, dMelhor = 1.5;
@@ -306,12 +317,12 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) 
     const fx = Math.floor(h.x + Math.sin(h.angulo) * 0.9), fz = Math.floor(h.z - Math.cos(h.angulo) * 0.9);
     for (const [x, y] of [[fx, fz], ...VIZ8.slice(0, 4).map(([dx, dy]) => [Math.floor(h.x) + dx, Math.floor(h.z) + dy])]) {
       const c = mundo.casa(x, y);
-      if (c === 'S' && !f.abertas.includes(nomeAbertura(x, y))) { abrirPorta(x, y); toast('Uma passagem secreta!', 2); return; }
-      if (c === 'K' && !f.abertas.includes(nomeAbertura(x, y))) {
+      if (c === 'S' && !G.abertas.includes(nomeAbertura(x, y))) { abrirPorta(x, y); toast('Uma passagem secreta!', 2); return; }
+      if (c === 'K' && !G.abertas.includes(nomeAbertura(x, y))) {
         const porta = portas.find((o) => o.x === x && o.y === y);
         const precisa = (porta?.props.chave || '').split('+').filter((k) => !f.chaves.includes(k));
         if (precisa.length) { toast(`Fechado. Precisa da ${precisa.map(nomeChave).join(' e da ')}.`, 2); return; }
-        for (const o of portas) if (o.props.chave === porta.props.chave && !f.abertas.includes(nomeAbertura(o.x, o.y))) abrirPorta(o.x, o.y);
+        for (const o of portas) if (o.props.chave === porta.props.chave && !G.abertas.includes(nomeAbertura(o.x, o.y))) abrirPorta(o.x, o.y);
         toast('A chave abriu a grade!', 2);
         return;
       }
@@ -330,7 +341,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) 
         if (santuarioPerto !== v) {
           santuarioPerto = v;
           const k = chaveAla(v.o);
-          if (!f.acesos.includes(k)) { f.acesos.push(k); toast('Santuário aceso! Se cair, você volta aqui.', 2.5); }
+          if (!G.acesos.includes(k)) { doGrupo('acesos', k, { acender: k }); toast('Santuário aceso! Se cair, você volta aqui.', 2.5); }
           f.santuario = { x: v.x, z: v.z + 1 };
           h.vida = vidaMax(); h.mana = manaMax();
           salvar(true);
@@ -489,10 +500,10 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) 
 
   /** O que o painel mostra. */
   const objetivo = () => {
-    if (gDef && f.guardioes.includes(guardiaoObj.nome)) return `Ala liberada! A ${nomeChave(gDef.chave)} abre a próxima ala (em breve).`;
+    if (gDef && G.guardioes.includes(guardiaoObj.nome)) return `Ala liberada! A ${nomeChave(gDef.chave)} abre a próxima ala (em breve).`;
     const portaChefe = portas[0];
     if (portaChefe && !f.chaves.includes(portaChefe.props.chave)) return `Ache a ${nomeChave(portaChefe.props.chave)} (no labirinto de cerca viva).`;
-    if (portaChefe && !f.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return `Abra a grade da ${mundo.salaDe(portaChefe.x, portaChefe.y)?.props.nome || 'arena'} (Usar perto dela).`;
+    if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return `Abra a grade da ${mundo.salaDe(portaChefe.x, portaChefe.y)?.props.nome || 'arena'} (Usar perto dela).`;
     return gDef ? `Vença o ${gDef.nome}.` : 'Explore a ala.';
   };
   const corNivel = (n) => { const d = n - f.nivel; return d <= -2 ? 'facil' : d <= 1 ? 'igual' : d <= 3 ? 'forte' : 'perigo'; };
@@ -516,5 +527,31 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho }) 
   }
   const fichaParaSalvar = () => ({ ...f, vida: Math.round(h.vida), mana: Math.round(h.mana), pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2) } });
 
-  return { heroi: h, classe, ficha: f, passo, painel, gastarPonto, fichaParaSalvar, vidaMax, manaMax };
+  /** O que mudou desde a última consulta: eventos do grupo, monstros feridos, mortos ou que andaram. ok() marca como enviado. */
+  function paraEnviar() {
+    const mudou = monstros.filter((m) => m.id && (m.vida !== m.enviado.vida || (m.vida > 0 && Math.hypot(m.x - m.enviado.x, m.z - m.enviado.z) > 0.3)))
+      .map((m) => ({ id: m.id, x: +m.x.toFixed(2), z: +m.z.toFixed(2), vida: Math.max(0, Math.round(m.vida)) }));
+    const evs = eventos.slice();
+    return {
+      dados: { ala: ala.numero, pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2) }, monstros: mudou, eventos: evs },
+      ok() { for (const v of mudou) Object.assign(monstros.find((m) => m.id === v.id).enviado, v); eventos.splice(0, evs.length); },
+    };
+  }
+  /** Resposta do servidor: progresso de outros heróis e monstros que renasceram. */
+  function receber(r) {
+    for (const k of ['abertas', 'acesos', 'guardioes']) for (const v of r.grupo[k]) if (!G[k].includes(v)) G[k].push(v);
+    abrirDoGrupo();
+    const s = new Map(r.monstros.map((v) => [v.id, v]));
+    for (const m of monstros) {
+      // só renasce o que já foi dado como morto ao servidor (a resposta pode ser de antes da morte)
+      if (!m.id || m.vida > 0 || m.enviado.vida > 0 || s.get(m.id)?.vida === 0) continue;
+      const v = s.get(m.id) || { x: m.origem[0], z: m.origem[1], vida: m.vidaMax };
+      Object.assign(m, { x: v.x, z: v.z, vida: v.vida, estado: 'dorme' });
+      m.enviado = { x: v.x, z: v.z, vida: v.vida };
+      m.sprite.visible = true;
+      posicionar(m);
+    }
+  }
+
+  return { heroi: h, classe, ficha: f, monstros, passo, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, vidaMax, manaMax };
 }

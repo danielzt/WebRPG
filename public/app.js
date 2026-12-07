@@ -74,7 +74,21 @@ async function salvar() {
   salvando = false;
   if (deNovo) { deNovo = false; salvar(); }
 }
-addEventListener('pagehide', () => { if (jogo) navigator.sendBeacon?.('api/salvar', new Blob([JSON.stringify({ token, ficha: jogo.fichaParaSalvar() })], { type: 'application/json' })); });
+// ---------- o mundo da campanha: monstros e progresso do grupo (uma consulta por vez, a cada 3 s ou quando algo acontece) ----------
+let consultando = false, consultarDeNovo = false;
+async function sincronizar() {
+  if (!jogo) return;
+  if (consultando) { consultarDeNovo = true; return; }
+  consultando = true;
+  const envio = jogo.paraEnviar();
+  try { jogo.receber(await api('mundo', { token, ...envio.dados })); envio.ok(); }
+  catch (e) { if (e.status === 401) toast('Este herói entrou em outro aparelho. Recarregue a página.', 3); } // o resto vai de novo na próxima
+  consultando = false;
+  if (consultarDeNovo) { consultarDeNovo = false; sincronizar(); }
+}
+setInterval(sincronizar, 3000);
+const beacon = (rota, dados) => navigator.sendBeacon?.(rota, new Blob([JSON.stringify(dados)], { type: 'application/json' }));
+addEventListener('pagehide', () => { if (jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });
 
 // ---------- entrar na ala ----------
 let mundo = null;
@@ -86,7 +100,8 @@ async function iniciar(heroi, tk) {
   if (mundo.ceu) cena.add(mundo.ceu);
   cena.fog = mundo.nevoa;
   cena.background = mundo.nevoa.color;
-  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, efeitos: { toast, numero, ferido, salvar } });
+  const estado = await api('mundo', { token, ala: ala.numero });
+  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar } });
   if (q.has('teste')) window.jogo = jogo; // para os testes automáticos
   if (q.get('pos')) {
     const [x, z, a] = q.get('pos').split(',').map(Number);

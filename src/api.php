@@ -2,6 +2,7 @@
 require __DIR__ . '/Db.php';
 require __DIR__ . '/mundo/Ala.php';
 require __DIR__ . '/Campanhas.php';
+require __DIR__ . '/Mundo.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -42,6 +43,7 @@ try {
         'POST entrar' => Campanhas::entrar($db, $in),
         'POST eu' => Campanhas::eu($db, $in),
         'POST salvar' => Campanhas::salvar($db, $in),
+        'POST mundo' => Mundo::consultar($db, $in),
         default => throw new ApiError('Rota desconhecida.', 404),
     });
 } catch (ApiError $e) {

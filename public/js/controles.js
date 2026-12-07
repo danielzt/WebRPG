@@ -1,5 +1,5 @@
 // Toque e teclado numa interface só (AGENTS.md): o jogo chama ler() a cada quadro e nunca olha tecla nem dedo.
-// Toque: metade esquerda é o joystick (andar), metade direita arrasta para girar, e há o botão Atacar.
+// Toque: metade esquerda é o joystick (andar), metade direita arrasta para girar e olhar para cima e para baixo, e há os botões.
 // Teclado: W/S ou ↑/↓ andam, A/D andam de lado, ←/→ ou Q/E giram, Shift corre, C esquiva, Espaço pula, J ataca, F usa.
 // Mouse (PC): clicar na cena prende o mouse; depois ele olha e o clique ataca. Esc solta.
 
@@ -61,12 +61,16 @@ export function criarControles(area, { aoMudarModo } = {}) {
     }
     usar('toque');
     if (e.clientX < innerWidth / 2 && !joystick) joystick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
-    else if (!arrasto) arrasto = { id: e.pointerId, x: e.clientX };
+    else if (!arrasto) arrasto = { id: e.pointerId, x: e.clientX, y: e.clientY };
     area.setPointerCapture?.(e.pointerId);
   };
   const move = (e) => {
     if (joystick?.id === e.pointerId) { joystick.dx = e.clientX - joystick.x0; joystick.dy = e.clientY - joystick.y0; }
-    if (arrasto?.id === e.pointerId) { giroAcumulado += (e.clientX - arrasto.x) * GIRO_POR_PIXEL; arrasto.x = e.clientX; }
+    if (arrasto?.id === e.pointerId) {
+      giroAcumulado += (e.clientX - arrasto.x) * GIRO_POR_PIXEL;
+      olharAcumulado -= (e.clientY - arrasto.y) * GIRO_POR_PIXEL; // arrastar para cima olha para cima
+      arrasto.x = e.clientX; arrasto.y = e.clientY;
+    }
   };
   const up = (e) => {
     if (joystick?.id === e.pointerId) joystick = null;

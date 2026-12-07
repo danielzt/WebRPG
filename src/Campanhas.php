@@ -17,6 +17,7 @@ final class Campanhas
         $db->exec('CREATE TABLE IF NOT EXISTS heroes (
             id INTEGER PRIMARY KEY, campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
             nome TEXT NOT NULL, classe TEXT NOT NULL, ficha TEXT NOT NULL, token TEXT NOT NULL UNIQUE, criado INTEGER NOT NULL, acesso INTEGER NOT NULL)');
+        Mundo::criarTabelas($db);
     }
 
     public static function tabelas(): array
@@ -85,7 +86,7 @@ final class Campanhas
         $ficha = [
             'atributos' => $atributos, 'nivel' => 1, 'xp' => 0, 'pontos' => 0, 'ouro' => 0, 'pocoes' => $h['pocoesIniciais'],
             'vida' => null, 'mana' => null, 'ala' => 1, 'pos' => null, 'santuario' => null,
-            'acesos' => [], 'baus' => [], 'chaves' => [], 'abertas' => [], 'guardioes' => [], 'fragmentos' => [], 'saco' => null,
+            'baus' => [], 'chaves' => [], 'fragmentos' => [], 'saco' => null, // portas, santuários e Guardiões são do grupo (Mundo)
         ];
         return Db::tx($db, function () use ($db, $c, $nome, $classe, $ficha) {
             $n = $db->prepare('SELECT COUNT(*) FROM heroes WHERE campaign_id = ?');
@@ -113,7 +114,7 @@ final class Campanhas
         return ['token' => $token, 'heroi' => self::publico($db, $id)];
     }
 
-    private static function pelaChave(PDO $db, array $in): array
+    public static function pelaChave(PDO $db, array $in): array
     {
         $q = $db->prepare('SELECT * FROM heroes WHERE token = ?');
         $q->execute([is_string($in['token'] ?? null) ? $in['token'] : '']);
@@ -171,7 +172,7 @@ final class Campanhas
         if (!$int($f['ala'] ?? null, 0, 9)) throw $erro('ala');
         $ponto = fn($p) => $p === null || (is_array($p) && $num($p['x'] ?? null) && $num($p['z'] ?? null) && abs($p['x']) < 200 && abs($p['z']) < 200);
         if (!$ponto($f['pos'] ?? null) || !$ponto($f['santuario'] ?? null)) throw $erro('posição');
-        foreach (['acesos', 'baus', 'chaves', 'abertas', 'guardioes', 'fragmentos'] as $k) {
+        foreach (['baus', 'chaves', 'fragmentos'] as $k) {
             $l = $f[$k] ?? null;
             if (!is_array($l) || !array_is_list($l) || count($l) > 200) throw $erro($k);
             foreach ($l as $v) if (!(is_string($v) && strlen($v) <= 40) && !$int($v, 0, 99)) throw $erro($k);
@@ -182,8 +183,8 @@ final class Campanhas
         return [
             'atributos' => array_intersect_key($at, $antiga['atributos']), 'nivel' => $f['nivel'], 'xp' => $f['xp'], 'pontos' => $f['pontos'],
             'ouro' => $f['ouro'], 'pocoes' => $f['pocoes'], 'vida' => $f['vida'], 'mana' => $f['mana'], 'ala' => $f['ala'],
-            'pos' => $limpa($f['pos']), 'santuario' => $limpa($f['santuario']), 'acesos' => $f['acesos'], 'baus' => $f['baus'],
-            'chaves' => $f['chaves'], 'abertas' => $f['abertas'], 'guardioes' => $f['guardioes'], 'fragmentos' => $f['fragmentos'], 'saco' => $limpa($saco),
+            'pos' => $limpa($f['pos']), 'santuario' => $limpa($f['santuario']), 'baus' => $f['baus'],
+            'chaves' => $f['chaves'], 'fragmentos' => $f['fragmentos'], 'saco' => $limpa($saco),
         ];
     }
 }
