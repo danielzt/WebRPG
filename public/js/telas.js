@@ -37,6 +37,7 @@ function h(tag, props = {}, ...filhos) {
 // no iPhone não tem aviso, então o botão explica o caminho pelo Safari. Instalado (tela cheia), o botão some.
 let pedidoInstalar = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalar = e; });
+navigator.serviceWorker?.register('sw.js').catch(() => {});
 const instalado = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
 function botaoInstalar() {
   if (instalado()) return null;
@@ -46,7 +47,7 @@ function botaoInstalar() {
     if (pedidoInstalar) { try { await pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; return; } catch { /* sem a janela do navegador: explica o caminho */ } }
     dica.hidden = false;
     dica.textContent = ios ? 'No Safari: toque em Compartilhar (o quadrado com a seta) e depois em "Adicionar à Tela de Início".'
-      : 'No menu do navegador (⋮), toque em "Instalar app" ou "Adicionar à tela inicial".';
+      : 'Abra esta página no Chrome (não dentro do WhatsApp). No menu ⋮, toque em "Instalar app" ou "Adicionar à tela inicial". Se não aparecer, recarregue a página e tente de novo.';
   } }, 'Instalar o jogo no celular');
   return h('div', { class: 'instalar' }, b, dica);
 }
