@@ -24,6 +24,9 @@ button { font: inherit; color: inherit; }
 #bussola span { position: absolute; top: 0; transform: translateX(-50%); line-height: 16px; font: 700 12px 'Trebuchet MS', sans-serif; color: #F3E3BF; text-shadow: 1px 1px 0 #000; white-space: nowrap; }
 #bussola span.norte { color: #FF8A6A; }
 #bussola span.risco { color: rgba(243, 227, 191, .45); font-size: 10px; }
+body[data-modo="toque"] #bussola { width: min(230px, 30vw); height: 30px; } /* no celular, mais estreita: sobra tela para o jogo */
+body[data-modo="toque"] #bussola span.risco { display: none; }
+body[data-modo="toque"] #objetivo { top: calc(42px + env(safe-area-inset-top)); }
 #bussola span.marca { top: 15px; } /* as marcas na linha de baixo, os pontos cardeais na de cima */
 #bussola span.objetivo { color: #FFE08A; font-size: 14px; }
 #bussola span.amigo { color: #8FE0FF; font-size: 13px; }
@@ -166,3 +169,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
 @media (orientation: portrait) and (pointer: coarse) {
   #girar { display: grid; place-items: center; position: fixed; inset: 0; padding: 24px; text-align: center; font-size: 22px; background: #1B1220; color: #FFE08A; }
 }
+.instalar { margin-top: 10px; text-align: center; }
+.instalar .dica { margin: 4px 0 0; font-size: 13px; }
+.instalar .dica[hidden] { display: none; }

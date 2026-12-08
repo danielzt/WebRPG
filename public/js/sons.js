@@ -66,6 +66,10 @@ const notas = (dest, t, fs, passo, extra) => fs.forEach((f, i) => tom(dest, t + 
 // ---------- os sons (v = pequena variação de tom a cada vez) ----------
 const SONS = {
   espada: (d, t, v) => ruido(d, t, { dur: 0.13, f1: 2200 * v, f2: 600, filtro: 'bandpass', q: 2, vol: 0.45 }),
+  espada2: (d, t, v) => ruido(d, t, { dur: 0.15, f1: 1600 * v, f2: 450, filtro: 'bandpass', q: 2, vol: 0.45 }),
+  espada3: (d, t, v) => ruido(d, t, { dur: 0.22, f1: 1200 * v, f2: 250, filtro: 'bandpass', q: 1.5, vol: 0.5 }),
+  'golpe-pesado': (d, t, v) => { tom(d, t, { f1: 110 * v, f2: 45, dur: 0.2, tipo: 'triangle', vol: 0.45 }); ruido(d, t, { dur: 0.12, f1: 400, vol: 0.35 }); },
+  'escudo-batida': (d, t, v) => { tom(d, t, { f1: 220 * v, f2: 120, dur: 0.12, tipo: 'square', vol: 0.25 }); ruido(d, t, { dur: 0.1, f1: 900, vol: 0.3 }); },
   maca: (d, t, v) => { tom(d, t, { f1: 150 * v, f2: 60, dur: 0.14, tipo: 'triangle', vol: 0.4 }); ruido(d, t, { dur: 0.08, f1: 500, vol: 0.3 }); },
   flecha: (d, t, v) => { tom(d, t, { f1: 750 * v, f2: 280, dur: 0.09, vol: 0.15 }); ruido(d, t + 0.02, { dur: 0.12, f1: 3000, f2: 1200, filtro: 'bandpass', vol: 0.15 }); },
   dardo: (d, t, v) => tom(d, t, { f1: 500 * v, f2: 1500, dur: 0.2, tipo: 'sine', vol: 0.25 }),

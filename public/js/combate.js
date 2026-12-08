@@ -5,6 +5,7 @@
 import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
 import * as I from './itens.js';
 import { criarBoneco } from './bonecos.js';
+import * as GP from './golpes.js';
 
 const VIZ8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const VIZ_CRUZ = VIZ8.slice(0, 4);
@@ -55,7 +56,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const h = {
     x: p0.x, z: p0.z, angulo: p0.a ?? olharAla, olhar: 0, y: 0, vy: 0, noAr: false, passo: 0, andando: false,
     vida: f.vida > 0 ? f.vida : f.vida === 0 ? Math.ceil(vidaMax() / 2) : vidaMax(), mana: f.mana ?? manaMax(), // 0: fechou o jogo caído
-    recAtaque: 0, recEsq: 0, esquiva: null, escudo: false, provoca: 0, furia: 0, bloqueio: 0, muralha: 0, segunda: 0, invisivel: 0, escudoArcano: 0, escudoArcanoT: 0, golpe: -1, morto: 0, tremor: 0, golpes: 0,
+    recAtaque: 0, recEsq: 0, esquiva: null, escudo: false, provoca: 0, furia: 0, bloqueio: 0, muralha: 0, segunda: 0, invisivel: 0, escudoArcano: 0, escudoArcanoT: 0, golpe: -1, combo: 0, comboT: 0, parada: 0, pendente: null, morto: 0, tremor: 0, golpes: 0,
   };
   h.y = mundo.alturaEm(h.x, h.z);
   f.ala = ala.numero;
@@ -879,19 +880,39 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     s.position.y = y;
     projeteis.push({ s, x, y, z, dx, dy, dz, v: a.velocidade, resta: a.alcance, dano, ...extra });
   };
-  const atacar = (multiplica = 1) => {
-    const a = classe.ataque, dano = danoBase() * multiplica;
-    h.golpe = 0; h.golpes++; h.invisivel = 0; // atacar acaba com o Passo Leve
-    som(SOM_ATAQUE[a.tipo]);
-    if (a.tipo === 'arco') {
-      for (const v of aFrente(a.alcance, a.abertura)) ferirMonstro(v.m, dano);
-      for (const p of objetosAFrente(a.alcance, a.abertura)) ferirObjeto(p.v, dano);
-    } else if (a.tipo === 'golpe') {
-      const v = aFrente(a.alcance, a.abertura)[0], p = objetosAFrente(a.alcance, a.abertura)[0];
-      if (v) ferirMonstro(v.m, dano); else if (p) ferirObjeto(p.v, dano);
+  /** O que o golpe do combo faz além do dano: deixa tonto, empurra para trás e levanta poeira (c: ataque.combo[n] das tabelas). */
+  const bater = (m, c) => {
+    if (m.vida <= 0) return;
+    if (c.tonto) atordoar(m, c.tonto);
+    if (c.empurra && !m.chefe) {
+      const d = Math.hypot(m.x - h.x, m.z - h.z) || 1, x = m.x + (m.x - h.x) / d * c.empurra, z = m.z + (m.z - h.z) / d * c.empurra;
+      if (mundo.andavelMonstro(Math.floor(x), Math.floor(z))) { m.x = x; m.z = z; }
     }
-    else atirar(a.tipo, h.angulo, dano);
-    h.recAtaque = a.recarga * Math.max(0.5, 1 - 0.02 * at().agi) * (h.furia > 0 ? hab('furia').rapido : 1);
+    if (c.poeira) fumaca(m.x, m.z, mundo.alturaEm(m.x, m.z) + 0.2);
+  };
+  const atacar = (multiplica = 1) => {
+    const a = classe.ataque, arma = classe.arma;
+    // combo: apertar de novo logo depois do golpe puxa o próximo passo (cada um com dano, leque e alcance próprios)
+    h.combo = h.comboT > 0 && h.combo > 0 ? (h.combo % GP.passos(arma)) + 1 : 1;
+    const c = a.combo?.[h.combo - 1] || {}, tipo = c.tipo || a.tipo;
+    const dano = danoBase() * multiplica * (c.dano ?? 1), alcance = c.alcance ?? a.alcance, abertura = c.abertura ?? a.abertura;
+    h.golpe = 0; h.golpes++; h.invisivel = 0; // atacar acaba com o Passo Leve
+    som(c.som || SOM_ATAQUE[a.tipo]);
+    // o dano entra (e a flecha sai) quando a arma corta, não no aperto: a animação e o acerto batem
+    const gp = GP.passo(arma, h.combo);
+    h.pendente = { t: gp.dura * gp.corte, fn: () => {
+      let acertou = false;
+      if (tipo === 'arco') {
+        for (const v of aFrente(alcance, abertura)) { ferirMonstro(v.m, dano); bater(v.m, c); acertou = true; }
+        for (const p of objetosAFrente(alcance, abertura)) ferirObjeto(p.v, dano);
+      } else if (tipo === 'golpe') {
+        const v = aFrente(alcance, abertura)[0], p = objetosAFrente(alcance, abertura)[0];
+        if (v) { ferirMonstro(v.m, dano); bater(v.m, c); acertou = true; } else if (p) ferirObjeto(p.v, dano);
+      } else atirar(a.tipo, h.angulo, dano);
+      if (acertou) { h.parada = 0.05; if (c.tremor) h.tremor = c.tremor; if (c.somAcerto) som(c.somAcerto); } // um instante parado no acerto: dá peso
+    } };
+    h.recAtaque = a.recarga * (c.recarga ?? 1) * Math.max(0.5, 1 - 0.02 * at().agi) * (h.furia > 0 ? hab('furia').rapido : 1);
+    h.comboT = h.recAtaque + GP.JANELA;
   };
   // ---------- habilidades: uma nova nos níveis 1, 3, 5, 7 e 9 (tabelas: classes.*.habilidades) ----------
   const habs = classe.habilidades;
@@ -912,16 +933,16 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         h.x += dx * 0.1; h.z += dz * 0.1;
         for (const m of monstros) if (m.vida > 0 && Math.hypot(m.x - h.x, m.z - h.z) < m.def.raio * m.tamanho + 0.5) pegou.add(m);
       }
-      h.y = mundo.alturaEm(h.x, h.z); casaHeroi = ''; h.golpe = 0;
+      h.y = mundo.alturaEm(h.x, h.z); casaHeroi = ''; h.golpe = 0; h.combo = 0;
       for (const m of pegou) { ferirMonstro(m, danoBase() * hb.multiplica); atordoar(m, hb.tonto); }
       som('esquiva'); toast('Investida!', 0.8);
     },
     furia: (hb) => { h.furia = hb.duracao; som('aviso-goblin'); toast(`Fúria! Mais dano e golpes rápidos por ${hb.duracao} s.`, 1.5); },
-    giratorio: (hb) => { h.golpe = 0; h.golpes++; som('espada'); ferirEm(h.x, h.z, hb.raio, danoBase() * hb.multiplica); toast('Golpe Giratório!', 0.8); },
+    giratorio: (hb) => { h.golpe = 0; h.combo = 0; h.golpes++; som('espada'); ferirEm(h.x, h.z, hb.raio, danoBase() * hb.multiplica); toast('Golpe Giratório!', 0.8); },
     golpeFinal: (hb) => {
       const m = naFrente();
       if (!m) { recHab[hb.id] = 0; toast('Não há ninguém na frente.', 1); return; }
-      h.golpe = 0; h.golpes++; h.tremor = 0.25; som('maca'); ferirMonstro(m, danoBase() * hb.multiplica); toast('Golpe Final!', 0.8);
+      h.golpe = 0; h.combo = 0; h.golpes++; h.tremor = 0.25; som('maca'); ferirMonstro(m, danoBase() * hb.multiplica); toast('Golpe Final!', 0.8);
     },
     provocar: (hb) => {
       h.provoca = hb.duracao;
@@ -935,14 +956,14 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     golpeEscudo: (hb) => {
       const m = naFrente();
       if (!m) { recHab[hb.id] = 0; toast('Não há ninguém na frente.', 1); return; }
-      h.golpe = 0; h.golpes++; som('bloqueio'); ferirMonstro(m, danoBase() * hb.multiplica); atordoar(m, hb.tonto); toast('Golpe de Escudo! Ficou tonto.', 1);
+      h.golpe = 0; h.combo = 0; h.golpes++; som('bloqueio'); ferirMonstro(m, danoBase() * hb.multiplica); atordoar(m, hb.tonto); toast('Golpe de Escudo! Ficou tonto.', 1);
     },
-    tiroDuplo: (hb) => { som('flecha'); const a = h.angulo; atirar('flecha', a - hb.abertura, danoBase()); atirar('flecha', a + hb.abertura, danoBase()); h.golpe = 0; },
+    tiroDuplo: (hb) => { som('flecha'); const a = h.angulo; atirar('flecha', a - hb.abertura, danoBase()); atirar('flecha', a + hb.abertura, danoBase()); h.golpe = 0; h.combo = 0; },
     armadilha: (hb) => {
       armadilhas.push({ x: h.x, z: h.z, t: hb.dura, hb, s: mundo.criarSprite('armadilha', h.x, h.z) });
       som('grade'); toast('Armadilha no chão.', 1);
     },
-    veneno: (hb) => { som('flecha'); atirar('flecha', h.angulo, danoBase(), { veneno: hb }); h.golpe = 0; h.golpes++; },
+    veneno: (hb) => { som('flecha'); atirar('flecha', h.angulo, danoBase(), { veneno: hb }); h.golpe = 0; h.combo = 0; h.golpes++; },
     passoLeve: (hb) => {
       h.invisivel = hb.duracao;
       for (const m of monstros) if (m.vida > 0 && !m.chefe) m.estado = 'dorme';
@@ -955,7 +976,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         projeteis.push({ s: mundo.criarFlecha(px, py, pz, 0, -1, 0), x: px, y: py, z: pz, dx: 0, dy: -1, dz: 0, v: 9, resta: 6, dano: 0, visual: true });
       }
       setTimeout(() => ferirEm(x, z, hb.raio, danoBase() * hb.multiplica), 350);
-      som('flecha'); h.golpe = 0; h.golpes++; toast('Chuva de Flechas!', 0.8);
+      som('flecha'); h.golpe = 0; h.combo = 0; h.golpes++; toast('Chuva de Flechas!', 0.8);
     },
     cura: (hb) => { const c = Math.round(porNivel(hb.cura, at().int)); h.vida = Math.min(vidaMax(), h.vida + c); toast(`Cura: +${c} de vida`, 1); som('santuario'); },
     lentidao: (hb) => {
@@ -963,7 +984,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       for (const v of alvos) { v.m.lento = hb.duracao; acordar(v.m); }
       som('dardo'); toast(alvos.length ? `Lentidão em ${alvos.length} monstro(s).` : 'A Lentidão não pegou ninguém.', 1);
     },
-    bolaFogo: (hb) => { som('dardo'); atirar('bola-fogo', h.angulo, danoBase() * hb.multiplica, { explode: hb.raio, fogo: true }); h.golpe = 0; h.golpes++; },
+    bolaFogo: (hb) => { som('dardo'); atirar('bola-fogo', h.angulo, danoBase() * hb.multiplica, { explode: hb.raio, fogo: true }); h.golpe = 0; h.combo = 0; h.golpes++; },
     escudoArcano: (hb) => { h.escudoArcano = Math.round(porNivel(hb.absorve, at().int)); h.escudoArcanoT = hb.duracao; som('santuario'); toast(`Escudo Arcano: segura ${h.escudoArcano} de dano.`, 1.5); },
     relampago: (hb) => {
       let m = aFrente(hb.alcance, 0.5)[0]?.m;
@@ -976,7 +997,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         const de = m;
         m = monstros.filter((o) => o.vida > 0 && !pegos.has(o) && Math.hypot(o.x - de.x, o.z - de.z) < hb.salto).sort((a, b) => Math.hypot(a.x - de.x, a.z - de.z) - Math.hypot(b.x - de.x, b.z - de.z))[0];
       }
-      som('dardo'); h.golpe = 0; h.golpes++; toast(`Relâmpago! Pegou ${pegos.size}.`, 1);
+      som('dardo'); h.golpe = 0; h.combo = 0; h.golpes++; toast(`Relâmpago! Pegou ${pegos.size}.`, 1);
     },
   };
   // melhorada (nome com +) 10 níveis depois de liberar: mais dano e cura, dura mais, raio maior, recarga menor
@@ -1248,7 +1269,12 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     for (const k of ['recAtaque', 'recEsq', 'provoca', 'tremor', 'furia', 'bloqueio', 'muralha', 'segunda', 'invisivel', 'escudoArcanoT']) h[k] = Math.max(0, h[k] - dt);
     if (h.escudoArcanoT <= 0) h.escudoArcano = 0;
     for (const k in recHab) recHab[k] = Math.max(0, recHab[k] - dt);
-    if (h.golpe >= 0) { h.golpe += dt; if (h.golpe > 0.35) h.golpe = -1; }
+    h.comboT = Math.max(0, h.comboT - dt);
+    if (h.golpe >= 0) {
+      if (h.parada > 0) h.parada -= dt; else h.golpe += dt;
+      if (h.pendente && h.golpe >= h.pendente.t) { const p = h.pendente; h.pendente = null; if (!(h.morto > 0)) p.fn(); }
+      if (h.golpe > GP.passo(classe.arma, h.combo).dura + 0.05) h.golpe = -1;
+    }
     if (c.atacar && h.recAtaque <= 0 && !h.escudo) atacar();
     if (c.hab >= 0) usarHabilidade(c.hab);
     // armadilhas: o primeiro monstro que pisa leva o golpe e fica tonto
@@ -1303,7 +1329,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       let d = (Math.PI - (a.ta ?? 0)) - a.sprite.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
       a.sprite.rotation.y += d * Math.min(1, dt * 10);
       a.passo = (a.passo || 0) + dt; a.sprite.anda(a.passo, Math.min(1, vel / 3));
-      a.sprite.golpe(a.pulso / 0.25);
+      if (a.golpeT >= 0) a.golpeT += dt;
+      a.sprite.golpe(a.golpeT ?? -1, a.combo);
       a.sprite.position.set(a.x, mundo.alturaEm(a.x, a.z), a.z);
       a.sprite.tingir(...mundo.luzEm(a.x, a.z));
     }
@@ -1476,7 +1503,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     return {
       dados: {
         ala: ala.numero, monstros: andou, danos: ds, eventos: evs, ajuda,
-        pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2), vida: Math.max(0, Math.round(h.vida)), vidaMax: vidaMax(), nivel: f.nivel, golpes: h.golpes },
+        pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2), vida: Math.max(0, Math.round(h.vida)), vidaMax: vidaMax(), nivel: f.nivel, golpes: h.golpes, combo: h.combo },
       },
       ok() {
         for (const v of andou) Object.assign(porId(v.id).enviado, v);
@@ -1528,8 +1555,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         o = { sprite, x: a.x, z: a.z, pulso: 0, golpes: a.golpes };
         amigos.set(a.id, o);
       }
-      if (a.golpes > o.golpes) { // atacou: o desenho pula, e flecha ou dardo aparecem (só para ver; o dano é o que o servidor somou)
-        o.pulso = 0.25;
+      if (a.golpes > o.golpes) { // atacou: o boneco faz o golpe do combo, e flecha ou dardo aparecem (só para ver; o dano é o que o servidor somou)
+        o.golpeT = 0; o.combo = a.combo ?? 1;
         som(SOM_ATAQUE[T.classes[a.classe]?.ataque.tipo], a, 0.6);
         const at2 = T.classes[a.classe]?.ataque;
         if (at2 && (at2.tipo === 'flecha' || at2.tipo === 'dardo')) {

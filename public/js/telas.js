@@ -33,6 +33,24 @@ function h(tag, props = {}, ...filhos) {
   return el;
 }
 
+// ---------- instalar como app: no Android o navegador avisa (beforeinstallprompt) e o botão abre a instalação;
+// no iPhone não tem aviso, então o botão explica o caminho pelo Safari. Instalado (tela cheia), o botão some.
+let pedidoInstalar = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalar = e; });
+const instalado = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+function botaoInstalar() {
+  if (instalado()) return null;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const dica = h('p', { class: 'dica', hidden: true });
+  const b = h('button', { class: 'link', onclick: async () => {
+    if (pedidoInstalar) { try { await pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; return; } catch { /* sem a janela do navegador: explica o caminho */ } }
+    dica.hidden = false;
+    dica.textContent = ios ? 'No Safari: toque em Compartilhar (o quadrado com a seta) e depois em "Adicionar à Tela de Início".'
+      : 'No menu do navegador (⋮), toque em "Instalar app" ou "Adicionar à tela inicial".';
+  } }, 'Instalar o jogo no celular');
+  return h('div', { class: 'instalar' }, b, dica);
+}
+
 export function abrirTelas(raiz, tabelas, aoJogar) {
   const classes = tabelas.classes;
   const nomeAtributo = { for: 'Força', vig: 'Vigor', int: 'Inteligência', agi: 'Agilidade' };
@@ -63,7 +81,7 @@ export function abrirTelas(raiz, tabelas, aoJogar) {
       h('section', {}, h('h2', {}, 'Jogando agora'), agora),
       h('section', {}, h('h2', {}, 'Entrar por chave'),
         h('form', { onsubmit: (e) => { e.preventDefault(); ocupado(entrar, async () => telaCampanha(await api('herois', { senha: senha.get(), chave: chave.value }))); } }, chave, entrar),
-        nova)), erro);
+        nova)), botaoInstalar(), erro);
     const minha = tela;
 
     // suas campanhas: confere no servidor (nível dos heróis, campanha apagada depois de 90 dias)

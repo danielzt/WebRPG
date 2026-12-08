@@ -23,7 +23,13 @@ return [
     'classes' => [
         'guerreiro' => [
             'nome' => 'Guerreiro', 'principal' => 'for', 'arma' => 'espada', 'descricao' => 'Espada que acerta todos na frente. Aguenta e bate forte.',
-            'ataque' => ['tipo' => 'arco', 'dano' => [2, 0.8], 'atributo' => 'for', 'alcance' => 1.7, 'abertura' => 0.9, 'recarga' => 0.5],
+            'ataque' => ['tipo' => 'arco', 'dano' => [2, 0.8], 'atributo' => 'for', 'alcance' => 1.7, 'abertura' => 0.9, 'recarga' => 0.5,
+                // combo de 3 (public/js/golpes.js): corte diagonal, revés largo e golpe de cima (mais forte, estreito, empurra)
+                'combo' => [
+                    ['dano' => 1, 'abertura' => 0.87, 'som' => 'espada'],
+                    ['dano' => 1, 'abertura' => 1.22, 'som' => 'espada2'],
+                    ['dano' => 1.6, 'abertura' => 0.52, 'alcance' => 2, 'recarga' => 1.4, 'empurra' => 0.7, 'tremor' => 0.18, 'poeira' => true, 'som' => 'espada3', 'somAcerto' => 'golpe-pesado'],
+                ]],
             'habilidades' => [
                 ['id' => 'golpeForte', 'nome' => 'Golpe Forte', 'nivel' => 1, 'recarga' => 6, 'mana' => 0, 'multiplica' => 2.5],
                 ['id' => 'investida', 'nome' => 'Investida', 'nivel' => 3, 'recarga' => 8, 'mana' => 0, 'distancia' => 3.5, 'multiplica' => 1.5, 'tonto' => 1],
@@ -34,7 +40,13 @@ return [
         ],
         'guardiao' => [
             'nome' => 'Guardião', 'principal' => 'vig', 'arma' => 'maca', 'descricao' => 'Maça e escudo: segurar a esquiva levanta o escudo e bloqueia o que vem da frente.',
-            'ataque' => ['tipo' => 'golpe', 'dano' => [2, 0.6], 'atributo' => 'for', 'alcance' => 1.6, 'abertura' => 0.6, 'recarga' => 0.55],
+            'ataque' => ['tipo' => 'golpe', 'dano' => [2, 0.6], 'atributo' => 'for', 'alcance' => 1.6, 'abertura' => 0.6, 'recarga' => 0.55,
+                // combo de 3: maça na diagonal, maça de volta e a batida de escudo (deixa tonto e empurra)
+                'combo' => [
+                    ['dano' => 1, 'som' => 'maca'],
+                    ['dano' => 1.1, 'som' => 'maca'],
+                    ['dano' => 0.8, 'recarga' => 1.3, 'tonto' => 0.8, 'empurra' => 0.8, 'tremor' => 0.12, 'som' => 'escudo-batida', 'somAcerto' => 'golpe-pesado'],
+                ]],
             'escudo' => 0.8, // tira 80% do dano que vem da frente
             'habilidades' => [
                 ['id' => 'provocar', 'nome' => 'Provocar', 'nivel' => 1, 'recarga' => 10, 'mana' => 0, 'raio' => 8, 'duracao' => 4, 'protege' => 0.5],

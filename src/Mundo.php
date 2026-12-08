@@ -148,7 +148,7 @@ final class Mundo
             if (is_array($p) && $num($p['x'] ?? null) && $num($p['z'] ?? null)) $s['pos'][$eu] = [
                 'ala' => $n, 'x' => $p['x'], 'z' => $p['z'], 't' => time(), 'a' => $num($p['a'] ?? null) ? $p['a'] : 0,
                 'nome' => $h['nome'], 'classe' => $h['classe'], 'vida' => $int($p['vida'] ?? null, 10_000), 'vidaMax' => $int($p['vidaMax'] ?? null, 10_000),
-                'nivel' => $int($p['nivel'] ?? null, 99), 'golpes' => $int($p['golpes'] ?? null, PHP_INT_MAX),
+                'nivel' => $int($p['nivel'] ?? null, 99), 'golpes' => $int($p['golpes'] ?? null, PHP_INT_MAX), 'combo' => $int($p['combo'] ?? null, 3),
             ];
             if (($in['ajuda'] ?? false) === true && isset($s['pos'][$eu])) {
                 $s['ajudas'][] = ['n' => ++$s['ajudaN'], 'de' => $eu, 'nome' => $h['nome'], 'ala' => $n, 'x' => $s['pos'][$eu]['x'], 'z' => $s['pos'][$eu]['z'], 't' => time()];

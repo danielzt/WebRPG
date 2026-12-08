@@ -10,6 +10,7 @@ import * as arte from './js/arte.js';
 import * as sons from './js/sons.js';
 import { abrirBalcao } from './js/balcao.js';
 import { criarBoneco } from './js/bonecos.js';
+import * as golpes from './js/golpes.js';
 
 THREE.ColorManagement.enabled = false; // contas de cor direto no sRGB, como na cena de referência
 
@@ -190,6 +191,32 @@ else abrirTelas(telas, tabelas, jogar);
 // ---------- a arma na mão ----------
 let armaImg = null;
 const escudoImg = arte.sprite(arte.ARMAS.escudo);
+// Cada golpe é uma lista de poses da mão: t (fração do golpe), x e y (fração da tela; null = a pose de descanso),
+// a (giro em volta da mão, em rad, + no sentido do relógio; 0 = como o desenho, lâmina para cima e à direita) e s (tamanho).
+// Entre duas poses o movimento acelera e freia (suave); o rastro da ponta aparece entre "rastro[0]" e "rastro[1]".
+const R = null;
+const POSES = {
+  espada: [
+    { rastro: [0.3, 0.62], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.3, x: 0.78, y: 0.5, a: -0.9, s: 1 }, { t: 0.55, x: 0.36, y: 0.84, a: -2.3, s: 1.15 }, { t: 0.75, x: 0.38, y: 0.9, a: -2.4, s: 1.1 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+    { rastro: [0.25, 0.6], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.25, x: 0.2, y: 0.74, a: -2.4, s: 1.1 }, { t: 0.55, x: 0.72, y: 0.56, a: 0.9, s: 1.15 }, { t: 0.75, x: 0.76, y: 0.62, a: 1.0, s: 1.1 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+    { rastro: [0.45, 0.66], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.3, x: 0.62, y: 0.56, a: -1.1, s: 0.95 }, { t: 0.45, x: 0.61, y: 0.53, a: -1.2, s: 0.95 }, { t: 0.62, x: 0.52, y: 1.0, a: -0.55, s: 1.3 }, { t: 0.8, x: 0.52, y: 1.04, a: -0.5, s: 1.25 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+  ],
+  maca: [
+    { rastro: [0.3, 0.62], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.35, x: 0.76, y: 0.5, a: -0.8, s: 1 }, { t: 0.6, x: 0.38, y: 0.86, a: -2.2, s: 1.15 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+    { rastro: [0.3, 0.62], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.3, x: 0.22, y: 0.76, a: -2.3, s: 1.1 }, { t: 0.6, x: 0.72, y: 0.58, a: 0.8, s: 1.15 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+    { escudo: true, p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.4, x: 0.8, y: 1.15, a: 0.4, s: 1 }, { t: 1, x: R, y: R, a: 0, s: 1 }] }, // a maça desce; o escudo vem à frente
+  ],
+  arco: [
+    { p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.38, x: 0.56, y: 0.62, a: -0.35, s: 1.2 }, { t: 0.45, x: 0.56, y: 0.62, a: -0.35, s: 1.2 }, { t: 0.55, x: 0.58, y: 0.7, a: -0.25, s: 1.15 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+  ],
+  cajado: [
+    { brilho: 0.4, rastro: [0.05, 0.45], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.4, x: 0.56, y: 0.66, a: -Math.PI * 2, s: 1.2 }, { t: 0.55, x: 0.55, y: 0.6, a: -Math.PI * 2 - 0.2, s: 1.25 }, { t: 1, x: R, y: R, a: -Math.PI * 2, s: 1 }] },
+  ],
+};
+// onde fica a mão (o pivô do giro) e a ponta (o rastro) em cada desenho, em pixels do desenho
+const MAO = { espada: [3, 15, 15, 0], maca: [3, 13, 11, 2], arco: [6, 7, 0, 0], cajado: [2, 11, 6, 1] };
+const suave = (k) => k * k * (3 - 2 * k);
+let rastro = [];
 function desenharArma(h) {
   const ctx = armaCv.getContext('2d');
   ctx.clearRect(0, 0, W, H);
@@ -197,10 +224,62 @@ function desenharArma(h) {
   if (h.morto > 0) return;
   const P = Math.max(2, Math.round(H / 32));
   const balanco = h.andando ? Math.round(Math.abs(Math.sin(h.passo)) * P * 1.5) : 0;
-  let ox = 0, oy = 0;
-  if (h.golpe >= 0) { const t = Math.sin(Math.min(1, h.golpe / 0.22) * Math.PI); ox = -t * W * 0.12; oy = -t * H * 0.22; }
-  ctx.drawImage(armaImg, Math.round(W * 0.62 + ox), Math.round(H - armaImg.height * P + P * 2 + balanco + oy), armaImg.width * P, armaImg.height * P);
-  if (h.escudo) { const e = escudoImg, k = P * 1.4; ctx.drawImage(e, Math.round(W * 0.18), Math.round(H - e.height * k + P * 3), e.width * k, e.height * k); }
+  const arma = jogo.classe.arma, [mx, my, px, py] = MAO[arma] || MAO.espada;
+  // a pose de descanso: a mão no mesmo lugar de antes (canto de baixo, à direita)
+  const descanso = { x: (W * 0.62 + (mx + 1) * P) / W, y: (H - armaImg.height * P + P * 2 + balanco + (my + 1) * P) / H };
+  let pose = { x: descanso.x, y: descanso.y, a: 0, s: 1 }, g = null, k = 0;
+  if (h.golpe >= 0) {
+    const lista = POSES[arma] || POSES.espada;
+    g = lista[Math.max(0, (h.combo || 1) - 1) % lista.length];
+    k = Math.min(1, h.golpe / golpes.passo(arma, h.combo).dura);
+    const q = g.p, i = Math.max(0, q.findIndex((v) => v.t > k) - 1), a = q[i], b = q[i + 1] || a;
+    const e = b === a ? 0 : suave((k - a.t) / (b.t - a.t));
+    const val = (v, d) => (v === R ? d : v);
+    pose = { x: val(a.x, descanso.x) + (val(b.x, descanso.x) - val(a.x, descanso.x)) * e, y: val(a.y, descanso.y) + (val(b.y, descanso.y) - val(a.y, descanso.y)) * e,
+      a: a.a + (b.a - a.a) * e, s: a.s + (b.s - a.s) * e };
+  }
+  const S = P * pose.s, cx = pose.x * W, cy = pose.y * H;
+  // rastro: a ponta da arma nos últimos ~90 ms, durante o corte
+  const agora = performance.now();
+  rastro = rastro.filter((r) => agora - r.t < 90);
+  if (g?.rastro && k >= g.rastro[0] && k <= g.rastro[1]) {
+    const dx = (px - mx) * S, dy = (py - my) * S;
+    rastro.push({ x: cx + dx * Math.cos(pose.a) - dy * Math.sin(pose.a), y: cy + dx * Math.sin(pose.a) + dy * Math.cos(pose.a), t: agora });
+  }
+  if (rastro.length > 1) {
+    ctx.lineCap = 'round';
+    for (let i = 1; i < rastro.length; i++) {
+      const vida = 1 - (agora - rastro[i].t) / 90;
+      ctx.strokeStyle = `rgba(255, 246, 214, ${0.55 * vida})`; ctx.lineWidth = P * (1 + 2 * vida);
+      ctx.beginPath(); ctx.moveTo(rastro[i - 1].x, rastro[i - 1].y); ctx.lineTo(rastro[i].x, rastro[i].y); ctx.stroke();
+    }
+  }
+  ctx.save(); ctx.translate(Math.round(cx), Math.round(cy)); ctx.rotate(pose.a);
+  ctx.drawImage(armaImg, -(mx + 1) * S, -(my + 1) * S, armaImg.width * S, armaImg.height * S);
+  ctx.restore();
+  // o arqueiro: a flecha encaixada, da corda puxada (atrás da mão) até perto da mira, até sair no corte
+  if (arma === 'arco' && g && k > 0.08 && k < g.p[2].t) {
+    const tx = W / 2 + (cx - W / 2) * 0.3, ty = H / 2 + (cy - H / 2) * 0.3, rx = cx + 8 * S, ry = cy + 10 * S;
+    ctx.lineCap = 'butt'; ctx.strokeStyle = '#2A1A10'; ctx.lineWidth = P * 2; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.strokeStyle = '#A0703A'; ctx.lineWidth = P; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.fillStyle = '#E8ECF2'; ctx.fillRect(Math.round(tx - P * 1.5), Math.round(ty - P * 1.5), P * 3, P * 3);
+    ctx.fillStyle = '#F2F2F2'; ctx.fillRect(Math.round(rx - P), Math.round(ry - P * 2), P * 2, P * 4); // as penas
+  }
+  // o brilho do cristal do cajado quando o dardo sai
+  if (g?.brilho && Math.abs(k - g.brilho) < 0.15) {
+    const dx = (px - mx) * S, dy = (py - my) * S, tx = cx + dx * Math.cos(pose.a) - dy * Math.sin(pose.a), ty = cy + dx * Math.sin(pose.a) + dy * Math.cos(pose.a);
+    const r = P * 6 * (1 - Math.abs(k - g.brilho) / 0.15), gr = ctx.createRadialGradient(tx, ty, 0, tx, ty, r);
+    gr.addColorStop(0, 'rgba(200, 250, 255, .9)'); gr.addColorStop(1, 'rgba(111, 224, 255, 0)');
+    ctx.fillStyle = gr; ctx.fillRect(tx - r, ty - r, r * 2, r * 2);
+  }
+  // o escudo: levantado (segurar a esquiva) ou na batida do combo do guardião, que vem ao centro e volta
+  let esc = h.escudo ? 0 : -1;
+  if (g?.escudo) esc = Math.sin(Math.min(1, k / 0.7) * Math.PI);
+  if (esc >= 0 && (h.escudo || g?.escudo)) {
+    const e = escudoImg, kk = P * (1.4 + esc * 0.45);
+    const x = W * (0.18 + esc * 0.17), y = H - e.height * kk + P * 3 - esc * H * 0.06;
+    ctx.drawImage(e, Math.round(x), Math.round(y), e.width * kk, e.height * kk);
+  }
 }
 
 // ---------- ficha (pontos de atributo) ----------
@@ -251,7 +330,7 @@ function desenharBussola(b) {
     s.hidden = fora && !it.preso;
     if (s.hidden) return;
     const x = 50 + Math.max(-1, Math.min(1, d / (Math.PI / 2))) * (it.preso ? 44 : 47);
-    const nome = it.quem && Math.abs(d) < 0.35 ? `${it.quem} ${it.nome}` : it.nome; // o nome do amigo só quando ele está quase à frente (senão encavala)
+    const nome = it.quem && controles.modo !== 'toque' && Math.abs(d) < 0.35 ? `${it.quem} ${it.nome}` : it.nome; // o nome do amigo só quando ele está quase à frente (senão encavala)
     if (s.style.left !== x + '%') s.style.left = x + '%';
     s.className = it.classe;
     const texto = fora ? (d < 0 ? '◀' : '▶') + it.texto : it.texto;
@@ -304,7 +383,7 @@ function meuBoneco(h, dt) {
   const vel = Math.hypot(h.x - bonecoAntes[0], h.z - bonecoAntes[1]) / Math.max(dt, 0.001); bonecoAntes = [h.x, h.z];
   if (h.golpes !== bonecoGolpes) { bonecoGolpes = h.golpes; bonecoPulso = 0.25; }
   bonecoPulso = Math.max(0, bonecoPulso - dt); bonecoT += dt;
-  boneco.anda(bonecoT, Math.min(1, vel / 3)); boneco.golpe(bonecoPulso / 0.25);
+  boneco.anda(bonecoT, Math.min(1, vel / 3)); boneco.golpe(h.golpe, h.combo);
   boneco.position.set(h.x, h.y, h.z); boneco.rotation.y = Math.PI - h.angulo;
   boneco.tingir(...mundo.luzEm(h.x, h.z));
 }

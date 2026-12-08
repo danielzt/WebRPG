@@ -2,6 +2,7 @@
 // onde cada um olha. Um desenho chapado sempre virado para a câmera não mostrava isso (prévia: prototipos/herois.html).
 // criarBoneco(classe) devolve um THREE.Group com anda(t, v), golpe(p) e tingir(r, g, b); a frente é +z.
 import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
+import * as GP from './golpes.js';
 
 const BASE = { s: '#F1C9A0', k: '#1B1830', m: '#A0563F', b: '#3A2A22', w: '#E8E8F0', y: '#E8B84A', n: '#7A5232' };
 // H: elmo, capuz ou cabelo; T e t: roupa clara e escura; L: calça (as mesmas cores dos desenhos de arte.HEROIS)
@@ -32,6 +33,21 @@ const PEITO = {
   elmo: ['TTTTTTTT', 'TTwTTwTT', 'TTTwwTTT', 'TTTTTTTT', 'nnnyynnn', 'TTTTTTTT'],
   capuz: ['TTTnTTTT', 'TTTTnTTT', 'TTTTTnTT', 'TTTTTTnT', 'nnnyynnn', 'TTTTTTTT'],
   barba: ['TTTwwTTT', 'TTTwwTTT', 'TTTyyTTT', 'TTTwwTTT', 'tttyyttt', 'TTTTTTTT'],
+};
+
+// Os golpes no boneco (mesmos tempos de golpes.js): bx/bz o braço direito (x: para a frente e para cima, negativo; z: para fora, positivo),
+// ex/ez o esquerdo, tx/ty o corpo (inclina e gira) e gira a arma na mão. O que falta numa pose vale o de REPOUSO.
+const REPOUSO = { bx: -0.3, bz: 0, ex: 0, ez: 0, tx: 0, ty: 0, gira: 0 };
+const suave = (k) => k * k * (3 - 2 * k);
+const CORTE_DIAGONAL = [{ t: 0 }, { t: 0.3, bx: -2.7, bz: 0.5, ty: 0.25 }, { t: 0.55, bx: -0.7, bz: -0.6, ty: -0.3 }, { t: 1 }];
+const REVES = [{ t: 0 }, { t: 0.25, bx: -1.5, bz: -0.8, ty: -0.5 }, { t: 0.55, bx: -1.5, bz: 0.9, ty: 0.5 }, { t: 1 }];
+const POSES_BONECO = {
+  espada: [CORTE_DIAGONAL, REVES,
+    [{ t: 0 }, { t: 0.3, bx: -3, bz: 0.1, tx: -0.12 }, { t: 0.45, bx: -3.05, bz: 0.1, tx: -0.14 }, { t: 0.62, bx: -0.9, tx: 0.25 }, { t: 0.8, bx: -0.9, tx: 0.22 }, { t: 1 }]],
+  maca: [CORTE_DIAGONAL, REVES,
+    [{ t: 0 }, { t: 0.4, ex: -1.5, ez: 0.2, tx: 0.2, bx: 0 }, { t: 0.6, ex: -1.4, ez: 0.2, tx: 0.15, bx: 0 }, { t: 1 }]], // a batida de escudo
+  arco: [[{ t: 0, ex: -0.6 }, { t: 0.2, ex: -1.5, bx: -1.5, bz: -0.2 }, { t: 0.42, ex: -1.5, bx: -1.45, bz: 0.35 }, { t: 0.5, ex: -1.45, bx: -1.3, bz: 0.5 }, { t: 1, ex: -0.6 }]],
+  cajado: [[{ t: 0 }, { t: 0.4, bx: -1.4, gira: Math.PI * 2 }, { t: 0.55, bx: -1.45, gira: Math.PI * 2 }, { t: 1, gira: Math.PI * 2 }]],
 };
 
 const cache = new Map();
@@ -80,7 +96,8 @@ export function criarBoneco(classe) {
   const pernaE = membro(0.18, 0.42, perna, -0.11, 0.42), pernaD = membro(0.18, 0.42, perna, 0.11, 0.42);
 
   // a arma na mão direita (e o escudo do Guardião, a aljava do Arqueiro)
-  const naMao = (obj, piv = bracoD) => { obj.position.y -= 0.46; piv.add(obj); };
+  let arma = null; // a peça na mão (o cajado gira)
+  const naMao = (obj, piv = bracoD) => { obj.position.y -= 0.46; piv.add(obj); if (piv === bracoD) arma = obj; };
   if (C.arma === 'espada') {
     const lamina = caixa(0.05, 0.62, 0.1, liso('w')); lamina.position.set(0, 0, 0.36); lamina.rotation.x = Math.PI / 2;
     const guarda = caixa(0.2, 0.05, 0.05, liso('y')); guarda.position.z = 0.07;
@@ -107,16 +124,27 @@ export function criarBoneco(classe) {
   }
 
   const boneco = new THREE.Group(); boneco.add(corpo);
-  let golpeP = 0;
   /** Andando (v de 0 a 1): braços e pernas balançam. */
   boneco.anda = (t, v) => {
     const a = Math.sin(t * 9) * 0.6 * v;
     pernaE.rotation.x = -a; pernaD.rotation.x = a;
-    bracoE.rotation.x = a * (C.arma === 'arco' ? 0.3 : 1) - (C.arma === 'arco' ? 0.6 : 0);
-    bracoD.rotation.x = -a * 0.5 - 0.3 - golpeP * 1.4;
+    bracoE.rotation.set(a * (C.arma === 'arco' ? 0.3 : 1) - (C.arma === 'arco' ? 0.6 : 0), 0, 0);
+    bracoD.rotation.set(-a * 0.5 - 0.3, 0, 0);
+    corpo.rotation.set(0, 0, 0);
+    if (arma) arma.rotation.x = 0;
   };
-  /** Golpe (p de 1 a 0): o braço da arma desce para a frente. */
-  boneco.golpe = (p) => { golpeP = Math.max(0, Math.sin(p * Math.PI)); };
+  /** Golpe do combo: t = segundos desde o golpe (-1: nenhum), combo = 1, 2, 3 (0: o de habilidade). Chamar depois de anda(). */
+  boneco.golpe = (t, combo) => {
+    if (!(t >= 0)) return;
+    const lista = POSES_BONECO[C.arma] || POSES_BONECO.espada, q = lista[Math.max(0, (combo || 1) - 1) % lista.length];
+    const k = Math.min(1, t / GP.passo(C.arma, combo).dura);
+    const i = Math.max(0, q.findIndex((v) => v.t > k) - 1), a = q[i], b = q[i + 1] || a;
+    const e = b === a ? 0 : suave((k - a.t) / (b.t - a.t));
+    const v = (n) => (a[n] ?? REPOUSO[n]) + ((b[n] ?? REPOUSO[n]) - (a[n] ?? REPOUSO[n])) * e;
+    bracoD.rotation.set(v('bx'), 0, v('bz')); corpo.rotation.set(v('tx'), v('ty'), 0);
+    if (q.some((p) => p.ex !== undefined)) bracoE.rotation.set(v('ex'), 0, v('ez'));
+    if (arma) arma.rotation.x = v('gira');
+  };
   boneco.tingir = (r, g, b) => { for (const m of mats) m.color.setRGB(r, g, b); };
   boneco.altura = (C.chapeu ? 1.8 : 1.33) * 0.72; // onde fica o nome em cima dele
   return boneco;
