@@ -11,6 +11,20 @@ const OCUPA = ['bau', 'mesa', 'mesa-longa', 'barril', 'caixa', 'armario', 'cama'
 const FOGO = [1.2, 0.95, 0.65];
 const TINTAS = { quente: [1.15, 1, 0.85], fria: [0.85, 0.95, 1.15], neutra: [1, 1, 1] };
 // decorações sem desenho em arte.SPRITES simplesmente não aparecem (o teste das alas não depende disso)
+// o que balança com o vento (só a céu aberto): quanto a ponta se move, em fração da altura do desenho
+const VENTO = { arvore: 0.05, arbusto: 0.07, flores: 0.14, 'vaso-flor': 0.05, feno: 0.03, lencol: 0.08, cogumelos: 0.04 };
+const vento = { value: 0 }; // o tempo, o mesmo para todos (animar)
+/** Entorta o sprite com o vento: a base fica parada e o topo vai e volta (o pendurado, ao contrário); cada um no seu tempo, pela posição. */
+const comVento = (mat, forca, pendurado) => {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.vento = vento; sh.uniforms.forca = { value: forca };
+    sh.vertexShader = 'uniform float vento;\nuniform float forca;\n' + sh.vertexShader.replace('vec2 alignedPosition = ( position.xy - ( center - vec2( 0.5 ) ) ) * scale;', `vec2 alignedPosition = ( position.xy - ( center - vec2( 0.5 ) ) ) * scale;
+      float fase = modelMatrix[ 3 ].x * 0.9 + modelMatrix[ 3 ].z * 0.6;
+      float alto = ${pendurado ? '0.5 - position.y' : 'position.y + 0.5'};
+      alignedPosition.x += sin( vento * 1.7 + fase ) * ( 0.65 + 0.35 * sin( vento * 0.31 + fase * 0.2 ) ) * forca * alto * alto * scale.y;`);
+  };
+  mat.customProgramCacheKey = () => 'vento' + (pendurado ? 'p' : '');
+};
 const LUZ_DE_DECOR = { forno: [3.2, 1.1], vela: [2, 0.6], candelabro: [2.6, 0.8], lustre: [4, 1.1], braseiro: [3.4, 1.3], lampiao: [2.6, 0.8] };
 
 /** mipmap: paredes, pisos e céu sim; sprites não (de longe o contorno sumiria). */
@@ -310,6 +324,7 @@ export function montarAla(ala) {
     const topo = tetoDe(cx, cz)?.altura ?? 2.4;
     s.position.set(x, def.pendurado ? topo - 0.2 - alto / 2 : chao + alto / 2 + (def.voa || 0), z);
     if (def.brilha) mat.color.setRGB(1.1, 1.1, 1.1); else mat.color.setRGB(...luzEm(x, z));
+    if (VENTO[nome] && !tetoDe(cx, cz)) comVento(mat, VENTO[nome], def.pendurado);
     cena.add(s);
     return s;
   };
@@ -334,10 +349,16 @@ export function montarAla(ala) {
     return g;
   };
   const chamas = []; // tochas, velas e braseiros: tremulam (animar)
+  const fogos = []; // de onde saem fagulhas: { x, y, z, sobe, lareira } (a lareira apagada para)
   for (const [x, z, h] of tochas) {
     const s = criarSprite('tocha', x, z);
     s.position.y = h + 0.62;
     chamas.push(s);
+    fogos.push({ x, y: s.position.y + s.scale.y * 0.3, z, sobe: 0.5 });
+  }
+  for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) {
+    if (casa(x, y) !== 'F') continue;
+    for (const [dx, dy] of VIZ) if (aberto(x + dx, y + dy)) fogos.push({ x: x + 0.5 + dx * 0.45, y: alturaChao(x + dx, y + dy) + 0.2, z: y + 0.5 + dy * 0.45, sobe: 1.1, lareira: `${x},${y}` });
   }
   const centro = (v) => (v % 1 ? v : v + 0.5);
   const objetos = []; // { o, x, z, sprite } de tudo que tem desenho, menos monstros (o combate cuida deles)
@@ -352,6 +373,7 @@ export function montarAla(ala) {
     if (ala.objetos.some((p) => p.nome === 'pedestal' && Math.floor(p.x) === Math.floor(o.x) && Math.floor(p.y) === Math.floor(o.y)) && nome !== 'pedestal') s.position.y += arte.SPRITES.pedestal.altura;
     objetos.push({ o, x, z, sprite: s });
     if (LUZ_DE_DECOR[nome]) chamas.push(s);
+    if (nome === 'braseiro' || nome === 'forno') fogos.push({ x, y: s.position.y + s.scale.y * 0.35, z, sobe: 1 });
   }
   for (const s of chamas) s.userData.base = [s.scale.y, s.position.y, s.material.color.clone()];
   const moradores = objetos.filter((v) => v.o.tipo === 'npc').map((v) => v.sprite);
@@ -404,6 +426,38 @@ export function montarAla(ala) {
   const ciscos = new THREE.Points(geoCisco, new THREE.PointsMaterial({ color: temCeu ? '#FFF2B8' : '#E8D8B0', size: 2, sizeAttenuation: false, transparent: true, opacity: 0.6, depthWrite: false, fog: true }));
   ciscos.frustumCulled = false; cena.add(ciscos);
   const volta = (v, n) => ((v % n) + n) % n;
+  const tipoCeu = props(cx, cy).ceu || 'dia', noite = tipoCeu === 'noite';
+
+  // pontos coloridos de 2 pixels: fagulhas dos fogos e vaga-lumes à noite (o que está apagado vai para longe, fora da vista)
+  const pontos = (n) => {
+    const pos = new Float32Array(n * 3), cor = new Float32Array(n * 3), geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
+    const p = new THREE.Points(geo, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, fog: false }));
+    p.frustumCulled = false; cena.add(p);
+    return { pos, cor, geo };
+  };
+  const fagulhas = pontos(48), perto = []; // 8 fagulhas em cada um dos 6 fogos mais perto
+  const vagalumes = temCeu && noite ? pontos(24) : null;
+
+  // nuvens soltas andando com o vento (o céu pintado fica parado atrás) e, de dia, um bando de passarinhos de vez em quando
+  const nuvens = [];
+  if (temCeu) {
+    const tinta = { entardecer: [1, 0.82, 0.8], noite: [0.3, 0.33, 0.5] }[tipoCeu] || [1, 1, 1], texNuvem = [0, 1, 2, 3].map((n) => textura(arte.nuvem(n), false));
+    for (let i = 0; i < 9; i++) {
+      const t = texNuvem[i % 4], larg = 8 + (i * 7 % 5) * 1.6;
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, alphaTest: 0.5, fog: false }));
+      s.material.color.setRGB(...tinta); s.scale.set(larg, larg * t.image.height / t.image.width, 1);
+      s.userData.base = [Math.random() * 76, 12 + Math.random() * 6, Math.random() * 76];
+      cena.add(s); nuvens.push(s);
+    }
+  }
+  const texPassaro = temCeu && !noite ? ['passaro-a', 'passaro-b'].map((n) => spriteTex(n)) : [];
+  const passaros = texPassaro.length ? Array.from({ length: 5 }, () => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texPassaro[0], alphaTest: 0.5, fog: false }));
+    s.scale.set(0.7, 0.7 * 5 / 9, 1); s.visible = false; cena.add(s); return s;
+  }) : [];
+  let bando = null, proximoBando = null;
+
   /** A cada quadro (t em segundos, cam = posição da câmera): o que faz o mundo parecer vivo, sem luz nova. */
   const animar = (t, cam) => {
     chamas.forEach((s, i) => {
@@ -413,7 +467,7 @@ export function montarAla(ala) {
     });
     moradores.forEach((s, i) => { const [h, y] = s.userData.base, k = Math.sin(t * 2.4 + i * 1.7) * 0.02; s.scale.y = h * (1 + k); s.position.y = y + h * k / 2; });
     const agua = texturas.get('agua'); if (agua) agua.offset.set(t * 0.04, Math.sin(t * 0.7) * 0.05);
-    if (ceu) ceu.material.map.offset.x = t * 0.003;
+    vento.value = t;
     for (let i = 0; i < N; i++) {
       const b = i * 4, fase = base[b + 3];
       pos[i * 3] = cam.x - 4 + volta(base[b] + t * 0.06 + Math.sin(t * 0.4 + fase) * 0.4 - cam.x + 4, caixa[0]);
@@ -421,6 +475,62 @@ export function montarAla(ala) {
       pos[i * 3 + 2] = cam.z - 4 + volta(base[b + 2] + Math.cos(t * 0.35 + fase) * 0.4 - cam.z + 4, caixa[2]);
     }
     geoCisco.attributes.position.needsUpdate = true;
+
+    // fagulhas: sobem dos 6 fogos mais perto (até 9 casas), balançando e apagando no caminho
+    perto.length = 0;
+    for (const f of fogos) {
+      if (f.lareira && apagadas.has(f.lareira)) continue;
+      const d = (f.x - cam.x) ** 2 + (f.z - cam.z) ** 2;
+      if (d < 81) perto.push([d, f]);
+    }
+    perto.sort((a, b) => a[0] - b[0]);
+    for (let i = 0; i < 48; i++) {
+      const f = perto[i >> 3]?.[1], o = i * 3, j = i & 7;
+      const u = f ? volta(t * (0.35 + (j % 3) * 0.12) + j * 0.618 + f.x * 0.37 + f.z * 0.21, 1) : 1, abre = 0.05 + u * 0.12;
+      if (u > 0.85) { fagulhas.pos[o + 1] = -100; continue; } // apagou (ou não há fogo perto)
+      fagulhas.pos[o] = f.x + Math.sin(u * 7 + j * 2.1) * abre; fagulhas.pos[o + 1] = f.y + u * f.sobe; fagulhas.pos[o + 2] = f.z + Math.cos(u * 6 + j * 1.7) * abre;
+      fagulhas.cor[o] = 1 - u * 0.3; fagulhas.cor[o + 1] = 0.9 - u * 0.75; fagulhas.cor[o + 2] = 0.45 - u * 0.4; // amarela esfriando até vermelho-escuro
+    }
+    fagulhas.geo.attributes.position.needsUpdate = fagulhas.geo.attributes.color.needsUpdate = true;
+
+    // vaga-lumes: vagam em volta do herói e piscam devagar, cada um no seu tempo (debaixo de teto, não)
+    if (vagalumes) {
+      for (let i = 0; i < 24; i++) {
+        const o = i * 3, fase = base[i * 4 + 3], x = cam.x - 6 + volta(base[i * 4] * 1.5 + Math.sin(t * 0.3 + fase) * 0.8 - cam.x + 6, 12);
+        const z = cam.z - 6 + volta(base[i * 4 + 2] * 1.5 + Math.cos(t * 0.27 + fase) * 0.8 - cam.z + 6, 12);
+        const b = Math.max(0, Math.sin(t * 0.9 + fase * 5)) ** 3;
+        vagalumes.pos[o] = x; vagalumes.pos[o + 2] = z;
+        vagalumes.pos[o + 1] = b < 0.15 || tetoDe(Math.floor(x), Math.floor(z)) ? -100 : alturaChao(Math.floor(x), Math.floor(z)) + 0.3 + base[i * 4 + 1] * 0.5 + Math.sin(t * 0.7 + fase) * 0.1;
+        vagalumes.cor[o] = 0.45 + 0.4 * b; vagalumes.cor[o + 1] = 0.6 + 0.4 * b; vagalumes.cor[o + 2] = 0.2 + 0.25 * b; // aceso: verde-amarelo claro
+      }
+      vagalumes.geo.attributes.position.needsUpdate = vagalumes.geo.attributes.color.needsUpdate = true;
+    }
+
+    // nuvens: andam com o vento numa caixa de 76 casas em volta da câmera (somem de um lado e voltam do outro, longe)
+    for (const s of nuvens) {
+      const [bx, by, bz] = s.userData.base;
+      s.position.set(cam.x - 38 + volta(bx + t * 0.7 - cam.x + 38, 76), by, cam.z - 38 + volta(bz + t * 0.25 - cam.z + 38, 76));
+    }
+
+    // passarinhos: um bando em V cruza o céu perto do herói a cada 15 a 40 s, batendo as asas
+    if (passaros.length) {
+      proximoBando ??= t + 4;
+      if (!bando && t > proximoBando) {
+        const a = Math.random() * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a), lado = (Math.random() - 0.5) * 16;
+        bando = { t0: t, x: cam.x - dx * 30 - dz * lado, z: cam.z - dz * 30 + dx * lado, y: cam.y + 6 + Math.random() * 4, dx, dz };
+      }
+      if (bando) {
+        const k = (t - bando.t0) * 5; // casas voadas
+        if (k > 60) { bando = null; proximoBando = t + 15 + Math.random() * 25; }
+        passaros.forEach((s, i) => {
+          s.visible = !!bando;
+          if (!bando) return;
+          const fila = Math.ceil(i / 2), lado = (i % 2 ? 1 : -1) * fila * 0.9, atras = k - fila * 0.9;
+          s.position.set(bando.x + bando.dx * atras - bando.dz * lado, bando.y + Math.sin(t * 2 + i) * 0.15, bando.z + bando.dz * atras + bando.dx * lado);
+          s.material.map = texPassaro[Math.floor(t * 6 + i * 0.5) % 2];
+        });
+      }
+    }
   };
   const olhar = { norte: 0, leste: Math.PI / 2, sul: Math.PI, oeste: -Math.PI / 2 }[ala.info.olhar] ?? 0;
 

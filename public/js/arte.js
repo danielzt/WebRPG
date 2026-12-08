@@ -162,6 +162,18 @@ export function ceu(tipo = 'dia') {
 // ---------- o que se pendura na parede: fundo transparente ----------
 const VAZIO = [0, 0, 0, 0];
 
+/** Nuvem solta (sprite que anda no céu): bolhas como as do céu, base reta e sombra embaixo. n escolhe o formato (0 a 3). */
+export function nuvem(n) {
+  const bolhas = [[[8, 10, 6], [16, 7, 8], [25, 9, 6], [32, 11, 4]], [[7, 10, 5], [14, 8, 7], [22, 10, 5]],
+    [[6, 11, 5], [13, 8, 7], [22, 6, 8], [31, 9, 6], [38, 11, 4]], [[9, 10, 6], [17, 9, 6]]][n % 4];
+  const w = Math.max(...bolhas.map(([x, , r]) => x + r)) + 2;
+  return tex((x, y) => {
+    if (y > 14) return VAZIO;
+    for (const [cx, cy, r] of bolhas) if (Math.hypot(x - cx, (y - cy) * 1.3) < r) return y > 11 ? [214, 226, 240] : [255, 255, 255];
+    return VAZIO;
+  }, w, 16);
+}
+
 export function estandarte(cor = '#2F5FA8', emblema = '#F2C14E') {
   const c = hex(cor), e = hex(emblema), escuro = hex('#5A4030');
   return tex((x, y) => {
@@ -403,6 +415,9 @@ export const SPRITES = {
   cacos: { altura: .1, pal: { k: '#4A3020', W: '#9A6A3E', F: '#C9785A' }, rows: ['.W...F..', 'WkF.WkW.', 'kWFkWFkW'] },
   toco: { altura: .3, pal: { b: '#5A3A22', B: '#7A5232', y: '#C9A06A', L: '#2F6B2C' }, rows: ['.yyyyyy.', 'byyBByyb', 'bBbBBbBb', 'bBbBBbBb', 'LbBbbBbL'] },
   escombros: { altura: .25, pal: { S: '#B8B4AC', s: '#8A867E', k: '#5A5650' }, rows: ['...SS.....', '.SSsk..S..', 'SsskSSSsS.', 'skSssksSsk'] },
+  // o bando de passarinhos que cruza o céu: asas para cima e para baixo (dois desenhos, trocados ao voar)
+  'passaro-a': { altura: .3, pal: { k: '#2A2A3A' }, rows: ['k.....k', '.k...k.', '..kkk..'] },
+  'passaro-b': { altura: .3, pal: { k: '#2A2A3A' }, rows: ['..kkk..', '.k...k.', 'k.....k'] },
   pergaminho: { altura: .18, pal: { w: '#F3E3BF', W: '#C9A870', k: '#8A6A44' }, rows: ['.wwwwwwww.', 'WkkkkkkkkW', 'Wwwwwwwwww', 'WkkkkkkwwW', '.wwwwwwww.'] },
 };
 
