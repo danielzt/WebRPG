@@ -109,6 +109,7 @@ decor escada-biblioteca 7,30
 decor pilha-livros 20,28
 decor pilha-livros 2,40
 decor pilha-livros 22,31 unico   ; a pista: um livro saindo da estante, ao lado da passagem do Arquivo
+pergaminho 21,30 texto="Bilhete do bibliotecário: o Arquivo Proibido fica atrás da estante leste, onde os livros caíram. Encoste nela e use."
 bau 2,28 comum
 bau 21,39 comum
 monstro livro 5,33 grupo=l1 nivel=7
