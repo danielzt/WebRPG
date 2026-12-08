@@ -383,7 +383,7 @@ function atualizarPainel(p) {
   escrever($('#objetivo'), p.objetivo);
   $('#hab').classList.toggle('esperando', !p.habilidades[0].pronta); escrever($('#hab'), p.habilidades[0].nome.toUpperCase());
   $('#pocao').classList.toggle('esperando', !p.pocoes); escrever($('#pocao'), `POÇÃO ×${p.pocoes}`);
-  $('#usar').classList.toggle('perto', !!p.usar); escrever($('#usar'), p.usar ? `USAR · ${p.usar}` : 'USAR');
+  const u = $('#usar'); u.classList.toggle('perto', !!p.usar); if (u.dataset.nome !== (p.usar || '')) u.dataset.nome = p.usar || ''; // o nome da ação sai numa etiqueta acima (CSS)
   document.querySelectorAll('#habs button[data-acao^="hab"]:not(#hab)').forEach((b, i) => { const hb = p.habilidades[i + 1]; b.hidden = !hb.liberada; b.classList.toggle('esperando', !hb.pronta); escrever(b, hb.nome.toUpperCase()); });
   const ef = $('#efeitos'); ef.hidden = !p.efeitos; escrever(ef, p.efeitos);
   const ch = $('#chefe');

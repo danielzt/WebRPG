@@ -68,7 +68,7 @@ Igual ao `painel-referencia.dc.html`:
 - **embaixo à esquerda:** joystick
 - **embaixo à direita:** só ATACAR redondo grande vermelho `#B5402F`, ESQUIVA e PULAR, colados no canto. O meio da metade direita fica livre para arrastar e girar a câmera (proposta B do canvas https://claude.ai/artifact/33nN87HhvJUG1SZnMwk3sg)
 - **embaixo no centro:** barra de ação de madeira com as magias liberadas e a Poção com contador; no PC mostra as teclas 1-5 e R
-- **acima da barra:** USAR, discreto sempre (serve para procurar passagem secreta) e aceso com o nome da ação perto de baú, alavanca, pessoa, santuário ou estátua; no PC só aparece aceso
+- **USAR:** no celular, redondo à esquerda da ESQUIVA; no PC, acima da barra e só quando aceso. Discreto sempre (serve para procurar passagem secreta) e aceso perto de baú, alavanca, pessoa, santuário ou estátua, com o nome da ação numa etiqueta acima dele
 - **embaixo do ouro:** a casa do herói na ala (`x · y`, como em `alaN.txt`)
 - **no PC:** o joystick e os botões somem, e aparece uma linha discreta com as teclas
 
