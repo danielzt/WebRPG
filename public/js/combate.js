@@ -10,6 +10,8 @@ import * as GP from './golpes.js';
 const VIZ8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const VIZ_CRUZ = VIZ8.slice(0, 4);
 const porNivel = ([base, por], n) => base + por * n;
+// o que o botão USAR diz perto de cada objeto (a tocha da Toca, nome 'tochao', é "acender")
+const ACAO_USAR = { bau: 'abrir baú', pergaminho: 'ler', estatua: 'olhar', santuario: 'santuário', npc: 'falar', alavanca: 'puxar' };
 const SOM_ATAQUE = { arco: 'espada', golpe: 'maca', flecha: 'flecha', dardo: 'dardo' };
 const angDif = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /** O que cada morador diz quando volta a ser gente (as estátuas sem vira=). */
@@ -1109,10 +1111,14 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   }).filter((p) => p.d <= alcance + 0.3 && (p.a <= abertura || p.d < 0.6)).sort((p, q) => p.a - q.a);
 
   const abrirPorta = (x, y) => { mundo.abrir(x, y); doGrupo('abertas', nomeAbertura(x, y), { abrir: nomeAbertura(x, y) }); casaHeroi = ''; };
-  const usar = () => {
-    // o mais perto, até 1,5 casa
+  /** O objeto usável mais perto, até 1,5 casa (Usar age nele; o painel mostra o nome no botão USAR). */
+  const objetoPerto = () => {
     let melhor = null, dMelhor = 1.5;
-    for (const v of objetos) { const d = Math.hypot(v.x - h.x, v.z - h.z); if (d < dMelhor && v.sprite.visible && (['bau', 'pergaminho', 'estatua', 'santuario', 'npc', 'alavanca'].includes(v.o.tipo) || v.o.nome === 'tochao')) { melhor = v; dMelhor = d; } }
+    for (const v of objetos) { const d = Math.hypot(v.x - h.x, v.z - h.z); if (d < dMelhor && v.sprite.visible && (ACAO_USAR[v.o.tipo] || v.o.nome === 'tochao')) { melhor = v; dMelhor = d; } }
+    return melhor;
+  };
+  const usar = () => {
+    const melhor = objetoPerto();
     if (melhor) {
       const o = melhor.o;
       if (o.tipo === 'bau') {
@@ -1472,7 +1478,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     const coroa = monstros.find((m) => m.chefe && m.coroa && m.vida > 0);
     return {
       vida: h.vida, vidaMax: vidaMax(), mana: h.mana, manaMax: manaMax(), xp: f.xp, xpProximo: TH.xpPorNivel * f.nivel ** 2,
-      nivel: f.nivel, pontos: f.pontos, ouro: ouroAgora(), pocoes: f.pocoes, objetivo: objetivo(), morto: h.morto > 0,
+      nivel: f.nivel, pontos: f.pontos, ouro: ouroAgora(), pocoes: f.pocoes, objetivo: objetivo(), morto: h.morto > 0, casa: casaDe(h.x, h.z), // casa da ala, como em alaN.txt
+      usar: ((v) => v && (v.o.nome === 'tochao' ? 'acender' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
       habilidades: habs.map((hb) => ({ nome: forte(hb).nome, nivel: hb.nivel, liberada: liberada(hb), pronta: liberada(hb) && !(recHab[hb.id] > 0) && h.mana >= hb.mana })),
       efeitos: [h.furia > 0 && 'Fúria', h.bloqueio > 0 && 'Bloqueio', h.muralha > 0 && 'Muralha', h.segunda > 0 && 'Segunda Chance', h.invisivel > 0 && 'Passo Leve', h.escudoArcano > 0 && `Escudo ${Math.ceil(h.escudoArcano)}`].filter(Boolean).join(' · '),
       chefe: coroa && (coroa.estado !== 'dorme') ? { nome: gDef.nome, vida: coroa.chefe === 'rei' ? (coroa.vida - coroa.vidaMax / 2) / (coroa.vidaMax / 2) : coroa.vida / coroa.vidaMax, fase: chefe.fase,

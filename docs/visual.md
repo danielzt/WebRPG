@@ -56,7 +56,10 @@ Igual ao `painel-referencia.dc.html`:
 - **centro de cima:** o objetivo num pergaminho `#F3E3BF` com borda `#8A5A34`
 - **canto de cima à direita:** minimapa com moldura dourada e o nome da ala com a faixa de nível
 - **embaixo à esquerda:** joystick
-- **embaixo à direita:** ATACAR grande vermelho `#B5402F`, 2 habilidades, Poção com contador e Usar
+- **embaixo à direita:** só ATACAR redondo grande vermelho `#B5402F`, ESQUIVA e PULAR, colados no canto. O meio da metade direita fica livre para arrastar e girar a câmera (proposta B do canvas https://claude.ai/artifact/33nN87HhvJUG1SZnMwk3sg)
+- **embaixo no centro:** barra de ação de madeira com as magias liberadas e a Poção com contador; no PC mostra as teclas 1-5 e R
+- **acima da barra:** USAR, discreto sempre (serve para procurar passagem secreta) e aceso com o nome da ação perto de baú, alavanca, pessoa, santuário ou estátua; no PC só aparece aceso
+- **embaixo do ouro:** a casa do herói na ala (`x · y`, como em `alaN.txt`)
 - **no PC:** o joystick e os botões somem, e aparece uma linha discreta com as teclas
 
 ## Decoração: o que faz cada sala ter cara

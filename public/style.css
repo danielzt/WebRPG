@@ -50,7 +50,8 @@ body[data-modo="toque"] #campanha { top: calc(40px + env(safe-area-inset-top)); 
 #nivel { width: 40px; height: 40px; background: #2F5FA8; border: 3px solid #FFE08A; box-shadow: 0 0 0 2px #2A1A10; font: 700 18px 'Trebuchet MS', sans-serif; cursor: pointer; }
 #vida i { background: #C0392B; } #mana i { background: #3A7AC0; } #xp i { background: #E8B84A; }
 #xp { height: 8px; } #xp span { font-size: 8px; line-height: 8px; }
-#ouro { font-size: 11px; text-shadow: 1px 1px 0 #000; }
+#ouro, #coord { font-size: 11px; text-shadow: 1px 1px 0 #000; }
+#coord { color: #8FE0FF; }
 
 .nome { position: absolute; transform: translate(-50%, -100%); text-align: center; font: 700 10px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; white-space: nowrap; pointer-events: none; }
 .nome[hidden] { display: none; }
@@ -75,20 +76,32 @@ body[data-modo="teclado"] #abrirMenu { top: calc(36px + env(safe-area-inset-top)
 #joystick div { position: absolute; left: 28px; top: 28px; width: 38px; height: 38px; border-radius: 50%;
   background: rgba(243, 227, 191, .6); border: 2px solid #E8B84A; }
 
-#botoes { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: 12px; display: grid; grid-template-columns: repeat(3, auto); gap: 8px; align-items: end; }
-#botoes button { width: 64px; height: 50px; background: rgba(42, 26, 16, .8); border: 3px solid #E8B84A; box-shadow: 0 0 0 2px #2A1A10; color: #FFF4DC; font: 700 10px 'Trebuchet MS', sans-serif; }
-#botoes #atacar { grid-row: 1 / span 2; grid-column: 3; height: 108px; width: 84px; background: #B5402F; border-color: #FFE08A; font-size: 14px; }
-#habs #hab { background: #5B3F98; }
+/* toque: à direita só ATACAR, ESQUIVA e PULAR, colados no canto; o meio da metade direita fica livre para girar a câmera */
+#botoes { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: 12px; width: 148px; height: 152px; }
+#botoes button { position: absolute; width: 52px; height: 52px; padding: 0; border-radius: 50%; background: rgba(42, 26, 16, .85); border: 3px solid #E8B84A; box-shadow: 0 0 0 2px #2A1A10; color: #FFF4DC; font: 700 9px 'Trebuchet MS', sans-serif; }
+#botoes #atacar { right: 0; bottom: 0; width: 88px; height: 88px; background: #B5402F; border: 4px solid #FFE08A; box-shadow: 0 0 0 3px #2A1A10, inset 0 -6px 0 #7A2A1E; font-size: 14px; }
+#botoes #esquiva { right: 96px; bottom: 0; background: #2F5FA8; border-color: #8FE0FF; }
+#botoes #pular { right: 0; bottom: 100px; }
 #botoes button:active, #habs button:active { transform: translateY(2px); }
-/* as magias em duas colunas, de baixo para cima, sobre os botões (cabem as 5 sem chegar no topo da tela deitada) */
-#habs { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: 132px; display: grid; grid-template-columns: repeat(2, auto); gap: 6px; direction: rtl; }
-#habs button { min-width: 84px; height: 34px; padding: 0 8px; background: rgba(91, 63, 152, .85); border: 2px solid #E8B84A; color: #FFF4DC; font: 700 10px 'Trebuchet MS', sans-serif; }
+#usar:active { transform: translate(-50%, 2px); }
+/* barra de ação no rodapé, no centro: as magias liberadas e a poção (no PC, com a tecla de cada uma) */
+#habs { position: absolute; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 3px; padding: 4px;
+  background: #4A2F1E; border: 3px solid #E8B84A; box-shadow: 0 0 0 2px #2A1A10; }
+#habs button { position: relative; width: 50px; height: 44px; padding: 0 2px; background: #5B3F98; border: 2px solid #2A1A10; box-shadow: inset 0 0 0 2px #8C6FD0;
+  color: #FFF4DC; font: 700 9px/10px 'Trebuchet MS', sans-serif; }
+#habs #pocao { background: #7A2A1E; box-shadow: inset 0 0 0 2px #E25555; }
 #habs button[hidden] { display: none; }
 #habs button.esperando { opacity: .45; }
-body[data-modo="teclado"] #habs { display: none; }
+body[data-modo="teclado"] #habs button::before, body[data-modo="teclado"] #usar::before { content: attr(data-tecla); position: absolute; left: 3px; top: 1px; font-size: 8px; color: #FFE08A; }
+/* USAR: discreto sempre (procurar passagem secreta), aceso com o nome da ação perto de baú, alavanca, pessoa... */
+#usar { position: absolute; left: 50%; bottom: calc(68px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 4px 12px; white-space: nowrap;
+  background: rgba(42, 26, 16, .55); border: 2px solid rgba(232, 184, 74, .5); color: rgba(255, 244, 220, .75); font: 700 11px 'Trebuchet MS', sans-serif; }
+#usar.perto { background: rgba(42, 26, 16, .92); border-color: #FFE08A; box-shadow: 0 0 0 2px #2A1A10; color: #FFF4DC; }
+body[data-modo="teclado"] #usar { padding-left: 16px; }
+body[data-modo="teclado"] #usar:not(.perto) { display: none; }
 #efeitos { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); margin: 0; padding: 2px 10px; background: rgba(91, 63, 152, .8); border: 2px solid #E8B84A; font: 700 11px 'Trebuchet MS', sans-serif; }
 #efeitos[hidden] { display: none; }
-#teclas { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 3px 12px; max-width: 90%;
+#teclas { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); padding: 3px 12px; max-width: 90%;
   background: rgba(42, 26, 16, .75); border: 2px solid #8A5A34; font-size: 11px; text-align: center; animation: some 1s 12s forwards; }
 @keyframes some { to { opacity: 0; visibility: hidden; } } /* a dica sai da frente depois de 12 s */
 body[data-modo="teclado"] #botoes, body[data-modo="toque"] #teclas { display: none; }
