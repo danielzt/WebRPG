@@ -35,7 +35,7 @@ const PEITO = {
   barba: ['TTTwwTTT', 'TTTwwTTT', 'TTTyyTTT', 'TTTwwTTT', 'tttyyttt', 'TTTTTTTT'],
 };
 
-// Os golpes no boneco (mesmos tempos de golpes.js): bx/bz o braço direito (x: para a frente e para cima, negativo; z: para fora, positivo),
+// Os golpes no boneco (mesmos tempos de golpes.js): bx/bz o braço direito (x: para a frente e para cima, negativo; z: para fora, positivo; golpe() espelha z e o giro do corpo, porque a direita do boneco é -x),
 // ex/ez o esquerdo, tx/ty o corpo (inclina e gira) e gira a arma na mão. O que falta numa pose vale o de REPOUSO.
 const REPOUSO = { bx: -0.3, bz: 0, ex: 0, ez: 0, tx: 0, ty: 0, gira: 0 };
 const suave = (k) => k * k * (3 - 2 * k);
@@ -52,7 +52,7 @@ const POSES_BONECO = {
 
 const cache = new Map();
 /** Pixel art (linhas de letras) em textura, guardada por desenho e cores. */
-function pix(rows, pal) {
+export function pix(rows, pal) {
   const chave = rows.join('|') + JSON.stringify(pal);
   if (cache.has(chave)) return cache.get(chave);
   const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
@@ -92,8 +92,9 @@ export function criarBoneco(classe) {
     corpo.add(piv); return piv;
   };
   const braco = ['TTTT', 'TTTT', 'TTTT', 'tttt', 'TTTT', 'TTTT', 'ssss', 'ssss'], perna = ['LLLL', 'LLLL', 'LLLL', 'LLLL', 'bbbb', 'bbbb'];
-  const bracoE = membro(0.16, 0.48, braco, -0.29, 0.9), bracoD = membro(0.16, 0.48, braco, 0.29, 0.9);
-  const pernaE = membro(0.18, 0.42, perna, -0.11, 0.42), pernaD = membro(0.18, 0.42, perna, 0.11, 0.42);
+  // a frente é +z, então a direita do boneco é -x (antes a arma ficava na mão esquerda e o boneco parecia espelhado)
+  const bracoE = membro(0.16, 0.48, braco, 0.29, 0.9), bracoD = membro(0.16, 0.48, braco, -0.29, 0.9);
+  const pernaE = membro(0.18, 0.42, perna, 0.11, 0.42), pernaD = membro(0.18, 0.42, perna, -0.11, 0.42);
 
   // a arma na mão direita (e o escudo do Guardião, a aljava do Arqueiro)
   let arma = null; // a peça na mão (o cajado gira)
@@ -107,15 +108,15 @@ export function criarBoneco(classe) {
     const cabo = caixa(0.05, 0.05, 0.4, liso('n')); cabo.position.z = 0.18;
     const bola = caixa(0.16, 0.16, 0.16, liso('L')); bola.position.z = 0.42;
     const g = new THREE.Group(); g.add(cabo, bola); naMao(g);
-    const escudo = caixa(0.06, 0.4, 0.34, [liso('y'), mat(['TTTT', 'TyyT', 'TyyT', 'TTTT']), liso('y'), liso('y'), liso('y'), liso('y')]);
-    escudo.position.set(-0.12, 0.2, 0.04); naMao(escudo, bracoE);
+    const escudo = caixa(0.06, 0.4, 0.34, [mat(['TTTT', 'TyyT', 'TyyT', 'TTTT']), liso('y'), liso('y'), liso('y'), liso('y'), liso('y')]);
+    escudo.position.set(0.12, 0.2, 0.04); naMao(escudo, bracoE);
   }
   if (C.arma === 'arco') {
     const g = new THREE.Group();
     for (const [y, z, r] of [[0.22, 0.08, -0.5], [0, 0.12, 0], [-0.22, 0.08, 0.5]]) { const p = caixa(0.04, 0.24, 0.04, liso('n')); p.position.set(0, y, z); p.rotation.x = r; g.add(p); }
     const corda = caixa(0.01, 0.62, 0.01, liso('w')); corda.position.z = -0.02; g.add(corda);
     naMao(g, bracoE);
-    const aljava = caixa(0.14, 0.4, 0.12, liso('n')); aljava.position.set(0.1, 0.72, -0.18); aljava.rotation.z = 0.35; corpo.add(aljava);
+    const aljava = caixa(0.14, 0.4, 0.12, liso('n')); aljava.position.set(-0.1, 0.72, -0.18); aljava.rotation.z = -0.35; corpo.add(aljava);
   }
   if (C.arma === 'cajado') {
     const vara = caixa(0.05, 0.05, 0.9, liso('n')); vara.position.z = 0.2;
@@ -141,8 +142,8 @@ export function criarBoneco(classe) {
     const i = Math.max(0, q.findIndex((v) => v.t > k) - 1), a = q[i], b = q[i + 1] || a;
     const e = b === a ? 0 : suave((k - a.t) / (b.t - a.t));
     const v = (n) => (a[n] ?? REPOUSO[n]) + ((b[n] ?? REPOUSO[n]) - (a[n] ?? REPOUSO[n])) * e;
-    bracoD.rotation.set(v('bx'), 0, v('bz')); corpo.rotation.set(v('tx'), v('ty'), 0);
-    if (q.some((p) => p.ex !== undefined)) bracoE.rotation.set(v('ex'), 0, v('ez'));
+    bracoD.rotation.set(v('bx'), 0, -v('bz')); corpo.rotation.set(v('tx'), -v('ty'), 0);
+    if (q.some((p) => p.ex !== undefined)) bracoE.rotation.set(v('ex'), 0, -v('ez'));
     if (arma) arma.rotation.x = v('gira');
   };
   boneco.tingir = (r, g, b) => { for (const m of mats) m.color.setRGB(r, g, b); };
