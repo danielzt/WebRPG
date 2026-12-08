@@ -333,9 +333,11 @@ export function montarAla(ala) {
     cena.add(g);
     return g;
   };
+  const chamas = []; // tochas, velas e braseiros: tremulam (animar)
   for (const [x, z, h] of tochas) {
     const s = criarSprite('tocha', x, z);
     s.position.y = h + 0.62;
+    chamas.push(s);
   }
   const centro = (v) => (v % 1 ? v : v + 0.5);
   const objetos = []; // { o, x, z, sprite } de tudo que tem desenho, menos monstros (o combate cuida deles)
@@ -349,7 +351,11 @@ export function montarAla(ala) {
     // o que fica num pedestal (a chave do labirinto) aparece em cima dele
     if (ala.objetos.some((p) => p.nome === 'pedestal' && Math.floor(p.x) === Math.floor(o.x) && Math.floor(p.y) === Math.floor(o.y)) && nome !== 'pedestal') s.position.y += arte.SPRITES.pedestal.altura;
     objetos.push({ o, x, z, sprite: s });
+    if (LUZ_DE_DECOR[nome]) chamas.push(s);
   }
+  for (const s of chamas) s.userData.base = [s.scale.y, s.position.y, s.material.color.clone()];
+  const moradores = objetos.filter((v) => v.o.tipo === 'npc').map((v) => v.sprite);
+  for (const s of moradores) s.userData.base = [s.scale.y, s.position.y];
 
   // ---------- névoa e onde se pode andar ----------
   const [cx, cy] = String(ala.info.chegada || '1,1').split(',').map(Number);
@@ -391,10 +397,35 @@ export function montarAla(ala) {
     ceu = new THREE.Mesh(new THREE.SphereGeometry(45, 24, 12), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
     ceu.renderOrder = -1;
   }
+  // ciscos de poeira (ou pólen, a céu aberto) flutuando numa caixa em volta da câmera: 70 pontos de 2 pixels
+  const N = 70, caixa = [8, 2.6, 8], base = new Float32Array(N * 4), pos = new Float32Array(N * 3);
+  for (let i = 0; i < N * 4; i++) base[i] = Math.random() * (i % 4 === 3 ? 6.28 : caixa[i % 4]);
+  const geoCisco = new THREE.BufferGeometry(); geoCisco.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const ciscos = new THREE.Points(geoCisco, new THREE.PointsMaterial({ color: temCeu ? '#FFF2B8' : '#E8D8B0', size: 2, sizeAttenuation: false, transparent: true, opacity: 0.6, depthWrite: false, fog: true }));
+  ciscos.frustumCulled = false; cena.add(ciscos);
+  const volta = (v, n) => ((v % n) + n) % n;
+  /** A cada quadro (t em segundos, cam = posição da câmera): o que faz o mundo parecer vivo, sem luz nova. */
+  const animar = (t, cam) => {
+    chamas.forEach((s, i) => {
+      const [h, y, cor] = s.userData.base, f = Math.sin(t * 11 + i * 2.3) * 0.5 + Math.sin(t * 17.3 + i) * 0.5; // de -1 a 1, cada chama no seu tempo
+      s.scale.y = h * (1 + f * 0.06); s.position.y = y + h * f * 0.03; // cresce para cima, o pé fica no lugar
+      s.material.color.copy(cor).multiplyScalar(1 + f * 0.1);
+    });
+    moradores.forEach((s, i) => { const [h, y] = s.userData.base, k = Math.sin(t * 2.4 + i * 1.7) * 0.02; s.scale.y = h * (1 + k); s.position.y = y + h * k / 2; });
+    const agua = texturas.get('agua'); if (agua) agua.offset.set(t * 0.04, Math.sin(t * 0.7) * 0.05);
+    if (ceu) ceu.material.map.offset.x = t * 0.003;
+    for (let i = 0; i < N; i++) {
+      const b = i * 4, fase = base[b + 3];
+      pos[i * 3] = cam.x - 4 + volta(base[b] + t * 0.06 + Math.sin(t * 0.4 + fase) * 0.4 - cam.x + 4, caixa[0]);
+      pos[i * 3 + 1] = cam.y - 1.4 + volta(base[b + 1] + Math.sin(t * 0.6 + fase) * 0.25 + t * (temCeu ? 0.03 : -0.02), caixa[1]);
+      pos[i * 3 + 2] = cam.z - 4 + volta(base[b + 2] + Math.cos(t * 0.35 + fase) * 0.4 - cam.z + 4, caixa[2]);
+    }
+    geoCisco.attributes.position.needsUpdate = true;
+  };
   const olhar = { norte: 0, leste: Math.PI / 2, sul: Math.PI, oeste: -Math.PI / 2 }[ala.info.olhar] ?? 0;
 
   return {
-    cena, ceu, objetos, nevoa, luzEm, andavelMonstro, parede, abrir, fechar, casa, props, salaDe, largura: L, altura: A, podeEstar, criarSprite, criarFlecha, spriteTex, ocupar, ocupa: (x, y) => ocupadas.has(`${x},${y}`),
+    cena, ceu, objetos, nevoa, animar, luzEm, andavelMonstro, parede, abrir, fechar, casa, props, salaDe, largura: L, altura: A, podeEstar, criarSprite, criarFlecha, spriteTex, ocupar, ocupa: (x, y) => ocupadas.has(`${x},${y}`),
     alturaEm: (x, z) => alturaChao(Math.floor(x), Math.floor(z)),
     inicio: { x: cx + 0.5, z: cy + 0.5, angulo: olhar },
   };

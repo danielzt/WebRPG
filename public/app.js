@@ -197,13 +197,16 @@ const escudoImg = arte.sprite(arte.ARMAS.escudo);
 const R = null;
 const POSES = {
   espada: [
-    { rastro: [0.3, 0.62], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.3, x: 0.78, y: 0.5, a: -0.9, s: 1 }, { t: 0.55, x: 0.36, y: 0.84, a: -2.3, s: 1.15 }, { t: 0.75, x: 0.38, y: 0.9, a: -2.4, s: 1.1 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
-    { rastro: [0.25, 0.6], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.25, x: 0.2, y: 0.74, a: -2.4, s: 1.1 }, { t: 0.55, x: 0.72, y: 0.56, a: 0.9, s: 1.15 }, { t: 0.75, x: 0.76, y: 0.62, a: 1.0, s: 1.1 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
-    { rastro: [0.45, 0.66], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.3, x: 0.62, y: 0.56, a: -1.1, s: 0.95 }, { t: 0.45, x: 0.61, y: 0.53, a: -1.2, s: 0.95 }, { t: 0.62, x: 0.52, y: 1.0, a: -0.55, s: 1.3 }, { t: 0.8, x: 0.52, y: 1.04, a: -0.5, s: 1.25 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+    // corte diagonal: a espada sobe atrás do ombro direito (preparação) e desce cortando até a esquerda
+    { rastro: [0.3, 0.6], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.3, x: 0.8, y: 0.56, a: 0.45, s: 1 }, { t: 0.56, x: 0.34, y: 0.9, a: -2.2, s: 1.2 }, { t: 0.76, x: 0.32, y: 0.94, a: -2.3, s: 1.2 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+    // revés: a mão cruza para a esquerda com a lâmina deitada e varre para a direita
+    { rastro: [0.28, 0.58], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.28, x: 0.3, y: 0.8, a: -2.0, s: 1.1 }, { t: 0.58, x: 0.78, y: 0.66, a: 0.8, s: 1.2 }, { t: 0.78, x: 0.8, y: 0.7, a: 0.85, s: 1.2 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+    // golpe de cima: a lâmina sobe reta, segura um instante e desce no meio da tela
+    { rastro: [0.45, 0.64], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.3, x: 0.66, y: 0.44, a: -0.6, s: 1 }, { t: 0.45, x: 0.66, y: 0.4, a: -0.65, s: 1 }, { t: 0.64, x: 0.52, y: 1.08, a: -1.0, s: 1.3 }, { t: 0.82, x: 0.52, y: 1.1, a: -1.0, s: 1.3 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
   ],
   maca: [
-    { rastro: [0.3, 0.62], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.35, x: 0.76, y: 0.5, a: -0.8, s: 1 }, { t: 0.6, x: 0.38, y: 0.86, a: -2.2, s: 1.15 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
-    { rastro: [0.3, 0.62], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.3, x: 0.22, y: 0.76, a: -2.3, s: 1.1 }, { t: 0.6, x: 0.72, y: 0.58, a: 0.8, s: 1.15 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+    { rastro: [0.35, 0.62], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.35, x: 0.8, y: 0.56, a: 0.45, s: 1 }, { t: 0.62, x: 0.36, y: 0.9, a: -2.1, s: 1.2 }, { t: 0.78, x: 0.35, y: 0.92, a: -2.2, s: 1.2 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
+    { rastro: [0.3, 0.6], p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.3, x: 0.3, y: 0.8, a: -2.0, s: 1.1 }, { t: 0.6, x: 0.78, y: 0.66, a: 0.8, s: 1.2 }, { t: 0.78, x: 0.8, y: 0.7, a: 0.85, s: 1.2 }, { t: 1, x: R, y: R, a: 0, s: 1 }] },
     { escudo: true, p: [{ t: 0, x: R, y: R, a: 0, s: 1 }, { t: 0.4, x: 0.8, y: 1.15, a: 0.4, s: 1 }, { t: 1, x: R, y: R, a: 0, s: 1 }] }, // a maça desce; o escudo vem à frente
   ],
   arco: [
@@ -217,6 +220,30 @@ const POSES = {
 const MAO = { espada: [3, 15, 15, 0], maca: [3, 13, 11, 2], arco: [6, 7, 0, 0], cajado: [2, 11, 6, 1] };
 const suave = (k) => k * k * (3 - 2 * k);
 let rastro = [];
+// Gira o desenho na grade dele (64 ângulos, guardados) e só depois amplia: os pixels ficam todos do mesmo tamanho,
+// sem a escadinha torta de girar já ampliado. Devolve o desenho girado com a mão no centro.
+const girados = new Map();
+function girado(img, mx, my, a) {
+  const n = ((Math.round(a / (Math.PI * 2) * 64) % 64) + 64) % 64, chave = img.width + 'x' + img.height + ':' + mx + ':' + n;
+  if (!girados.has(chave)) {
+    const d = Math.ceil(Math.hypot(img.width, img.height)) * 2 + 2, c = document.createElement('canvas'); c.width = c.height = d;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.translate(d / 2, d / 2); g.rotate(n / 64 * Math.PI * 2); g.drawImage(img, -(mx + 1), -(my + 1));
+    girados.set(chave, c);
+  }
+  return girados.get(chave);
+}
+/** O antebraço: da borda de baixo da tela até a mão, em quadradinhos (pixels grandes, como o resto). */
+function antebraco(ctx, cx, cy, P, cor) {
+  const ex = W * 0.92 + (cx - W * 0.7) * 0.35, ey = H + P * 6, passos = Math.ceil(Math.hypot(cx - ex, cy - ey) / P);
+  for (const [cr, r] of [['#1B1830', 3], [cor, 2]]) {
+    ctx.fillStyle = cr;
+    for (let i = 0; i <= passos; i++) {
+      const k = i / passos, x = ex + (cx - ex) * k, y = ey + (cy - ey) * k;
+      ctx.fillRect(Math.round((x - r * P) / P) * P, Math.round((y - r * P) / P) * P, r * 2 * P, r * 2 * P);
+    }
+  }
+}
 function desenharArma(h) {
   const ctx = armaCv.getContext('2d');
   ctx.clearRect(0, 0, W, H);
@@ -238,25 +265,23 @@ function desenharArma(h) {
     pose = { x: val(a.x, descanso.x) + (val(b.x, descanso.x) - val(a.x, descanso.x)) * e, y: val(a.y, descanso.y) + (val(b.y, descanso.y) - val(a.y, descanso.y)) * e,
       a: a.a + (b.a - a.a) * e, s: a.s + (b.s - a.s) * e };
   }
-  const S = P * pose.s, cx = pose.x * W, cy = pose.y * H;
-  // rastro: a ponta da arma nos últimos ~90 ms, durante o corte
+  const S = Math.round(P * pose.s), cx = pose.x * W, cy = pose.y * H; // pixel inteiro: todos do mesmo tamanho
+  // rastro: um leque por onde a lâmina passou nos últimos ~110 ms, durante o corte (do meio da lâmina até a ponta)
   const agora = performance.now();
-  rastro = rastro.filter((r) => agora - r.t < 90);
+  rastro = rastro.filter((r) => agora - r.t < 110);
   if (g?.rastro && k >= g.rastro[0] && k <= g.rastro[1]) {
-    const dx = (px - mx) * S, dy = (py - my) * S;
-    rastro.push({ x: cx + dx * Math.cos(pose.a) - dy * Math.sin(pose.a), y: cy + dx * Math.sin(pose.a) + dy * Math.cos(pose.a), t: agora });
+    const dx = (px - mx) * S, dy = (py - my) * S, c = Math.cos(pose.a), s = Math.sin(pose.a);
+    const tx = dx * c - dy * s, ty = dx * s + dy * c;
+    rastro.push({ x: cx + tx, y: cy + ty, mx: cx + tx * 0.4, my: cy + ty * 0.4, t: agora });
   }
-  if (rastro.length > 1) {
-    ctx.lineCap = 'round';
-    for (let i = 1; i < rastro.length; i++) {
-      const vida = 1 - (agora - rastro[i].t) / 90;
-      ctx.strokeStyle = `rgba(255, 246, 214, ${0.55 * vida})`; ctx.lineWidth = P * (1 + 2 * vida);
-      ctx.beginPath(); ctx.moveTo(rastro[i - 1].x, rastro[i - 1].y); ctx.lineTo(rastro[i].x, rastro[i].y); ctx.stroke();
-    }
+  for (let i = 1; i < rastro.length; i++) {
+    const a = rastro[i - 1], b = rastro[i], vida = 1 - (agora - b.t) / 110;
+    ctx.fillStyle = `rgba(255, 246, 214, ${0.5 * vida})`;
+    ctx.beginPath(); ctx.moveTo(a.mx, a.my); ctx.lineTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(b.mx, b.my); ctx.fill();
   }
-  ctx.save(); ctx.translate(Math.round(cx), Math.round(cy)); ctx.rotate(pose.a);
-  ctx.drawImage(armaImg, -(mx + 1) * S, -(my + 1) * S, armaImg.width * S, armaImg.height * S);
-  ctx.restore();
+  antebraco(ctx, cx, cy, P, arte.HEROIS[jogo.classeId]?.pal.T || '#B5402F');
+  const gi = girado(armaImg, mx, my, pose.a);
+  ctx.drawImage(gi, Math.round(cx - gi.width / 2 * S), Math.round(cy - gi.height / 2 * S), gi.width * S, gi.height * S);
   // o arqueiro: a flecha encaixada, da corda puxada (atrás da mão) até perto da mira, até sair no corte
   if (arma === 'arco' && g && k > 0.08 && k < g.p[2].t) {
     const tx = W / 2 + (cx - W / 2) * 0.3, ty = H / 2 + (cy - H / 2) * 0.3, rx = cx + 8 * S, ry = cy + 10 * S;
@@ -421,6 +446,7 @@ function quadro(agora) {
     camera.position.addScaledVector(atras, d);
   }
   mundo.ceu?.position.copy(camera.position);
+  mundo.animar(agora / 1000, camera.position);
   sons.ouvir(h.x, h.z, h.angulo);
   renderer.render(cena, camera);
   if (terceira) armaCv.getContext('2d').clearRect(0, 0, armaCv.width, armaCv.height); else desenharArma(h);

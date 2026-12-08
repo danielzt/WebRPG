@@ -15,17 +15,17 @@ const CLASSES = {
 const CABECAS = {
   elmo: {
     frente: ['HHHHHHHH', 'HHHHHHHH', 'HssssssH', 'HskssksH', 'HssssssH', 'HssmmssH', 'HssssssH', 'HHssssHH'],
-    lado: ['HHHHHHHH', 'HHHHHHHH', 'sHHHHHHH', 'ksHHHHHH', 'ssHHHHHH', 'ssHHHHHH', 'ssHHHHHH', 'sHHHHHHH'],
+    lado: ['HHHHHHHH', 'HHHHHHHH', 'HHHHHHHH', 'HHHHHHHH', 'HHHHbHHH', 'HHHHHHHH', 'HHHHHHHH', 'HHHHHHHH'], // a lateral do elmo, com o furo da orelha
     costas: Array(8).fill('HHHHHHHH'),
   },
   capuz: {
     frente: ['HHHHHHHH', 'HHHHHHHH', 'HHssssHH', 'HskssksH', 'HssssssH', 'HssmmssH', 'HHssssHH', 'HHHHHHHH'],
-    lado: ['HHHHHHHH', 'HHHHHHHH', 'HHHHHHHH', 'sHHHHHHH', 'sHHHHHHH', 'sHHHHHHH', 'HHHHHHHH', 'HHHHHHHH'],
+    lado: Array(8).fill('HHHHHHHH'),
     costas: Array(8).fill('HHHHHHHH'),
   },
   barba: { // o mago: cabelo e barba brancos (o chapéu é uma peça à parte)
     frente: ['HHHHHHHH', 'HssssssH', 'HskssksH', 'HssssssH', 'HHHmmHHH', 'HHHHHHHH', '.HHHHHH.', '..HHHH..'],
-    lado: ['HHHHHHHH', 'sHHHHHHH', 'ksHHHHHH', 'ssHHHHHH', 'HHHHHHHH', 'HHHHHHHH', 'HHHHHHH.', 'HHHHHH..'],
+    lado: ['HHHHHHHH', 'HHHHHHHH', 'HHHssHHH', 'HHHssHHH', 'HHHHHHHH', 'HHHHHHHH', 'HHHHHHH.', 'HHHHHH..'], // cabelo e a orelha
     costas: Array(8).fill('HHHHHHHH'),
   },
 };
