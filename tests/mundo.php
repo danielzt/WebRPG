@@ -54,10 +54,11 @@ check('Guardião vencido vale para o grupo', $r['grupo']['guardioes'] === ['rei-
 check('a outra heroína vê a grade aberta', $mundo($t2)['grupo']['abertas'] === ['1:35,16']);
 
 // cooperativo: amigos na mesma ala e pedidos de ajuda
-$mundo($t, ['pos' => ['x' => 40.5, 'z' => 50.5, 'a' => 1.5, 'vida' => 20, 'vidaMax' => 25, 'nivel' => 2, 'golpes' => 7], 'ajuda' => true]);
+$mundo($t, ['pos' => ['x' => 40.5, 'z' => 50.5, 'a' => 1.5, 'vx' => 2.5, 'vz' => -99, 'vida' => 20, 'vidaMax' => 25, 'nivel' => 2, 'golpes' => 7], 'ajuda' => true]);
 $r = $mundo($t2);
 $ana = $r['amigos'][0] ?? null;
 check('a amiga aparece com nome, classe e vida', count($r['amigos']) === 1 && $ana['nome'] === 'Ana' && $ana['classe'] === 'guerreiro' && $ana['vida'] === 20 && $ana['golpes'] === 7);
+check('a velocidade da amiga chega, limitada', $ana['vx'] === 2.5 && $ana['vz'] === -20);
 check('quem consulta não se vê como amigo', !array_filter($mundo($t)['amigos'], fn($a) => $a['nome'] === 'Ana'));
 check('o pedido de ajuda chega para a amiga', ($r['ajudas'][0]['nome'] ?? '') === 'Ana' && $r['ajudas'][0]['x'] === 40.5);
 check('e não volta para quem pediu', $mundo($t)['ajudas'] === []);

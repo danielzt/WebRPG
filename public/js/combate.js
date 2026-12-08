@@ -1294,9 +1294,10 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (h.preso > 0) { h.preso -= dt; mx = 0; mz = 0; } // a teia da Rainha Aranha prende
     if (h.esquiva) { mx = h.esquiva.dx * dt; mz = h.esquiva.dz * dt; h.esquiva.t -= dt; if (h.esquiva.t <= 0) h.esquiva = null; }
     if (h.escudo) { mx *= 0.5; mz *= 0.5; }
-    const chao = mundo.alturaEm(h.x, h.z);
+    const chao = mundo.alturaEm(h.x, h.z), x0 = h.x, z0 = h.z;
     if (mundo.podeEstar(h.x + mx, h.z, chao)) h.x += mx;
     if (mundo.podeEstar(h.x, h.z + mz, chao)) h.z += mz;
+    h.vx = (h.x - x0) / Math.max(dt, 0.001); h.vz = (h.z - z0) / Math.max(dt, 0.001); // vai para os amigos preverem o caminho
     h.andando = mag > 0.05;
     if (h.andando) h.passo += dt * 9;
     const chaoNovo = mundo.alturaEm(h.x, h.z);
@@ -1360,11 +1361,15 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     // monstros
     recalcular();
     if (chefe) (chefe.passo || passoChefe)(dt);
-    // amigos: deslizam até onde o servidor diz (as consultas vêm a cada 500 ms)
+    // amigos: o alvo segue andando na velocidade que o amigo mandou (até 0,5 s, sem atravessar parede), e o boneco desliza até ele
+    const agora = performance.now();
     for (const a of amigos.values()) {
-      const k = Math.min(1, dt * 8);
-      const vel = Math.hypot(a.tx - a.x, a.tz - a.z) * k / Math.max(dt, 0.001); // casas por segundo neste quadro
-      a.x += (a.tx - a.x) * k; a.z += (a.tz - a.z) * k;
+      const idade = Math.min(0.5, (agora - a.recebido) / 1000);
+      const px = a.tx + (a.vx || 0) * idade, pz = a.tz + (a.vz || 0) * idade;
+      if (!mundo.parede(px, pz)) { a.px = px; a.pz = pz; }
+      const k = Math.min(1, dt * 10);
+      const vel = Math.hypot(a.px - a.x, a.pz - a.z) * k / Math.max(dt, 0.001); // casas por segundo neste quadro
+      a.x += (a.px - a.x) * k; a.z += (a.pz - a.z) * k;
       a.pulso = Math.max(0, a.pulso - dt);
       // o boneco vira para onde o amigo olha (pelo caminho mais curto) e balança braços e pernas ao andar
       let d = (Math.PI - (a.ta ?? 0)) - a.sprite.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -1550,7 +1555,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     return {
       dados: {
         ala: ala.numero, monstros: andou, danos: ds, eventos: evs, ajuda,
-        pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2), vida: Math.max(0, Math.round(h.vida)), vidaMax: vidaMax(), nivel: f.nivel, golpes: h.golpes, combo: h.combo },
+        pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2), vx: +(h.vx ?? 0).toFixed(2), vz: +(h.vz ?? 0).toFixed(2), vida: Math.max(0, Math.round(h.vida)), vidaMax: vidaMax(), nivel: f.nivel, golpes: h.golpes, combo: h.combo },
       },
       ok() {
         for (const v of andou) Object.assign(porId(v.id).enviado, v);
@@ -1613,7 +1618,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
           projeteis.push({ s: sp, x: a.x + dx * 0.4, y, z: a.z + dz * 0.4, dx, dy: 0, dz, v: at2.velocidade, resta: at2.alcance, dano: 0, visual: true });
         }
       }
-      Object.assign(o, { id: a.id, nome: a.nome, classe: a.classe, nivel: a.nivel, vida: a.vida, vidaMax: a.vidaMax, golpes: a.golpes, tx: a.x, tz: a.z, ta: a.a });
+      Object.assign(o, { id: a.id, nome: a.nome, classe: a.classe, nivel: a.nivel, vida: a.vida, vidaMax: a.vidaMax, golpes: a.golpes, tx: a.x, tz: a.z, ta: a.a, vx: a.vx, vz: a.vz, px: a.x, pz: a.z, recebido: performance.now() });
     }
     for (const [id, o] of amigos) if (!vistos.has(id)) { o.sprite.removeFromParent(); amigos.delete(id); }
     for (const a of r.ajudas) {

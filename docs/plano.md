@@ -162,7 +162,7 @@ Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você d
 
 ## 9. Cooperativo (opção A)
 
-- **O que o servidor guarda:** a posição dos heróis, a vida e a posição dos monstros, as portas, os baús, a história, os sacos de quem morreu e os avisos. Cada celular manda o que mudou e recebe o que os outros mudaram, a cada **500 ms** enquanto está no jogo (hoje o padrão é 1 s).
+- **O que o servidor guarda:** a posição dos heróis, a vida e a posição dos monstros, as portas, os baús, a história, os sacos de quem morreu e os avisos. Cada celular manda o que mudou e recebe o que os outros mudaram, a cada **500 ms** enquanto está no jogo, ou **200 ms** quando há amigo na mesma ala. Cada um manda também a velocidade, e quem recebe continua andando o amigo nela até a próxima consulta, para ele não andar aos trancos.
 - **Monstro atacado por dois:** a **vida é a mesma para os dois**, porque o servidor soma os danos e devolve a vida atual. Mas **cada celular move o monstro do seu jeito**, e na tela de cada um ele persegue aquele herói. É um sincronismo imperfeito, aceito pelo usuário.
 - **Quem manda na posição do monstro gravada:** o celular do herói mais perto dele. Os outros só mandam dano.
 - **Amigos na tela:** aparecem como sprite da classe, com o nome em cima, e o celular suaviza o movimento entre uma consulta e outra. Os ataques e as magias de um amigo aparecem como efeito visual, mas o dano real é o que o servidor somou.
@@ -204,7 +204,7 @@ Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você d
 - **Apagar:** uma campanha some depois de **90 dias** sem ninguém entrar.
 - **Relógio do mundo:** cada consulta roda o `tick` da ala do herói, que renasce monstros e só conta tempo nas alas que têm alguém.
 - **Placar próprio:** o tempo da campanha até derrotar Malvar e o andar mais fundo nas Catacumbas.
-- **Intervalo da consulta:** 500 ms enquanto o jogo está aberto.
+- **Intervalo da consulta:** 500 ms enquanto o jogo está aberto, e 200 ms com amigo na mesma ala (`tabelas.php`, `consulta`). Decidido em 08/12/2026 para os amigos andarem quase em tempo real.
 
 ### 11.2 Estado e tamanho
 

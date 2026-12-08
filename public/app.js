@@ -117,7 +117,7 @@ async function salvar() {
   salvando = false;
   if (deNovo) { deNovo = false; salvar(); }
 }
-// ---------- o mundo da campanha: monstros, progresso do grupo e amigos (uma consulta por vez, a cada 500 ms ou quando algo acontece) ----------
+// ---------- o mundo da campanha: monstros, progresso do grupo e amigos (uma consulta por vez, no intervalo de tabelas.consulta ou quando algo acontece) ----------
 let consultando = false, consultarDeNovo = false;
 async function sincronizar() {
   if (!jogo) return;
@@ -129,7 +129,9 @@ async function sincronizar() {
   consultando = false;
   if (consultarDeNovo) { consultarDeNovo = false; sincronizar(); }
 }
-setInterval(sincronizar, 500);
+// com amigo na ala consulta mais vezes, para ele andar perto do tempo real
+const ciclo = () => { sincronizar(); setTimeout(ciclo, jogo?.amigos.size ? tabelas.consulta.comAmigos : tabelas.consulta.sozinho); };
+ciclo();
 const beacon = (rota, dados) => navigator.sendBeacon?.(rota, new Blob([JSON.stringify(dados)], { type: 'application/json' }));
 // no celular, trocar de app nem sempre dispara pagehide: salva também quando a página some da tela
 addEventListener('visibilitychange', () => { if (document.hidden && jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });

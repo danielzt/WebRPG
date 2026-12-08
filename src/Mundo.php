@@ -86,7 +86,7 @@ final class Mundo
     }
 
     /**
-     * A consulta do jogo, a cada 500 ms. Entra: token, ala, pos {x, z, a, vida, vidaMax, nivel, golpes},
+     * A consulta do jogo, no intervalo de tabelas['consulta']. Entra: token, ala, pos {x, z, a, vx, vz, vida, vidaMax, nivel, golpes},
      * danos [{id, valor}] desde a última consulta, monstros [{id, x, z}] dos quais este herói é o mais perto,
      * eventos [{abrir: "1:35,16"} | {acender: "1:61,53"} | {guardiao: "rei-gosmas"} | {bau: "1:30,58", ouro} | {ouro}] e ajuda: true.
      * Sai: os monstros da ala fora do normal (os outros estão cheios na origem), o progresso do grupo,
@@ -147,6 +147,7 @@ final class Mundo
             $int = fn($v, int $max) => is_int($v) ? max(0, min($max, $v)) : 0;
             if (is_array($p) && $num($p['x'] ?? null) && $num($p['z'] ?? null)) $s['pos'][$eu] = [
                 'ala' => $n, 'x' => $p['x'], 'z' => $p['z'], 't' => time(), 'a' => $num($p['a'] ?? null) ? $p['a'] : 0,
+                'vx' => $num($p['vx'] ?? null) ? max(-20, min(20, $p['vx'])) : 0, 'vz' => $num($p['vz'] ?? null) ? max(-20, min(20, $p['vz'])) : 0,
                 'nome' => $h['nome'], 'classe' => $h['classe'], 'vida' => $int($p['vida'] ?? null, 10_000), 'vidaMax' => $int($p['vidaMax'] ?? null, 10_000),
                 'nivel' => $int($p['nivel'] ?? null, 99), 'golpes' => $int($p['golpes'] ?? null, PHP_INT_MAX), 'combo' => $int($p['combo'] ?? null, 3),
             ];
