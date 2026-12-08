@@ -826,14 +826,16 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   };
   const premiar = (m, euMatei) => {
     pegarChave(m);
-    if (m.premiado || !m.acertei) return;
+    if (m.premiado) return;
     m.premiado = true;
+    // o XP vai inteiro para todo herói na ala, tenha acertado ou não; o pedido e o item, só para quem lutou
     const xp = Math.max(1, Math.round(comNivel(porNivel(m.def.xp, m.nivel), m.nivel, f.nivel)));
     const o = euMatei ? Math.round(porNivel(m.def.ouro, m.nivel)) : 0;
     ganharOuro(o);
     if (o) som('ouro');
     toast(`+${xp} XP${o ? ` · +${o} ouro para todos` : ''}`, 1);
     ganharXp(xp);
+    if (!m.acertei) return;
     contar(m.tipo);
     if (Math.random() < T.itens.chanceMonstro) ganharItem(I.itemQueCai(T, dados.classe, m.nivel, sorteios())); // cada herói sorteia o seu
   };

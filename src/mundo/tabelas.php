@@ -166,7 +166,7 @@ return [
         'defesaMax' => 0.6,
         'melhorar' => 0.2, 'melhorarMax' => 3, // cada + do ferreiro: +20% no bônus, até +3
         'preco' => [20, 12],                // (20 + 12 × nível) × mult²; o mercador compra pela metade
-        'mochila' => 12,
+        'mochila' => 1000,                  // na prática sem limite: o teto só protege o servidor de uma ficha gigante
         'chanceMonstro' => 0.08,            // chance de um monstro soltar item ao morrer
         'chanceBau' => ['comum' => 0.5, 'raro' => 0.9, 'segredo' => 1], 'bauMelhor' => ['comum' => 0, 'raro' => 1, 'segredo' => 2],
     ],

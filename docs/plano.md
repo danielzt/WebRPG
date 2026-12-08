@@ -171,7 +171,8 @@ Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você d
   - **do grupo:** mapa visto, portas, alas liberadas, santuários acesos, a história e o mural
   - **do grupo também:** os baús (o primeiro que abre dá o ouro a todos; a poção e a chave ficam com quem abriu)
   - **de cada herói:** XP, ouro, itens e o saco
-- **XP:** cada herói que acertou o monstro ganha o XP inteiro quando ele morre.
+- **XP:** todo herói na mesma ala ganha o XP inteiro quando um monstro morre, tenha acertado ou não (decisão do usuário). O item que cai e a contagem do pedido do mural continuam só para quem acertou.
+- **Mochila:** sem limite de tamanho (decisão do usuário; o servidor só recusa mais de 1000 itens, para se proteger).
 - **Ouro (decidido em 2026-12-06):** cada herói tem a sua bolsa, mas todo ouro encontrado (monstro, baú, Guardião) vai **inteiro para cada herói da campanha**, sem dividir pelo número de heróis. Fica guardado na campanha (`campaigns.state`), não na ficha.
 - **Trapaça:** não há anticheat além de limites simples, como dano máximo por segundo e velocidade máxima. É um jogo de família.
 

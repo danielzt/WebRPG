@@ -47,7 +47,8 @@ foreach ([['r' => 'roxo'], ['m' => 4], ['b' => 'pirata'], ['n' => 0], ['id' => s
 Campanhas::salvar($db, ['token' => $t, 'ficha' => ['saco' => ['ala' => 1, 'x' => 3.5, 'z' => 7.5, 'ouro' => 0, 'pocoes' => 2, 'arma' => $espada, 'armadura' => null]] + $com]);
 check('saco guarda a arma de quem caiu', Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['saco']['arma'] === $espada);
 check('saco com item inválido não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['saco' => ['ala' => 1, 'x' => 3.5, 'z' => 7.5, 'ouro' => 0, 'pocoes' => 2, 'arma' => ['r' => 'roxo'] + $espada]] + $com])) !== null);
-check('mochila cheia demais não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['mochila' => array_fill(0, 13, $couro)] + $com])) !== null);
+check('mochila com mais de 12 itens salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['mochila' => array_fill(0, 13, $couro)] + $com])) === null);
+check('mochila cheia demais não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['mochila' => array_fill(0, 1001, $couro)] + $com])) !== null);
 Campanhas::salvar($db, ['token' => $t, 'ficha' => ['arma' => ['dano' => 999] + $espada] + $com]);
 check('campo extra do item é jogado fora', !isset(Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['arma']['dano']));
 

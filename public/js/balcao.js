@@ -91,7 +91,7 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
     if (quem === 'mochila') {
       l.push(h('h3', {}, 'Equipado'));
       for (const t of ['arma', 'armadura']) l.push(f[t] ? linha(descreve(f[t]), botao('Guardar', () => v.tirar(t))) : linha(h('span', {}, t === 'arma' ? 'Arma inicial' : 'Sem armadura')));
-      l.push(h('h3', {}, `Mochila (${f.mochila.length}/${T.itens.mochila})`));
+      l.push(h('h3', {}, `Mochila (${f.mochila.length})`));
       if (!f.mochila.length) l.push(h('p', {}, 'Vazia. Itens caem de monstros e baús, e o Mercador da Vila vende.'));
       for (const item of f.mochila) l.push(linha(descreve(item), botao('Equipar', () => v.equipar(item.id))));
     }
