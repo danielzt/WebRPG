@@ -81,6 +81,13 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
 
   // ---------- monstros ----------
   const monstros = [];
+  /** O monstro que leva uma chave caiu: a chave é do grupo, então vai para quem está na ala, tenha acertado ou não. */
+  const pegarChave = (m) => {
+    if (!m.leva || f.chaves.includes(m.leva)) return;
+    f.chaves.push(m.leva);
+    toast(`${m.def.artigo === 'a' ? 'A' : 'O'} ${m.nome} deixou cair a ${nomeChave(m.leva)}!`, 3); som('chave');
+    salvar(true);
+  };
   const criarMonstro = (tipo, def, nivel, x, z, extra = {}) => {
     const desenho = extra.desenho || tipo;
     const m = {
@@ -108,6 +115,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     m.id = `${o.x},${o.y}`; m.origem = [m.x, m.z];
     const s = doServidor.get(m.id);
     if (s) { m.x = s.x; m.z = s.z; m.vida = s.vida; m.sprite.visible = s.vida > 0; }
+    if (s && s.vida <= 0 && m.leva && !f.chaves.includes(m.leva)) f.chaves.push(m.leva); // caiu antes de eu chegar: a chave já é minha (salva no próximo salvar)
     m.enviado = { x: m.x, z: m.z, vida: m.vida };
   }
 
@@ -817,6 +825,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     for (const d of I.contarPedido(T, mural, alvo)) toast(`Pedido pronto: ${d.texto}. Entregue no mural da Vila.`, 3);
   };
   const premiar = (m, euMatei) => {
+    pegarChave(m);
     if (m.premiado || !m.acertei) return;
     m.premiado = true;
     const xp = Math.max(1, Math.round(comNivel(porNivel(m.def.xp, m.nivel), m.nivel, f.nivel)));
@@ -826,7 +835,6 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     toast(`+${xp} XP${o ? ` · +${o} ouro para todos` : ''}`, 1);
     ganharXp(xp);
     contar(m.tipo);
-    if (m.leva && !f.chaves.includes(m.leva)) { f.chaves.push(m.leva); toast(`${m.def.artigo === 'a' ? 'A' : 'O'} ${m.nome} deixou cair a ${nomeChave(m.leva)}!`, 3); som('chave'); salvar(true); }
     if (Math.random() < T.itens.chanceMonstro) ganharItem(I.itemQueCai(T, dados.classe, m.nivel, sorteios())); // cada herói sorteia o seu
   };
   /** Chaves e fragmentos dos Guardiões que o grupo venceu, para quem não estava na luta (ou chegou depois). */
