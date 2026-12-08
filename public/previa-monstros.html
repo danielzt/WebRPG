@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Prévia dos monstros</title>
+<style>body{margin:0;background:#2A1A10}canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}</style></head>
+<body>
+<script type="module">
+// Prévia dos monstros: em cima o 3D (girando), embaixo o 2D, com a mesma altura. ?cor=%23B07CFF pinta na cor de uma ala.
+import * as THREE from './vendor/three-0.187.0/three.module.min.js';
+import { SPRITES, sprite } from './js/arte.js';
+import { MODELOS, criarMonstro3d } from './js/monstros3d.js';
+THREE.ColorManagement.enabled = false;
+const q = new URLSearchParams(location.search), cor = q.get('cor'), parado = q.has('parado'); // ?parado: de frente
+const r = new THREE.WebGLRenderer(); r.setSize(innerWidth / 3, innerHeight / 3, false); document.body.append(r.domElement);
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#6A4A40');
+const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 50); cam.position.set(0, 1.4, 7.5); cam.lookAt(0, 0.6, 0);
+const nomes = Object.keys(MODELOS), giram = [];
+nomes.forEach((n, i) => {
+  const x = (i - (nomes.length - 1) / 2) * 0.95, img = sprite(SPRITES[n]), alto = SPRITES[n].altura * img.height / (img.height - 2);
+  const g = criarMonstro3d(n, cor); g.scale.setScalar(alto); g.position.set(x, 0.9 + alto / 2, 0); cena.add(g); giram.push(g);
+  const t = new THREE.CanvasTexture(img); t.magFilter = t.minFilter = THREE.NearestFilter;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, alphaTest: 0.5 })); s.scale.set(alto * img.width / img.height, alto, 1); s.position.set(x, alto / 2, 0); cena.add(s);
+});
+r.setAnimationLoop((ms) => { for (const g of giram) { g.rotation.y = parado ? 0.5 : ms / 1500; g.mexer(ms / 150, ms / 1000); } r.render(cena, cam); });
+</script>
+</body>
+</html>

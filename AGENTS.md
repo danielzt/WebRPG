@@ -32,6 +32,7 @@ RPG de ação cooperativo em 3D, com visual pixelado (estilo "Aventura 16-bit").
 - **Arte:**
   - Texturas e sprites são desenhados em código em `arte.js`, a partir das funções de `docs/referencias/cena-referencia.dc.html`.
   - Texturas de 32×32 com `NearestFilter`. Monstros pintados com a cor da ala.
+  - **Todo monstro tem que ter as duas versões:** o desenho 2D em `arte.js` (`SPRITES`, usado no modo simples) e o modelo 3D em `monstros3d.js` (`MODELOS`), com as letras da mesma paleta. Monstro novo sem as duas não passa no teste `tests/js/monstros3d.test.mjs` (`docs/visual.md`, "Monstros em 2D e 3D").
 - **Alas:**
   - texto em `src/mundo/alaN.txt`, lido por um único leitor (`src/mundo/Ala.php`)
   - o cliente recebe a ala pronta em JSON pela API

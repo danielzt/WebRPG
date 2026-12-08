@@ -5,6 +5,7 @@
 import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
 import * as I from './itens.js';
 import { criarBoneco } from './bonecos.js';
+import { criarMonstro3d, modo } from './monstros3d.js';
 import * as GP from './golpes.js';
 
 const VIZ8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -90,19 +91,44 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     toast(`${m.def.artigo === 'a' ? 'A' : 'O'} ${m.nome} deixou cair a ${nomeChave(m.leva)}!`, 3); som('chave');
     salvar(true);
   };
+  /**
+   * O corpo do monstro (m.sprite): o modelo 3D (monstros3d.js) ou, no modo simples e nos que ainda não têm 3D, o desenho 2D.
+   * Os dois têm o tamanho do desenho 2D (o acerto é o mesmo) e a mesma interface: tingir, piscar, trocar, opacidade e mexer.
+   */
+  const criarCorpo = (desenho, x, z, cor) => {
+    const s = mundo.criarSprite(desenho, x, z, cor), g = !modo.simples && criarMonstro3d(desenho, cor);
+    if (g) { g.scale.setScalar(s.scale.y); g.position.copy(s.position); s.removeFromParent(); mundo.cena.add(g); return g; }
+    let d = desenho, branco = false;
+    s.tingir = (r, gg, b) => s.material.color.setRGB(r, gg, b);
+    s.piscar = (sim) => { branco = sim; s.material.map = mundo.spriteTex(d, sim, cor); };
+    s.trocar = (n) => { d = n; s.piscar(branco); };
+    s.opacidade = (v) => { s.material.transparent = true; s.material.opacity = v; };
+    s.mexer = () => {};
+    return s;
+  };
   const criarMonstro = (tipo, def, nivel, x, z, extra = {}) => {
     const desenho = extra.desenho || tipo;
     const m = {
       tipo, def, nivel, x, z, desenho, nome: extra.nome || def.nome,
       vidaMax: extra.vida ?? Math.round(porNivel(def.vida, nivel)), dano: extra.dano ?? porNivel(def.dano, nivel),
       estado: 'dorme', t: 0, rec: 0, grupo: extra.grupo || null, tamanho: extra.tamanho || 1,
-      cor: extra.cor || null, sprite: mundo.criarSprite(desenho, x, z, extra.cor), pisca: 0, alvo: null, chefe: extra.chefe || null, coroa: !!extra.coroa, acertou: false,
+      cor: extra.cor || null, sprite: criarCorpo(desenho, x, z, extra.cor), pisca: 0, alvo: null, chefe: extra.chefe || null, coroa: !!extra.coroa, acertou: false,
     };
     m.vida = m.vidaMax;
     m.escala = m.sprite.scale.clone().multiplyScalar(m.tamanho);
     m.sprite.scale.copy(m.escala);
     monstros.push(m);
     return m;
+  };
+  /** O modo simples ligou ou desligou: troca o corpo de todos os monstros. */
+  const refazerCorpos = () => {
+    for (const m of monstros) {
+      const visto = m.sprite.visible;
+      m.sprite.removeFromParent();
+      m.sprite = criarCorpo(m.desenho, m.x, m.z, m.cor); m.sprite.visible = visto;
+      m.escala = m.sprite.scale.clone().multiplyScalar(m.tamanho);
+      posicionar(m);
+    }
   };
   // grupo grande (estado.herois, decidido pelo servidor ao entrar na ala): mais vida e mais dano, a mesma conta de Mundo.php
   const grupo = Math.max(1, Math.min(T.grupo.max, estado.herois || 1));
@@ -162,7 +188,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (m.estado !== 'dorme') return;
     for (const o of monstros) if (o === m || (m.grupo && o.grupo === m.grupo)) if (o.estado === 'dorme') {
       o.estado = 'vem';
-      if (o.def.disfarce && o.desenho !== o.tipo) { o.desenho = o.tipo; o.sprite.material.map = mundo.spriteTex(o.tipo, false, o.cor); som('aviso-armadura-viva', o); } // a armadura de enfeite acorda
+      if (o.def.disfarce && o.desenho !== o.tipo) { o.desenho = o.tipo; o.sprite.trocar(o.tipo); som('aviso-armadura-viva', o); } // a armadura de enfeite acorda
     }
   };
 
@@ -573,7 +599,6 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     const m = criarMonstro('malvar', { ...T.monstros['armadura-viva'], nome: g.nome, raio: 0.45, disfarce: undefined }, g.nivel, guardiaoObj.x + 0.5, guardiaoObj.y + 1.5,
       { vida, dano: g.dano, tamanho: 1.3, desenho: 'malvar', chefe: 'malvar', coroa: true });
     m.voando = true; m.voo = 0; m.estado = 'dorme';
-    m.sprite.material.transparent = true;
     const naSala = (o) => mundo.salaDe(o.x, o.y)?.letra === arena;
     const vEspelhos = mundo.objetos.filter((v) => v.o.nome === 'espelho-grande');
     const luzes = ala.objetos.filter((o) => o.nome === 'pedestal' && naSala(o)).map((o) => [o.x + 0.5, o.y + 0.5]);
@@ -695,7 +720,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       }
       // fase 3: voa pela sala inteira; na luz dos pedestais fica bem visível
       const rapido = pv < g.voo.rapido ? g.voo.mais : 1;
-      m.sprite.material.opacity = perto() || c.estado === 'coroa' ? 1 : 0.35;
+      m.sprite.opacidade(perto() || c.estado === 'coroa' ? 1 : 0.35);
       if (c.estado === 'coroa') { // "Minha coroa!": vai buscar e fica parado de costas
         if (c.coroaS && irPara(c.coroaS.position.x, c.coroaS.position.z, g.velocidade * 1.5, dt) < 0.3) { c.coroaS.removeFromParent(); c.coroaS = null; c.t = g.minhaCoroa.parado; }
         if (!c.coroaS && (c.t -= dt) <= 0) { c.estado = 'voa'; m.voo = 0.9; }
@@ -1356,7 +1381,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         const k = Math.min(1, dt * 4);
         m.x += (m.servidor[0] - m.x) * k; m.z += (m.servidor[1] - m.z) * k;
       }
-      if (m.pisca > 0) { m.pisca -= dt; m.sprite.material.map = mundo.spriteTex(m.desenho, m.pisca > 0, m.cor); }
+      if (m.pisca > 0) { m.pisca -= dt; m.sprite.piscar(m.pisca > 0); }
       if (m.veneno) { // Flecha Envenenada: dano a cada segundo
         m.veneno.t -= dt; m.veneno.acc += dt;
         if (m.veneno.acc >= 1) { m.veneno.acc -= 1; ferirMonstro(m, m.veneno.porSegundo); }
@@ -1441,12 +1466,17 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     const voa = m.def.comportamento === 'mergulho' ? (m.estado === 'mergulho' ? 0.35 : 0.85 + Math.sin(performance.now() / 300 + m.x) * 0.08) : 0;
     const aviso = m.estado === 'aviso' ? 1 + Math.sin((1 - m.t / m.def.aviso) * Math.PI * 3) * 0.12 : 1;
     // andando, o desenho dá pulinhos (um a cada ~0,4 casa); parado, respira devagar
-    const andou = Math.hypot(m.x - (m.ax ?? m.x), m.z - (m.az ?? m.z)); m.ax = m.x; m.az = m.z;
+    const dx = m.x - (m.ax ?? m.x), dz = m.z - (m.az ?? m.z), andou = Math.hypot(dx, dz); m.ax = m.x; m.az = m.z;
     m.fase = (m.fase || 0) + (andou > 0.001 ? andou * 8 : 0);
     const pulo = andou > 0.001 && !voa ? Math.abs(Math.sin(m.fase)) * 0.07 : 0, resp = 1 + Math.sin(performance.now() / 500 + (m.origem?.[0] || 0)) * 0.015;
-    m.sprite.scale.set(m.escala.x * aviso / resp, m.escala.y / aviso * resp, 1);
+    m.sprite.scale.set(m.escala.x * aviso / resp, m.escala.y / aviso * resp, m.escala.z);
     m.sprite.position.set(m.x, mundo.alturaEm(m.x, m.z) + m.sprite.scale.y / 2 + voa + (m.voo || 0) + pulo, m.z);
-    if (m.estado === 'aviso' || m.quente > 0) m.sprite.material.color.setRGB(1.4, 0.8, 0.8); else m.sprite.material.color.setRGB(...mundo.luzEm(m.x, m.z));
+    if (m.estado === 'aviso' || m.quente > 0) m.sprite.tingir(1.4, 0.8, 0.8); else m.sprite.tingir(...mundo.luzEm(m.x, m.z));
+    if (m.sprite.isGroup) { // o 3D olha para onde anda ou, acordado, para o herói
+      const r = m.sprite.rotation, alvo = andou > 0.001 ? Math.atan2(dx, dz) : m.estado !== 'dorme' ? Math.atan2(h.x - m.x, h.z - m.z) : r.y;
+      r.y += Math.atan2(Math.sin(alvo - r.y), Math.cos(alvo - r.y)) * 0.2;
+    }
+    m.sprite.mexer(m.fase, performance.now() / 1000);
   }
   for (const m of monstros) posicionar(m);
 
@@ -1681,5 +1711,5 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   /** A ficha como fica ao chegar em outra ala (pos null: na chegada dela). */
   const fichaParaViajar = (n, x, z, a = 0) => ({ ...fichaParaSalvar(), ala: n, pos: x === null ? null : { x, z, a } });
 
-  return { heroi: h, classe, ficha: f, monstros, projeteis, chefeAgora: () => chefe, amigos, passo, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, fichaParaViajar, vidaMax, manaMax, vila, classeId: dados.classe };
+  return { heroi: h, classe, ficha: f, monstros, refazerCorpos, projeteis, chefeAgora: () => chefe, amigos, passo, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, fichaParaViajar, vidaMax, manaMax, vila, classeId: dados.classe };
 }
