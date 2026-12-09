@@ -72,9 +72,11 @@ return [
             'ataque' => ['tipo' => 'dardo', 'dano' => [1, 0.7], 'atributo' => 'int', 'alcance' => 12, 'velocidade' => 9, 'recarga' => 0.55],
             'habilidades' => [
                 ['id' => 'cura', 'nome' => 'Cura', 'nivel' => 1, 'recarga' => 2, 'mana' => 4, 'cura' => [4, 1]], // 4 + Inteligência
-                ['id' => 'lentidao', 'nome' => 'Lentidão', 'nivel' => 3, 'recarga' => 6, 'mana' => 5, 'alcance' => 6, 'abertura' => 0.8, 'duracao' => 5, 'lento' => 0.4],
-                ['id' => 'bolaFogo', 'nome' => 'Bola de Fogo', 'nivel' => 5, 'recarga' => 4, 'mana' => 8, 'raio' => 1.8, 'multiplica' => 2],
+                ['id' => 'bolaFogo', 'nome' => 'Bola de Fogo', 'nivel' => 3, 'recarga' => 4, 'mana' => 8, 'raio' => 1.8, 'multiplica' => 2],
+                ['id' => 'lentidao', 'nome' => 'Lentidão', 'nivel' => 4, 'recarga' => 6, 'mana' => 5, 'alcance' => 6, 'abertura' => 0.8, 'duracao' => 5, 'lento' => 0.4],
+                ['id' => 'curaGrupo', 'nome' => 'Cura em Grupo', 'nivel' => 5, 'recarga' => 8, 'mana' => 8, 'raio' => 5, 'cura' => [4, 1]], // 4 + Inteligência no Mago e em cada amigo a até 5 casas
                 ['id' => 'escudoArcano', 'nome' => 'Escudo Arcano', 'nivel' => 7, 'recarga' => 20, 'mana' => 10, 'duracao' => 8, 'absorve' => [10, 3]], // 10 + 3 × Inteligência
+                ['id' => 'dardoVeneno', 'nome' => 'Dardo Venenoso', 'nivel' => 8, 'recarga' => 8, 'mana' => 8, 'porSegundo' => 0.8, 'duracao' => 6], // por segundo: 0,8 × o dano do Dardo
                 ['id' => 'relampago', 'nome' => 'Relâmpago', 'nivel' => 9, 'recarga' => 6, 'mana' => 12, 'alcance' => 8, 'salto' => 3, 'saltos' => 3, 'multiplica' => 2, 'cai' => 0.8],
             ],
         ],

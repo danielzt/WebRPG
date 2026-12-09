@@ -162,9 +162,9 @@ async function iniciar(tk, alaN = null) {
   armaImg = arte.sprite(arte.ARMAS[jogo.classe.arma]);
   $('#mira').hidden = !['flecha', 'dardo'].includes(jogo.classe.ataque.tipo);
   $('#hab').textContent = jogo.classe.habilidades[0].nome.toUpperCase();
-  document.querySelectorAll('#habs button[data-acao^="hab"]:not(#hab)').forEach((b, i) => { b.textContent = jogo.classe.habilidades[i + 1].nome.toUpperCase(); });
+  document.querySelectorAll('#habs button[data-acao^="hab"]:not(#hab)').forEach((b, i) => { b.textContent = jogo.classe.habilidades[i + 1]?.nome.toUpperCase() ?? ''; });
   $('#esquiva').textContent = heroi.classe === 'guardiao' ? 'ESCUDO' : 'ESQUIVA';
-  $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1-5 habilidades · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · H pedir ajuda · M som · Espaço pular`;
+  $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1-${jogo.classe.habilidades.length} habilidades · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · H pedir ajuda · M som · Espaço pular`;
   $('#campanha').textContent = heroi.chave ? `Chave ${heroi.chave}` : 'Campanha aberta';
   telas.hidden = true;
   toast(`${ala.nome}. ${jogo.painel().objetivo}`, 4);
@@ -386,7 +386,8 @@ function atualizarPainel(p) {
   $('#hab').classList.toggle('esperando', !p.habilidades[0].pronta); escrever($('#hab'), p.habilidades[0].nome.toUpperCase());
   $('#pocao').classList.toggle('esperando', !p.pocoes); escrever($('#pocao'), `POÇÃO ×${p.pocoes}`);
   const u = $('#usar'); u.classList.toggle('perto', !!p.usar); if (u.dataset.nome !== (p.usar || '')) u.dataset.nome = p.usar || ''; // o nome da ação sai numa etiqueta acima (CSS)
-  document.querySelectorAll('#habs button[data-acao^="hab"]:not(#hab)').forEach((b, i) => { const hb = p.habilidades[i + 1]; b.hidden = !hb.liberada; b.classList.toggle('esperando', !hb.pronta); escrever(b, hb.nome.toUpperCase()); });
+  document.querySelectorAll('#habs button[data-acao^="hab"]:not(#hab)').forEach((b, i) => { const hb = p.habilidades[i + 1]; b.hidden = !hb?.liberada; if (!hb) return; // as outras classes têm só 5
+    b.classList.toggle('esperando', !hb.pronta); escrever(b, hb.nome.toUpperCase()); });
   const ef = $('#efeitos'); ef.hidden = !p.efeitos; escrever(ef, p.efeitos);
   const ch = $('#chefe');
   ch.hidden = !p.chefe;

@@ -952,7 +952,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     h.recAtaque = a.recarga * (c.recarga ?? 1) * Math.max(0.5, 1 - 0.02 * at().agi) * (h.furia > 0 ? hab('furia').rapido : 1);
     h.comboT = h.recAtaque + GP.JANELA;
   };
-  // ---------- habilidades: uma nova nos níveis 1, 3, 5, 7 e 9 (tabelas: classes.*.habilidades) ----------
+  // ---------- habilidades: 5 por classe nos níveis 1, 3, 5, 7 e 9; o Mago tem 7 (tabelas: classes.*.habilidades) ----------
   const habs = classe.habilidades;
   const recHab = {}; // id -> segundos para poder de novo
   const liberada = (hb) => f.nivel >= hb.nivel;
@@ -1017,6 +1017,14 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       som('flecha'); h.golpe = 0; h.combo = 0; h.golpes++; toast('Chuva de Flechas!', 0.8);
     },
     cura: (hb) => { const c = Math.round(porNivel(hb.cura, at().int)); h.vida = Math.min(vidaMax(), h.vida + c); toast(`Cura: +${c} de vida`, 1); som('santuario'); },
+    curaGrupo: (hb) => { // a vida de cada amigo está no aparelho dele: a cura vai pelo servidor
+      const c = Math.round(porNivel(hb.cura, at().int)), perto = [...amigos.values()].filter((a) => a.vida > 0 && Math.hypot(a.x - h.x, a.z - h.z) <= hb.raio);
+      h.vida = Math.min(vidaMax(), h.vida + c);
+      for (const a of perto) eventos.push({ curar: a.id, valor: c });
+      if (perto.length) sincronizar();
+      toast(perto.length ? `Cura em Grupo: +${c} de vida em você e em ${perto.length} amigo(s).` : `Cura em Grupo: +${c} de vida (nenhum amigo perto).`, 1.5); som('santuario');
+    },
+    dardoVeneno: (hb) => { som('dardo'); atirar('dardo', h.angulo, danoBase(), { veneno: hb }); h.golpe = 0; h.combo = 0; h.golpes++; },
     lentidao: (hb) => {
       const alvos = aFrente(hb.alcance, hb.abertura);
       for (const v of alvos) { v.m.lento = hb.duracao; acordar(v.m); }
@@ -1574,6 +1582,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     aplicarQuebrados();
     abrirDoGrupo();
     ouro = r.ouro;
+    if (r.cura > 0 && !h.morto) { const c = Math.min(r.cura, vidaMax() - h.vida); h.vida += c; if (c > 0) { toast(`Um amigo te curou: +${Math.round(c)} de vida`, 1.5); som('santuario'); } }
     for (const v of objetos) if (v.o.tipo === 'bau' && G.baus.includes(chaveAla(v.o))) v.sprite.material.map = mundo.spriteTex('bau-aberto');
     // o grupo venceu o Guardião (num aparelho): todos na ala ganham a vitória
     if (chefe && G.guardioes.includes(guardiaoObj.nome) && monstros.some((m) => m.chefe && m.vida > 0)) vencerGuardiao();

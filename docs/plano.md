@@ -127,7 +127,7 @@ Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você d
 | **Guerreiro** (Força) | Golpe em arco de perto, acerta quem está na frente | Golpe Forte · Investida (avança e derruba) · Fúria · Golpe Giratório · Golpe Final |
 | **Guardião** (Vigor) | Maça de perto, e **segurar o escudo** bloqueia o dano da frente | Provocar (os monstros vão nele) · Bloqueio perfeito · Muralha (protege quem está perto) · Segunda Chance · Golpe de Escudo (atordoa) |
 | **Arqueiro** (Agilidade) | Flecha que voa, e segurar dá um tiro carregado | Tiro Duplo · Armadilha · Flecha Envenenada · Passo Leve (fica invisível) · Chuva de Flechas |
-| **Mago** (Inteligência) | Dardo Arcano, um projétil barato | Uma magia nova por nível até o 9: Cura, Lentidão, Bola de Fogo (em área), Escudo Arcano, Relâmpago (salta entre monstros), Luz do Caminho, Muralha de Gelo, Retorno |
+| **Mago** (Inteligência) | Dardo Arcano, um projétil barato | 7 magias, teclas 1 a 7 (decisão de 2026-12-08): Cura (1) · Bola de Fogo (3, em área) · Lentidão (4) · Cura em Grupo (5, cura o Mago e os amigos perto; a cura vai pelo servidor) · Escudo Arcano (7) · Dardo Venenoso (8) · Relâmpago (9, salta entre monstros) |
 
 - **Habilidades:** o Mago gasta mana. Os outros usam recarga em segundos.
 - **Níveis 12, 15 e 18:** você escolhe uma habilidade para ficar mais forte.

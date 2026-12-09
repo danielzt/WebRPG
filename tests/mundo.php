@@ -62,6 +62,15 @@ check('a velocidade da amiga chega, limitada', $ana['vx'] === 2.5 && $ana['vz'] 
 check('quem consulta não se vê como amigo', !array_filter($mundo($t)['amigos'], fn($a) => $a['nome'] === 'Ana'));
 check('o pedido de ajuda chega para a amiga', ($r['ajudas'][0]['nome'] ?? '') === 'Ana' && $r['ajudas'][0]['x'] === 40.5);
 check('e não volta para quem pediu', $mundo($t)['ajudas'] === []);
+// Cura em Grupo: a Bia (maga) cura a Ana, que recebe uma vez na próxima consulta
+$idAna = $mundo($t2)['amigos'][0]['id'];
+$mundo($t2, ['eventos' => [['curar' => $idAna, 'valor' => 7], ['curar' => $idAna, 'valor' => 9999], ['curar' => 424242, 'valor' => 5]]]);
+check('a cura chega para a amiga', $mundo($t)['cura'] === 7);
+check('e só uma vez', $mundo($t)['cura'] === 0);
+$idBia = $mundo($t)['amigos'][0]['id'];
+$mundo($t2, ['eventos' => [['curar' => $idBia, 'valor' => 5]]]);
+check('ninguém se cura por este caminho', $mundo($t2)['cura'] === 0);
+
 check('amigo de outra ala não aparece', Mundo::consultar($db, ['token' => $t2, 'ala' => 9, 'pos' => $longe])['amigos'] === []);
 
 // ouro: cada herói tem o seu, e todo ouro encontrado vai inteiro para todos da campanha
