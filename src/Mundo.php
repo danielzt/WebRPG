@@ -156,6 +156,10 @@ final class Mundo
                 'nivel' => $int($p['nivel'] ?? null, 99), 'golpes' => $int($p['golpes'] ?? null, PHP_INT_MAX), 'combo' => $int($p['combo'] ?? null, 3),
                 'pet' => is_string($p['pet'] ?? null) && isset($t['pets'][$p['pet']]) ? $p['pet'] : null, // os amigos veem o pet junto
                 'petAdulto' => ($p['petAdulto'] ?? false) === true,
+                // os mercenários do herói, para os amigos verem (classe, nível, nome, vida, posição e golpes)
+                'mercs' => array_values(array_map(fn($m) => ['c' => $m['c'], 'n' => $int($m['n'] ?? null, 99), 'nm' => mb_substr((string) ($m['nm'] ?? ''), 0, 16), 'v' => $int($m['v'] ?? null, 100_000), 'vm' => $int($m['vm'] ?? null, 100_000),
+                    'x' => $num($m['x'] ?? null) ? $m['x'] : $p['x'], 'z' => $num($m['z'] ?? null) ? $m['z'] : $p['z'], 'a' => $num($m['a'] ?? null) ? $m['a'] : 0, 'g' => $int($m['g'] ?? null, PHP_INT_MAX)],
+                    array_slice(array_filter(is_array($p['mercs'] ?? null) ? $p['mercs'] : [], fn($m) => is_array($m) && isset($t['classes'][$m['c'] ?? ''])), 0, $t['mercenarios']['max']))),
             ];
             if (($in['ajuda'] ?? false) === true && isset($s['pos'][$eu])) {
                 $s['ajudas'][] = ['n' => ++$s['ajudaN'], 'de' => $eu, 'nome' => $h['nome'], 'ala' => $n, 'x' => $s['pos'][$eu]['x'], 'z' => $s['pos'][$eu]['z'], 't' => time()];

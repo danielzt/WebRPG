@@ -489,7 +489,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (m.estado === 'dorme') { if (naArena) { m.estado = 'vem'; toast(`${g.nome}! Acenda as tochas da toca (Usar): a luz a deixa tonta.`, 4); } return; }
       // fraqueza: a luz das tochas acesas
       c.luzT -= dt;
-      if (c.luzT <= 0 && tochas.some((t) => t.acesa && Math.hypot(t.x - m.x, t.z - m.z) < g.luz.raio)) {
+      if (c.luzT <= 0 && (tochas.some((t) => t.acesa && Math.hypot(t.x - m.x, t.z - m.z) < g.luz.raio) || (luzOrbe && Math.hypot(luzOrbe.x - m.x, luzOrbe.z - m.z) < luzOrbe.raio))) {
         m.tonto = g.luz.tonta; c.luzT = g.luz.espera; m.voo = 0; toast('A luz da tocha deixou a Rainha tonta!', 1.5); som('forno', m);
       }
       if (c.fase === 1 && m.vida <= m.vidaMax / 2) { c.fase = 2; m.voando = false; m.voo = 0; m.estado = 'vem'; c.filhasT = 0; toast('A Rainha desceu ao chão!', 2); }
@@ -934,6 +934,10 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (d.chave && !f.chaves.includes(d.chave)) { f.chaves.push(d.chave); mudou = true; }
       if (d.fragmento && !f.fragmentos.includes(d.fragmento)) { f.fragmentos.push(d.fragmento); mudou = true; }
       if (ganharReliquia(nome, gravar)) mudou = true;
+      for (const [id, p] of Object.entries(T.pets)) if (p.premio === nome && !f.pets.includes(id)) { // o pet de prêmio (o Malvarzinho)
+        f.pets.push(id); mudou = true;
+        if (gravar) setTimeout(() => toast(`Prêmio: o pet ${p.nome}! Leve-o pela Tratadora ou pela mochila.`, 4), 12000);
+      }
     }
     if (mudou && gravar) salvar(true);
   };
@@ -1052,7 +1056,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       }
       if (Math.hypot(h.x - m.x, h.z - m.z) > 9) [m.x, m.z] = [h.x, h.z]; // preso atrás de uma parede: aparece junto do herói
       if ((m.rec -= dt) <= 0 && dAlvo <= s.alcance) { // ataca
-        m.rec = s.cada; m.golpeT = 0; m.combo = (m.combo % 3) + 1;
+        m.rec = s.cada; m.golpeT = 0; m.combo = (m.combo % 3) + 1; m.golpes = (m.golpes || 0) + 1;
         if (s.alcance < 3) { ferirMonstro(alvo, s.dano); som(m.d.classe === 'guardiao' ? 'maca' : 'espada', m, 0.5); }
         else { // flecha ou dardo, como os do herói
           const y = mundo.alturaEm(m.x, m.z) + 0.6, ux = (alvo.x - m.x) / dAlvo, uz = (alvo.z - m.z) / dAlvo, dy = (alvo.sprite.position.y - y) / dAlvo;
@@ -1081,6 +1085,19 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       m.sprite.position.set(m.x, mundo.alturaEm(m.x, m.z), m.z);
       m.sprite.tingir(...mundo.luzEm(m.x, m.z));
     }
+  };
+  // ---------- a Luz do Caminho (Mago): o globo acima e à frente do herói ----------
+  let luzOrbe = null;
+  const passoLuz = (dt) => {
+    const o = luzOrbe, s = Math.sin(h.angulo), c = Math.cos(h.angulo);
+    o.x = h.x + s * 0.9; o.z = h.z - c * 0.9;
+    o.s.position.set(o.x, h.y + 1.5 + Math.sin(performance.now() / 300) * 0.08, o.z);
+    for (const m of monstros) {
+      if (m.vida <= 0 || Math.hypot(m.x - o.x, m.z - o.z) > o.raio) continue;
+      if (!m.chefe) m.lento = Math.max(m.lento || 0, 0.3); // ofuscados
+      if (m.sumida > 0) { m.sumida = 0; m.sprite.visible = true; } // na luz, a sombra não some
+    }
+    if ((o.t -= dt) <= 0) { o.s.removeFromParent(); luzOrbe = null; }
   };
   /** A ajuda do pet, a cada d.cada segundos: cura e mana se faltar, ou um ataque no monstro acordado mais perto. */
   const ajudaPet = (dt) => {
@@ -1209,6 +1226,11 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     },
     bolaFogo: (hb) => { som('dardo'); atirar('bola-fogo', h.angulo, danoBase() * hb.multiplica, { explode: hb.raio, fogo: true }); h.golpe = 0; h.combo = 0; h.golpes++; },
     escudoArcano: (hb) => { h.escudoArcano = Math.round(porNivel(hb.absorve, at().int)); h.escudoArcanoT = hb.duracao; som('santuario'); toast(`Escudo Arcano: segura ${h.escudoArcano} de dano.`, 1.5); },
+    luzCaminho: (hb) => { // o globo de luz: segue o Mago, cega os monstros perto e deixa a Rainha Aranha tonta
+      luzOrbe?.s.removeFromParent();
+      luzOrbe = { t: hb.duracao, raio: hb.raio, x: h.x, z: h.z, s: mundo.criarSprite('luz-orbe', h.x, h.z) };
+      som('santuario'); toast('Luz do Caminho!', 1.2);
+    },
     relampago: (hb) => {
       let m = aFrente(hb.alcance, 0.5)[0]?.m;
       if (!m) { recHab[hb.id] = 0; h.mana += hb.mana; toast('Nenhum monstro à frente.', 1); return; }
@@ -1630,9 +1652,20 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       a.sprite.position.set(a.x, mundo.alturaEm(a.x, a.z), a.z);
       a.sprite.tingir(...mundo.luzEm(a.x, a.z));
       if (a.pet) seguir(a.pet, a.x, a.z, a.ta ?? 0, dt); // o pet do amigo só aparece: a ajuda dele roda no aparelho do amigo
+      for (const mm of a.mercs || []) { // os mercenários do amigo: deslizam até onde estão no aparelho dele e repetem o golpe
+        const k = Math.min(1, dt * 8), dx = (mm.tx - mm.x) * k, dz = (mm.tz - mm.z) * k;
+        mm.x += dx; mm.z += dz; mm.passo += dt;
+        mm.sprite.rotation.y = Math.PI - (mm.ta ?? 0);
+        mm.sprite.anda(mm.passo, Math.min(1, Math.hypot(dx, dz) / Math.max(dt, 0.001) / 3));
+        if (mm.golpeT >= 0) mm.golpeT += dt;
+        mm.sprite.golpe(mm.golpeT, mm.combo);
+        mm.sprite.position.set(mm.x, mundo.alturaEm(mm.x, mm.z), mm.z);
+        mm.sprite.tingir(...mundo.luzEm(mm.x, mm.z));
+      }
     }
     if (pet) { seguir(pet, h.x, h.z, h.angulo, dt); ajudaPet(dt); }
     if (mercs.length) passoMercs(dt);
+    if (luzOrbe) passoLuz(dt);
     for (const m of monstros) {
       if (m.vida <= 0) continue;
       if (m.servidor && m.estado === 'dorme') { // dormindo e de outro herói: vai para onde o amigo deixou
@@ -1781,6 +1814,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         ...monstros.filter((m) => m.vida > 0 && Math.hypot(m.x - h.x, m.z - h.z) < 7).map((m) => ({ m, texto: `${m.nome} · nv ${m.nivel}`, cor: corNivel(m.nivel), vida: m.vida / m.vidaMax })),
         ...[...amigos.values()].map((a) => ({ m: a, texto: `${a.nome} · nv ${a.nivel}`, cor: 'amigo', vida: a.vidaMax ? a.vida / a.vidaMax : 1 })),
         ...mercs.map((m) => ({ m, texto: `${m.d.nome} · nv ${m.d.nivel}`, cor: 'amigo', vida: m.d.vida / m.s.vidaMax })), // marco 22
+        ...[...amigos.values()].flatMap((a) => (a.mercs || []).map((mm) => ({ m: mm, texto: `${mm.nome} · nv ${mm.nivel}`, cor: 'amigo', vida: mm.vida / mm.vidaMax }))),
       ],
       bussola: {
         angulo: h.angulo,
@@ -1815,7 +1849,9 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     return {
       dados: {
         ala: ala.numero, monstros: andou, danos: ds, eventos: evs, ajuda,
-        pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2), vx: +(h.vx ?? 0).toFixed(2), vz: +(h.vz ?? 0).toFixed(2), vida: h.morto > 0 ? 0 : Math.max(0, Math.round(h.vida)), vidaMax: vidaMax(), nivel: f.nivel, golpes: h.golpes, combo: h.combo, pet: f.pet, petAdulto: !!f.pet && petAdulto(f.pet) },
+        pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2), vx: +(h.vx ?? 0).toFixed(2), vz: +(h.vz ?? 0).toFixed(2), vida: h.morto > 0 ? 0 : Math.max(0, Math.round(h.vida)), vidaMax: vidaMax(), nivel: f.nivel, golpes: h.golpes, combo: h.combo, pet: f.pet, petAdulto: !!f.pet && petAdulto(f.pet),
+          // os mercenários vão junto: os amigos os veem onde estão (2026-12-09)
+          mercs: mercs.map((m) => ({ c: m.d.classe, n: m.d.nivel, nm: m.d.nome, v: Math.max(0, Math.round(m.d.vida)), vm: m.s.vidaMax, x: +m.x.toFixed(2), z: +m.z.toFixed(2), a: +(Math.PI - m.sprite.rotation.y).toFixed(2), g: m.golpes || 0 })) },
       },
       ok() {
         for (const v of andou) Object.assign(porId(v.id).enviado, v);
@@ -1891,10 +1927,20 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
           projeteis.push({ s: sp, x: a.x + dx * 0.4, y, z: a.z + dz * 0.4, dx, dy: 0, dz, v: at2.velocidade, resta: at2.alcance, dano: 0, visual: true });
         }
       }
+      // os mercenários do amigo: um boneco para cada, que desliza até onde ele está no aparelho do amigo
+      o.mercs ||= [];
+      const lista = Array.isArray(a.mercs) ? a.mercs.filter((x) => T.classes[x.c]) : [];
+      while (o.mercs.length > lista.length) o.mercs.pop().sprite.removeFromParent();
+      lista.forEach((x, i) => {
+        let mm = o.mercs[i];
+        if (!mm || mm.classe !== x.c) { mm?.sprite.removeFromParent(); const sp = criarBoneco(x.c); mundo.cena.add(sp); mm = o.mercs[i] = { sprite: sp, classe: x.c, x: x.x, z: x.z, passo: 0, golpes: x.g, golpeT: -1, combo: 1 }; }
+        if (x.g > mm.golpes) { mm.golpeT = 0; mm.combo = (mm.combo % 3) + 1; }
+        Object.assign(mm, { nome: x.nm, nivel: x.n, vida: x.v, vidaMax: x.vm || 1, tx: x.x, tz: x.z, ta: x.a, golpes: x.g });
+      });
       if ((a.pet || null) !== (o.pet?.id || null) || !!a.petAdulto !== !!o.pet?.adulto) { o.pet?.corpo.removeFromParent(); o.pet = a.pet && T.pets[a.pet] ? novoPet(a.pet, a.x, a.z, !!a.petAdulto) : null; }
       Object.assign(o, { id: a.id, nome: a.nome, classe: a.classe, nivel: a.nivel, vida: a.vida, vidaMax: a.vidaMax, golpes: a.golpes, tx: a.x, tz: a.z, ta: a.a, vx: a.vx, vz: a.vz, px: a.x, pz: a.z, recebido: performance.now() });
     }
-    for (const [id, o] of amigos) if (!vistos.has(id)) { o.sprite.removeFromParent(); o.pet?.corpo.removeFromParent(); amigos.delete(id); }
+    for (const [id, o] of amigos) if (!vistos.has(id)) { o.sprite.removeFromParent(); o.pet?.corpo.removeFromParent(); for (const mm of o.mercs || []) mm.sprite.removeFromParent(); amigos.delete(id); }
     for (const a of r.ajudas) {
       if (ajudasVistas.has(a.n)) continue;
       ajudasVistas.add(a.n);
@@ -2035,6 +2081,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     comprarPet(id) {
       const p = T.pets[id];
       if (!p || f.pets.includes(id)) return '';
+      if (p.premio) return 'Este não se compra: é o prêmio do fim do Ato 2.';
       if (f.nivel < p.nivel) return `${p.nome} só vai com heróis do nível ${p.nivel} para cima.`;
       if (!gastar(p.preco)) return semOuro(p.preco);
       f.pets.push(id); f.pet = id; trocarPet(); salvar(true);

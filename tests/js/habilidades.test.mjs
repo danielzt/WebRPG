@@ -9,7 +9,7 @@ const T = await (await fetch(ENDERECO)).json();
 const codigo = readFileSync(new URL('../../public/js/combate.js', import.meta.url), 'utf8');
 const bloco = codigo.slice(codigo.indexOf('const HAB = {'), codigo.indexOf('const hab = (id)'));
 const feitas = new Set([...bloco.matchAll(/^ {4}(\w+): \(hb\) =>/gm)].map((m) => m[1]));
-const NIVEIS = { mago: [1, 3, 4, 5, 7, 8, 9] }; // as outras: 1, 3, 5, 7 e 9
+const NIVEIS = { mago: [1, 3, 4, 5, 7, 8, 9, 10] }; // as outras: 1, 3, 5, 7 e 9 (o Mago tem 8: a Luz do Caminho no 10)
 
 test('cada classe tem as habilidades nos seus níveis, sem id repetido', () => {
   for (const [id, c] of Object.entries(T.classes)) {
@@ -20,7 +20,7 @@ test('cada classe tem as habilidades nos seus níveis, sem id repetido', () => {
   }
 });
 
-test('cada habilidade tem a sua tecla e o seu botão (1 a 7)', () => {
+test('cada habilidade tem a sua tecla e o seu botão (1 a 8)', () => {
   const html = readFileSync(new URL('../../public/index.html', import.meta.url), 'utf8');
   const teclas = readFileSync(new URL('../../public/js/controles.js', import.meta.url), 'utf8');
   for (const [id, c] of Object.entries(T.classes)) c.habilidades.forEach((h, i) => {

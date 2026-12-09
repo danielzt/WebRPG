@@ -2,7 +2,7 @@
 
 ## O projeto
 
-RPG de ação cooperativo em 3D, com visual pixelado (estilo "Aventura 16-bit"). Roda no navegador do **celular deitado** (toque) e do **PC** (teclado). O nome provisório é **Castelo Lume**, que ainda não foi confirmado ("WebRPG" é só o nome do repositório).
+RPG de ação cooperativo em 3D, com visual pixelado (estilo "Aventura 16-bit"). Roda no navegador do **celular deitado** (toque) e do **PC** (teclado). O nome do jogo é **Castelo Lume** (confirmado pelo usuário em 2026-12-09; "WebRPG" é só o nome do repositório).
 
 **Antes de mexer em qualquer coisa, leia:**
 1. `docs/plano.md`: o todo, as decisões e os marcos (§12)

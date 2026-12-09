@@ -367,6 +367,7 @@ export const SPRITES = {
   // ---- Ato 2 · Torre dos Espelhos (ala 1005); a armadura espelhada e o Malvar gigante ficam logo depois de SPRITES ----
   reflexo: { altura: .9, pal: { V: '#8C6F9A', v: '#5A3A6A', w: '#E8DFF0', k: '#1B1830' }, rows: ['...vvv...', '..vVVVv..', '..VwVwV..', '..VVVVV..', '...VVV...', '.vVVVVVv.', 'vVVwVwVVv', 'V.VVVVV.V', 'V.VVVVV.V', '..VV.VV..', '..VV.VV..', '..vv.vv..'] },
   gargula: { altura: .5, voa: .8, pal: { S: '#9A9AA8', s: '#6A6A78', y: '#FFE08A', k: '#1B1830' }, rows: ['s..........s', 'ss..s..s..ss', 'sss.SSSS.sss', 'ssssSySySsss', '.sssSSSSsss.', '..ss.SS.ss..', '....S..S....'] },
+  'luz-orbe': { altura: .35, brilha: true, pal: { y: '#FFF8D0', Y: '#FFE08A', w: '#FFFFFF' }, rows: ['..yyy..', '.yYYYy.', 'yYwwwYy', 'yYwwwYy', 'yYwwwYy', '.yYYYy.', '..yyy..'] },
   raiz: { altura: .7, pal: { B: '#7A5232', b: '#4A3020', l: '#5FA35A' }, rows: ['...l..', '..Bl..', '..BB..', '.bBB..', '.BBb.l', '.BBBBl', 'bBBBB.', 'BBbBBb'] },
   castanha: { altura: .22, brilha: true, pal: { B: '#7A4A22', b: '#4A2A12', y: '#C9A060' }, rows: ['..yy..', '.yyyy.', 'BBBBBB', 'BbBBBB', 'BBBBbB', '.BBBB.'] },
   // pets novos (2026-12-09): os de enfeite e os que ajudam
@@ -505,6 +506,7 @@ export const ARMAS = {
 // a Armadura Espelhada é a armadura de enfeite em prata-violeta; o Malvar, o Magnífico, é o Malvar (o combate o faz gigante)
 SPRITES['armadura-espelhada'] = { ...SPRITES.armadura, cor: undefined, pal: { ...SPRITES.armadura.pal, W: '#D8C8F0', w: '#8C6F9A', r: '#C9A6FF', v: '#C9A6FF' } };
 SPRITES['malvar-magnifico'] = SPRITES.malvar;
+SPRITES.malvarzinho = SPRITES.malvar; // o pet do fim do Ato 2: o Malvar pequenininho
 
 export function sprite(def, { contorno = CONTORNO, branco = false } = {}) {
   const largura = Math.max(...def.rows.map((r) => r.length)), borda = contorno ? 1 : 0;

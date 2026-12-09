@@ -362,7 +362,8 @@ export const MODELOS = {
     return { anda: (f) => { pe[0].rotation.x = Math.sin(f) * 0.6; pe[1].rotation.x = -Math.sin(f) * 0.6; }, sempre: (t) => { const a = Math.sin(t * 9) * 0.5; asas[0].rotation.z = -a; asas[1].rotation.z = a; } };
   },
 };
-MODELOS['malvar-magnifico'] = MODELOS.malvar; // o mesmo Malvar: o combate o faz gigante (Ato 2)
+MODELOS['malvar-magnifico'] = MODELOS.malvar;
+MODELOS.malvarzinho = MODELOS.malvar; // o mesmo Malvar: o combate o faz gigante (Ato 2)
 
 export function criarMonstro3d(nome, cor) {
   if (!MODELOS[nome] || !SPRITES[nome]) return null;

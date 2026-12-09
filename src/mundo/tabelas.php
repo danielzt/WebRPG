@@ -78,6 +78,9 @@ return [
                 ['id' => 'escudoArcano', 'nome' => 'Escudo Arcano', 'nivel' => 7, 'recarga' => 20, 'mana' => 10, 'duracao' => 8, 'absorve' => [10, 3]], // 10 + 3 × Inteligência
                 ['id' => 'dardoVeneno', 'nome' => 'Dardo Venenoso', 'nivel' => 8, 'recarga' => 8, 'mana' => 8, 'porSegundo' => 0.8, 'duracao' => 6], // por segundo: 0,8 × o dano do Dardo
                 ['id' => 'relampago', 'nome' => 'Relâmpago', 'nivel' => 9, 'recarga' => 6, 'mana' => 12, 'alcance' => 8, 'salto' => 3, 'saltos' => 3, 'multiplica' => 2, 'cai' => 0.8],
+                // a Luz do Caminho (2026-12-09): um globo de luz sobre o Mago por 'duracao' s; os monstros a até 'raio' casas ficam lentos, as
+                // sombras e os reflexos não conseguem sumir, e a Rainha Aranha fica tonta (como com as tochas da toca)
+                ['id' => 'luzCaminho', 'nome' => 'Luz do Caminho', 'nivel' => 10, 'recarga' => 24, 'mana' => 10, 'duracao' => 15, 'raio' => 3.5],
             ],
         ],
     ],
@@ -336,6 +339,8 @@ return [
         'esquilo' => ['nome' => 'Esquilo Ligeiro', 'texto' => 'Acha moedas: +30% no ouro dos monstros que você vence.', 'cada' => 99, 'ouro' => 0.3, 'preco' => 5000, 'nivel' => 14, 'voa' => 0],
         'lobinho' => ['nome' => 'Lobinho de Folha', 'texto' => 'Morde forte o monstro acordado mais perto.', 'cada' => 1.2, 'dano' => 0.6, 'alcance' => 3.5, 'preco' => 8000, 'nivel' => 17, 'voa' => 0],
         'dragao' => ['nome' => 'Dragãozinho', 'texto' => 'Cospe fogo de longe no monstro mais perto.', 'cada' => 2.4, 'dano' => 0.8, 'alcance' => 7, 'preco' => 12000, 'nivel' => 20, 'voa' => 0.4],
+        // o prêmio do fim do Ato 2 (não se compra): premio = o Guardião que o grupo precisa vencer
+        'malvarzinho' => ['nome' => 'Malvarzinho', 'texto' => 'Prêmio do fim do Ato 2: segue você fazendo pose. Só enfeite.', 'enfeite' => true, 'premio' => 'malvar-magnifico', 'cada' => 99, 'preco' => 0, 'nivel' => 1, 'voa' => 0],
         'fenix' => ['nome' => 'Fênix', 'texto' => 'Cospe fogo forte e de bem longe.', 'cada' => 2.0, 'dano' => 1.2, 'alcance' => 8, 'preco' => 20000, 'nivel' => 25, 'voa' => 0.5],
     ],
     'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001, 1002, 1003, 1004, 1005],

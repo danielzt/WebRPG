@@ -1,6 +1,6 @@
 # WebRPG: RPG de ação cooperativo num castelo em 3D
 
-Plano para implementar em outras sessões. O nome do jogo **ainda não foi confirmado**: "Pedralta" foi descartado, o usuário sugeriu "Castelo Lume" / "Lume Castle", e a recomendação é **Castelo Lume**, que está nos textos como nome provisório. "WebRPG" é só o nome do repositório.
+Plano para implementar em outras sessões. O nome do jogo é **Castelo Lume** (confirmado pelo usuário em 2026-12-09; "Pedralta" foi descartado). "WebRPG" é só o nome do repositório.
 
 **Documentos:** este plano (o todo) · [`alas/`](alas/README.md) (cada ala em detalhe e o formato do arquivo) · [`visual.md`](visual.md) (direção de arte, paletas, painel) · [`referencias/`](referencias/) (imagens-meta e o código que as gerou).
 

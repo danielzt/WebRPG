@@ -28,7 +28,7 @@ check('ficha salva', $salva['nivel'] === 2 && $salva['saco']['ouro'] === 4);
 check('a ficha não guarda ouro (fica na campanha)', $salva['ouro'] === 0);
 check('pontos demais não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['atributos' => ['for' => 30] + $salva['atributos']] + $salva])) !== null);
 check('atributo não desce', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['atributos' => ['vig' => 1, 'for' => 13] + $salva['atributos']] + $salva])) !== null);
-check('nível não pula 10 de uma vez', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['nivel' => 12] + $salva])) !== null);
+check('o nível pode subir vários de uma vez (um chefe forte dá muito XP)', $erro(fn() => Campanhas::conferirFicha(['nivel' => 12] + $salva, $salva)) === null);
 check('lista com texto gigante não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['baus' => [str_repeat('x', 99)]] + $salva])) !== null);
 $extra = Campanhas::salvar($db, ['token' => $t, 'ficha' => ['hack' => 1] + $salva]);
 check('chave desconhecida é jogada fora', !isset(Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['hack']));

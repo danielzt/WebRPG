@@ -328,7 +328,6 @@ final class Campanhas
         $int = fn($v, $min, $max) => is_int($v) && $v >= $min && $v <= $max;
         $num = fn($v) => is_int($v) || is_float($v);
         if (!$int($f['nivel'] ?? null, 1, $t['nivelMaximo'])) throw $erro('nível');
-        if (($f['nivel'] - $antiga['nivel']) > 3) throw $erro('nível subiu rápido demais');
         foreach (['xp' => 10_000_000, 'ouro' => 10_000_000, 'pontos' => 100, 'pocoes' => 99] as $k => $max) if (!$int($f[$k] ?? null, 0, $max)) throw $erro($k);
         $at = $f['atributos'] ?? null;
         if (!is_array($at)) throw $erro('atributos');
