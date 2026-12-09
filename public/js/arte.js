@@ -352,6 +352,12 @@ export const SPRITES = {
   tentaculo: { altura: 1.0, pal: { C: '#8FD8E8', c: '#4A9AB8', w: '#E8FFFF' }, rows: ['..CC..', '.CCw..', '.CC...', '..CC..', '..cCC.', '...CC.', '..CCw.', '.CCC..', '.CCc..', 'cCCCC.', 'cCwCCc', 'cccccc'] },
   'kraken-cristal': { altura: 1.5, pal: { C: '#8FD8E8', c: '#4A9AB8', w: '#E8FFFF', k: '#1B1830', y: '#FFE08A' }, rows: ['....wCCCw.....', '...CCCCCCC....', '..CCwCCCCCC...', '..CCCCCCCwC...', '..CykCCCkyC...', '..CCCCCCCCC...', '...CCcccCC....', '.C.C.C.C.C.C..', 'C..C.C.C.C..C.', 'C.C..C.C..C.C.', '.C..C...C..C..', 'cc.cc...cc.cc.'] },
   jato: { altura: .9, brilha: true, pal: { w: '#E8FFFF', b: '#8FD8E8', B: '#4A9AB8' }, rows: ['..w..', '.wbw.', '.bwb.', 'wbBbw', 'bBwBb', 'BbbbB', 'bBBBb'] },
+  // ---- Ato 2 · Formigueiro Real (ala 1003) ----
+  formiga: { altura: .25, cor: 'Rr', pal: { R: '#A8452A', r: '#C8653A', k: '#1B1830' }, rows: ['.k......k.', '..k....k..', '...RRRR...', '..RkRRkR..', '..RRRRRR..', 'k.RRRRRR.k', '.kRRRRRRk.', 'k..RrrR..k', '..RRRRRR..', '.RRRRRRRR.', '..RRRRRR..', '.k.k..k.k.'] },
+  'formiga-soldado': { altura: .42, cor: 'Rr', pal: { R: '#7A2A1A', r: '#A84A2A', y: '#E8D8B0', k: '#1B1830' }, rows: ['y........y', '.y......y.', '..RRRRRR..', '.RkRRRRkR.', '.RRRRRRRR.', 'k.yRRRRy.k', '.kRRRRRRk.', 'k.RRrrRR.k', '..RRRRRR..', '.RRRRRRRR.', 'RRRRRRRRRR', '.RRRRRRRR.', 'k.k.kk.k.k'] },
+  besouro: { altura: .45, cor: 'Bb', pal: { B: '#3E6E8A', b: '#8FD0E8', k: '#1B1830' }, rows: ['..k....k..', '...kBBk...', '..BBBBBB..', '.BBbBBbBB.', 'BBBBBBBBBB', 'BbBBBBBBbB', 'BBBBbbBBBB', '.BBBBBBBB.', 'k.k.kk.k.k'] },
+  'imperatriz-formigas': { altura: 1.4, pal: { R: '#8A3A2A', r: '#B85A3A', Y: '#F2C14E', k: '#1B1830', y: '#E8D8B0', w: '#E8F0FF' }, rows: ['...Y.Y..Y.Y...', '...YYYYYYYY...', '....RRRRRR....', '...RkRRRRkR...', '...RRRRRRRR...', '.y..RyRRyR..y.', '..y.RRRRRR.y..', '....RRRRRR....', '..wwRRRRRRww..', '.wwwRRRRRRwww.', '.ww.RRrrRR.ww.', '....RRRRRR....', '...RRRRRRRR...', '..RRrRRRRrRR..', '..RRRRRRRRRR..', '.k.k.k..k.k.k.'] },
+  acido: { altura: .25, brilha: true, pal: { g: '#8ED86F', G: '#C8F0A0' }, rows: ['.gg.', 'gGGg', 'gGGg', '.gg.'] },
   raiz: { altura: .7, pal: { B: '#7A5232', b: '#4A3020', l: '#5FA35A' }, rows: ['...l..', '..Bl..', '..BB..', '.bBB..', '.BBb.l', '.BBBBl', 'bBBBB.', 'BBbBBb'] },
   castanha: { altura: .22, brilha: true, pal: { B: '#7A4A22', b: '#4A2A12', y: '#C9A060' }, rows: ['..yy..', '.yyyy.', 'BBBBBB', 'BbBBBB', 'BBBBbB', '.BBBB.'] },
   // pets novos (2026-12-09): os de enfeite e os que ajudam

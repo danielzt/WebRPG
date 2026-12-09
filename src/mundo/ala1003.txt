@@ -1,0 +1,184 @@
+; Ala 1003 · Formigueiro Real (Ato 2). Escrita à mão a partir de docs/alas/ala1003-formigueiro.md: mude aqui, não regenere.
+; Túneis de terra e câmaras. A Câmara da Colônia solta o enxame; o baú no meio dela tem a Geleia Real, que abre o Salão Real.
+[ala]
+numero = 1003
+nome = Formigueiro Real
+tamanho = 50x40
+cor = #A8452A
+nivel = 24-26
+chegada = 2,20           ; na Boca do Formigueiro, vindo do Lago
+olhar = leste
+dica = está no baú no meio da Câmara da Colônia; cuidado com o enxame
+musica = subterraneo
+
+[mapa]
+##################################################
+##################################################
+############.........########.........###........#
+##########.............#####...........##........#
+##########.............#####...........##........#
+##########.....##................................X
+##########.......................................X
+##########.............#####.....#.....##........#
+##########.............#####...........##........#
+####...................#####...........##........#
+####......#...........#######.........###........#
+####..##########################S###########..####
+####..##########################..##########..####
+####..######################################..####
+####..##########.............######.............##
+####..#########...............####...............#
+#........#####.................###...............#
+#........#####.................###....##.........#
+#........#####.....##..........###...............#
+X................................................#
+X................................................#
+#........#####.................###.........##....#
+#........#####...........##....###...............#
+#........#####....#............###...............#
+####..########.................####.............##
+####..#########...............##########..########
+####..##########.............###########..########
+####..##########..######################K#########
+###...........##..########...................#####
+##................#######.....................####
+##....~~........########.......................###
+##.............#########......#.........#......###
+##......##.....#########.......................###
+##.............#########.......................###
+##.............#########.......................###
+##.........~~..#########......#.........#......###
+###S##......~..#########.......................###
+##...#.........##########.....................####
+##...#........############...................#####
+##################################################
+
+[salas]
+z  0,0    50x40  nome="Formigueiro Real" piso=terra:#6A4A2E:#7E5A3A piso2=terra:#8A6A44:#5A3A22 parede=caverna:#7A5232 teto=abobada:3 luz=quente:.45 nevoa=#1A1008:.08
+B  1,16   8x8    nome="Boca do Formigueiro" luz=quente:.8 segura
+D  10,2   13x9   nome="Despensa das Folhas" luz=quente:.55
+b  28,2   11x9   nome="Berçário" luz=quente:.5 nevoa=#2A1810:.08
+s  32,12  2x1    nome="Esconderijo do Berçário" teto=pedra:2 luz=quente:.4
+U  41,2   8x9    nome="Túnel da Superfície" teto=ceu ceu=dia luz=neutra:.9 nevoa=#CFE8D0:.03 segura
+C  14,14  17x13  nome="Câmara da Colônia" teto=abobada:5 luz=quente:.5 enxame=40
+G  34,14  15x11  nome="Galeria dos Besouros" parede=caverna:#5A4A3A luz=fria:.45
+F  2,28   13x11  nome="Fungário" piso=terra:#4A3A2A:#3A2A1A luz=fria:.5 nevoa=#0A1A14:.08
+f  2,37   3x2    nome="Canto Escondido do Fungário" teto=pedra:2 luz=fria:.4
+R  24,28  23x11  nome="Salão Real" piso=mosaico:#8A6A44:#C9A060 teto=abobada:6 luz=quente:.7
+
+[objetos]
+; ---- saídas: a oeste o Lago; no Túnel da Superfície, o caminho dos Picos (abre com o Espelho Dourado, da Imperatriz) ----
+saida 0,19 ala=1002 chegada=47,25 olha=oeste
+saida 0,20 ala=1002 chegada=47,25 olha=oeste
+saida 49,5 ala=1004 chegada=2,20 olha=leste chave=espelho3
+saida 49,6 ala=1004 chegada=2,20 olha=leste chave=espelho3
+
+; ---- Boca do Formigueiro (segura): a luz do dia entrando, o santuário e o aviso do explorador ----
+santuario 4,17
+luz 2,19 raio=4 forca=1 cor=#FFF0C0
+decor lampiao 7,16
+decor lampiao 7,23
+decor pedras 2,23
+decor raiz 8,18
+decor caixa 1,16
+pergaminho 2,22 texto="Diário de um explorador: as formigas daqui são do tamanho de um gato. Na câmara grande elas saem das paredes TODAS DE UMA VEZ. Não vá sem poções."
+
+; ---- Despensa das Folhas: montes de folhas cortadas e os cogumelos que as formigas cultivam ----
+decor feno 12,4 cor=#5FA35A
+decor feno 20,3 cor=#5FA35A
+decor feno 13,8 cor=#7FB85A
+decor feno 19,8 cor=#5FA35A
+decor cogumelos 17,9
+decor cogumelos 22,6
+decor pedras 11,5
+luz 16,6 raio=4 forca=.7 cor=#FFD890
+bau 11,8 comum
+bau 21,9 comum
+monstro formiga 14,7 grupo=f1
+monstro formiga 19,4 grupo=f2
+monstro formiga-soldado 17,9 grupo=s1 nivel=25
+
+; ---- Berçário: os ovos, a ama-seca de armadura e o esconderijo atrás da terra clara no chão do lado sul ----
+decor ovos-aranha 29,3
+decor ovos-aranha 31,8
+decor ovos-aranha 35,4
+decor ovos-aranha 37,9
+decor ovos-aranha 34,9
+decor vela 30,4
+decor vela 36,6
+pergaminho 30,9 texto="Rabiscado na terra, em letra de formiga: NÃO ACORDE OS OVOS. Embaixo, com outra letra: ass. a Imperatriz."
+bau 37,3 raro
+decor vela 32,12
+bau 33,12 segredo
+monstro formiga-soldado 33,4 grupo=s2 nivel=25
+monstro formiga 36,7 grupo=f3 nivel=25
+
+; ---- Túnel da Superfície (seguro): a saída para o céu, o santuário e a carta do Malvar ----
+santuario 45,4
+decor flores 47,3 cor=#F28CA6
+decor flores 42,9 cor=#FFE08A
+decor arbusto 48,9
+decor pedras 42,3
+decor barraca 47,9 cor=#2F5FA8
+pergaminho 43,8 texto="Bilhete com cheiro de mel: o terceiro Espelho ficou com a Imperatriz (ela adorou, se olha nele o dia todo). O quarto levei para os Picos Gelados. Ass.: Malvar (ainda lindo, mordido por formigas)"
+
+; ---- Câmara da Colônia (o enxame): entrar faz as formigas saírem das paredes; no meio, o baú com a Geleia Real ----
+bau 22,20 raro chave=geleia
+decor ovos-aranha 16,16
+decor ovos-aranha 28,17
+decor ovos-aranha 17,24
+decor ovos-aranha 28,24
+decor cogumelos 21,15
+decor cogumelos 24,25
+decor raiz 15,20
+decor raiz 29,20
+luz 22,20 raio=6 forca=.8 cor=#FFD890
+monstro formiga-soldado 27,24 grupo=s3 nivel=25
+
+; ---- Galeria dos Besouros: cristais no teto e os besouros de couraça ----
+decor cristal 36,15
+decor cristal 47,23
+decor cristal 41,19
+decor pedras 35,23
+decor ossos-de-peixe 46,15
+pergaminho 36,22 texto="Desenho na parede: um besouro empurrando uma bola enorme. Embaixo, a bola é o Malvar."
+bau 47,16 comum
+monstro besouro 37,16 grupo=b1 nivel=25
+monstro besouro 46,22 grupo=b2 nivel=26
+monstro formiga-soldado 42,15 grupo=s4 nivel=25
+
+; ---- Fungário: o jardim de fungos que brilham, as poças e o canto escondido (terra clara a oeste, no fundo) ----
+decor cogumelos 3,29
+decor cogumelos 10,29
+decor cogumelos 4,33
+decor cogumelos 13,32
+decor cogumelos 7,36
+decor cogumelos 12,38
+decor cogumelos 9,30
+luz 8,34 raio=5 forca=.8 cor=#9FE08A
+bau 13,37 comum
+bau 7,33 comum
+decor vela 2,37
+bau 3,38 segredo
+monstro formiga 9,34 grupo=f4 nivel=25
+monstro formiga-soldado 12,30 grupo=s5 nivel=25
+monstro besouro 5,31 grupo=b3 nivel=26
+
+; ---- armadilhas de espinhos, de propósito: o túnel da Despensa, o túnel estreito da Boca e a frente do portão do Salão Real ----
+armadilha 25,5
+armadilha 11,19
+armadilha 40,25
+
+; ---- Salão Real (arena): o trono de terra da Imperatriz, os ovos reais e o tapete de mosaico ----
+porta geleia 40,27 chave=geleia
+guardiao imperatriz-formigas 35,33 arena=R
+decor trono 35,29
+decor ovos-aranha 27,30
+decor ovos-aranha 43,30
+decor ovos-aranha 27,36
+decor ovos-aranha 43,36
+decor candelabro 31,29
+decor candelabro 39,29
+luz 35,33 raio=7 forca=.7 cor=#FFE0A0
+bau 28,33 raro depois=imperatriz-formigas
+bau 42,33 raro depois=imperatriz-formigas

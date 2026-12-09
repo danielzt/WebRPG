@@ -141,7 +141,45 @@ function krakenCristal(ctx) {
   return c;
 }
 
-const CHEFES = { 'carvalho-anciao': carvalhoAnciao, 'kraken-cristal': krakenCristal };
+// ---------- Formigueiro (1003): Imperatriz das Formigas ----------
+function imperatrizFormigas(ctx) {
+  const { T, g, go, h, f, mundo, criarMonstro, acordar, ferirHeroi, comNivel, toast, som, fumaca } = ctx;
+  const m = criarMonstro(go.nome, { ...T.monstros['formiga-soldado'], nome: g.nome, velocidade: g.velocidade, alcance: 1.8, raio: 0.7, artigo: 'a' }, g.nivel, go.x + 0.5, go.y + 0.5,
+    { vida: g.vida, dano: g.dano, tamanho: 2.0, desenho: go.nome, chefe: 'imperatriz', coroa: true });
+  const gs = golpes(ctx);
+  const c = { fase: 1, m, to: g.ondas.cada / 2, ta: g.acido.cada, tc: g.cava.cada, cavando: 0, sai: null };
+  c.rotulo = () => (c.cavando > 0 ? 'debaixo da terra' : c.fase === 2 ? 'cavando' : '');
+  c.dano = (valor) => (c.cavando > 0 ? 0 : valor); // debaixo da terra, nada a alcança
+  c.passo = (dt) => {
+    for (const p of gs.passo(dt)) {
+      if (p.de) som('quebrar', p); else { fumaca(p.x, p.z, mundo.alturaEm(p.x, p.z) + 0.2); som('rei-cai', p); h.tremor = 0.25; }
+      if (m.vida > 0 && Math.hypot(h.x - p.x, h.z - p.z) < p.raio && !(p.de && h.noAr)) ferirHeroi(comNivel(p.dano, g.nivel, f.nivel), m);
+    }
+    if (m.vida <= 0) { gs.limpar(); return; }
+    if (m.estado === 'dorme') { if (naArena(ctx)) { acordar(m); toast('A Imperatriz das Formigas se levantou do trono: "Quem roubou a minha geleia?"', 3.5); } return; }
+    if (c.fase === 1 && m.vida <= m.vidaMax * g.fase2) { c.fase = 2; toast('A Imperatriz começou a cavar!', 2); }
+    if (c.cavando > 0) { // some e sai onde o tremor marcou
+      if ((c.cavando -= dt) <= 0) { m.x = c.sai[0]; m.z = c.sai[1]; m.sprite.visible = true; m.investindo = false; m.estado = 'vem'; fumaca(m.x, m.z, mundo.alturaEm(m.x, m.z) + 0.4); }
+      return;
+    }
+    if ((c.to -= dt) <= 0) { c.to = g.ondas.cada; if (chamar(ctx, m, 'formiga', g.ondas.n, g.nivel - 3, g.ondas.max)) { toast('Mais operárias!', 1.2); som('dividir', m); } }
+    if ((c.ta -= dt) <= 0) { // ácido em arco: a sombra mostra onde cai
+      c.ta = g.acido.cada;
+      for (let i = 0; i < g.acido.n; i++) gs.lancar(h.x + (i ? (Math.random() - 0.5) * 3 : 0), h.z + (i ? (Math.random() - 0.5) * 3 : 0), { raio: g.acido.raio, dura: g.acido.voo, dano: g.acido.dano, desenho: 'acido', de: [m.x, m.z] });
+    }
+    if (c.fase === 2 && (c.tc -= dt) <= 0) { // cava: some e marca no chão onde vai sair
+      c.tc = g.cava.cada; c.cavando = g.cava.dura; m.sprite.visible = false; m.investindo = true;
+      const a = Math.random() * Math.PI * 2;
+      c.sai = [h.x + Math.cos(a) * 1.2, h.z + Math.sin(a) * 1.2];
+      if (!mundo.andavelMonstro(...ctx.casaDe(...c.sai))) c.sai = [h.x, h.z];
+      gs.lancar(c.sai[0], c.sai[1], { raio: g.cava.raio, dura: g.cava.dura, dano: g.cava.dano });
+      fumaca(m.x, m.z, mundo.alturaEm(m.x, m.z) + 0.4); toast('Ela sumiu na terra... o chão está tremendo!', 1.5);
+    }
+  };
+  return c;
+}
+
+const CHEFES = { 'carvalho-anciao': carvalhoAnciao, 'kraken-cristal': krakenCristal, 'imperatriz-formigas': imperatrizFormigas };
 
 /** O chefe do Ato 2 desta ala, ou null se o nome não é de um deles. */
 export function criarChefe2(nome, ctx) {

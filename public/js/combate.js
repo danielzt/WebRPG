@@ -26,7 +26,7 @@ const FALA_MORADOR = {
   'servindo-vinho': 'Derramei tudo quando virei pedra. Que vergonha.', 'lambendo-o-prato': 'Não contem para ninguém o que eu estava fazendo.',
 };
 const CORES_MORADOR = ['#4A8A5A', '#4A6FA5', '#A55D45', '#8C6F9A', '#C98A4A', '#6A8A9A'];
-const NOME_CHAVE = { farol: 'Chave do Farol', espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
+const NOME_CHAVE = { geleia: 'Geleia Real', farol: 'Chave do Farol', espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
 const nomeChave = (id) => NOME_CHAVE[id] || 'Chave de ' + id[0].toUpperCase() + id.slice(1);
 /** Número fixo a partir de um texto: o baú dá sempre o mesmo ouro, sem sorteio. */
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
@@ -1242,6 +1242,24 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   // armadilhas de espinhos (Ato 2): cada uma no seu tempo do ciclo (pela casa, igual em todo aparelho)
   const espinhos = objetos.filter((v) => v.o.tipo === 'armadilha').map((v) => ({ v, fase: hash(chaveAla(v.o)) * T.armadilha.ciclo, y: v.sprite.position.y, alto: v.sprite.scale.y, acertou: false }));
   let relogioEspinhos = 0;
+  // o enxame (Formigueiro, Ato 2): a sala com enxame=N solta N monstros (enxameDe=, formiga se não disser) de uma vez, na primeira
+  // vez que o herói entra nela. São deste aparelho (não vão ao servidor), como os ajudantes dos chefes.
+  const temEnxame = ala.salas.some((s) => s.props?.enxame);
+  let enxameSolto = false;
+  const passoEnxame = () => {
+    const s = mundo.salaDe(...casaDe(h.x, h.z));
+    if (!s?.props?.enxame) return;
+    enxameSolto = true;
+    const n = Math.min(60, parseInt(s.props.enxame, 10) || 0), tipo = T.monstros[s.props.enxameDe] ? s.props.enxameDe : 'formiga';
+    let feitos = 0;
+    for (let i = 0; i < n * 6 && feitos < n; i++) {
+      const x = s.x + 0.5 + Math.random() * (s.l - 1), z = s.y + 0.5 + Math.random() * (s.a - 1);
+      if (Math.hypot(x - h.x, z - h.z) < 3 || !mundo.andavelMonstro(...casaDe(x, z))) continue;
+      const m = criarMonstro(tipo, T.monstros[tipo], nivelAla, x, z, { tamanho: 0.9 + Math.random() * 0.2 });
+      m.estado = 'vem'; feitos++;
+    }
+    toast(`As paredes se mexeram: um enxame de ${feitos} formigas!`, 3); som('dividir'); h.tremor = 0.3;
+  };
   const passoEspinhos = (dt) => {
     const a = T.armadilha, [hx, hz] = casaDe(h.x, h.z);
     relogioEspinhos += dt;
@@ -1560,6 +1578,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     h.mana = Math.min(manaMax(), h.mana + TH.manaPorSegundo * dt);
     passarPor();
     if (espinhos.length) passoEspinhos(dt);
+    if (temEnxame && !enxameSolto) passoEnxame();
 
     // projéteis
     for (let i = projeteis.length - 1; i >= 0; i--) {

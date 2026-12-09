@@ -85,7 +85,25 @@ const LIVRO = ({ l, a, rosto, fita }) => (o, p) => {
   o.b(p, fita, [1, 2.5, 0.3], [0, 0.25, 1.1]); // a fita
   return { sempre: (t) => { const k = 0.7 + Math.sin(t * 8) * 0.4; capas[0].rotation.y = k; capas[1].rotation.y = -k; } };
 };
+/** Inseto: cabeça, tórax e abdômen, seis pernas que andam e antenas; com mandíbulas, chifre, asas e coroa se pedir. */
+const INSETO = ({ C = 'R', c = 'r', k = 'k', mandibula = null, chifre = null, asas = null, coroa = null, largo = 1 }) => (o, p) => {
+  o.b(p, c, [5 * largo, 4, 7], [0, 3.5, -4]);                      // o abdômen
+  o.b(p, C, [3.5 * largo, 3, 3.5], [0, 3.5, 0.5]);                // o tórax
+  o.b(p, C, [4 * largo, 3.5, 3.5], [0, 4.5, 3.8]); o.rosto(p, ['k..k', '....'], 4 * largo, 2, [0, 5, 5.56]);
+  for (const s of [-1, 1]) o.b(p, k, [0.4, 3, 0.4], [s * 1, 7, 4.8], [0.5, 0, s * 0.4]); // as antenas
+  if (mandibula) for (const s of [-1, 1]) o.b(p, mandibula, [0.8, 0.8, 2.5], [s * 1.2, 3.6, 6.2], [0, s * 0.4, 0]);
+  if (chifre) o.b(p, chifre, [0.9, 3, 0.9], [0, 7, 4.5], [0.5, 0, 0]);
+  if (coroa) COROA(o, p, [0, 6.3, 3.8], 3, coroa, 'k');
+  const asa = asas && [-1, 1].map((s) => { const v = o.piv(p, [s * 1.5, 5.5, -1]); o.b(v, asas, [4, 0.3, 6], [s * 2, 0, -2]); return v; });
+  const pernas = [-1, 1].flatMap((s) => [-1.5, 0.5, 2.5].map((z) => { const v = o.piv(p, [s * 1.6 * largo, 3, z]); o.b(v, k, [3, 0.5, 0.5], [s * 1.4, -1.2, 0], [0, 0, s * -0.8]); return v; }));
+  return { anda: (f) => pernas.forEach((v, i) => { v.rotation.y = Math.sin(f + i * 1.3) * 0.35; }), sempre: (t) => asa?.forEach((v, i) => { v.rotation.z = (i ? 1 : -1) * (0.3 + Math.sin(t * 6) * 0.2); }) };
+};
 export const MODELOS = {
+  // ---- Ato 2 · Formigueiro Real (ala 1003) ----
+  formiga: INSETO({}),
+  'formiga-soldado': INSETO({ mandibula: 'y', largo: 1.2 }),
+  besouro: INSETO({ C: 'B', c: 'B', chifre: 'b', largo: 1.5 }),
+  'imperatriz-formigas': INSETO({ mandibula: 'y', asas: 'w', coroa: 'Y', largo: 1.3 }),
   gosma: GOSMA,
   rato: (o, p) => {
     o.b(p, 'G', [6, 4, 9], [0, 3, 0]);
