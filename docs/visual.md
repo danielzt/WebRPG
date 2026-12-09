@@ -56,8 +56,8 @@ Decisão do usuário (2026-12-08): **todo monstro tem que existir em 2D e em 3D.
 - **3D** (`public/js/monstros3d.js`, `MODELOS`): blocos com pixel art, como os bonecos dos heróis. O modelo usa só as letras da paleta do desenho 2D de mesmo nome, e por isso a cor da ala pinta os dois. A frente olha para onde o monstro anda ou, acordado, para o herói. O jogo ajusta o modelo para a **altura do desenho 2D**, e assim o acerto, o nome em cima e a fumaça são os mesmos nos dois.
 - **2D** (`public/js/arte.js`, `SPRITES`): é o **modo simples**. No menu, "Monstros: 3D / 2D". Sem escolha no menu, o jogo mede os fps jogando e, se ficar abaixo de 40 em 6 s, passa sozinho para o 2D e avisa. A escolha fica no aparelho (`lume.simples`) e não muda nada para os amigos.
 - O combate só fala com o corpo do monstro pela interface `tingir`, `piscar`, `trocar`, `opacidade` e `mexer` (`criarCorpo` em `combate.js`). Nunca mexa direto no material.
-- `tests/js/monstros3d.test.mjs` confere que todo monstro de `tabelas.php` tem as duas versões. Para ver os modelos lado a lado: `/webrpg/previa-monstros.html` (`?parado` de frente, `?cor=%23B07CFF` numa cor de ala).
-- **Falta:** os Guardiões (Rei das Gosmas, Cozinheiro de Pedra, Grimório, Rainha Aranha, Cavaleiro de Ônix, Malvar e os espelhos) ainda são só 2D. Sem modelo, o jogo usa o 2D.
+- `tests/js/monstros3d.test.mjs` confere que todo monstro e Guardião de `tabelas.php` tem as duas versões. Para ver os modelos lado a lado: `/webrpg/previa-monstros.html` (`?parado` de frente, `?cor=%23B07CFF` numa cor de ala).
+- Os Guardiões também têm as duas versões: o Rei é a gosma de coroa, a Rainha a aranha de coroa, o Cavaleiro uma armadura escura, o Grimório um livro grande, e o Cozinheiro, o Malvar (que fica de costas no "Minha coroa!") e os espelhos têm modelo próprio. Projéteis, coroas caindo, orbes e outros efeitos continuam em 2D.
 
 ## Painel (HUD), deitado
 

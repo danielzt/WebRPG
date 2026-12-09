@@ -9,18 +9,21 @@ import * as THREE from './vendor/three-0.187.0/three.module.min.js';
 import { SPRITES, sprite } from './js/arte.js';
 import { MODELOS, criarMonstro3d } from './js/monstros3d.js';
 THREE.ColorManagement.enabled = false;
-const q = new URLSearchParams(location.search), cor = q.get('cor'), parado = q.has('parado'); // ?parado: de frente
+const q = new URLSearchParams(location.search), cor = q.get('cor'), parado = q.has('parado'); // ?parado: de frente (?parado=0.5: meio de lado)
 const r = new THREE.WebGLRenderer(); r.setSize(innerWidth / 3, innerHeight / 3, false); document.body.append(r.domElement);
 const cena = new THREE.Scene(); cena.background = new THREE.Color('#6A4A40');
-const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 50); cam.position.set(0, 1.4, 7.5); cam.lookAt(0, 0.6, 0);
-const nomes = Object.keys(MODELOS), giram = [];
-nomes.forEach((n, i) => {
-  const x = (i - (nomes.length - 1) / 2) * 0.95, img = sprite(SPRITES[n]), alto = SPRITES[n].altura * img.height / (img.height - 2);
-  const g = criarMonstro3d(n, cor); g.scale.setScalar(alto); g.position.set(x, 0.9 + alto / 2, 0); cena.add(g); giram.push(g);
+const giram = [];
+let x = 0; // cada um ocupa uma vez e meia a própria altura (os Guardiões são grandes)
+for (const n of Object.keys(MODELOS)) {
+  const img = sprite(SPRITES[n]), alto = SPRITES[n].altura * img.height / (img.height - 2);
+  x += alto * 0.75;
+  const g = criarMonstro3d(n, cor); g.scale.setScalar(alto); g.position.set(x, 1.8 + alto / 2, 0); cena.add(g); giram.push(g);
   const t = new THREE.CanvasTexture(img); t.magFilter = t.minFilter = THREE.NearestFilter;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, alphaTest: 0.5 })); s.scale.set(alto * img.width / img.height, alto, 1); s.position.set(x, alto / 2, 0); cena.add(s);
-});
-r.setAnimationLoop((ms) => { for (const g of giram) { g.rotation.y = parado ? 0.5 : ms / 1500; g.mexer(ms / 150, ms / 1000); } r.render(cena, cam); });
+  x += alto * 0.75;
+}
+const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100); cam.position.set(x / 2, 1.6, x * 0.5); cam.lookAt(x / 2, 1.4, 0);
+r.setAnimationLoop((ms) => { for (const g of giram) { g.rotation.y = parado ? +q.get('parado') || 0 : ms / 1500; g.mexer(ms / 150, ms / 1000); } r.render(cena, cam); });
 </script>
 </body>
 </html>

@@ -8,8 +8,9 @@ import { MODELOS } from '../../public/js/monstros3d.js';
 const ENDERECO = process.env.TABELAS_URL || 'http://localhost:8090/webrpg/api/tabelas';
 const T = await (await fetch(ENDERECO)).json();
 
-test('todo monstro das tabelas tem desenho 2D e modelo 3D', () => {
-  for (const nome of Object.keys(T.monstros)) {
+test('todo monstro e Guardião das tabelas tem desenho 2D e modelo 3D', () => {
+  // o espelho é o Malvar que se divide; a armadura, a viva antes de acordar
+  for (const nome of [...Object.keys(T.monstros), ...Object.keys(T.guardioes), 'espelho-malvar', 'armadura']) {
     assert.ok(SPRITES[nome], `falta o desenho 2D de ${nome}`);
     assert.ok(MODELOS[nome], `falta o modelo 3D de ${nome} em monstros3d.js`);
   }

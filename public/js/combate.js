@@ -723,7 +723,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       m.sprite.opacidade(perto() || c.estado === 'coroa' ? 1 : 0.35);
       if (c.estado === 'coroa') { // "Minha coroa!": vai buscar e fica parado de costas
         if (c.coroaS && irPara(c.coroaS.position.x, c.coroaS.position.z, g.velocidade * 1.5, dt) < 0.3) { c.coroaS.removeFromParent(); c.coroaS = null; c.t = g.minhaCoroa.parado; }
-        if (!c.coroaS && (c.t -= dt) <= 0) { c.estado = 'voa'; m.voo = 0.9; }
+        m.deCostas = !c.coroaS; // no 3D vira as costas para o herói
+        if (!c.coroaS && (c.t -= dt) <= 0) { c.estado = 'voa'; m.voo = 0.9; m.deCostas = false; }
         return;
       }
       if (c.estado === 'aviso-capa') { if ((c.t -= dt) <= 0) { m.sprite.scale.copy(m.escala); c.estado = 'capa'; c.t = 1.2; c.pegou = false; } return; }
@@ -762,7 +763,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       for (const q of quedas.splice(0)) q.s.removeFromParent();
       c.onda?.s.forEach((s) => s.removeFromParent()); c.onda = null; c.coroaS?.removeFromParent();
       for (const e of c.espelhos) e.sombra?.removeFromParent();
-      const s = mundo.criarSprite('malvar', m.x, m.z); let k = 1;
+      const s = criarCorpo('malvar', m.x, m.z); s.tingir(...mundo.luzEm(m.x, m.z)); s.rotation.y = m.sprite.rotation.y; let k = 1;
       const id = setInterval(() => {
         k = Math.max(0.2, k - 0.04); s.scale.copy(m.escala).multiplyScalar(k);
         const d = Math.hypot(16 - s.position.x, 4 - s.position.z) || 1;
@@ -1478,7 +1479,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     m.sprite.position.set(m.x, mundo.alturaEm(m.x, m.z) + m.sprite.scale.y / 2 + voa + (m.voo || 0) + pulo, m.z);
     if (m.estado === 'aviso' || m.quente > 0) m.sprite.tingir(1.4, 0.8, 0.8); else m.sprite.tingir(...mundo.luzEm(m.x, m.z));
     if (m.sprite.isGroup) { // o 3D olha para onde anda ou, acordado, para o herói
-      const r = m.sprite.rotation, alvo = andou > 0.001 ? Math.atan2(dx, dz) : m.estado !== 'dorme' ? Math.atan2(h.x - m.x, h.z - m.z) : r.y;
+      const r = m.sprite.rotation, alvo = andou > 0.001 ? Math.atan2(dx, dz) : m.estado !== 'dorme' ? Math.atan2(h.x - m.x, h.z - m.z) + (m.deCostas ? Math.PI : 0) : r.y;
       r.y += Math.atan2(Math.sin(alvo - r.y), Math.cos(alvo - r.y)) * 0.2;
     }
     m.sprite.mexer(m.fase, performance.now() / 1000);

@@ -41,23 +41,52 @@ function oficina(pal) {
 // Cada modelo monta as peças em `p` (unidades de pixel do desenho, pés em y=0, frente em +z, direita em -x), só com letras da paleta
 // do desenho 2D de mesmo nome, e devolve o que anima: anda(fase) (cresce enquanto anda) e sempre(t) (segundos).
 const balanca = (pares) => ({ anda: (f) => { for (const [piv, k] of pares) piv.rotation.x = Math.sin(f) * 0.7 * k; } });
-const ARMADURA = (viva) => (o, p) => {
-  const pe = [-1, 1].map((s) => { const v = o.piv(p, [s * 1.1, 4, 0]); o.b(v, 'W', [1.8, 4, 1.8], [0, -2, 0]); return v; });
-  o.b(p, 'W', [5, 4, 3], [0, 6, 0]); o.rosto(p, ['..Y..', '..Y..', '.....', 'wwwww'], 5, 4, [0, 6, 1.51]);
-  const br = [-1, 1].map((s) => { const v = o.piv(p, [s * 3.3, 7.6, 0]); o.b(v, 'w', [1.6, 4, 1.6], [0, -2, 0]); return v; });
-  o.b(p, 'W', [4, 3.5, 3.5], [0, 9.75, 0]); o.rosto(p, ['.....', viva ? '.vkv.' : '.kkk.', '.....', '.....'], 4, 3.5, [0, 9.75, 1.76]);
-  o.b(p, 'r', [0.8, 2, 2.5], [0, 12.5, -0.3]); // o penacho
-  if (viva) o.b(br[0], 'W', [0.6, 0.6, 6], [0, -4, 2.5]); // a espada para a frente, na mão direita (-x, como nos bonecos)
+/** Coroa de ouro (base, quatro pontas e uma joia na frente) com a base em (x, y, z) e largura l. */
+const COROA = (o, p, [x, y, z], l, ouro, joia) => {
+  o.b(p, ouro, [l, 1, l], [x, y + 0.5, z]);
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) o.b(p, ouro, [1, 1.3, 1], [x + dx * (l / 2 - 0.5), y + 1.65, z + dz * (l / 2 - 0.5)]);
+  o.b(p, joia, [1, 0.8, 0.3], [x, y + 0.5, z + l / 2 + 0.1]);
+};
+/** Armadura: W o metal, w os braços, pluma o penacho; viva acende os olhos; espada: [lâmina, guarda] na mão direita. */
+const ARMADURA = ({ viva = false, W = 'W', w = 'w', pluma = 'r', espada = null }) => (o, p) => {
+  const pe = [-1, 1].map((s) => { const v = o.piv(p, [s * 1.1, 4, 0]); o.b(v, W, [1.8, 4, 1.8], [0, -2, 0]); return v; });
+  o.b(p, W, [5, 4, 3], [0, 6, 0]); o.rosto(p, ['..Y..', '..Y..', '.....', w.repeat(5)], 5, 4, [0, 6, 1.51]);
+  const br = [-1, 1].map((s) => { const v = o.piv(p, [s * 3.3, 7.6, 0]); o.b(v, w, [1.6, 4, 1.6], [0, -2, 0]); return v; });
+  o.b(p, W, [4, 3.5, 3.5], [0, 9.75, 0]); o.rosto(p, ['.....', viva ? '.vkv.' : '.kkk.', '.....', '.....'], 4, 3.5, [0, 9.75, 1.76]);
+  o.b(p, pluma, [0.8, 2, 2.5], [0, 12.5, -0.3]); // o penacho
+  if (espada) { // para a frente, na mão direita (-x, como nos bonecos)
+    o.b(br[0], espada[0], [0.6, 0.6, 6], [0, -4, 3]);
+    if (espada[1]) o.b(br[0], espada[1], [2.2, 0.6, 0.6], [0, -4, 0.6]);
+  }
   return balanca([[pe[0], 1], [pe[1], -1], [br[0], 0.3], [br[1], -0.6]]);
 };
+const GOSMA = (o, p) => {
+  o.b(p, 'L', [15, 2, 13], [0, 1, 0]);
+  o.b(p, 'l', [14, 5, 12], [0, 4.5, 0]); o.rosto(p, ['..............', '...kk....kk...', '...kk....kk...', '......dd......', '..............'], 14, 5, [0, 4.5, 6.01]);
+  o.b(p, 'l', [11, 2.5, 9], [0, 8.25, 0]);
+  o.b(p, 'l', [6, 1.5, 5], [0, 10.25, 0]);
+  o.b(p, 'w', [2, 1, 2], [-3, 9.6, 2.5]); // o brilho
+};
+/** Aranha: corpo com o rosto, abdômen atrás e 8 pernas que andam. */
+const ARANHA = (rosto) => (o, p) => {
+  o.b(p, 'A', [6, 4, 5], [0, 4, 1.5]); o.rosto(p, rosto, 6, 4, [0, 4, 4.01]);
+  o.b(p, 'a', [7, 5, 6], [0, 4.5, -4]);
+  const pernas = [];
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const v = o.piv(p, [s * 3, 4, 3 - i * 1.8]); o.b(v, 'k', [5, 0.8, 0.8], [s * 2.5, 0, 0]); v.rotation.z = -s * 0.93; pernas.push(v);
+  }
+  return { anda: (f) => pernas.forEach((v, i) => { v.rotation.y = Math.sin(f + i * 1.6) * 0.3; }) };
+};
+/** Livro voador: páginas com o rosto, lombada e as capas batendo como asas. */
+const LIVRO = ({ l, a, rosto, fita }) => (o, p) => {
+  o.b(p, 'w', [l, a, 2], [0, a / 2 + 1, 0]); o.rosto(p, rosto, l, a, [0, a / 2 + 1, 1.01]);
+  o.b(p, 'p', [l, a + 0.4, 0.6], [0, a / 2 + 1, -1.3]); // a lombada
+  const capas = [-1, 1].map((s) => { const v = o.piv(p, [s * l / 2, a / 2 + 1, -1.3]); o.b(v, 'P', [l, a + 1, 0.6], [s * l / 2, 0, 0]); return v; });
+  o.b(p, fita, [1, 2.5, 0.3], [0, 0.25, 1.1]); // a fita
+  return { sempre: (t) => { const k = 0.7 + Math.sin(t * 8) * 0.4; capas[0].rotation.y = k; capas[1].rotation.y = -k; } };
+};
 export const MODELOS = {
-  gosma: (o, p) => {
-    o.b(p, 'L', [15, 2, 13], [0, 1, 0]);
-    o.b(p, 'l', [14, 5, 12], [0, 4.5, 0]); o.rosto(p, ['..............', '...kk....kk...', '...kk....kk...', '......dd......', '..............'], 14, 5, [0, 4.5, 6.01]);
-    o.b(p, 'l', [11, 2.5, 9], [0, 8.25, 0]);
-    o.b(p, 'l', [6, 1.5, 5], [0, 10.25, 0]);
-    o.b(p, 'w', [2, 1, 2], [-3, 9.6, 2.5]); // o brilho
-  },
+  gosma: GOSMA,
   rato: (o, p) => {
     o.b(p, 'G', [6, 4, 9], [0, 3, 0]);
     o.b(p, 'G', [5, 4, 4], [0, 3.5, 6.5]); o.rosto(p, ['.....', 'k...k', '.....', '..p..'], 5, 4, [0, 3.5, 8.51]);
@@ -80,30 +109,16 @@ export const MODELOS = {
     const br = [-1, 1].map((s) => { const v = o.piv(p, [s * 5.2, 8.5, 0]); o.b(v, 'S', [2.5, 5, 2.5], [0, -2.5, 0]); o.b(v, 's', [3, 2, 3], [0, -6, 0]); return v; });
     return balanca([[pe[0], 0.6], [pe[1], -0.6], [br[0], -0.5], [br[1], 0.5]]);
   },
-  livro: (o, p) => {
-    o.b(p, 'w', [6, 7, 2], [0, 4.5, 0]); o.rosto(p, ['......', '......', '.k..k.', '......', '......', '......', '......'], 6, 7, [0, 4.5, 1.01]);
-    o.b(p, 'p', [6, 7.4, 0.6], [0, 4.5, -1.3]); // a lombada
-    const capas = [-1, 1].map((s) => { const v = o.piv(p, [s * 3, 4.5, -1.3]); o.b(v, 'P', [6, 8, 0.6], [s * 3, 0, 0]); return v; });
-    o.b(p, 'y', [1, 2.5, 0.3], [0, 0.25, 1.1]); // a fita
-    return { sempre: (t) => { const a = 0.7 + Math.sin(t * 8) * 0.4; capas[0].rotation.y = a; capas[1].rotation.y = -a; } };
-  },
+  livro: LIVRO({ l: 6, a: 7, rosto: ['......', '......', '.k..k.', '......', '......', '......', '......'], fita: 'y' }),
   sombra: (o, p) => {
     o.b(p, 'K', [6, 7, 4.5], [0, 6.5, 0]);
     o.b(p, 'K', [5, 3, 4], [0, 11.5, 0]); o.rosto(p, ['.....', '.V.V.', '.v.v.'], 5, 3, [0, 11.5, 2.01]);
     const fiapos = [[-2, 1], [1.8, -1], [0.2, 1.6]].map(([x, z]) => { const v = o.piv(p, [x, 3, z]); o.b(v, 'k', [1.5, 3, 1.5], [0, -1.5, 0]); return v; });
     return { sempre: (t) => fiapos.forEach((v, i) => { v.rotation.z = Math.sin(t * 3 + i * 2) * 0.3; }) };
   },
-  aranha: (o, p) => {
-    o.b(p, 'A', [6, 4, 5], [0, 4, 1.5]); o.rosto(p, ['........', '.wk..wk.', '.ww..ww.', '...yy...'], 6, 4, [0, 4, 4.01]);
-    o.b(p, 'a', [7, 5, 6], [0, 4.5, -4]);
-    const pernas = [];
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
-      const v = o.piv(p, [s * 3, 4, 3 - i * 1.8]); o.b(v, 'k', [5, 0.8, 0.8], [s * 2.5, 0, 0]); v.rotation.z = -s * 0.93; pernas.push(v);
-    }
-    return { anda: (f) => pernas.forEach((v, i) => { v.rotation.y = Math.sin(f + i * 1.6) * 0.3; }) };
-  },
-  armadura: ARMADURA(false), // a de enfeite, antes de acordar
-  'armadura-viva': ARMADURA(true),
+  aranha: ARANHA(['........', '.wk..wk.', '.ww..ww.', '...yy...']),
+  armadura: ARMADURA({}), // a de enfeite, antes de acordar
+  'armadura-viva': ARMADURA({ viva: true, espada: ['W'] }),
   goblin: (o, p) => {
     const pe = [-1, 1].map((s) => { const v = o.piv(p, [s * 1.2, 3.5, 0]); o.b(v, 'G', [1.6, 2.5, 1.6], [0, -1.25, 0]); o.b(v, 'B', [2, 1, 2.4], [0, -3, 0.3]); return v; });
     o.b(p, 'b', [5, 3.5, 3], [0, 5.25, 0]); o.b(p, 'r', [5.2, 0.8, 3.2], [0, 4.4, 0]);
@@ -112,6 +127,41 @@ export const MODELOS = {
     const br = [-1, 1].map((s) => { const v = o.piv(p, [s * 3, 6.5, 0]); o.b(v, 'g', [1.4, 3.5, 1.4], [0, -1.75, 0]); return v; });
     o.b(br[0], 's', [0.5, 10, 0.5], [0, -2.5, 1]); o.b(br[0], 'm', [1, 1.5, 1], [0, 3.25, 1]); // a lança, na mão direita (-x)
     return balanca([[pe[0], 1], [pe[1], -1], [br[1], -0.6]]);
+  },
+
+  // ---------- os Guardiões (e o espelho do Malvar) ----------
+  'rei-gosmas': (o, p) => { GOSMA(o, p); COROA(o, p, [0, 11, 0], 5, 'Y', 'r'); },
+  'cozinheiro-pedra': (o, p) => { // um golem de avental e chapéu de cozinheiro
+    const pe = [-1, 1].map((s) => { const v = o.piv(p, [s * 1.8, 4, 0]); o.b(v, 'S', [2.5, 3, 2.5], [0, -1.5, 0]); o.b(v, 's', [3, 1, 3.4], [0, -3.5, 0.3]); return v; });
+    o.b(p, 'S', [8, 5, 5], [0, 6.5, 0]); o.rosto(p, ['wwwwww', 'wWwwWw', 'wwwwww', 'wwwwww', 'wwwwww'], 6, 5, [0, 6.5, 2.51]); // o avental
+    const br = [-1, 1].map((s) => { const v = o.piv(p, [s * 5.2, 8.5, 0]); o.b(v, 'S', [2.5, 4.5, 2.5], [0, -2.25, 0]); o.b(v, 's', [2.8, 1.8, 2.8], [0, -5.2, 0]); return v; });
+    o.b(p, 'S', [5, 3.5, 4.5], [0, 10.75, 0]); o.rosto(p, ['......', '.ykky.', '......', '.rrrr.'], 5, 3.5, [0, 10.75, 2.26]);
+    o.b(p, 'W', [5.4, 1, 4.9], [0, 13, 0]); o.b(p, 'w', [6, 3, 5.5], [0, 15, 0]); o.b(p, 'w', [4, 1.2, 4], [0, 17.1, 0]); // o chapéu
+    return balanca([[pe[0], 0.6], [pe[1], -0.6], [br[0], -0.5], [br[1], 0.5]]);
+  },
+  grimorio: LIVRO({ l: 12, a: 11, fita: 'r', rosto: [
+    '............', '............', '..W......W..', '.kk......kk.', '.vk......vk.', '............',
+    '.kkkkkkkkkk.', '.kwkwkwkwkk.', '.krrrrrrrrk.', '.kkwkwkwkkk.', '............'] }),
+  'rainha-aranha': (o, p) => {
+    const anima = ARANHA(['........', '.wk..wk.', '.ww..ww.', '...rr...'])(o, p);
+    o.b(p, 'v', [2, 0.3, 3], [0, 7.1, -4]); // a marca nas costas
+    COROA(o, p, [0, 6, 1.5], 3, 'y', 'r');
+    return anima;
+  },
+  'cavaleiro-onix': ARMADURA({ viva: true, W: 'K', w: 'w', pluma: 'R', espada: ['s', 'Y'] }),
+  malvar: (o, p) => { // vaidoso: capa, bigodão, coroa e cetro
+    const pe = [-1, 1].map((s) => { const v = o.piv(p, [s * 1, 3, 0]); o.b(v, 'P', [1.6, 3, 1.6], [0, -1.5, 0]); o.b(v, 'k', [1.8, 1, 2.2], [0, -3, 0.2]); return v; });
+    o.b(p, 'P', [9, 7, 1], [0, 5.5, -2]); o.b(p, 'P', [10.5, 2.5, 1.4], [0, 2.25, -2]); // a capa
+    o.b(p, 'p', [6.5, 5, 3.5], [0, 5.5, 0]); o.rosto(p, ['..www..', '..www..', '..www..', '..rrr..', '..rrr..'], 6.5, 5, [0, 5.5, 1.76]);
+    const br = [-1, 1].map((s) => { const v = o.piv(p, [s * 4, 7.5, 0]); o.b(v, 'p', [1.4, 4, 1.4], [0, -2, 0]); o.b(v, 's', [1.2, 1, 1.2], [0, -4.3, 0]); return v; });
+    o.b(br[0], 'y', [0.5, 7, 0.5], [0, -3, 1]); o.b(br[0], 'g', [1.2, 1.2, 1.2], [0, 1, 1]); // o cetro
+    o.b(p, 's', [4.6, 4.4, 4.4], [0, 10.2, 0]); o.rosto(p, ['......', '.k..k.', '......', 'bbssbb', 'b....b'], 4.6, 4.4, [0, 10.2, 2.21]);
+    COROA(o, p, [0, 12.4, 0], 4, 'y', 'r');
+    return balanca([[pe[0], 1], [pe[1], -1], [br[0], 0.3], [br[1], -0.6]]);
+  },
+  'espelho-malvar': (o, p) => { // a moldura em pé, com o vidro e o Malvar desenhados na frente
+    o.b(p, 'S', [8.5, 11, 0.8], [0, 7.5, -0.2]);
+    o.rosto(p, SPRITES['espelho-malvar'].rows, 9, 12, [0, 7, 0.21]);
   },
 };
 
