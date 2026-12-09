@@ -142,6 +142,7 @@ body[data-modo="teclado"] #botoes, body[data-modo="toque"] #teclas { display: no
 #balcao .msg { min-height: 1.2em; color: #FFE08A; }
 #balcao button { background: #2A1A10; border: 2px solid #E8B84A; color: #FFE08A; padding: 5px 10px; cursor: pointer; white-space: nowrap; font: 700 13px 'Trebuchet MS', sans-serif; }
 #balcao button:disabled { opacity: .45; cursor: default; }
+#balcao .botoes { display: flex; gap: 6px; }
 #balcao .fechar { margin-top: 8px; }
 #morte h2, #ficha h2 { margin: 0 0 6px; color: #FFE08A; }
 #ficha .atributos { display: grid; gap: 6px; margin: 10px 0; }

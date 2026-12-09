@@ -44,7 +44,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   /** Ouro encontrado: o servidor dá a mesma quantia a todos os heróis da campanha. */
   const ganharOuro = (n) => { if (n > 0) { eventos.push({ ouro: n }); sincronizar(); } };
   /** O ouro na tela: o do servidor mais o que ainda não foi enviado. */
-  const ouroAgora = () => ouro + eventos.reduce((t, e) => t + (e.ouro || 0) + (e.receber || 0) - (e.gastar || 0), 0);
+  const ouroAgora = () => ouro + eventos.reduce((t, e) => t + (e.ouro || 0) + (e.receber || 0) - (e.gastar || 0) - (e.presente ? e.valor || 0 : 0), 0);
   const doGrupo = (lista, valor, ev) => { if (!G[lista].includes(valor)) { G[lista].push(valor); eventos.push(ev); sincronizar(); } };
   const nivelAla = parseInt(String(ala.info.nivel || '1'), 10) || 1;
   const chaveAla = (o) => `${ala.numero}:${Math.floor(o.x)},${Math.floor(o.y)}`;
@@ -1659,6 +1659,14 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     aplicarQuebrados();
     abrirDoGrupo();
     ouro = r.ouro;
+    for (const p of r.presentes || []) { // de um amigo (marco 20): o ouro já veio em r.ouro; o item entra na mochila
+      if (p.item && I.itemValido(T, p.item)) {
+        if (f.mochila.some((x) => x.id === p.item.id)) p.item.id = I.novoId();
+        f.mochila.push(p.item); salvar(true);
+        toast(`${p.de} te deu ${I.nomeItem(T, p.item)}! Está na mochila.`, 3);
+      } else if (p.ouro) toast(`${p.de} te deu ${p.ouro} de ouro!`, 3);
+      som('ouro');
+    }
     if (r.cura > 0 && !h.morto) { const c = Math.min(r.cura, vidaMax() - h.vida); h.vida += c; if (c > 0) { toast(`Um amigo te curou: +${Math.round(c)} de vida`, 1.5); som('santuario'); } }
     for (const v of objetos) if (v.o.tipo === 'bau' && G.baus.includes(chaveAla(v.o))) v.sprite.material.map = mundo.spriteTex('bau-aberto');
     // o grupo venceu o Guardião (num aparelho): todos na ala ganham a vitória
@@ -1724,6 +1732,22 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const semOuro = (n) => `Falta ouro: custa ${n} e você tem ${ouroAgora()}.`;
   const vila = {
     ouro: ouroAgora,
+    /** Os amigos nesta ala, para dar ouro ou item (marco 20). */
+    amigos: () => [...amigos].map(([id, a]) => ({ id, nome: a.nome })),
+    darOuro(para, n) {
+      if (!amigos.has(para)) return 'O amigo não está mais nesta ala.';
+      if (ouroAgora() < n) return `Você só tem ${ouroAgora()} de ouro.`;
+      eventos.push({ presente: para, valor: n }); sincronizar(); som('ouro');
+      return `Deu ${n} de ouro para ${amigos.get(para).nome}.`;
+    },
+    darItem(para, id) {
+      const i = f.mochila.findIndex((x) => x.id === id);
+      if (i < 0) return '';
+      if (!amigos.has(para)) return 'O amigo não está mais nesta ala.';
+      const [item] = f.mochila.splice(i, 1);
+      eventos.push({ presente: para, item }); salvar(true); sincronizar();
+      return `Deu ${I.nomeItem(T, item)} para ${amigos.get(para).nome}.`;
+    },
     estoque: () => I.estoque(T, dados.classe, G.guardioes.length),
     /** O carcereiro (depois da ala 4): armaduras pesadas, azuis, no nível mais alto da loja. */
     pesadas: () => ['malha', 'couro'].map((b) => ({ id: `pesada-${b}`, t: 'armadura', b, r: 'azul', n: I.nivelLoja(T, G.guardioes.length), m: 0 })),

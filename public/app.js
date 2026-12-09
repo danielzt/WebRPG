@@ -131,7 +131,7 @@ async function sincronizar() {
   if (consultando) { consultarDeNovo = true; return; }
   consultando = true;
   const envio = jogo.paraEnviar();
-  try { const r = await api('mundo', { token, ...envio.dados }); envio.ok(); jogo.receber(r); }
+  try { const r = await api('mundo', { token, ...envio.dados, presentes: true }); envio.ok(); jogo.receber(r); } // só esta lê a resposta
   catch (e) { if (e.status === 401) toast('Este herói entrou em outro aparelho. Recarregue a página.', 3); } // o resto vai de novo na próxima
   consultando = false;
   if (consultarDeNovo) { consultarDeNovo = false; sincronizar(); }

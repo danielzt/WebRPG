@@ -71,6 +71,20 @@ $idBia = $mundo($t)['amigos'][0]['id'];
 $mundo($t2, ['eventos' => [['curar' => $idBia, 'valor' => 5]]]);
 check('ninguém se cura por este caminho', $mundo($t2)['cura'] === 0);
 
+// presentes (marco 20): a Bia dá ouro e um item para a Ana
+$ouroBia = $mundo($t2)['ouro'];
+$ouroAna = $mundo($t)['ouro'];
+$anel = ['id' => 'anl001', 't' => 'anel', 'b' => 'rubi', 'r' => 'comum', 'n' => 1, 'm' => 0];
+$r = $mundo($t2, ['eventos' => [['presente' => $idAna, 'valor' => $ouroBia + 1], ['presente' => $idAna, 'item' => ['t' => 'anel', 'b' => 'falso'] + $anel], ['presente' => $idBia, 'item' => $anel], ['presente' => 424242, 'item' => $anel]]]);
+check('presente de ouro que não tem, item inventado, para si ou para quem não existe: nada', $r['ouro'] === $ouroBia && $mundo($t, ['presentes' => true])['presentes'] === []);
+$mundo($t2, ['eventos' => [['ouro' => 10]]]); // os dois ganham 10
+$r = $mundo($t2, ['eventos' => [['presente' => $idAna, 'valor' => 7], ['presente' => $idAna, 'item' => $anel]]]);
+check('quem dá o ouro fica com menos', $r['ouro'] === $ouroBia + 10 - 7);
+check('a consulta sem pedir não entrega', $mundo($t)['presentes'] === []);
+$r = $mundo($t, ['presentes' => true]);
+check('a amiga recebe o ouro e o anel, com o nome de quem deu', $r['ouro'] === $ouroAna + 10 + 7 && $r['presentes'] === [['de' => 'Bia', 'ouro' => 7], ['de' => 'Bia', 'item' => $anel]]);
+check('e só uma vez', $mundo($t, ['presentes' => true])['presentes'] === []);
+
 check('amigo de outra ala não aparece', Mundo::consultar($db, ['token' => $t2, 'ala' => 9, 'pos' => $longe])['amigos'] === []);
 
 // ouro: cada herói tem o seu, e todo ouro encontrado vai inteiro para todos da campanha

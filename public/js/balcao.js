@@ -33,6 +33,7 @@ function h(tag, props = {}, ...filhos) {
  */
 export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar }) {
   const v = jogo.vila, f = jogo.ficha;
+  let para = null; // o amigo escolhido para receber, na mochila
   if (!['mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
@@ -113,9 +114,18 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
       l.push(h('h3', {}, `Relíquias (${rels.length} de ${Object.keys(T.reliquias).length})`));
       if (!rels.length) l.push(h('p', {}, 'Cada Guardião vencido deixa uma relíquia para todo o grupo.'));
       for (const r of rels) l.push(linha(h('span', {}, h('b', { style: 'color:#F2C14E' }, r.nome), ` · ${I.textoBonus(r)}`), botao(r.ativa ? 'Guardar' : 'Equipar', () => v.usarReliquia(r.ativa ? null : r.id))));
+      // dar ouro ou item a um amigo na mesma ala (marco 20)
+      const amigos = v.amigos();
+      if (!amigos.some((a) => a.id === para)) para = amigos[0]?.id ?? null;
+      if (amigos.length) {
+        l.push(h('h3', {}, 'Dar a um amigo'));
+        if (amigos.length > 1) l.push(linha(h('span', {}, 'Para:'), ...amigos.map((a) => botao(a.id === para ? `✓ ${a.nome}` : a.nome, () => { para = a.id; }))));
+        const nome = amigos.find((a) => a.id === para).nome;
+        l.push(linha(h('span', {}, `Ouro para ${nome}:`), ...[10, 50, 100, 500].map((n) => botao(String(n), () => v.darOuro(para, n), v.ouro() < n))));
+      }
       l.push(h('h3', {}, `Mochila (${f.mochila.length})`));
       if (!f.mochila.length) l.push(h('p', {}, 'Vazia. Itens caem de monstros e baús, e o Mercador da Vila vende.'));
-      for (const item of f.mochila) l.push(linha(descreve(item), botao('Equipar', () => v.equipar(item.id))));
+      for (const item of f.mochila) l.push(linha(descreve(item), h('span', { class: 'botoes' }, botao('Equipar', () => v.equipar(item.id)), para !== null ? botao('Dar', () => v.darItem(para, item.id)) : '')));
     }
     corpo.replaceChildren(...l);
     ouro.textContent = `${v.ouro()} ouro · ${f.pocoes} poções`;

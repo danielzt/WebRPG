@@ -19,6 +19,7 @@ final class Mundo
     const RECEBER_MAX = 2000; // venda ou pedido: limite simples contra trapaça
     const OURO_MAX = 200;   // ouro de um evento só (monstro, saco antigo): limite simples contra trapaça
     const CURA_MAX = 500;   // cura de um evento só (Cura em Grupo): limite simples contra trapaça
+    const PRESENTES_MAX = 50; // presentes esperando um herói: limite simples contra trapaça
 
     public static function criarTabelas(PDO $db): void
     {
@@ -89,7 +90,8 @@ final class Mundo
     /**
      * A consulta do jogo, no intervalo de tabelas['consulta']. Entra: token, ala, pos {x, z, a, vx, vz, vida, vidaMax, nivel, golpes},
      * danos [{id, valor}] desde a última consulta, monstros [{id, x, z}] dos quais este herói é o mais perto,
-     * eventos [{abrir: "1:35,16"} | {acender: "1:61,53"} | {guardiao: "rei-gosmas"} | {bau: "1:30,58", ouro} | {ouro} | {curar: id do amigo, valor}] e ajuda: true.
+     * eventos [{abrir: "1:35,16"} | {acender: "1:61,53"} | {guardiao: "rei-gosmas"} | {bau: "1:30,58", ouro} | {ouro} | {curar: id do amigo, valor}
+     * | {presente: id do amigo, valor (ouro)} | {presente: id do amigo, item}], ajuda: true e presentes: true (entregar os meus).
      * Sai: os monstros da ala fora do normal (os outros estão cheios na origem), o progresso do grupo,
      * os amigos na mesma ala e os pedidos de ajuda deles.
      */
@@ -111,7 +113,7 @@ final class Mundo
             }
             $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
             $q->execute([$h['campaign_id']]);
-            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => [], 'mural' => ['pedidos' => [], 'n' => 0], 'curas' => []];
+            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => [], 'mural' => ['pedidos' => [], 'n' => 0], 'curas' => [], 'presentes' => []];
             $s['mural']['pedidos'] = self::completarPedidos($t['pedidos'], $s['mural']['pedidos'], $s['mural']['n']);
             if (!is_array($s['ouro'])) $s['ouro'] = []; // por herói
             $q = $db->prepare('SELECT id FROM heroes WHERE campaign_id = ?');
@@ -228,6 +230,17 @@ final class Mundo
                 if ($para !== null && $para !== $eu && is_int($ev['valor'] ?? null) && $ev['valor'] > 0 && $ev['valor'] <= self::CURA_MAX
                     && ($s['pos'][$para]['ala'] ?? null) === $n && $s['pos'][$para]['t'] > time() - self::AMIGO_HA)
                     $s['curas'][$para] = min(self::CURA_MAX, ($s['curas'][$para] ?? 0) + $ev['valor']);
+                // presente para outro herói da campanha (marco 20): o ouro passa na hora; o item espera aqui até ele consultar
+                $para = is_int($ev['presente'] ?? null) ? (string) $ev['presente'] : null;
+                if ($para !== null && $para !== $eu && in_array($para, array_map('strval', $todos), true) && count($s['presentes'][$para] ?? []) < self::PRESENTES_MAX) {
+                    if (is_int($ev['valor'] ?? null) && $ev['valor'] > 0 && $ev['valor'] <= ($s['ouro'][$eu] ?? 0)) {
+                        $s['ouro'][$eu] -= $ev['valor'];
+                        $s['ouro'][$para] = ($s['ouro'][$para] ?? 0) + $ev['valor'];
+                        $s['presentes'][$para][] = ['de' => $h['nome'], 'ouro' => $ev['valor']];
+                    } elseif (($item = Campanhas::conferirItem($ev['item'] ?? null, $t)) !== null) {
+                        $s['presentes'][$para][] = ['de' => $h['nome'], 'item' => $item];
+                    }
+                }
             }
 
             // monstros: o dano de todos soma na mesma vida; a posição vem do herói mais perto (o morto só volta pelo relógio)
@@ -282,6 +295,9 @@ final class Mundo
 
             $cura = $s['curas'][$eu] ?? 0; // entregue uma vez só
             unset($s['curas'][$eu]);
+            // só a consulta que vai mostrar os presentes os leva (a da troca de ala e a de sair não leem a resposta)
+            $presentes = ($in['presentes'] ?? false) === true ? ($s['presentes'][$eu] ?? []) : [];
+            if ($presentes) unset($s['presentes'][$eu]);
             $db->prepare('UPDATE campaigns SET state = ?, acesso = ? WHERE id = ?')->execute([json_encode($s), time(), $h['campaign_id']]);
             return [
                 'monstros' => array_values(array_map(fn($l) => ['id' => $l['id'], 'x' => (float) $l['x'], 'z' => (float) $l['z'], 'vida' => (int) $l['vida']], $linhas)),
@@ -289,6 +305,7 @@ final class Mundo
                     'quebrados' => array_values(array_filter(array_keys($s['quebrados']), fn($q) => str_starts_with($q, "$n:")))],
                 'ouro' => $s['ouro'][$eu] ?? 0,
                 'cura' => $cura,
+                'presentes' => $presentes,
                 'herois' => $grupo,
                 'mural' => $s['mural']['pedidos'],
                 'amigos' => array_values(array_map(fn($id, $p) => ['id' => (int) $id] + array_diff_key($p, ['t' => 1, 'ala' => 1]),
