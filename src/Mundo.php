@@ -32,6 +32,10 @@ final class Mundo
         // e o andar mais fundo de cada campanha nas Catacumbas
         $db->exec('CREATE TABLE IF NOT EXISTS fundo (
             campaign_id INTEGER PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE, andar INTEGER NOT NULL, herois TEXT NOT NULL, quando INTEGER NOT NULL)');
+        // e o melhor tempo de cada campanha no Desafio da Semana
+        $db->exec('CREATE TABLE IF NOT EXISTS desafio (
+            campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE, semana INTEGER NOT NULL, segundos INTEGER NOT NULL, herois TEXT NOT NULL, quando INTEGER NOT NULL,
+            PRIMARY KEY (campaign_id, semana))');
     }
 
     /** Os 10 melhores tempos (para quem tem um herói). */
@@ -40,7 +44,11 @@ final class Mundo
         Campanhas::pelaChave($db, $in);
         $l = $db->query('SELECT segundos, herois, quando FROM placar ORDER BY segundos LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
         $f = $db->query('SELECT andar, herois, quando FROM fundo ORDER BY andar DESC, quando LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
-        return ['placar' => array_map(fn($r) => ['segundos' => (int) $r['segundos'], 'herois' => json_decode($r['herois'], true), 'quando' => (int) $r['quando']], $l),
+        $q = $db->prepare('SELECT segundos, herois, quando FROM desafio WHERE semana = ? ORDER BY segundos LIMIT 10');
+        $q->execute([Catacumbas::semana()]);
+        $d = $q->fetchAll(PDO::FETCH_ASSOC);
+        return ['desafio' => array_map(fn($r) => ['segundos' => (int) $r['segundos'], 'herois' => json_decode($r['herois'], true)], $d),
+            'placar' => array_map(fn($r) => ['segundos' => (int) $r['segundos'], 'herois' => json_decode($r['herois'], true), 'quando' => (int) $r['quando']], $l),
             'fundo' => array_map(fn($r) => ['andar' => (int) $r['andar'], 'herois' => json_decode($r['herois'], true), 'quando' => (int) $r['quando']], $f)];
     }
 
@@ -81,9 +89,8 @@ final class Mundo
             $monstros["{$o['x']},{$o['y']}"] = ['x' => $o['x'] + 0.5, 'z' => $o['y'] + 0.5, 'vida' => (int) round(round($t[$o['nome']]['vida'][0] + $t[$o['nome']]['vida'][1] * $nivel) * (isset($o['props']['elite']) ? Campanhas::tabelas()['elite']['vida'] : 1))]; // a mesma conta do combate.js
         }
         // o Guardião: uma vida só para o grupo (id 'guardiao'). O Rei das Gosmas se divide em pedaços e fica de fora.
-        $gs = Campanhas::tabelas()['guardioes'];
-        foreach ($ala->objetos as $o) if ($o['tipo'] === 'guardiao' && isset($gs[$o['nome']]) && $o['nome'] !== 'rei-gosmas')
-            $monstros['guardiao'] = ['x' => $o['x'] + 0.5, 'z' => $o['y'] + 0.5, 'vida' => (int) $gs[$o['nome']]['vida'], 'final' => !empty($gs[$o['nome']]['final'])];
+        foreach ($ala->objetos as $o) if ($o['tipo'] === 'guardiao' && ($gd = Campanhas::guardiao($o['nome'])) && $o['nome'] !== 'rei-gosmas')
+            $monstros['guardiao'] = ['x' => $o['x'] + 0.5, 'z' => $o['y'] + 0.5, 'vida' => (int) $gd['vida'], 'final' => !empty($gd['final'])];
         return $cache["$n:$bando"] = [$ala, $monstros];
     }
 
@@ -106,7 +113,7 @@ final class Mundo
         $num = fn($v) => is_int($v) || is_float($v);
 
         return Db::tx($db, function () use ($db, $in, $h, $n, $ala, $def, $t, $num) {
-            if ($n >= Catacumbas::PRIMEIRA && $n <= Catacumbas::ULTIMA) { // o andar mais fundo da campanha
+            if ($n >= Catacumbas::PRIMEIRA && $n <= Catacumbas::ULTIMA && $n !== Catacumbas::DESAFIO) { // o andar mais fundo da campanha
                 $a = Catacumbas::andar($n);
                 $db->prepare('INSERT INTO fundo (campaign_id, andar, herois, quando) VALUES (?, ?, ?, ?) ON CONFLICT(campaign_id) DO UPDATE SET andar = excluded.andar, herois = excluded.herois, quando = excluded.quando WHERE excluded.andar > fundo.andar')
                     ->execute([$h['campaign_id'], $a, json_encode(self::heroisDoPlacar($db, $h['campaign_id']), JSON_UNESCAPED_UNICODE), time()]);
@@ -116,6 +123,13 @@ final class Mundo
             $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => [], 'mural' => ['pedidos' => [], 'n' => 0], 'curas' => [], 'presentes' => [], 'revividos' => []];
             $s['mural']['pedidos'] = self::completarPedidos($t['pedidos'], $s['mural']['pedidos'], $s['mural']['n']);
             if (!is_array($s['ouro'])) $s['ouro'] = []; // por herói
+            if ($n === Catacumbas::DESAFIO && ($s['desafio']['semana'] ?? null) !== Catacumbas::semana()) {
+                // semana nova, desafio novo: o andar muda, então esquece o que o grupo fez nele, e o relógio começa agora
+                $db->prepare('DELETE FROM castle_monsters WHERE campaign_id = ? AND ala = ?')->execute([$h['campaign_id'], $n]);
+                foreach (['abertas', 'acesos', 'baus'] as $k) $s[$k] = array_values(array_filter($s[$k], fn($v) => !str_starts_with((string) $v, "$n:")));
+                $s['quebrados'] = array_filter($s['quebrados'], fn($q) => !str_starts_with((string) $q, "$n:"), ARRAY_FILTER_USE_KEY);
+                $s['desafio'] = ['semana' => Catacumbas::semana(), 'inicio' => time()];
+            }
             $q = $db->prepare('SELECT id FROM heroes WHERE campaign_id = ?');
             $q->execute([$h['campaign_id']]);
             $todos = $q->fetchAll(PDO::FETCH_COLUMN);
@@ -184,8 +198,13 @@ final class Mundo
                 $g = $ev['guardiao'] ?? null;
                 if (is_string($g) && !in_array($g, $s['guardioes'], true) && array_filter($ala->objetos, fn($o) => $o['tipo'] === 'guardiao' && $o['nome'] === $g)) {
                     $s['guardioes'][] = $g;
-                    $darOuro($t['guardioes'][$g]['ouro'] ?? 0);
-                    if ($t['guardioes'][$g]['final'] ?? false) { // o fim: grava o tempo da campanha no placar
+                    $gd = Campanhas::guardiao($g) ?? [];
+                    $darOuro($gd['ouro'] ?? 0);
+                    if ($gd['desafio'] ?? false) { // o Desafio da Semana: o tempo desde que o grupo entrou vai para o placar (fica o melhor)
+                        $db->prepare('INSERT INTO desafio (campaign_id, semana, segundos, herois, quando) VALUES (?, ?, ?, ?, ?) ON CONFLICT(campaign_id, semana) DO UPDATE SET segundos = excluded.segundos, herois = excluded.herois, quando = excluded.quando WHERE excluded.segundos < desafio.segundos')
+                            ->execute([$h['campaign_id'], $s['desafio']['semana'] ?? Catacumbas::semana(), max(1, time() - (int) ($s['desafio']['inicio'] ?? time())), json_encode(self::heroisDoPlacar($db, $h['campaign_id']), JSON_UNESCAPED_UNICODE), time()]);
+                    }
+                    if ($gd['final'] ?? false) { // o fim: grava o tempo da campanha no placar
                         $q = $db->prepare('SELECT h.nome, h.classe, h.ficha, c.criada FROM heroes h JOIN campaigns c ON c.id = h.campaign_id WHERE h.campaign_id = ? ORDER BY h.id');
                         $q->execute([$h['campaign_id']]);
                         $hs = $q->fetchAll(PDO::FETCH_ASSOC);

@@ -55,6 +55,28 @@ final class Campanhas
         return $t ??= require __DIR__ . '/mundo/tabelas.php';
     }
 
+    /**
+     * A ficha de um Guardião: os das tabelas e as Sombras das Catacumbas ('sombrio-<andar>') e do Desafio da Semana
+     * ('desafio-<semana>'), feitas de um chefe do Ato 2 (tabelas['sombrio']). A mesma conta de defGuardiao em combate.js. null: não existe.
+     */
+    public static function guardiao(string $nome): ?array
+    {
+        $t = self::tabelas();
+        if (isset($t['guardioes'][$nome])) return $t['guardioes'][$nome];
+        if (!preg_match('/^(sombrio|desafio)-(\d{1,6})$/', $nome, $m)) return null;
+        $s = $t['sombrio']; $n = (int) $m[2]; $desafio = $m[1] === 'desafio';
+        $vez = $desafio ? $s['desafio']['vez'] : max(1, intdiv($n, $s['cada']));
+        $roteiro = $s['bases'][($desafio ? $n : $vez - 1) % count($s['bases'])];
+        $b = $t['guardioes'][$roteiro];
+        $k = fn(array $p) => $p[0] + $p[1] * $vez;
+        $de = ($b['artigo'] ?? 'o') === 'a' ? 'da' : (($b['artigo'] ?? 'o') === '' ? 'de' : 'do');
+        return ['nome' => "Sombra $de {$b['nome']}", 'artigo' => 'a', 'roteiro' => $roteiro, 'sombrio' => true, 'desafio' => $desafio,
+            'nivel' => $desafio ? $s['desafio']['nivel'] : 15 + $n + $s['nivel'],
+            'vida' => (int) round($b['vida'] * $k($s['vida'])), 'dano' => round($b['dano'] * $k($s['dano']), 1),
+            'xp' => (int) round($b['xp'] * $k($s['xp'])), 'ouro' => (int) round($b['ouro'] * $k($s['ouro'])), 'chave' => 'sombrio']
+            + array_diff_key($b, ['final' => 1, 'fimAto2' => 1, 'fragmento' => 1, 'chave' => 1]);
+    }
+
     public static function conferirSenha(array $in): void
     {
         if (!is_string($in['senha'] ?? null) || !hash_equals(self::SENHA, mb_strtolower(trim($in['senha'])))) throw new ApiError('Senha errada.', 403);

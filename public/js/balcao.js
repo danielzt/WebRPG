@@ -164,6 +164,8 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
   if ((quem === 'placar' || quem === 'final') && placar) {
     placar().then((r) => tabelaPlacar.replaceChildren(h('h3', {}, 'Quem salvou o castelo mais rápido'),
       ...(r.placar.length ? r.placar.map((p, i) => linha(h('span', {}, h('b', {}, `${i + 1}. ${tempo(p.segundos)}`), ' · ', p.herois.map((x) => `${x.nome} (nv ${x.nivel})`).join(', ')))) : [h('p', {}, 'Ninguém venceu Malvar ainda.')]),
+      h('h3', {}, 'Desafio da Semana (o mais rápido)'),
+      ...((r.desafio || []).length ? r.desafio.map((p, i) => linha(h('span', {}, h('b', {}, `${i + 1}. ${tempo(p.segundos)}`), ' · ', p.herois.map((x) => `${x.nome} (nv ${x.nivel})`).join(', ')))) : [h('p', {}, 'Ninguém venceu o desafio desta semana ainda.')]),
       h('h3', {}, 'Mais fundo nas Catacumbas'),
       ...((r.fundo || []).length ? r.fundo.map((p, i) => linha(h('span', {}, h('b', {}, `${i + 1}. andar ${p.andar}`), ' · ', p.herois.map((x) => `${x.nome} (nv ${x.nivel})`).join(', ')))) : [h('p', {}, 'Ninguém desceu às Catacumbas ainda.')])))
       .catch(() => tabelaPlacar.replaceChildren(h('p', {}, 'Sem conexão para ver o placar.')));

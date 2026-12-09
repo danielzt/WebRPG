@@ -26,7 +26,24 @@ const FALA_MORADOR = {
   'servindo-vinho': 'Derramei tudo quando virei pedra. Que vergonha.', 'lambendo-o-prato': 'Não contem para ninguém o que eu estava fazendo.',
 };
 const CORES_MORADOR = ['#4A8A5A', '#4A6FA5', '#A55D45', '#8C6F9A', '#C98A4A', '#6A8A9A'];
-const NOME_CHAVE = { estrela: 'Estrela do Magnífico', cristal: 'Cristal do Gelo', geleia: 'Geleia Real', farol: 'Chave do Farol', espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
+const NOME_CHAVE = { sombrio: 'Marca da Sombra', estrela: 'Estrela do Magnífico', cristal: 'Cristal do Gelo', geleia: 'Geleia Real', farol: 'Chave do Farol', espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
+/**
+ * A ficha de um Guardião: os das tabelas e as Sombras das Catacumbas ('sombrio-<andar>') e do Desafio da Semana ('desafio-<semana>'),
+ * feitas de um chefe do Ato 2. A mesma conta de Campanhas::guardiao (o servidor usa a vida e o ouro dela).
+ */
+export function defGuardiao(T, nome) {
+  if (T.guardioes[nome]) return T.guardioes[nome];
+  const m = /^(sombrio|desafio)-(\d{1,6})$/.exec(nome || '');
+  if (!m) return null;
+  const s = T.sombrio, n = +m[2], desafio = m[1] === 'desafio';
+  const vez = desafio ? s.desafio.vez : Math.max(1, Math.floor(n / s.cada));
+  const roteiro = s.bases[(desafio ? n : vez - 1) % s.bases.length], b = T.guardioes[roteiro], k = (p) => p[0] + p[1] * vez;
+  const de = (b.artigo ?? 'o') === 'a' ? 'da' : (b.artigo ?? 'o') === '' ? 'de' : 'do';
+  const { final, fimAto2, fragmento, chave, ...resto } = b;
+  // o PHP arredonda meio para cima (round): Math.round faz o mesmo nos positivos
+  return { ...resto, nome: `Sombra ${de} ${b.nome}`, artigo: 'a', roteiro, sombrio: true, desafio, nivel: desafio ? s.desafio.nivel : 15 + n + s.nivel,
+    vida: Math.round(b.vida * k(s.vida)), dano: Math.round(b.dano * k(s.dano) * 10) / 10, xp: Math.round(b.xp * k(s.xp)), ouro: Math.round(b.ouro * k(s.ouro)), chave: 'sombrio' };
+}
 const nomeChave = (id) => NOME_CHAVE[id] || 'Chave de ' + id[0].toUpperCase() + id.slice(1);
 /** A chave com o artigo certo: "o Espelho Verde", "o Cristal do Gelo", "a Chave do Farol". */
 const masculina = (id) => id === 'cristal' || id.startsWith('espelho');
@@ -240,7 +257,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
 
   // ---------- o Guardião ----------
   const guardiaoObj = ala.objetos.find((o) => o.tipo === 'guardiao');
-  const gDef = guardiaoObj && T.guardioes[guardiaoObj.nome];
+  const gDef = guardiaoObj && defGuardiao(T, guardiaoObj.nome);
   let chefe = null; // { fase, m (o rei, na fase 1), sombra, estado, t, de, para }
   const arena = guardiaoObj?.props.arena;
   if (gDef && guardiaoObj.nome === 'rei-gosmas' && !G.guardioes.includes(guardiaoObj.nome)) {
@@ -791,10 +808,12 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   }
   // a vida do Guardião é uma só para o grupo: o servidor soma o dano de todos pelo id 'guardiao' (o Rei se divide e fica de fora)
   // os Guardiões do Ato 2 (public/js/chefes2.js); as funções vão embrulhadas porque algumas são declaradas mais abaixo
-  if (gDef && !chefe && !G.guardioes.includes(guardiaoObj.nome)) chefe = criarChefe2(guardiaoObj.nome, {
-    THREE, T, g: gDef, go: guardiaoObj, arena, h, f, mundo, monstros, criarMonstro, acordar, ferirHeroi, comNivel, casaDe,
+  // a Sombra das Catacumbas usa o roteiro e o desenho do chefe dela (gDef.roteiro)
+  if (gDef && !chefe && !G.guardioes.includes(guardiaoObj.nome)) chefe = criarChefe2(gDef.roteiro || guardiaoObj.nome, {
+    THREE, T, g: gDef, go: gDef.roteiro ? { ...guardiaoObj, nome: gDef.roteiro } : guardiaoObj, arena, h, f, mundo, monstros, criarMonstro, acordar, ferirHeroi, comNivel, casaDe,
     empurrar: (...a) => empurrar(...a), fumaca: (...a) => fumaca(...a), toast, som,
   });
+  if (chefe?.m && gDef.sombrio) chefe.m.sombrio = true; // a Sombra é escura e roxa
   const guardiaoM = chefe && guardiaoObj.nome !== 'rei-gosmas' ? monstros.find((m) => m.coroa) : null;
   if (guardiaoM) {
     Object.assign(guardiaoM, { id: 'guardiao', origem: [guardiaoM.x, guardiaoM.z], enviado: { x: guardiaoM.x, z: guardiaoM.z } });
@@ -929,7 +948,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const herdar = (gravar = true) => {
     let mudou = false;
     for (const nome of G.guardioes) {
-      const d = T.guardioes[nome];
+      const d = defGuardiao(T, nome);
       if (!d) continue;
       if (d.chave && !f.chaves.includes(d.chave)) { f.chaves.push(d.chave); mudou = true; }
       if (d.fragmento && !f.fragmentos.includes(d.fragmento)) { f.fragmentos.push(d.fragmento); mudou = true; }
@@ -1764,6 +1783,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     m.sprite.position.set(m.x, mundo.alturaEm(m.x, m.z) + m.sprite.scale.y / 2 + voa + (m.voo || 0) + pulo, m.z);
     if (m.estado === 'aviso' || m.quente > 0) m.sprite.tingir(1.4, 0.8, 0.8);
     else if (m.elite) { const [r, g, b] = mundo.luzEm(m.x, m.z); m.sprite.tingir(r * 1.35, g * 1.15, b * 0.55); } // o elite é dourado
+    else if (m.sombrio) { const [r, g, b] = mundo.luzEm(m.x, m.z); m.sprite.tingir(r * 0.6, g * 0.4, b * 1.1); } // a Sombra é escura e roxa
     else m.sprite.tingir(...mundo.luzEm(m.x, m.z));
     if (m.sprite.isGroup) { // o 3D olha para onde anda ou, acordado, para o herói
       const r = m.sprite.rotation, alvo = andou > 0.001 ? Math.atan2(dx, dz) : m.estado !== 'dorme' ? Math.atan2(h.x - m.x, h.z - m.z) + (m.deCostas ? Math.PI : 0) : r.y;
@@ -1778,6 +1798,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (ala.numero === 0) return G.guardioes.includes('malvar') && !G.guardioes.includes('carvalho-anciao') ? 'Vila de Lume. Malvar fugiu pela estrada ao sul, para a Mata Profunda!'
       : 'Vila de Lume. Fale com os moradores (F) ou siga pela ponte ao norte para o castelo.';
     if (gDef?.final && G.guardioes.includes(guardiaoObj.nome)) return 'O castelo está livre! O placar fica na taverna da Vila.';
+    if (gDef?.sombrio && G.guardioes.includes(guardiaoObj.nome)) return gDef.desafio ? 'Desafio vencido! O tempo está no placar da taverna. Semana que vem tem outro.' : 'A Sombra caiu! Ache a escada que desce (o arco claro na parede).';
     if (gDef?.fimAto2 && G.guardioes.includes(guardiaoObj.nome)) return 'Fim do Ato 2! Malvar foi vencido de novo. Os santuários levam de volta à Vila.';
     if (gDef && G.guardioes.includes(guardiaoObj.nome)) return `Ala liberada! ${gDef.chave.startsWith('espelho') ? 'O' : 'A'} ${nomeChave(gDef.chave)} abre a próxima ala${T.alasProntas.includes(ala.numero + 1) ? (ala.numero > 1000 ? ': siga a bússola' : ', pela porta ao norte') : ' (em breve)'}.`;
     const portaChefe = portas[0];
@@ -2123,7 +2144,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     /** Para onde dá para viajar de um santuário: a Vila e os santuários acesos pelo grupo. */
     destinos() {
       const l = [{ nome: T.alas[0], ala: 0, x: null, z: null }];
-      for (const k of G.acesos) { const [n, xy] = k.split(':'), [x, y] = xy.split(',').map(Number); if (+n !== 0) l.push({ nome: `${T.alas[+n] || T.alasAto2?.[n] || (catacumba(+n) ? `Catacumbas, andar ${+n - 6}` : 'Ala ' + n)} · santuário`, ala: +n, x: x + 0.5, z: y + 1.5 }); }
+      if (G.guardioes.includes('malvar')) l.push({ nome: 'Desafio da Semana (Catacumbas)', ala: 998, x: null, z: null }); // depois do fim
+      for (const k of G.acesos) { const [n, xy] = k.split(':'), [x, y] = xy.split(',').map(Number); if (+n !== 0) l.push({ nome: `${T.alas[+n] || T.alasAto2?.[n] || (+n === 998 ? 'Desafio da Semana' : catacumba(+n) ? `Catacumbas, andar ${+n - 6}` : 'Ala ' + n)} · santuário`, ala: +n, x: x + 0.5, z: y + 1.5 }); }
       return l.filter((d) => !(d.ala === ala.numero && (d.x === null || Math.hypot(d.x - h.x, d.z - h.z) < 3)));
     },
   };

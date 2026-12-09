@@ -100,3 +100,18 @@ $total = count(array_filter(Ala::numero(1)->comBando(3, 20)->objetos, fn($o) => 
 check('elites: os mesmos a cada leitura', $e1 === $elites());
 check("elites: perto de 1 em 20 (" . count($e1) . " de $total)", count($e1) >= 1 && count($e1) <= $total / 8);
 check('sem eliteCada, nenhum elite', !array_filter(Ala::numero(1)->comBando(3)->objetos, fn($o) => isset($o['props']['elite'])));
+
+// Catacumbas (2026-12-09): o covil da Sombra a cada 5 andares, os andares especiais e o Desafio da Semana
+foreach ([11, 16, 9, 12, Catacumbas::DESAFIO] as $n) check("catacumbas: a ala $n é válida", Ala::numero($n)->erros() === []);
+$covil = fn(int $n) => array_values(array_filter(Ala::numero($n)->objetos, fn($o) => $o['tipo'] === 'guardiao'));
+check('o andar 5 tem a Sombra sombrio-5', ($covil(11)[0]['nome'] ?? '') === 'sombrio-5');
+check('o andar 10 tem a Sombra sombrio-10', ($covil(16)[0]['nome'] ?? '') === 'sombrio-10');
+check('um andar comum não tem Sombra', $covil(8) === []);
+check('o desafio da semana tem a Sombra da semana', ($covil(Catacumbas::DESAFIO)[0]['nome'] ?? '') === 'desafio-' . Catacumbas::semana());
+check('o andar 3 é a Câmara do Tesouro (6 baús)', count(array_filter(Ala::numero(9)->objetos, fn($o) => $o['tipo'] === 'bau')) === 6);
+check('o desafio é o mesmo a semana toda', Catacumbas::texto(Catacumbas::DESAFIO) === Catacumbas::texto(Catacumbas::DESAFIO));
+$s10 = Campanhas::guardiao('sombrio-10');
+check('sombrio-10: a Sombra do Kraken, vida e nível escalados', $s10['nome'] === 'Sombra do Kraken de Cristal' && $s10['roteiro'] === 'kraken-cristal' && $s10['vida'] === 2064 && $s10['dano'] == 18.7 && $s10['nivel'] === 28);
+$d = Campanhas::guardiao('desafio-202650');
+check('desafio-202650: a Sombra do Carvalho, nível 30', $d['roteiro'] === 'carvalho-anciao' && $d['nivel'] === 30 && $d['vida'] === 2242 && $d['desafio'] === true);
+check('nome que não é Guardião', Campanhas::guardiao('qualquer') === null);

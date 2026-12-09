@@ -323,6 +323,12 @@ return [
         ],
         'nomes' => ['Brutus', 'Leda', 'Tobias', 'Mirela', 'Galdino', 'Isolda', 'Rufino', 'Zuleica', 'Otávio', 'Brisa', 'Caetano', 'Fausta', 'Horácio', 'Jacinta', 'Lauro', 'Nina', 'Péricles', 'Quitéria', 'Sabino', 'Tereza'],
     ],
+    // as Sombras das Catacumbas (a cada 5 andares, 'sombrio-<andar>') e do Desafio da Semana ('desafio-<semana>'): cada uma é um
+    // dos chefes do Ato 2 (bases, em rodízio), com o roteiro dele e a ficha escalada pela vez (1 no andar 5, 2 no 10...): [base, por vez]
+    // vezes a do chefe. nivel: acima do nível do andar (15 + andar). A conta é Campanhas::guardiao, e defGuardiao em combate.js.
+    'sombrio' => ['bases' => ['carvalho-anciao', 'kraken-cristal', 'imperatriz-formigas', 'dragao-inverno', 'malvar-magnifico'],
+        'cada' => 5, 'nivel' => 3, 'vida' => [0.7, 0.08], 'dano' => [0.75, 0.05], 'xp' => [0.4, 0.08], 'ouro' => [0.4, 0.08],
+        'desafio' => ['nivel' => 30, 'vez' => 6]],
     // pets da Tratadora Lia, na Vila (marco 14): seguem o herói, não morrem e os monstros não os atacam. Um ativo por vez.
     // cada: segundos entre uma ajuda e outra. cura e mana: fração do máximo; dano: fração do dano do ataque do herói,
     // no monstro acordado mais perto a até 'alcance' casas do herói. voa: altura do chão (o olho fica a 0,7).
