@@ -96,6 +96,7 @@ final class Mundo
     public static function consultar(PDO $db, array $in): array
     {
         $h = Campanhas::pelaChave($db, $in);
+        if ($h['campaign_id'] === null) throw new ApiError('Escolha um mundo para este herói.', 409); // a campanha dele foi apagada
         $n = $in['ala'] ?? null;
         if (!is_int($n) || $n < 0 || $n > Ala::MAX_ALA) throw new ApiError('Ala inválida.');
         [$ala, $def] = self::ala($n);

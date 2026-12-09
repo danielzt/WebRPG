@@ -4,8 +4,8 @@ $db = Db::open(':memory:');
 $c = Campanhas::criar($db, ['senha' => 'zana']);
 $base = ['senha' => 'zana', 'codigo' => $c['codigo']];
 $pontos = ['for' => 2, 'vig' => 2, 'int' => 0, 'agi' => 1];
-$t = Campanhas::criarHeroi($db, $base + ['nome' => 'Ana', 'classe' => 'guerreiro', 'atributos' => $pontos])['token'];
-$t2 = Campanhas::criarHeroi($db, $base + ['nome' => 'Bia', 'classe' => 'mago', 'atributos' => $pontos])['token'];
+$t = heroiEm($db, $base + ['nome' => 'Ana', 'classe' => 'guerreiro', 'atributos' => $pontos])['token'];
+$t2 = heroiEm($db, $base + ['nome' => 'Bia', 'classe' => 'mago', 'atributos' => $pontos])['token'];
 $longe = ['x' => 36.5, 'z' => 61.5];  // chegada da ala 1, longe da gosma de 29,52
 $mundo = fn(string $tk, array $mais = []) => Mundo::consultar($db, $mais + ['token' => $tk, 'ala' => 1, 'pos' => $longe]);
 $achar = fn(array $r, string $id) => array_values(array_filter($r['monstros'], fn($m) => $m['id'] === $id))[0] ?? null;

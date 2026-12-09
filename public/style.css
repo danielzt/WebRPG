@@ -162,6 +162,23 @@ body[data-modo="teclado"] #botoes, body[data-modo="toque"] #teclas { display: no
 .cartao .lista { display: grid; gap: 6px; }
 .cartao .heroi { display: flex; gap: 10px; align-items: center; justify-content: space-between; min-width: 240px; text-align: left; }
 .cartao .heroi.outro { opacity: .55; }
+.cartao .heroi.eu { padding: 4px 8px; background: rgba(91, 63, 152, .35); border: 2px solid #FFE08A; }
+.cartao .heroi.eu small { color: #FFE08A; }
+/* meus heróis: o topo com o código do jogador e os cartões dos heróis */
+.cartao .topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; width: min(92vw, 900px); text-align: left; }
+.cartao .topo h1 { font-size: 28px; }
+.cartao button.codigo { display: grid; justify-items: end; gap: 1px; padding: 4px 10px; background: rgba(42, 26, 16, .6); border-color: #8A5A34; }
+.cartao button.codigo small { font-size: 11px; color: #F3E3BF; }
+.cartao button.codigo b, .cartao .grande { font-size: 18px; letter-spacing: 4px; color: #FFE08A; }
+.cartao .grande { font-size: 36px; letter-spacing: 8px; color: #FFF4DC; text-shadow: 3px 3px 0 #2A1A10; }
+.cartao .cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(92vw, 900px); }
+.cartao button.cartao-heroi { display: grid; gap: 3px; padding: 10px 12px; text-align: left; background: rgba(42, 26, 16, .6); border-color: #8A5A34; }
+.cartao button.cartao-heroi b { font-size: 18px; }
+.cartao button.cartao-heroi small { font-size: 11px; color: #C9B48F; }
+.cartao button.cartao-heroi.novo { place-items: center; border: 2px dashed #E8B84A; background: none; color: #FFE08A; font-weight: 700; min-height: 70px; }
+.cartao .colunas .campanha { justify-items: center; text-align: center; }
+.cartao .colunas h2, .cartao .campanha h2 { margin: 0; font-size: 16px; color: #FFE08A; }
+.cartao .colunas input { width: 7em; text-transform: uppercase; letter-spacing: 3px; text-align: center; }
 .cartao .heroi button.jogar { padding: 4px 16px; font-size: 14px; }
 .cartao .lobby { display: grid; grid-template-columns: 1.3fr 1.3fr 1fr; gap: 16px; align-items: start; text-align: left; width: min(92vw, 900px); }
 .cartao .lobby section { display: grid; gap: 8px; align-content: start; }

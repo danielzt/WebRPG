@@ -11,6 +11,15 @@ function check(string $what, bool $ok): void
     if (!$ok) { $failed++; echo "FALHOU: $what\n"; }
 }
 
+/** Herói de um jogador novo, já levado à campanha de $in (codigo ou chave): o que criarHeroi fazia antes do jogador. */
+function heroiEm(PDO $db, array $in): array
+{
+    $j = Campanhas::jogador($db, ['senha' => 'zana']);
+    $r = Campanhas::criarHeroi($db, $in + $j);
+    Campanhas::entrar($db, $in + $j + ['heroi' => $r['heroi']['id']]);
+    return $r;
+}
+
 $db = Db::open(':memory:');
 $db->exec('CREATE TABLE t (n INTEGER)');
 Db::tx($db, fn() => $db->exec('INSERT INTO t VALUES (1)'));
@@ -25,6 +34,7 @@ check('erro desfaz a transação', (int) $db->query('SELECT COUNT(*) FROM t')->f
 require __DIR__ . '/alas.php';
 require __DIR__ . '/campanhas.php';
 require __DIR__ . '/mundo.php';
+require __DIR__ . '/jogadores.php';
 
 echo $failed ? "$failed teste(s) falharam\n" : "ok\n";
 exit($failed ? 1 : 0);

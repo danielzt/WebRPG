@@ -10,10 +10,10 @@ $base = ['senha' => 'zana', 'codigo' => strtolower($c['codigo'])];
 check('código errado é 404', $erro(fn() => Campanhas::herois($db, ['senha' => 'zana', 'codigo' => 'AAAAA']))?->status === 404);
 
 $pontos = ['for' => 2, 'vig' => 2, 'int' => 0, 'agi' => 1];
-check('classe inventada não entra', $erro(fn() => Campanhas::criarHeroi($db, $base + ['nome' => 'Ana', 'classe' => 'ninja', 'atributos' => $pontos])) !== null);
-check('mais de 5 pontos não entra', $erro(fn() => Campanhas::criarHeroi($db, $base + ['nome' => 'Ana', 'classe' => 'mago', 'atributos' => ['for' => 9] + $pontos])) !== null);
-check('nome vazio não entra', $erro(fn() => Campanhas::criarHeroi($db, $base + ['nome' => '  ', 'classe' => 'mago', 'atributos' => $pontos])) !== null);
-$h = Campanhas::criarHeroi($db, $base + ['nome' => 'Ana', 'classe' => 'guerreiro', 'atributos' => $pontos]);
+check('classe inventada não entra', $erro(fn() => heroiEm($db, $base + ['nome' => 'Ana', 'classe' => 'ninja', 'atributos' => $pontos])) !== null);
+check('mais de 5 pontos não entra', $erro(fn() => heroiEm($db, $base + ['nome' => 'Ana', 'classe' => 'mago', 'atributos' => ['for' => 9] + $pontos])) !== null);
+check('nome vazio não entra', $erro(fn() => heroiEm($db, $base + ['nome' => '  ', 'classe' => 'mago', 'atributos' => $pontos])) !== null);
+$h = heroiEm($db, $base + ['nome' => 'Ana', 'classe' => 'guerreiro', 'atributos' => $pontos]);
 check('guerreiro ganha +2 de Força', $h['heroi']['ficha']['atributos'] === ['for' => 7, 'vig' => 5, 'int' => 3, 'agi' => 4]);
 check('lista mostra o herói', Campanhas::herois($db, $base)['herois'][0]['nome'] === 'Ana');
 
@@ -52,8 +52,8 @@ check('mochila cheia demais não salva', $erro(fn() => Campanhas::salvar($db, ['
 Campanhas::salvar($db, ['token' => $t, 'ficha' => ['arma' => ['dano' => 999] + $espada] + $com]);
 check('campo extra do item é jogado fora', !isset(Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['arma']['dano']));
 
-for ($i = 0; $i < 7; $i++) Campanhas::criarHeroi($db, $base + ['nome' => "H$i", 'classe' => 'mago', 'atributos' => $pontos]);
-check('no máximo 8 heróis', $erro(fn() => Campanhas::criarHeroi($db, $base + ['nome' => 'Nono', 'classe' => 'mago', 'atributos' => $pontos]))?->status === 409);
+for ($i = 0; $i < 7; $i++) heroiEm($db, $base + ['nome' => "H$i", 'classe' => 'mago', 'atributos' => $pontos]);
+check('no máximo 8 heróis', $erro(fn() => heroiEm($db, $base + ['nome' => 'Nono', 'classe' => 'mago', 'atributos' => $pontos]))?->status === 409);
 
 // campanha fechada: só pela chave, e nunca no lobby
 $f = Campanhas::criar($db, ['senha' => 'zana', 'aberta' => false]);
@@ -62,7 +62,7 @@ check('fechada não abre pelo código', $erro(fn() => Campanhas::herois($db, ['s
 check('fechada abre pela chave', Campanhas::herois($db, ['senha' => 'zana', 'chave' => strtolower($f['chave'])])['codigo'] === $f['codigo']);
 check('chave errada é 404', $erro(fn() => Campanhas::herois($db, ['senha' => 'zana', 'chave' => 'BBBBBB']))?->status === 404);
 check('lobby pede a senha', $erro(fn() => Campanhas::lobby($db, ['senha' => 'x']))?->status === 403);
-$tf = Campanhas::criarHeroi($db, ['senha' => 'zana', 'chave' => $f['chave'], 'nome' => 'Rui', 'classe' => 'arqueiro', 'atributos' => $pontos])['token'];
+$tf = heroiEm($db, ['senha' => 'zana', 'chave' => $f['chave'], 'nome' => 'Rui', 'classe' => 'arqueiro', 'atributos' => $pontos])['token'];
 check('o herói sabe a chave da campanha dele', Campanhas::eu($db, ['token' => $tf])['heroi']['chave'] === $f['chave']);
 check('ninguém jogando: lobby vazio', Campanhas::lobby($db, ['senha' => 'zana'])['campanhas'] === []);
 Mundo::consultar($db, ['token' => $t, 'ala' => 1, 'pos' => ['x' => 36.5, 'z' => 61.5, 'nivel' => 2]]);

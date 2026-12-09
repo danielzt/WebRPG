@@ -2,8 +2,9 @@
 /**
  * Campanhas e heróis (plano §11.1 e docs/plano-acesso-e-sons.md). Entrar na campanha já é jogar: não há "começar partida".
  * A senha geral protege das crianças. A campanha aberta aparece no lobby enquanto alguém joga; a fechada só abre pela chave.
- * O dono do herói é quem tem o token dele (o navegador que o criou): o token só é dado ao criar.
- * O herói guarda a ficha (nível, XP, ouro, saco…) em JSON; o cliente manda a ficha e o servidor confere os limites.
+ * O herói é do jogador (o navegador guarda o token do jogador; o código de 6 letras leva os heróis a outro aparelho).
+ * O herói está em um mundo (campanha) por vez: a ficha guarda o que é dele (nível, itens…) e a parte do mundo atual
+ * (DO_MUNDO); ao trocar de mundo, essa parte fica em heroi_mundo e o ouro vai junto (plano §11.1).
  */
 final class Campanhas
 {
@@ -11,15 +12,36 @@ final class Campanhas
     const LETRAS = 'BCDFGHJKLMNPQRSTVWXZ'; // sem vogais (nada de palavrão sem querer) e sem letras que se confundem
     const MAX_HEROIS = 8;
     const DIAS_SEM_USO = 90;
+    const DO_MUNDO = ['ala' => 0, 'pos' => null, 'santuario' => null, 'baus' => [], 'chaves' => [], 'fragmentos' => [], 'saco' => null]; // num mundo novo: na Vila
     const JOGANDO_HA = 120; // s: campanha com alguém que consultou o mundo há menos que isso aparece em "Jogando agora"
 
     public static function criarTabelas(PDO $db): void
     {
         $db->exec('CREATE TABLE IF NOT EXISTS campaigns (
             id INTEGER PRIMARY KEY, codigo TEXT NOT NULL UNIQUE, criada INTEGER NOT NULL, acesso INTEGER NOT NULL, state TEXT NOT NULL DEFAULT \'{}\')');
-        $db->exec('CREATE TABLE IF NOT EXISTS heroes (
-            id INTEGER PRIMARY KEY, campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
-            nome TEXT NOT NULL, classe TEXT NOT NULL, ficha TEXT NOT NULL, token TEXT NOT NULL UNIQUE, criado INTEGER NOT NULL, acesso INTEGER NOT NULL)');
+        $db->exec('CREATE TABLE IF NOT EXISTS jogadores (
+            id INTEGER PRIMARY KEY, token TEXT NOT NULL UNIQUE, codigo TEXT NOT NULL UNIQUE, criado INTEGER NOT NULL, acesso INTEGER NOT NULL)');
+        $herois = fn($nome) => "CREATE TABLE $nome (
+            id INTEGER PRIMARY KEY, campaign_id INTEGER REFERENCES campaigns(id) ON DELETE SET NULL, jogador_id INTEGER REFERENCES jogadores(id) ON DELETE SET NULL,
+            nome TEXT NOT NULL, classe TEXT NOT NULL, ficha TEXT NOT NULL, token TEXT NOT NULL UNIQUE, criado INTEGER NOT NULL, acesso INTEGER NOT NULL)";
+        if (!$db->query("SELECT 1 FROM sqlite_master WHERE name = 'heroes'")->fetchColumn()) $db->exec($herois('heroes'));
+        // heróis de antes do jogador (presos à campanha, que os apagava junto): refaz a tabela uma vez, sem dono até um navegador os adotar
+        if (!in_array('jogador_id', array_column($db->query('PRAGMA table_info(heroes)')->fetchAll(), 'name'), true)) {
+            $db->exec('PRAGMA foreign_keys=OFF'); // não muda dentro da transação
+            try {
+                Db::tx($db, function () use ($db, $herois) {
+                    if (in_array('jogador_id', array_column($db->query('PRAGMA table_info(heroes)')->fetchAll(), 'name'), true)) return; // outra requisição já fez
+                    $db->exec($herois('heroes_novo'));
+                    $db->exec('INSERT INTO heroes_novo (id, campaign_id, nome, classe, ficha, token, criado, acesso) SELECT id, campaign_id, nome, classe, ficha, token, criado, acesso FROM heroes');
+                    $db->exec('DROP TABLE heroes');
+                    $db->exec('ALTER TABLE heroes_novo RENAME TO heroes');
+                });
+            } finally { $db->exec('PRAGMA foreign_keys=ON'); }
+        }
+        // a parte da ficha de cada mundo onde o herói já jogou, menos o atual (que está na ficha)
+        $db->exec('CREATE TABLE IF NOT EXISTS heroi_mundo (
+            hero_id INTEGER NOT NULL REFERENCES heroes(id) ON DELETE CASCADE, campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+            ficha TEXT NOT NULL, PRIMARY KEY (hero_id, campaign_id))');
         // chave da campanha fechada (vazia = aberta); bancos de antes dela ganham a coluna aqui
         $colunas = array_column($db->query('PRAGMA table_info(campaigns)')->fetchAll(), 'name');
         if (!in_array('chave', $colunas, true)) $db->exec('ALTER TABLE campaigns ADD COLUMN chave TEXT');
@@ -39,12 +61,12 @@ final class Campanhas
     }
 
     /** Letras sem vogais e sem repetir no banco: o código (5, interno) e a chave da fechada (6). */
-    private static function sortear(PDO $db, string $coluna, int $tamanho): string
+    private static function sortear(PDO $db, string $coluna, int $tamanho, string $tabela = 'campaigns'): string
     {
         do {
             $v = '';
             for ($i = 0; $i < $tamanho; $i++) $v .= self::LETRAS[random_int(0, strlen(self::LETRAS) - 1)];
-            $existe = $db->prepare("SELECT 1 FROM campaigns WHERE $coluna = ?");
+            $existe = $db->prepare("SELECT 1 FROM $tabela WHERE $coluna = ?");
             $existe->execute([$v]);
         } while ($existe->fetchColumn());
         return $v;
@@ -57,6 +79,7 @@ final class Campanhas
         $aberta = ($in['aberta'] ?? true) !== false;
         return Db::tx($db, function () use ($db, $aberta) {
             $db->prepare('DELETE FROM campaigns WHERE acesso < ?')->execute([time() - self::DIAS_SEM_USO * 86400]);
+            $db->prepare('DELETE FROM heroes WHERE jogador_id IS NULL AND acesso < ?')->execute([time() - self::DIAS_SEM_USO * 86400]); // sem dono: nenhum navegador o adotou
             $codigo = self::sortear($db, 'codigo', 5);
             $chave = $aberta ? null : self::sortear($db, 'chave', 6);
             $db->prepare('INSERT INTO campaigns (codigo, chave, criada, acesso) VALUES (?, ?, ?, ?)')->execute([$codigo, $chave, time(), time()]);
@@ -79,12 +102,12 @@ final class Campanhas
         return $q->fetch() ?: throw new ApiError('Não achei essa campanha. Confira a chave.', 404);
     }
 
-    /** Os heróis da campanha (sem tokens): o navegador sabe quais são dele. */
+    /** Os heróis que estão ou já estiveram na campanha (sem tokens): o navegador sabe quais são dele. */
     public static function herois(PDO $db, array $in): array
     {
         $c = self::campanha($db, $in);
-        $q = $db->prepare('SELECT id, nome, classe, ficha FROM heroes WHERE campaign_id = ? ORDER BY id');
-        $q->execute([$c['id']]);
+        $q = $db->prepare('SELECT id, nome, classe, ficha FROM heroes WHERE campaign_id = ? OR id IN (SELECT hero_id FROM heroi_mundo WHERE campaign_id = ?) ORDER BY id');
+        $q->execute([$c['id'], $c['id']]);
         $herois = array_map(fn($h) => ['id' => (int) $h['id'], 'nome' => $h['nome'], 'classe' => $h['classe'], 'nivel' => json_decode($h['ficha'], true)['nivel'] ?? 1], $q->fetchAll());
         return ['codigo' => $c['codigo'], 'chave' => $c['chave'], 'herois' => $herois];
     }
@@ -105,9 +128,119 @@ final class Campanhas
         return ['campanhas' => $lista];
     }
 
+    /** O jogador novo deste navegador, que adota os heróis sem dono cujos tokens o navegador guardava (antes do jogador). */
+    public static function jogador(PDO $db, array $in): array
+    {
+        self::conferirSenha($in);
+        $tokens = $in['herois'] ?? [];
+        if (!is_array($tokens) || count($tokens) > 100) throw new ApiError('Pedido inválido.');
+        return Db::tx($db, function () use ($db, $tokens) {
+            $token = bin2hex(random_bytes(16));
+            $codigo = self::sortear($db, 'codigo', 6, 'jogadores');
+            $db->prepare('INSERT INTO jogadores (token, codigo, criado, acesso) VALUES (?, ?, ?, ?)')->execute([$token, $codigo, time(), time()]);
+            $id = (int) $db->lastInsertId();
+            $adota = $db->prepare('UPDATE heroes SET jogador_id = ? WHERE token = ? AND jogador_id IS NULL');
+            foreach ($tokens as $t) if (is_string($t)) $adota->execute([$id, $t]);
+            return ['jogador' => $token, 'codigo' => $codigo];
+        });
+    }
+
+    private static function pelaConta(PDO $db, array $in): array
+    {
+        $q = $db->prepare('SELECT * FROM jogadores WHERE token = ?');
+        $q->execute([is_string($in['jogador'] ?? null) ? $in['jogador'] : '']);
+        return $q->fetch() ?: throw new ApiError('Não achei seus heróis. Recarregue a página.', 401);
+    }
+
+    /** Meus heróis, do usado por último ao mais antigo, com o token de cada um e os mundos onde já jogou (o atual primeiro). */
+    public static function meus(PDO $db, array $in): array
+    {
+        $j = self::pelaConta($db, $in);
+        $db->prepare('UPDATE jogadores SET acesso = ? WHERE id = ?')->execute([time(), $j['id']]);
+        $q = $db->prepare('SELECT h.id, h.nome, h.classe, h.ficha, h.token, c.codigo, c.chave FROM heroes h LEFT JOIN campaigns c ON c.id = h.campaign_id WHERE h.jogador_id = ? ORDER BY h.acesso DESC, h.id DESC');
+        $q->execute([$j['id']]);
+        $outros = $db->prepare('SELECT c.codigo, c.chave, m.ficha FROM heroi_mundo m JOIN campaigns c ON c.id = m.campaign_id WHERE m.hero_id = ? ORDER BY c.acesso DESC');
+        $herois = [];
+        foreach ($q->fetchAll() as $h) {
+            $f = json_decode($h['ficha'], true);
+            $outros->execute([$h['id']]);
+            $mundos = array_map(fn($m) => ['codigo' => $m['codigo'], 'chave' => $m['chave'], 'ala' => json_decode($m['ficha'], true)['ala'] ?? 0, 'atual' => false], $outros->fetchAll());
+            if ($h['codigo'] !== null) array_unshift($mundos, ['codigo' => $h['codigo'], 'chave' => $h['chave'], 'ala' => $f['ala'] ?? 0, 'atual' => true]);
+            $herois[] = ['id' => (int) $h['id'], 'nome' => $h['nome'], 'classe' => $h['classe'], 'nivel' => $f['nivel'] ?? 1, 'token' => $h['token'], 'mundos' => $mundos];
+        }
+        return ['codigo' => $j['codigo'], 'herois' => $herois];
+    }
+
+    /** O código de outro aparelho: os heróis deste jogador passam para aquele, e este navegador passa a ser aquele jogador. */
+    public static function juntar(PDO $db, array $in): array
+    {
+        self::conferirSenha($in);
+        $j = self::pelaConta($db, $in);
+        $q = $db->prepare('SELECT * FROM jogadores WHERE codigo = ?');
+        $q->execute([is_string($in['codigo'] ?? null) ? strtoupper(trim($in['codigo'])) : '']);
+        $outro = $q->fetch() ?: throw new ApiError('Não achei esse código. Confira no outro aparelho.', 404);
+        if ($outro['id'] !== $j['id']) Db::tx($db, function () use ($db, $j, $outro) {
+            $db->prepare('UPDATE heroes SET jogador_id = ? WHERE jogador_id = ?')->execute([$outro['id'], $j['id']]);
+            $db->prepare('DELETE FROM jogadores WHERE id = ?')->execute([$j['id']]);
+        });
+        return ['jogador' => $outro['token'], 'codigo' => $outro['codigo']];
+    }
+
+    /**
+     * Leva o herói para a campanha: guarda a parte do mundo de onde ele estava, traz a desta (ou começa na Vila)
+     * e leva o ouro junto. Até MAX_HEROIS por campanha, contando quem já jogou nela.
+     */
+    public static function entrar(PDO $db, array $in): array
+    {
+        $j = self::pelaConta($db, $in);
+        $c = self::campanha($db, $in);
+        return Db::tx($db, function () use ($db, $in, $j, $c) {
+            $q = $db->prepare('SELECT * FROM heroes WHERE id = ? AND jogador_id = ?');
+            $q->execute([is_int($in['heroi'] ?? null) ? $in['heroi'] : 0, $j['id']]);
+            $h = $q->fetch() ?: throw new ApiError('Esse herói não é seu.', 403);
+            $cid = (int) $c['id'];
+            if ((int) $h['campaign_id'] === $cid) return ['ok' => true];
+            $q = $db->prepare('SELECT ficha FROM heroi_mundo WHERE hero_id = ? AND campaign_id = ?');
+            $q->execute([$h['id'], $cid]);
+            $voltando = $q->fetchColumn();
+            $n = $db->prepare('SELECT COUNT(*) FROM heroes WHERE campaign_id = ? OR id IN (SELECT hero_id FROM heroi_mundo WHERE campaign_id = ?)');
+            $n->execute([$cid, $cid]);
+            if ($voltando === false && $n->fetchColumn() >= self::MAX_HEROIS) throw new ApiError('A campanha já tem ' . self::MAX_HEROIS . ' heróis.', 409);
+
+            $ficha = json_decode($h['ficha'], true);
+            $ouro = 0;
+            if ($h['campaign_id'] !== null) {
+                $db->prepare('INSERT OR REPLACE INTO heroi_mundo (hero_id, campaign_id, ficha) VALUES (?, ?, ?)')
+                    ->execute([$h['id'], $h['campaign_id'], json_encode(array_intersect_key($ficha + self::DO_MUNDO, self::DO_MUNDO))]);
+                $ouro = self::mexerNoOuro($db, (int) $h['campaign_id'], (string) $h['id'], null);
+            }
+            $db->prepare('DELETE FROM heroi_mundo WHERE hero_id = ? AND campaign_id = ?')->execute([$h['id'], $cid]);
+            self::mexerNoOuro($db, $cid, (string) $h['id'], $ouro);
+            $ficha = array_merge($ficha, $voltando === false ? self::DO_MUNDO : array_intersect_key(json_decode($voltando, true) + self::DO_MUNDO, self::DO_MUNDO));
+            $db->prepare('UPDATE heroes SET campaign_id = ?, ficha = ?, acesso = ? WHERE id = ?')->execute([$cid, json_encode($ficha), time(), $h['id']]);
+            $db->prepare('UPDATE campaigns SET acesso = ? WHERE id = ?')->execute([time(), $cid]);
+            return ['ok' => true];
+        });
+    }
+
+    /** O ouro do herói fica no estado da campanha (Mundo): null tira (sai do mundo, e some de "jogando agora"); um número soma. */
+    private static function mexerNoOuro(PDO $db, int $campanha, string $id, ?int $somar): int
+    {
+        $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
+        $q->execute([$campanha]);
+        $s = json_decode($q->fetchColumn() ?: '{}', true) ?: [];
+        $ouro = (int) ($s['ouro'][$id] ?? 0);
+        if ($somar === null) { unset($s['ouro'][$id], $s['pos'][$id]); }
+        else $s['ouro'][$id] = $ouro + $somar;
+        $db->prepare('UPDATE campaigns SET state = ? WHERE id = ?')->execute([json_encode($s), $campanha]);
+        return $ouro;
+    }
+
+    /** Herói novo, do jogador e ainda sem mundo: o primeiro mundo onde entrar começa na Vila. */
     public static function criarHeroi(PDO $db, array $in): array
     {
-        $c = self::campanha($db, $in);
+        self::conferirSenha($in);
+        $j = self::pelaConta($db, $in);
         $t = self::tabelas();
         $nome = is_string($in['nome'] ?? null) ? trim(preg_replace('/\s+/u', ' ', $in['nome'])) : '';
         if (mb_strlen($nome) < 1 || mb_strlen($nome) > 16) throw new ApiError('O nome tem de 1 a 16 letras.');
@@ -124,18 +257,12 @@ final class Campanhas
         if (array_sum($dist) !== $h['pontosIniciais']) throw new ApiError("Distribua exatamente {$h['pontosIniciais']} pontos.");
         $ficha = [
             'atributos' => $atributos, 'nivel' => 1, 'xp' => 0, 'pontos' => 0, 'ouro' => 0, 'pocoes' => $h['pocoesIniciais'],
-            'vida' => null, 'mana' => null, 'ala' => 0, 'pos' => null, 'santuario' => null, // começa na Vila
-            'baus' => [], 'chaves' => [], 'fragmentos' => [], 'saco' => null, // portas, santuários e Guardiões são do grupo (Mundo)
-            'mochila' => [], 'arma' => null, 'armadura' => null, // os pedidos do mural são do grupo (Mundo)
-        ];
-        return Db::tx($db, function () use ($db, $c, $nome, $classe, $ficha) {
-            $n = $db->prepare('SELECT COUNT(*) FROM heroes WHERE campaign_id = ?');
-            $n->execute([$c['id']]);
-            if ($n->fetchColumn() >= self::MAX_HEROIS) throw new ApiError('A campanha já tem ' . self::MAX_HEROIS . ' heróis.', 409);
+            'vida' => null, 'mana' => null, 'mochila' => [], 'arma' => null, 'armadura' => null,
+        ] + self::DO_MUNDO; // portas, santuários, Guardiões e o mural são do grupo (Mundo)
+        return Db::tx($db, function () use ($db, $j, $nome, $classe, $ficha) {
             $token = bin2hex(random_bytes(16));
-            $db->prepare('INSERT INTO heroes (campaign_id, nome, classe, ficha, token, criado, acesso) VALUES (?, ?, ?, ?, ?, ?, ?)')
-                ->execute([$c['id'], $nome, $classe, json_encode($ficha), $token, time(), time()]);
-            $db->prepare('UPDATE campaigns SET acesso = ? WHERE id = ?')->execute([time(), $c['id']]);
+            $db->prepare('INSERT INTO heroes (jogador_id, nome, classe, ficha, token, criado, acesso) VALUES (?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$j['id'], $nome, $classe, json_encode($ficha), $token, time(), time()]);
             return ['token' => $token, 'heroi' => self::publico($db, (int) $db->lastInsertId())];
         });
     }
@@ -165,7 +292,7 @@ final class Campanhas
 
     private static function publico(PDO $db, int $id): array
     {
-        $q = $db->prepare('SELECT h.id, h.nome, h.classe, h.ficha, c.codigo, c.chave FROM heroes h JOIN campaigns c ON c.id = h.campaign_id WHERE h.id = ?');
+        $q = $db->prepare('SELECT h.id, h.nome, h.classe, h.ficha, c.codigo, c.chave FROM heroes h LEFT JOIN campaigns c ON c.id = h.campaign_id WHERE h.id = ?');
         $q->execute([$id]);
         $h = $q->fetch();
         return ['id' => (int) $h['id'], 'nome' => $h['nome'], 'classe' => $h['classe'], 'campanha' => $h['codigo'], 'chave' => $h['chave'], 'ficha' => json_decode($h['ficha'], true)];

@@ -189,12 +189,13 @@ async function viajar(n, x, z, a = 0) {
   finally { trocando = false; }
 }
 const balcao = $('#balcao');
-const jogar = async (tk) => {
+// antes: levar o herói para a campanha escolhida (telas.js), depois de pedir a tela cheia
+const jogar = async (tk, antes = null) => {
   // dentro do clique: tela cheia e deitado no celular, mouse preso no PC
   if (controles.modo === 'toque') {
     document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
   } else controles.travarMouse();
-  try { await iniciar(tk); } catch (e) { telas.hidden = false; document.exitPointerLock?.(); toast(errorText(e), 4); }
+  try { await antes?.(); await iniciar(tk); } catch (e) { telas.hidden = false; document.exitPointerLock?.(); toast(errorText(e), 4); }
 };
 if (q.get('token')) iniciar(q.get('token'));
 else abrirTelas(telas, tabelas, jogar);
