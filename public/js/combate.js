@@ -218,8 +218,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (d >= min) return;
     if (d < 0.01) { dx = -Math.sin(h.angulo); dz = Math.cos(h.angulo); d = 1; } // bem em cima: para trás
     const k = (min - Math.min(d, min)) / d, chao = mundo.alturaEm(h.x, h.z);
-    if (mundo.podeEstar(h.x + dx * k, h.z, chao)) h.x += dx * k;
-    if (mundo.podeEstar(h.x, h.z + dz * k, chao)) h.z += dz * k;
+    if (mundo.podeEstar(h.x + dx * k, h.z, chao, h.y)) h.x += dx * k;
+    if (mundo.podeEstar(h.x, h.z + dz * k, chao, h.y)) h.z += dz * k;
   };
 
   // ---------- o Guardião ----------
@@ -971,7 +971,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         h.x += dx * 0.1; h.z += dz * 0.1;
         for (const m of monstros) if (m.vida > 0 && Math.hypot(m.x - h.x, m.z - h.z) < m.def.raio * m.tamanho + 0.5) pegou.add(m);
       }
-      h.y = mundo.alturaEm(h.x, h.z); casaHeroi = ''; h.golpe = 0; h.combo = 0;
+      h.y = mundo.apoioEm(h.x, h.z); casaHeroi = ''; h.golpe = 0; h.combo = 0;
       for (const m of pegou) { ferirMonstro(m, danoBase() * hb.multiplica); atordoar(m, hb.tonto); }
       som('esquiva'); toast('Investida!', 0.8);
     },
@@ -1304,13 +1304,13 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (h.esquiva) { mx = h.esquiva.dx * dt; mz = h.esquiva.dz * dt; h.esquiva.t -= dt; if (h.esquiva.t <= 0) h.esquiva = null; }
     if (h.escudo) { mx *= 0.5; mz *= 0.5; }
     const chao = mundo.alturaEm(h.x, h.z), x0 = h.x, z0 = h.z;
-    if (mundo.podeEstar(h.x + mx, h.z, chao)) h.x += mx;
-    if (mundo.podeEstar(h.x, h.z + mz, chao)) h.z += mz;
+    if (mundo.podeEstar(h.x + mx, h.z, chao, h.y)) h.x += mx;
+    if (mundo.podeEstar(h.x, h.z + mz, chao, h.y)) h.z += mz;
     h.vx = (h.x - x0) / Math.max(dt, 0.001); h.vz = (h.z - z0) / Math.max(dt, 0.001); // vai para os amigos preverem o caminho
     h.andando = mag > 0.05;
     if (h.andando) h.passo += dt * 9;
-    const chaoNovo = mundo.alturaEm(h.x, h.z);
-    if (c.pular && !h.noAr) { h.vy = 3.4; h.noAr = true; som('pulo'); }
+    const chaoNovo = mundo.apoioEm(h.x, h.z); // o chão, ou o topo do baú/barril em que pousou
+    if (c.pular && !h.noAr) { h.vy = 4; h.noAr = true; som('pulo'); } // sobe ~0,6: passa por cima de baú, barril e degrau de até ~1,1
     if (h.noAr || h.y > chaoNovo + 0.01) {
       h.vy -= 13 * dt; h.y += h.vy * dt;
       if (h.y <= chaoNovo) { h.y = chaoNovo; h.vy = 0; h.noAr = false; }

@@ -362,11 +362,14 @@ export function montarAla(ala) {
   }
   const centro = (v) => (v % 1 ? v : v + 0.5);
   const objetos = []; // { o, x, z, sprite } de tudo que tem desenho, menos monstros (o combate cuida deles)
-  const ocupadas = new Set();
+  const ocupadas = new Set(), alturaMovel = new Map(); // casa ocupada -> altura do móvel (dá para pular os baixos)
   for (const o of ala.objetos) {
     const x = centro(o.x), z = centro(o.y);
     const nome = o.props.desenho && arte.SPRITES[o.props.desenho] ? o.props.desenho : ['decor', 'monstro', 'guardiao', 'npc'].includes(o.tipo) ? o.nome : o.tipo === 'chave' && o.nome.startsWith('selo') ? 'selo' : o.tipo;
-    if (OCUPA.includes(nome)) ocupadas.add(`${Math.floor(o.x)},${Math.floor(o.y)}`);
+    if (OCUPA.includes(nome)) {
+      const k = `${Math.floor(o.x)},${Math.floor(o.y)}`;
+      ocupadas.add(k); alturaMovel.set(k, Math.max(alturaMovel.get(k) ?? 0, arte.SPRITES[nome]?.altura ?? 9));
+    }
     if (o.tipo === 'monstro' || o.tipo === 'guardiao' || !arte.SPRITES[nome]) continue;
     const s = criarSprite(nome, x, z, o.props.cor);
     // o que fica num pedestal (a chave do labirinto) aparece em cima dele
@@ -403,14 +406,24 @@ export function montarAla(ala) {
       if (casa(x + dx, y + dy) === 'F' && l && !apagadas.has(k)) { apagadas.add(k); l.material.map = tex('lareira-apagada', () => arte.lareira(false)); }
     }
   };
-  /** O herói (raio r) pode ficar em (x, z) vindo da altura h? Não atravessa parede nem sobe mais de meia casa. */
-  const podeEstar = (x, z, h, r = 0.22) => {
-    for (const [ox, oz] of [[-r, -r], [r, -r], [r, r], [-r, r]]) {
-      const qx = Math.floor(x + ox), qz = Math.floor(z + oz);
-      if (bloqueia(qx, qz) || Math.abs(alturaChao(qx, qz) - h) > 0.5) return false;
+  const CANTOS = (r) => [[-r, -r], [r, -r], [r, r], [-r, r]];
+  /**
+   * O herói (raio r) pode ficar em (x, z) vindo do chão h, com os pés na altura y (no pulo, mais alto)?
+   * Não atravessa parede, não desce mais de meia casa, sobe até meia casa acima dos pés,
+   * e só passa por um móvel (baú, barril) com os pés por cima dele.
+   */
+  const podeEstar = (x, z, h, y = h, r = 0.22) => {
+    for (const [ox, oz] of CANTOS(r)) {
+      const qx = Math.floor(x + ox), qz = Math.floor(z + oz), k = `${qx},${qz}`, c = alturaChao(qx, qz);
+      if (!aberto(qx, qz) || casa(qx, qz) === 'C' || fechadas.has(k)) return false;
+      if (h - c > 0.5 || c - y > 0.5) return false;
+      if (ocupadas.has(k) && c + (alturaMovel.get(k) ?? 9) > y + 0.05) return false;
     }
     return true;
   };
+  /** Onde os pés do herói param em (x, z): o chão, ou o topo de um móvel embaixo dele. */
+  const apoioEm = (x, z, r = 0.22) => Math.max(alturaChao(Math.floor(x), Math.floor(z)),
+    ...CANTOS(r).map(([ox, oz]) => { const qx = Math.floor(x + ox), qz = Math.floor(z + oz), k = `${qx},${qz}`; return ocupadas.has(k) && alturaMovel.has(k) ? alturaChao(qx, qz) + alturaMovel.get(k) : -9; }));
   // céu: uma cúpula que acompanha a câmera (app.js move), sem névoa, desenhada antes de tudo
   let ceu = null;
   if (temCeu) {
@@ -535,7 +548,7 @@ export function montarAla(ala) {
   const olhar = { norte: 0, leste: Math.PI / 2, sul: Math.PI, oeste: -Math.PI / 2 }[ala.info.olhar] ?? 0;
 
   return {
-    cena, ceu, objetos, nevoa, animar, luzEm, andavelMonstro, parede, abrir, fechar, casa, props, salaDe, largura: L, altura: A, podeEstar, criarSprite, criarFlecha, spriteTex, ocupar, ocupa: (x, y) => ocupadas.has(`${x},${y}`),
+    cena, ceu, objetos, nevoa, animar, luzEm, andavelMonstro, parede, abrir, fechar, casa, props, salaDe, largura: L, altura: A, podeEstar, apoioEm,criarSprite, criarFlecha, spriteTex, ocupar, ocupa: (x, y) => ocupadas.has(`${x},${y}`),
     alturaEm: (x, z) => alturaChao(Math.floor(x), Math.floor(z)),
     inicio: { x: cx + 0.5, z: cy + 0.5, angulo: olhar },
   };
