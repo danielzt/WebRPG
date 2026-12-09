@@ -130,6 +130,10 @@ body[data-modo="teclado"] #abrirMapa { top: calc(64px + env(safe-area-inset-top)
 #mapa { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 96vw; max-height: 96vh; padding: 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px;
   background: rgba(42, 26, 16, .96); border: 3px solid #E8B84A; box-shadow: 0 0 0 3px #2A1A10; color: #FFF4DC; text-align: center; pointer-events: auto; }
 #mapa h2 { margin: 0; color: #FFE08A; font-size: 16px; }
+#minimapa { position: absolute; top: calc(40px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); width: 112px; height: 112px;
+  image-rendering: pixelated; border: 2px solid #E8B84A; box-shadow: 0 0 0 2px #2A1A10; opacity: .88; pointer-events: none; }
+body[data-modo="teclado"] #minimapa { top: calc(92px + env(safe-area-inset-top)); }
+#minimapa[hidden] { display: none; }
 #mapa canvas { image-rendering: pixelated; border: 2px solid #2A1A10; }
 #mapa p { margin: 0; font-size: 12px; }
 #mapa .legenda { opacity: .85; }

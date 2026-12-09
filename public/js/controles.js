@@ -7,9 +7,9 @@
 const TECLAS = {
   KeyW: 'frente', ArrowUp: 'frente', KeyS: 'tras', ArrowDown: 'tras', KeyA: 'esq', KeyD: 'dir',
   ArrowLeft: 'girarEsq', KeyQ: 'girarEsq', ArrowRight: 'girarDir', KeyE: 'girarDir',
-  Space: 'pular', KeyJ: 'atacar', KeyF: 'usar', Digit1: 'hab1', Digit2: 'hab2', Digit3: 'hab3', Digit4: 'hab4', Digit5: 'hab5', Digit6: 'hab6', Digit7: 'hab7', KeyR: 'pocao', KeyI: 'ficha', KeyH: 'ajuda', KeyM: 'mudo', KeyN: 'mapa', KeyV: 'camera', Tab: 'menu', ShiftLeft: 'correr', ShiftRight: 'correr', KeyC: 'esquiva',
+  Space: 'pular', KeyJ: 'atacar', KeyF: 'usar', Digit1: 'hab1', Digit2: 'hab2', Digit3: 'hab3', Digit4: 'hab4', Digit5: 'hab5', Digit6: 'hab6', Digit7: 'hab7', KeyR: 'pocao', KeyI: 'ficha', KeyH: 'ajuda', KeyM: 'minimapa', KeyK: 'mudo', KeyN: 'mapa', KeyV: 'camera', Tab: 'menu', ShiftLeft: 'correr', ShiftRight: 'correr', KeyC: 'esquiva',
 };
-const UM_TOQUE = ['atacar', 'usar', 'esquiva', 'pular', 'hab1', 'hab2', 'hab3', 'hab4', 'hab5', 'hab6', 'hab7', 'pocao', 'ficha', 'ajuda', 'mudo', 'camera', 'menu', 'mapa']; // valem uma vez por aperto
+const UM_TOQUE = ['atacar', 'usar', 'esquiva', 'pular', 'hab1', 'hab2', 'hab3', 'hab4', 'hab5', 'hab6', 'hab7', 'pocao', 'ficha', 'ajuda', 'mudo', 'camera', 'menu', 'mapa', 'minimapa']; // valem uma vez por aperto
 const RAIO_JOYSTICK = 46;      // px: arrastar isso é andar na velocidade máxima
 const GIRO_POR_PIXEL = 0.009;  // rad por px arrastado na metade direita
 const MOUSE_POR_PIXEL = 0.0025; // rad por px do mouse preso
@@ -150,7 +150,7 @@ export function criarControles(area, { aoMudarModo } = {}) {
         usar: pedidos.has('usar'), esquiva: pedidos.has('esquiva'), segurandoEsquiva: segura('esquiva'), correr: apertadas.has('correr') || correndo,
         direcao: g?.direcao ?? null, // só do direcional do controle, para escolher nos menus
         hab: [1, 2, 3, 4, 5, 6, 7].findIndex((n) => pedidos.has('hab' + n)), // -1: nenhuma
-        pocao: pedidos.has('pocao'), ficha: pedidos.has('ficha'), ajuda: pedidos.has('ajuda'), mudo: pedidos.has('mudo'), camera: pedidos.has('camera'), menu: pedidos.has('menu'), mapa: pedidos.has('mapa'),
+        pocao: pedidos.has('pocao'), ficha: pedidos.has('ficha'), ajuda: pedidos.has('ajuda'), mudo: pedidos.has('mudo'), camera: pedidos.has('camera'), menu: pedidos.has('menu'), mapa: pedidos.has('mapa'), minimapa: pedidos.has('minimapa'),
       };
       giroAcumulado = 0; olharAcumulado = 0;
       pedidos.clear();

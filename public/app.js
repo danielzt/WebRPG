@@ -71,7 +71,8 @@ const mostrarMenu = () => {
   menu.querySelector('.som').textContent = `Som: ${sons.ligado() ? 'ligado' : 'desligado'}`;
   menu.querySelector('.musica').textContent = `Música: ${sons.musicaLigada() ? 'ligada' : 'desligada'}`;
   menu.querySelector('.simples').textContent = `Monstros: ${modo.simples ? '2D (modo simples, mais leve)' : '3D'}`;
-  menu.querySelector('.dica').textContent = controles.temControle ? AJUDA_CONTROLE : controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M liga e desliga o som.';
+  menu.querySelector('.minimapa').textContent = `Minimapa: ${localStorage.getItem('lume.minimapa') !== '0' ? 'ligado' : 'desligado'}`;
+  menu.querySelector('.dica').textContent = controles.temControle ? AJUDA_CONTROLE : controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M o minimapa, N o mapa, K liga e desliga o som.';
 };
 const mostrarSom = () => mostrarMenu();
 const alternarSom = () => { sons.alternar(); mostrarMenu(); };
@@ -101,6 +102,17 @@ function abrirMapa(abrir = mapa.hidden) {
 mapa.querySelector('.fechar').addEventListener('click', () => abrirMapa(false));
 $('#abrirMapa').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (jogo) abrirMapa(); });
 menu.querySelector('.mapa').addEventListener('click', () => { abrirMenu(false); abrirMapa(true); });
+// o minimapa no canto (tecla M ou pelo menu); a escolha fica no aparelho
+const minimapa = $('#minimapa');
+let miniLigado = localStorage.getItem('lume.minimapa') !== '0';
+const trocarMinimapa = () => { miniLigado = !miniLigado; localStorage.setItem('lume.minimapa', miniLigado ? '1' : '0'); mostrarMenu(); };
+menu.querySelector('.minimapa').addEventListener('click', trocarMinimapa);
+function desenharMinimapa() {
+  minimapa.hidden = !miniLigado || !jogo || !mapaAla;
+  if (minimapa.hidden) return;
+  const g = alaAtual.objetos.find((o) => o.tipo === 'guardiao');
+  mapaAla.desenharMini(minimapa, { heroi: jogo.heroi, amigos: [...jogo.amigos.values()], grupo: jogo.grupo, guardiaoVencido: !!g && jogo.grupo.guardioes.includes(g.nome) });
+}
 menu.querySelector('.continuar').addEventListener('click', () => { abrirMenu(false); if (controles.modo !== 'toque') controles.travarMouse(); });
 menu.querySelector('.camera').addEventListener('click', trocarCamera);
 menu.querySelector('.som').addEventListener('click', alternarSom);
@@ -197,7 +209,7 @@ async function iniciar(tk, alaN = null) {
   $('#hab').textContent = jogo.classe.habilidades[0].nome.toUpperCase();
   document.querySelectorAll('#habs button[data-acao^="hab"]:not(#hab)').forEach((b, i) => { b.textContent = jogo.classe.habilidades[i + 1]?.nome.toUpperCase() ?? ''; });
   $('#esquiva').textContent = heroi.classe === 'guardiao' ? 'ESCUDO' : 'ESQUIVA';
-  $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1-${jogo.classe.habilidades.length} habilidades · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · H pedir ajuda · M som · Espaço pular`;
+  $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1-${jogo.classe.habilidades.length} habilidades · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · H pedir ajuda · N mapa · M minimapa · K som · Espaço pular`;
   $('#campanha').textContent = heroi.chave ? `Chave ${heroi.chave}` : 'Campanha aberta';
   telas.hidden = true;
   toast(`${ala.nome}. ${jogo.painel().objetivo}`, 4);
@@ -485,7 +497,7 @@ if (fpsEl) fpsEl.hidden = false;
 let quadros = 0, tempoFps = 0, piorQuadro = 0, antes = 0;
 // sem escolha no menu, mede os fps jogando (em janelas de 6 s) e liga o modo simples se ficar abaixo de 40
 const lento = { n: 0, t: 0 };
-let vendo = 0;
+let vendo = 0, miniT = 0;
 function quadro(agora) {
   if (!jogo) { requestAnimationFrame(quadro); return; } // trocando de ala
   const real = (agora - antes) / 1000, dt = Math.min(0.05, real);
@@ -498,8 +510,10 @@ function quadro(agora) {
   if (c.camera) trocarCamera();
   if (c.menu) abrirMenu();
   if (c.mapa) abrirMapa();
+  if (c.minimapa) trocarMinimapa();
   if (!aberta && ficha.hidden && balcao.hidden && menu.hidden && mapa.hidden) jogo.passo(dt, c);
-  vendo += dt; if (vendo > 0.3) { vendo = 0; mapaAla?.ver(jogo.heroi.x, jogo.heroi.z); } // o mapa marca o que o herói viu // fechar com B não vira esquiva
+  vendo += dt; if (vendo > 0.3) { vendo = 0; mapaAla?.ver(jogo.heroi.x, jogo.heroi.z); } // o mapa marca o que o herói viu
+  miniT += dt; if (miniT > 0.1) { miniT = 0; desenharMinimapa(); } // fechar com B não vira esquiva
   if (!modo.simples && localStorage.getItem('lume.simples') === null && menu.hidden && real < 0.25) {
     lento.n++; lento.t += real;
     if (lento.t >= 6) { if (lento.n / lento.t < 40) trocarSimples(true); lento.n = 0; lento.t = 0; }

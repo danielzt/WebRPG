@@ -47,14 +47,26 @@ export function criarMapa(ala, mundo, chave) {
   }
 
   /** A planta no canvas: casas vistas, os objetos delas, os amigos e o herói (um triângulo apontando para onde olha). */
-  function desenhar(canvas, { heroi, amigos, grupo, guardiaoVencido }) {
+  /** O mapa inteiro, na tela do mapa (N). */
+  function desenhar(canvas, estado) {
     const k = 8; // desenha nítido e a tela estica (pixelated) até caber
     canvas.width = L * k; canvas.height = A * k;
     canvas.style.width = `min(88vw, ${(66 * L / A).toFixed(1)}vh)`;
-    const c = canvas.getContext('2d');
-    c.fillStyle = COR.fora; c.fillRect(0, 0, L * k, A * k);
+    pintar(canvas.getContext('2d'), estado, 0, 0, L, A, k);
+  }
+  /** O minimapa (M): as casas vistas num quadrado de 2 × raio + 1 casas em volta do herói, com o norte para cima. */
+  function desenharMini(canvas, estado, raio = 10) {
+    const k = 6, n = raio * 2 + 1;
+    if (canvas.width !== n * k) { canvas.width = n * k; canvas.height = n * k; }
+    pintar(canvas.getContext('2d'), estado, Math.floor(estado.heroi.x) - raio, Math.floor(estado.heroi.z) - raio, n, n, k);
+  }
+  /** Pinta o pedaço da ala que começa na casa (x0, y0), com w × hh casas de k pixels: casas vistas, objetos, amigos e o herói. */
+  function pintar(c, { heroi, amigos, grupo, guardiaoVencido }, x0, y0, w, hh, k) {
+    c.save();
+    c.fillStyle = COR.fora; c.fillRect(0, 0, w * k, hh * k);
+    c.translate(-x0 * k, -y0 * k);
     const aberta = (x, y) => !mundo.parede(x + 0.5, y + 0.5);
-    for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) {
+    for (let y = Math.max(0, y0); y < Math.min(A, y0 + hh); y++) for (let x = Math.max(0, x0); x < Math.min(L, x0 + w); x++) {
       if (!visto[y * L + x]) continue;
       const ch = casa(x, y);
       c.fillStyle = ch === '~' ? COR.agua : ch === 'o' ? COR.buraco : ch === 'G' ? COR.grade : ch === 'H' ? COR.cerca
@@ -64,7 +76,7 @@ export function criarMapa(ala, mundo, chave) {
     const ponto = (x, y, cor, r = 0.36) => { c.fillStyle = cor; c.beginPath(); c.arc(x * k, y * k, Math.max(2, k * r), 0, Math.PI * 2); c.fill(); };
     for (const o of ala.objetos) {
       const x = Math.floor(o.x), y = Math.floor(o.y);
-      if (!visto[y * L + x]) continue;
+      if (!visto[y * L + x] || x < x0 || y < y0 || x >= x0 + w || y >= y0 + hh) continue;
       if (o.tipo === 'santuario') ponto(x + 0.5, y + 0.5, COR.santuario, 0.45);
       else if (o.tipo === 'bau') {
         const aberto = grupo.baus.includes(`${ala.numero}:${x},${y}`);
@@ -81,9 +93,10 @@ export function criarMapa(ala, mundo, chave) {
     c.lineTo(heroi.x * k - s * r * 0.6 + co * r * 0.6, heroi.z * k + co * r * 0.6 + s * r * 0.6);
     c.lineTo(heroi.x * k - s * r * 0.6 - co * r * 0.6, heroi.z * k + co * r * 0.6 - s * r * 0.6);
     c.closePath(); c.fill(); c.stroke();
+    c.restore();
   }
 
-  return { ver, gravar, contagem, desenhar };
+  return { ver, gravar, contagem, desenhar, desenharMini };
 }
 
 /** O contador em palavras (mapa e menu). */
