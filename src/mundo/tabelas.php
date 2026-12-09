@@ -127,11 +127,11 @@ return [
             'xp' => 700, 'ouro' => 300, 'fragmento' => 4, 'chave' => 'real'],
         // só pisa nas casas escuras do xadrez (',') em passos de valsa: 3 tempos parado, no 4º avança (fase 1: 2 casas
         // em cruz; fase 2, a 60%: 1 casa na diagonal e joga a espada, que volta). Golpeia em cruz com aviso nas casas.
-        // Investida em linha reta: se bater num espelho (E) fica tonto e de guarda aberta. Fase 3 (25%): chama 2 armaduras.
-        'cavaleiro-onix' => ['nome' => 'Cavaleiro de Ônix', 'nivel' => 19, 'vida' => 1300, 'dano' => 20, 'tempo' => 0.42,
-            'cruz' => ['aviso' => 0.75, 'alcance' => 2], 'investida' => ['cada' => 7, 'aviso' => 0.8, 'velocidade' => 10, 'dano' => 28],
-            'espelho' => ['tonto' => 3.5, 'guarda' => 2], 'espada' => ['cada' => 4.5, 'alcance' => 7, 'velocidade' => 8, 'dano' => 16],
-            'fase2' => 0.6, 'fase3' => 0.25, 'par' => ['n' => 2, 'cada' => 16],
+        // Investida em linha reta: se bater num espelho (E) fica tonto e de guarda aberta. A partir da fase 2 chama pares de armaduras; na 3 (35%) elas vêm sem parar. 2026-12-08: mais pressa e armaduras (era fácil).
+        'cavaleiro-onix' => ['nome' => 'Cavaleiro de Ônix', 'nivel' => 19, 'vida' => 1300, 'dano' => 20, 'tempo' => 0.34,
+            'cruz' => ['aviso' => 0.65, 'alcance' => 2], 'investida' => ['cada' => 5, 'aviso' => 0.7, 'velocidade' => 10, 'dano' => 28],
+            'espelho' => ['tonto' => 3, 'guarda' => 2], 'espada' => ['cada' => 3.2, 'alcance' => 7, 'velocidade' => 8, 'dano' => 16],
+            'fase2' => 0.65, 'fase3' => 0.35, 'par' => ['n' => 2, 'cada' => 11, 'max' => 6],
             'xp' => 1000, 'ouro' => 400, 'fragmento' => 5, 'chave' => 'dourada'],
         // o fim (ala 6). Vida = vida × (0,6 + 0,4 × heróis na ala). Fase 1 (100–66%): orbes em leque, chama a guarda e,
         // a cada tanto, para e se admira no espelho (a Pose: só aí leva dano cheio). Fase 2 (66–33%): some num dos 4
@@ -248,7 +248,7 @@ return [
     // mercenários (marco 22): o Capitão Brás, na taverna da Vila, oferece um de cada classe, com o nível perto do herói (-1 a +1).
     // vida e dano: [base, por nível], vezes o da classe; alcance em casas e 'cada' segundos entre ataques. apanha: fração do dano
     // do monstro que eles levam quando um monstro acordado encosta. Caído, o mercenário vai embora. O santuário e a Vila curam.
-    'mercenarios' => ['max' => 5, 'preco' => [30, 18], 'vida' => [24, 9], 'dano' => [2.5, 1.1], 'velocidade' => 3.6, 'ver' => 7, 'apanha' => 0.8,
+    'mercenarios' => ['max' => 1, 'preco' => [150, 60], 'vida' => [24, 9], 'dano' => [2.5, 1.1], 'velocidade' => 3.6, 'ver' => 7, 'apanha' => 0.8,
         'classes' => [
             'guerreiro' => ['vida' => 1.2, 'dano' => 1.2, 'alcance' => 1.4, 'cada' => 1.0],
             'guardiao' => ['vida' => 1.6, 'dano' => 0.9, 'alcance' => 1.3, 'cada' => 1.1],

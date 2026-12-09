@@ -537,11 +537,11 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       const naArena = mundo.salaDe(...casaDe(h.x, h.z))?.letra === arena;
       if (m.estado === 'dorme') { if (naArena) { m.estado = 'vem'; toast(`${g.nome}! Faça ele errar a investida contra um espelho.`, 4); som('aviso-armadura-viva', m); } return; }
       const pv = m.vida / m.vidaMax;
-      if (c.fase === 1 && pv <= g.fase2) { c.fase = 2; toast('A música acelera: ele dança na diagonal!', 2); }
-      if (c.fase === 2 && pv <= g.fase3) { c.fase = 3; c.parT = 0; toast('Ele chamou um par para a dança!', 2); }
-      if (c.fase === 3 && (c.parT -= dt) <= 0) {
-        c.parT = g.par.cada;
-        for (let i = 0; i < g.par.n && monstros.filter((o) => o.doChefe && o.vida > 0).length < 4; i++) {
+      if (c.fase === 1 && pv <= g.fase2) { c.fase = 2; c.parT = 2; toast('A música acelera: ele dança na diagonal e chama um par!', 2); }
+      if (c.fase === 2 && pv <= g.fase3) { c.fase = 3; c.parT = 0; toast('A dança esquentou: mais pares!', 2); }
+      if (c.fase >= 2 && (c.parT -= dt) <= 0) {
+        c.parT = g.par.cada * (c.fase === 2 ? 1.6 : 1);
+        for (let i = 0; i < g.par.n && monstros.filter((o) => o.doChefe && o.vida > 0).length < g.par.max; i++) {
           const a = Math.random() * Math.PI * 2, x = m.x + Math.cos(a) * 1.5, z = m.z + Math.sin(a) * 1.5;
           if (!mundo.andavelMonstro(...casaDe(x, z))) continue;
           const p = criarMonstro('armadura-viva', T.monstros['armadura-viva'], g.nivel - 2, x, z); p.doChefe = true; p.estado = 'vem';
