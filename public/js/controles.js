@@ -16,6 +16,7 @@ const MOUSE_POR_PIXEL = 0.0025; // rad por px do mouse preso
 const SALTO_FALSO = 120;        // px num evento só: mão humana não faz isso entre dois eventos
 // botões do controle pela ordem do mapeamento padrão: A B X Y, LB RB LT RT, Select Start, L3 R3, cima baixo esquerda direita
 const BOTOES = ['pular', 'esquiva', 'atacar', 'usar', 'hab1', 'hab2', 'pocao', 'atacar', 'ficha', 'menu', 'correr', 'ajuda', 'hab4', 'hab6', 'hab3', 'hab5'];
+const DIRECOES = { hab4: 'cima', hab6: 'baixo', hab3: 'esq', hab5: 'dir' }; // o direcional também escolhe nos menus
 const ZONA_MORTA = 0.2;         // analógico gasto não anda sozinho
 const OLHAR_CONTROLE = 1.5;     // rad/s com o analógico direito todo para cima
 
@@ -35,9 +36,10 @@ export function criarControles(area, { aoMudarModo } = {}) {
     if (!p) return null;
     const eixo = (i) => { const v = p.axes[i] ?? 0; return Math.abs(v) < ZONA_MORTA ? 0 : v; };
     const agora = new Set(p.buttons.flatMap((b, i) => (b.pressed && BOTOES[i] ? [BOTOES[i]] : [])));
-    for (const a of agora) if (!botoesAntes.has(a)) pedidos.add(a);
+    let direcao = null;
+    for (const a of agora) if (!botoesAntes.has(a)) { pedidos.add(a); direcao ??= DIRECOES[a] ?? null; }
     botoesAntes = agora;
-    const g = { frente: -eixo(1), lado: eixo(0), giro: eixo(2), olhar: -eixo(3), agora };
+    const g = { frente: -eixo(1), lado: eixo(0), giro: eixo(2), olhar: -eixo(3), agora, direcao };
     // L3 liga a corrida e ela segue até soltar o analógico: segurar o analógico apertado cansa o dedo
     if (pedidos.has('correr')) correndo = true;
     if (Math.hypot(g.frente, g.lado) < 0.3) correndo = false;
@@ -75,7 +77,8 @@ export function criarControles(area, { aoMudarModo } = {}) {
 
   const down = (e) => {
     if (e.pointerType === 'mouse') {
-      if (e.button !== 0) return;
+      // clique num menu, na ficha ou na loja (que ficam dentro da área) é do botão: prender o mouse ali sumia com o cursor
+      if (e.button !== 0 || e.target.closest?.('section, button')) return;
       usar('teclado');
       if (preso()) pedidos.add('atacar'); else travarMouse();
       return;
@@ -104,6 +107,8 @@ export function criarControles(area, { aoMudarModo } = {}) {
 
   return {
     get modo() { return modo; },
+    /** Há um controle (gamepad) ligado? */
+    get temControle() { return [...(navigator.getGamepads?.() ?? [])].some((g) => g?.connected); },
     /** Prende o mouse para olhar (precisa vir de um clique). */
     travarMouse,
     /** Joystick atual, para desenhar: null ou { x0, y0, dx, dy } já limitado ao raio. */
@@ -140,6 +145,7 @@ export function criarControles(area, { aoMudarModo } = {}) {
         frente, lado, giroTecla, giroArrasto: giroAcumulado, olhar: olharAcumulado, pular: pedidos.has('pular'),
         atacar: pedidos.has('atacar') || segura('atacar'),
         usar: pedidos.has('usar'), esquiva: pedidos.has('esquiva'), segurandoEsquiva: segura('esquiva'), correr: apertadas.has('correr') || correndo,
+        direcao: g?.direcao ?? null, // só do direcional do controle, para escolher nos menus
         hab: [1, 2, 3, 4, 5, 6, 7].findIndex((n) => pedidos.has('hab' + n)), // -1: nenhuma
         pocao: pedidos.has('pocao'), ficha: pedidos.has('ficha'), ajuda: pedidos.has('ajuda'), mudo: pedidos.has('mudo'), camera: pedidos.has('camera'), menu: pedidos.has('menu'),
       };

@@ -111,7 +111,8 @@ A **Vila e as 6 alas** são escritas pela IA, uma única vez, como texto em `src
   - `LB` `RB` habilidades 1 e 2, direcional `←` `↑` `→` `↓` habilidades 3 a 6, `LT` poção
   - `L3` liga a corrida até soltar o analógico, `R3` pedir ajuda, `Select` ficha, `Start` menu
   - usar o controle esconde os botões de toque, como o teclado
-  - as telas (loja, conversa, menu) continuam no toque
+  - nas telas abertas (menu, ficha, loja, conversa) o direcional passa de botão em botão, `A` aperta e `B` fecha
+  - com um controle ligado, o menu de pausa mostra o mapa dos botões
 - **Painel (HUD):**
   - barra do grupo no topo
   - objetivo no centro, em cima

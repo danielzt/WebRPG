@@ -128,7 +128,9 @@ body[data-modo="teclado"] #botoes, body[data-modo="toque"] #teclas { display: no
 #menu h2 { margin: 0; color: #FFE08A; }
 #menu button { padding: 10px; background: #5A3A22; border: 2px solid #E8B84A; color: #FFF4DC; font: 700 14px 'Trebuchet MS', sans-serif; }
 #menu .sair { background: #7A2A1E; }
-#menu .dica { margin: 0; font-size: 12px; opacity: .8; }
+#menu .dica { margin: 0; font-size: 12px; opacity: .8; white-space: pre-line; }
+/* botão escolhido pelo direcional do controle */
+#menu button:focus, #ficha button:focus, #balcao button:focus { outline: 3px solid #FFF4DC; outline-offset: 2px; }
 #balcao { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(640px, 94vw); max-height: 88vh; overflow-y: auto;
   padding: 12px 18px; background: rgba(42, 26, 16, .95); border: 3px solid #E8B84A; color: #F3E3BF; font: 14px 'Trebuchet MS', sans-serif; z-index: 5; }
 #balcao h2 { margin: 0 0 4px; color: #FFE08A; }

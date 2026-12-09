@@ -57,13 +57,20 @@ const anel = $('#joystick'), bolinha = anel.firstElementChild;
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, sons.ligar, { capture: true });
 // ---------- menu: câmera, som e sair (botão MENU, ou Esc/Tab no teclado) ----------
 const menu = $('#menu');
+const AJUDA_CONTROLE = `Controle
+Analógico esquerdo: andar · direito: girar e olhar
+A pular · B esquiva · X ou RT atacar · Y usar
+LB e RB: habilidades 1 e 2 · direcional: 3 a 6
+LT poção · L3 correr · R3 pedir ajuda
+Select ficha · Start menu
+Nos menus: direcional escolhe, A confirma, B fecha`;
 let terceira = localStorage.getItem('lume.camera') === '3';
 const mostrarMenu = () => {
   menu.querySelector('.camera').textContent = `Câmera: ${terceira ? '3ª pessoa (vê o herói)' : '1ª pessoa'}`;
   menu.querySelector('.som').textContent = `Som: ${sons.ligado() ? 'ligado' : 'desligado'}`;
   menu.querySelector('.musica').textContent = `Música: ${sons.musicaLigada() ? 'ligada' : 'desligada'}`;
   menu.querySelector('.simples').textContent = `Monstros: ${modo.simples ? '2D (modo simples, mais leve)' : '3D'}`;
-  menu.querySelector('.dica').textContent = controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M liga e desliga o som.';
+  menu.querySelector('.dica').textContent = controles.temControle ? AJUDA_CONTROLE : controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M liga e desliga o som.';
 };
 const mostrarSom = () => mostrarMenu();
 const alternarSom = () => { sons.alternar(); mostrarMenu(); };
@@ -345,7 +352,22 @@ function abrirFicha(abrir = ficha.hidden) {
 ficha.querySelector('.fechar').addEventListener('click', () => abrirFicha(false));
 ficha.querySelector('.mochila').addEventListener('click', () => { abrirFicha(false); abrirBalcao(balcao, jogo, tabelas, 'mochila', null, { toast, aoViajar: () => {} }); });
 $('#nivel').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (jogo) abrirFicha(); });
-addEventListener('keydown', (e) => { if (e.code === 'Escape' && !menu.hidden) abrirMenu(false); if (e.code === 'Escape' && !ficha.hidden) abrirFicha(false); if (e.code === 'Escape' && !balcao.hidden) { balcao.hidden = true; balcao.replaceChildren(); } });
+const fecharTela = (t) => { if (t === menu) abrirMenu(false); else if (t === ficha) abrirFicha(false); else { balcao.hidden = true; balcao.replaceChildren(); } };
+addEventListener('keydown', (e) => { if (e.code === 'Escape') [menu, ficha, balcao].filter((t) => !t.hidden).forEach(fecharTela); });
+/** Controle nas telas abertas: o direcional passa de botão em botão, A aperta, B fecha. */
+function navegarTela(t, c) {
+  const botoes = () => [...t.querySelectorAll('button:not([disabled])')].filter((b) => b.offsetParent);
+  let bs = botoes(), i = bs.indexOf(document.activeElement);
+  if (c.esquiva) { fecharTela(t); return; }
+  if (!bs.length) return;
+  if (i < 0) { if (c.direcao || c.pular) bs[0].focus(); return; } // o primeiro toque só mostra onde está
+  if (c.direcao) bs[(i + (c.direcao === 'baixo' || c.direcao === 'dir' ? 1 : -1) + bs.length) % bs.length].focus();
+  else if (c.pular) {
+    bs[i].click();
+    bs = botoes(); // a ficha se redesenha depois de pôr um ponto: volta para o mesmo lugar
+    if (!t.hidden && bs.length && !t.contains(document.activeElement)) bs[Math.min(i, bs.length - 1)].focus();
+  }
+}
 
 // ---------- o painel a cada quadro (só mexe no DOM quando o texto muda) ----------
 const escrever = (el, texto) => { if (el.textContent !== texto) el.textContent = texto; };
@@ -442,11 +464,13 @@ function quadro(agora) {
   const real = (agora - antes) / 1000, dt = Math.min(0.05, real);
   antes = agora;
   const c = controles.ler();
+  const aberta = [menu, ficha, balcao].find((t) => !t.hidden);
+  if (aberta && controles.temControle) navegarTela(aberta, c);
   if (c.ficha) abrirFicha();
   if (c.mudo) alternarSom();
   if (c.camera) trocarCamera();
   if (c.menu) abrirMenu();
-  if (ficha.hidden && balcao.hidden && menu.hidden) jogo.passo(dt, c);
+  if (!aberta && ficha.hidden && balcao.hidden && menu.hidden) jogo.passo(dt, c); // fechar com B não vira esquiva
   if (!modo.simples && localStorage.getItem('lume.simples') === null && menu.hidden && real < 0.25) {
     lento.n++; lento.t += real;
     if (lento.t >= 6) { if (lento.n / lento.t < 40) trocarSimples(true); lento.n = 0; lento.t = 0; }

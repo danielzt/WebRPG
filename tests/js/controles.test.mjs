@@ -42,3 +42,30 @@ test('controle anda, gira, ataca uma vez por aperto e liga a corrida', () => {
   assert.equal(e.correr, false, 'soltar o analógico para a corrida');
   assert.equal(e.giroTecla, -1, 'analógico direito gira');
 });
+
+test('o direcional dá a direção uma vez por aperto, para escolher nos menus', () => {
+  const c = criarControles({ addEventListener() {} });
+  for (const b of pad.buttons) b.pressed = false;
+  pad.axes = [0, 0, 0, 0];
+  c.ler();
+  assert.equal(c.temControle, true);
+  pad.buttons[13].pressed = true; // baixo
+  assert.equal(c.ler().direcao, 'baixo');
+  assert.equal(c.ler().direcao, null, 'segurar não repete');
+  pad.buttons[13].pressed = false;
+  pad.buttons[12].pressed = true; // cima
+  assert.equal(c.ler().direcao, 'cima');
+});
+
+test('clicar com o mouse num menu não prende o mouse; clicar na cena prende', () => {
+  globalThis.document = { pointerLockElement: null };
+  const ouvintes = {};
+  let prendeu = 0;
+  const area = { addEventListener: (n, f) => { ouvintes[n] = f; }, requestPointerLock: () => { prendeu++; } };
+  criarControles(area);
+  const clique = (dentroDeMenu) => ouvintes.pointerdown({ pointerType: 'mouse', button: 0, target: { closest: () => (dentroDeMenu ? {} : null) } });
+  clique(true);
+  assert.equal(prendeu, 0, 'o clique no item do menu é do botão');
+  clique(false);
+  assert.equal(prendeu, 1);
+});
