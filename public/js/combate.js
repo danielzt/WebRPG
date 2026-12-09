@@ -1235,7 +1235,19 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     for (const v of objetos) { const d = Math.hypot(v.x - h.x, v.z - h.z); if (d < dMelhor && v.sprite.visible && (ACAO_USAR[v.o.tipo] || v.o.nome === 'tochao')) { melhor = v; dMelhor = d; } }
     return melhor;
   };
+  // ---------- levantar o amigo caído (marco 20): Usar perto dele e ficar junto uns segundos ----------
+  let levantando = null;
+  const caidoPerto = () => [...amigos.values()].find((a) => a.vida <= 0 && Math.hypot(a.x - h.x, a.z - h.z) < T.reviver.perto);
+  const levantar = (dt) => {
+    const a = levantando && amigos.get(levantando.id);
+    if (!a || a.vida > 0 || Math.hypot(a.x - h.x, a.z - h.z) > T.reviver.perto + 0.6) { if (levantando && a?.vida <= 0) toast('Ficou longe: não deu para levantar.', 1.5); levantando = null; return; }
+    if ((levantando.t -= dt) > 0) return;
+    eventos.push({ reviver: a.id }); sincronizar(); som('santuario'); toast(`Você levantou ${a.nome}!`, 2);
+    levantando = null;
+  };
   const usar = () => {
+    const caido = caidoPerto();
+    if (caido && !levantando) { levantando = { id: caido.id, t: T.reviver.tempo }; toast(`Levantando ${caido.nome}… fique perto.`, T.reviver.tempo); return; }
     const melhor = objetoPerto();
     if (melhor) {
       const o = melhor.o;
@@ -1348,7 +1360,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
 
   // ---------- cair e voltar ----------
   const morrer = () => {
-    h.vida = 0; h.morto = 3;
+    h.vida = 0; h.morto = amigos.size ? T.reviver.espera : 3; // com amigos na ala, dá tempo de um deles te levantar (marco 20)
     som('heroi-cai');
     const antes = f.saco && f.saco.ala === ala.numero ? f.saco : null;
     // o ouro fica com o herói (está na campanha); o saco guarda as poções, a arma e a armadura, e ele volta com o equipamento inicial
@@ -1429,6 +1441,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       else { som('pocao'); f.pocoes--; const cura = Math.round(vidaMax() * TH.pocaoCura * (1 + eq().pocao)); h.vida = Math.min(vidaMax(), h.vida + cura); toast(`Poção: +${cura} de vida`, 1); }
     }
     if (c.usar) usar();
+    if (levantando) levantar(dt);
     if (c.ajuda) {
       if (performance.now() < ajudaEm) toast('Espere um pouco para pedir de novo.', 1);
       else { pedirAjuda = true; ajudaEm = performance.now() + 5000; toast(amigos.size ? 'Você pediu ajuda aos amigos.' : 'Pediu ajuda, mas não há amigos nesta ala agora.', 2); sincronizar(); }
@@ -1614,8 +1627,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     const coroa = monstros.find((m) => m.chefe && m.coroa && m.vida > 0);
     return {
       vida: h.vida, vidaMax: vidaMax(), mana: h.mana, manaMax: manaMax(), xp: f.xp, xpProximo: TH.xpPorNivel * f.nivel ** 2,
-      nivel: f.nivel, pontos: f.pontos, ouro: ouroAgora(), pocoes: f.pocoes, objetivo: objetivo(), morto: h.morto > 0, casa: casaDe(h.x, h.z), // casa da ala, como em alaN.txt
-      usar: ((v) => v && (v.o.nome === 'tochao' ? 'acender' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
+      nivel: f.nivel, pontos: f.pontos, ouro: ouroAgora(), pocoes: f.pocoes, objetivo: objetivo(), morto: h.morto > 0, levantavel: h.morto > 0 && amigos.size > 0, casa: casaDe(h.x, h.z), // casa da ala, como em alaN.txt
+      usar: caidoPerto() ? 'levantar' : ((v) => v && (v.o.nome === 'tochao' ? 'acender' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
       habilidades: habs.map((hb) => ({ nome: forte(hb).nome, nivel: hb.nivel, liberada: liberada(hb), pronta: liberada(hb) && !(recHab[hb.id] > 0) && h.mana >= hb.mana })),
       efeitos: [h.furia > 0 && 'Fúria', h.bloqueio > 0 && 'Bloqueio', h.muralha > 0 && 'Muralha', h.segunda > 0 && 'Segunda Chance', h.invisivel > 0 && 'Passo Leve', h.escudoArcano > 0 && `Escudo ${Math.ceil(h.escudoArcano)}`].filter(Boolean).join(' · '),
       chefe: coroa && (coroa.estado !== 'dorme') ? { nome: gDef.nome, vida: coroa.chefe === 'rei' ? (coroa.vida - coroa.vidaMax / 2) / (coroa.vidaMax / 2) : coroa.vida / coroa.vidaMax, fase: chefe.fase,
@@ -1649,6 +1662,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const meu = (m) => { const d = Math.hypot(h.x - m.x, h.z - m.z); for (const a of amigos.values()) if (Math.hypot(a.x - m.x, a.z - m.z) < d) return false; return true; };
   const porId = (id) => monstros.find((m) => m.id === id);
   /** O que mudou desde a última consulta. ok() tira da fila o que foi enviado; chamar antes de receber(). */
+  // caído, a vida vai 0 para os amigos, aconteça o que acontecer: é o que mostra o "levantar" a eles (marco 20)
   function paraEnviar() {
     const andou = monstros.filter((m) => m.id && !m.coroa && m.vida > 0 && meu(m) && Math.hypot(m.x - m.enviado.x, m.z - m.enviado.z) > 0.3)
       .map((m) => ({ id: m.id, x: +m.x.toFixed(2), z: +m.z.toFixed(2) }));
@@ -1656,7 +1670,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     return {
       dados: {
         ala: ala.numero, monstros: andou, danos: ds, eventos: evs, ajuda,
-        pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2), vx: +(h.vx ?? 0).toFixed(2), vz: +(h.vz ?? 0).toFixed(2), vida: Math.max(0, Math.round(h.vida)), vidaMax: vidaMax(), nivel: f.nivel, golpes: h.golpes, combo: h.combo, pet: f.pet, petAdulto: !!f.pet && petAdulto(f.pet) },
+        pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2), vx: +(h.vx ?? 0).toFixed(2), vz: +(h.vz ?? 0).toFixed(2), vida: h.morto > 0 ? 0 : Math.max(0, Math.round(h.vida)), vidaMax: vidaMax(), nivel: f.nivel, golpes: h.golpes, combo: h.combo, pet: f.pet, petAdulto: !!f.pet && petAdulto(f.pet) },
       },
       ok() {
         for (const v of andou) Object.assign(porId(v.id).enviado, v);
@@ -1681,6 +1695,10 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         toast(`${p.de} te deu ${I.nomeItem(T, p.item)}! Está na mochila.`, 3);
       } else if (p.ouro) toast(`${p.de} te deu ${p.ouro} de ouro!`, 3);
       som('ouro');
+    }
+    if (r.revivido && h.morto > 0) { // um amigo me levantou (marco 20): volto aqui mesmo e pego o saco na hora
+      h.morto = 0; h.vida = Math.ceil(vidaMax() * T.reviver.vida); sacoEspera = false;
+      toast('Um amigo te levantou!', 2.5); som('santuario'); salvar(true);
     }
     if (r.cura > 0 && !h.morto) { const c = Math.min(r.cura, vidaMax() - h.vida); h.vida += c; if (c > 0) { toast(`Um amigo te curou: +${Math.round(c)} de vida`, 1.5); som('santuario'); } }
     for (const v of objetos) if (v.o.tipo === 'bau' && G.baus.includes(chaveAla(v.o))) v.sprite.material.map = mundo.spriteTex('bau-aberto');

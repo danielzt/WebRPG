@@ -70,6 +70,12 @@ check('e só uma vez', $mundo($t)['cura'] === 0);
 $idBia = $mundo($t)['amigos'][0]['id'];
 $mundo($t2, ['eventos' => [['curar' => $idBia, 'valor' => 5]]]);
 check('ninguém se cura por este caminho', $mundo($t2)['cura'] === 0);
+// marco 20: a Bia levanta a Ana caída; chega uma vez só
+$mundo($t2, ['eventos' => [['reviver' => $idAna], ['reviver' => 424242]]]);
+check('levantar chega para a amiga', $mundo($t)['revivido'] === true);
+check('e só uma vez', $mundo($t)['revivido'] === false);
+$mundo($t2, ['eventos' => [['reviver' => $idBia]]]);
+check('ninguém se levanta sozinho', $mundo($t2)['revivido'] === false);
 
 // presentes (marco 20): a Bia dá ouro e um item para a Ana
 $ouroBia = $mundo($t2)['ouro'];

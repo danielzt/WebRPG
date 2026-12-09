@@ -443,6 +443,7 @@ function atualizarPainel(p) {
   sons.musica(p.chefe ? 'chefe' : musicaAla); // a barra do Guardião na tela: música de luta
   if (p.chefe) { escrever(ch.querySelector('span'), p.chefe.fase2 ? `${p.chefe.nome} · ${p.chefe.fase2}` : p.chefe.nome); barra(ch.querySelector('i'), p.chefe.vida); }
   $('#morte').hidden = !p.morto;
+  escrever($('#morte p'), p.levantavel ? 'Um amigo pode te levantar: ele aperta USAR perto de você. Se ninguém vier, você volta ao santuário.' : 'Suas poções ficaram num saco onde você caiu. Volte para buscá-lo.');
   // nome e nível sobre os monstros perto
   while (nomes.length < p.nomes.length) { const d = document.createElement('div'); d.className = 'nome'; d.innerHTML = '<span></span><i></i>'; $('#nomes').append(d); nomes.push(d); }
   nomes.forEach((d, i) => {

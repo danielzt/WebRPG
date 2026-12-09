@@ -251,6 +251,8 @@ return [
     'elite' => ['cada' => 20, 'vida' => 2.5, 'dano' => 1.4, 'xp' => 3, 'ouro' => 3, 'tamanho' => 1.3],
     // pet adulto (marco 18): depois de tantos monstros vencidos com ele junto, ajuda 'mais' vezes mais e fica maior
     'petAdulto' => ['vitorias' => 200, 'mais' => 1.25, 'tamanho' => 1.3],
+    // levantar o amigo caído (marco 20): quem caiu com amigos na ala espera 'espera' s; o amigo aperta Usar perto e fica junto 'tempo' s; volta com 'vida' da vida
+    'reviver' => ['espera' => 12, 'tempo' => 2.5, 'perto' => 1.6, 'vida' => 0.3],
     'grupoClasses' => 0.05, // bônus de grupo (marco 18): cada classe diferente na ala, além da sua, dá 5% de XP a mais
     'bando' => 3,           // cada monstro escrito na ala vira 3 (Ala::comBando), mais 1 a cada 2 heróis além de 2 (Ala::bandoPara)
     // grupo grande: cada monstro com +25% de vida e +8% de dano por herói além do primeiro (até 8 heróis)

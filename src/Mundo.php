@@ -113,7 +113,7 @@ final class Mundo
             }
             $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
             $q->execute([$h['campaign_id']]);
-            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => [], 'mural' => ['pedidos' => [], 'n' => 0], 'curas' => [], 'presentes' => []];
+            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => [], 'mural' => ['pedidos' => [], 'n' => 0], 'curas' => [], 'presentes' => [], 'revividos' => []];
             $s['mural']['pedidos'] = self::completarPedidos($t['pedidos'], $s['mural']['pedidos'], $s['mural']['n']);
             if (!is_array($s['ouro'])) $s['ouro'] = []; // por herói
             $q = $db->prepare('SELECT id FROM heroes WHERE campaign_id = ?');
@@ -242,6 +242,9 @@ final class Mundo
                         $s['presentes'][$para][] = ['de' => $h['nome'], 'item' => $item];
                     }
                 }
+                // marco 20: levantar o amigo caído, na mesma ala e visto há pouco
+                $r = is_int($ev['reviver'] ?? null) ? (string) $ev['reviver'] : null;
+                if ($r !== null && $r !== $eu && ($s['pos'][$r]['ala'] ?? null) === $n && $s['pos'][$r]['t'] > time() - self::AMIGO_HA) $s['revividos'][$r] = time();
             }
 
             // monstros: o dano de todos soma na mesma vida; a posição vem do herói mais perto (o morto só volta pelo relógio)
@@ -299,13 +302,15 @@ final class Mundo
             // só a consulta que vai mostrar os presentes os leva (a da troca de ala e a de sair não leem a resposta)
             $presentes = ($in['presentes'] ?? false) === true ? ($s['presentes'][$eu] ?? []) : [];
             if ($presentes) unset($s['presentes'][$eu]);
+            $revivido = ($s['revividos'][$eu] ?? 0) > time() - 30; // marco 20: também uma vez só
+            unset($s['revividos'][$eu]);
             $db->prepare('UPDATE campaigns SET state = ?, acesso = ? WHERE id = ?')->execute([json_encode($s), time(), $h['campaign_id']]);
             return [
                 'monstros' => array_values(array_map(fn($l) => ['id' => $l['id'], 'x' => (float) $l['x'], 'z' => (float) $l['z'], 'vida' => (int) $l['vida']], $linhas)),
                 'grupo' => ['abertas' => $s['abertas'], 'acesos' => $s['acesos'], 'guardioes' => $s['guardioes'], 'baus' => $s['baus'],
                     'quebrados' => array_values(array_filter(array_keys($s['quebrados']), fn($q) => str_starts_with($q, "$n:")))],
                 'ouro' => $s['ouro'][$eu] ?? 0,
-                'cura' => $cura,
+                'cura' => $cura, 'revivido' => $revivido,
                 'presentes' => $presentes,
                 'herois' => $grupo,
                 'mural' => $s['mural']['pedidos'],
