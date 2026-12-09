@@ -104,6 +104,14 @@ A **Vila e as 6 alas** são escritas pela IA, uma única vez, como texto em `src
   - mira na altura automática (o ataque vai para o monstro mais perto do centro), mais uma leve ajuda na mira para o lado
   - botões à direita: **Atacar** (segurar repete), 2 habilidades, **Poção** e **Usar** (porta, baú, conversar), e **Ajuda!** quando estiver lutando
   - sem pulo no começo: os desníveis se vencem por escadas e rampas
+- **Controle (gamepad), no celular ou no PC** (decisão de 2026-12-08):
+  - lido pela Gamepad API dentro de `controles.js`, no mapeamento padrão (Xbox/PlayStation por Bluetooth ou USB)
+  - analógico esquerdo anda, o direito gira e olha para cima e para baixo
+  - `A` pular, `B` esquiva (segurar: escudo), `X` ou `RT` atacar (segurar repete), `Y` usar
+  - `LB` `RB` habilidades 1 e 2, direcional `←` `↑` `→` `↓` habilidades 3 a 6, `LT` poção
+  - `L3` liga a corrida até soltar o analógico, `R3` pedir ajuda, `Select` ficha, `Start` menu
+  - usar o controle esconde os botões de toque, como o teclado
+  - as telas (loja, conversa, menu) continuam no toque
 - **Painel (HUD):**
   - barra do grupo no topo
   - objetivo no centro, em cima

@@ -2,6 +2,7 @@
 // Toque: metade esquerda é o joystick (andar), metade direita arrasta para girar e olhar para cima e para baixo, e há os botões.
 // Teclado: W/S ou ↑/↓ andam, A/D andam de lado, ←/→ ou Q/E giram, Shift corre, C esquiva, Espaço pula, J ataca, F usa.
 // Mouse (PC): clicar na cena prende o mouse; depois ele olha e o clique ataca. Esc solta.
+// Controle (gamepad, no PC ou no celular): lido a cada ler() pela Gamepad API, no mapeamento padrão (Xbox/PlayStation).
 
 const TECLAS = {
   KeyW: 'frente', ArrowUp: 'frente', KeyS: 'tras', ArrowDown: 'tras', KeyA: 'esq', KeyD: 'dir',
@@ -13,6 +14,10 @@ const RAIO_JOYSTICK = 46;      // px: arrastar isso é andar na velocidade máxi
 const GIRO_POR_PIXEL = 0.009;  // rad por px arrastado na metade direita
 const MOUSE_POR_PIXEL = 0.0025; // rad por px do mouse preso
 const SALTO_FALSO = 120;        // px num evento só: mão humana não faz isso entre dois eventos
+// botões do controle pela ordem do mapeamento padrão: A B X Y, LB RB LT RT, Select Start, L3 R3, cima baixo esquerda direita
+const BOTOES = ['pular', 'esquiva', 'atacar', 'usar', 'hab1', 'hab2', 'pocao', 'atacar', 'ficha', 'menu', 'correr', 'ajuda', 'hab4', 'hab6', 'hab3', 'hab5'];
+const ZONA_MORTA = 0.2;         // analógico gasto não anda sozinho
+const OLHAR_CONTROLE = 1.5;     // rad/s com o analógico direito todo para cima
 
 export function criarControles(area, { aoMudarModo } = {}) {
   const apertadas = new Set();
@@ -23,6 +28,22 @@ export function criarControles(area, { aoMudarModo } = {}) {
   let modo = matchMedia('(pointer: coarse)').matches ? 'toque' : 'teclado';
 
   const usar = (m) => { if (m !== modo) { modo = m; aoMudarModo?.(m); } };
+
+  let botoesAntes = new Set(), correndo = false, ultimaLeitura = performance.now();
+  const lerControle = () => {
+    const p = [...(navigator.getGamepads?.() ?? [])].find((g) => g?.connected);
+    if (!p) return null;
+    const eixo = (i) => { const v = p.axes[i] ?? 0; return Math.abs(v) < ZONA_MORTA ? 0 : v; };
+    const agora = new Set(p.buttons.flatMap((b, i) => (b.pressed && BOTOES[i] ? [BOTOES[i]] : [])));
+    for (const a of agora) if (!botoesAntes.has(a)) pedidos.add(a);
+    botoesAntes = agora;
+    const g = { frente: -eixo(1), lado: eixo(0), giro: eixo(2), olhar: -eixo(3), agora };
+    // L3 liga a corrida e ela segue até soltar o analógico: segurar o analógico apertado cansa o dedo
+    if (pedidos.has('correr')) correndo = true;
+    if (Math.hypot(g.frente, g.lado) < 0.3) correndo = false;
+    if (agora.size || g.frente || g.lado || g.giro || g.olhar) usar('teclado'); // some com os botões de toque
+    return g;
+  };
 
   const teclaDown = (e) => {
     const acao = TECLAS[e.code];
@@ -105,11 +126,20 @@ export function criarControles(area, { aoMudarModo } = {}) {
       let lado = (apertadas.has('dir') ? 1 : 0) - (apertadas.has('esq') ? 1 : 0);
       const j = this.joystick;
       if (j) { frente = -j.dy / RAIO_JOYSTICK; lado = j.dx / RAIO_JOYSTICK; }
-      const giroTecla = (apertadas.has('girarDir') ? 1 : 0) - (apertadas.has('girarEsq') ? 1 : 0);
+      let giroTecla = (apertadas.has('girarDir') ? 1 : 0) - (apertadas.has('girarEsq') ? 1 : 0);
+      const agora = performance.now(), dt = Math.min(0.1, (agora - ultimaLeitura) / 1000);
+      ultimaLeitura = agora;
+      const g = lerControle();
+      if (g) {
+        if (g.frente || g.lado) { frente = g.frente; lado = g.lado; }
+        giroTecla += g.giro;
+        olharAcumulado += g.olhar * OLHAR_CONTROLE * dt;
+      }
+      const segura = (a) => apertadas.has(a) || !!g?.agora.has(a);
       const estado = {
         frente, lado, giroTecla, giroArrasto: giroAcumulado, olhar: olharAcumulado, pular: pedidos.has('pular'),
-        atacar: pedidos.has('atacar') || apertadas.has('atacar'),
-        usar: pedidos.has('usar'), esquiva: pedidos.has('esquiva'), segurandoEsquiva: apertadas.has('esquiva'), correr: apertadas.has('correr'),
+        atacar: pedidos.has('atacar') || segura('atacar'),
+        usar: pedidos.has('usar'), esquiva: pedidos.has('esquiva'), segurandoEsquiva: segura('esquiva'), correr: apertadas.has('correr') || correndo,
         hab: [1, 2, 3, 4, 5, 6, 7].findIndex((n) => pedidos.has('hab' + n)), // -1: nenhuma
         pocao: pedidos.has('pocao'), ficha: pedidos.has('ficha'), ajuda: pedidos.has('ajuda'), mudo: pedidos.has('mudo'), camera: pedidos.has('camera'), menu: pedidos.has('menu'),
       };
