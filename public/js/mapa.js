@@ -103,7 +103,8 @@ export function criarMapa(ala, mundo, chave) {
       else if (o.tipo === 'pergaminho') { // o já lido fica apagado
         c.fillStyle = ficha?.lidos?.includes(`${ala.numero}:${x},${y}`) ? COR.aberto : COR.pergaminho;
         c.fillRect((x + 0.25) * k, (y + 0.15) * k, k * 0.5, k * 0.7);
-      } else if (o.tipo === 'alavanca') ponto(x + 0.5, y + 0.5, grupo.abertas.includes(`${ala.numero}:${x},${y}`) ? COR.aberto : COR.alavanca, 0.3);
+      } else if (o.tipo === 'armadilha') { c.fillStyle = COR.guardiao; c.fillRect((x + 0.3) * k, (y + 0.3) * k, k * 0.4, k * 0.4); } // espinhos, em vermelho
+      else if (o.tipo === 'alavanca') ponto(x + 0.5, y + 0.5, grupo.abertas.includes(`${ala.numero}:${x},${y}`) ? COR.aberto : COR.alavanca, 0.3);
       else if (o.tipo === 'brinquedo' && !ficha?.achados?.includes(`${ala.numero}:${x},${y}`)) ponto(x + 0.5, y + 0.5, COR.brinquedo, 0.35);
     }
     for (const a of amigos) ponto(a.x, a.z, COR.amigo, 0.4);

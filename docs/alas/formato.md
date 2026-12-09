@@ -118,6 +118,7 @@ Uma linha por objeto: o tipo, a posição e as propriedades. Sprites ficam no ce
 | `saida` | `saida x,y ala=N chegada=x,y [olha=norte] [chave=<id>]` | Descreve uma casa `X`. Com `chave=`, só passa quem tem a chave (a de Bronze abre a ala 2). Uma ala fora de `alasProntas` (tabelas) avisa "em breve". |
 | `santuario` | `santuario x,y` | O altar com a chama. A sala em volta deve ser `segura`. |
 | `npc` | `npc <id> x,y fala="..." [depois=<guardião>] [hora=noite]` | Moradores, vendedores, estátuas que voltam a ser gente. Com `depois=`, só aparece quando o grupo vence aquele Guardião. Com `hora=` (só na Vila: `dia`, `entardecer` ou `noite`), só aparece nessa hora (marco 21). |
+| `armadilha` | `armadilha x,y` | Espinhos no chão (Ato 2): sobem e descem num ciclo (`armadilha` em `tabelas.php`), tremem antes de subir e ferem quem está na casa (pulando, não). Poucas e em lugares de propósito: um caminho estreito, a frente de um baú, a entrada de um segredo. |
 | `brinquedo` | `brinquedo <urso\|piao\|cavalinho\|boneca> x,y` | Um brinquedo perdido do Pipo (marco 21): Usar pega, conta na missão dele e some só para quem pegou. |
 | `estatua` | `estatua <pose> x,y [vira=<npc>]` | Um morador petrificado numa pose engraçada. Com `vira=`, volta a ser gente quando a ala é liberada. |
 | `pergaminho` | `pergaminho x,y texto="..."` | Pedaço da história. |

@@ -70,7 +70,7 @@ final class Mundo
         static $cache = [];
         $bando ??= Campanhas::tabelas()['bando'];
         if (isset($cache["$n:$bando"])) return $cache["$n:$bando"];
-        if ($n < Catacumbas::PRIMEIRA && !is_file(__DIR__ . "/mundo/ala$n.txt")) throw new ApiError('Ala não encontrada.', 404);
+        if (($n < Catacumbas::PRIMEIRA || $n > Catacumbas::ULTIMA) && !is_file(__DIR__ . "/mundo/ala$n.txt")) throw new ApiError('Ala não encontrada.', 404);
         $ala = Ala::numero($n)->comBando($bando, (int) Campanhas::tabelas()['elite']['cada']);
         $t = Campanhas::tabelas()['monstros'];
         $nivelAla = (int) ($ala->info['nivel'] ?? 1); // "1-4" vale 1
@@ -106,7 +106,7 @@ final class Mundo
         $num = fn($v) => is_int($v) || is_float($v);
 
         return Db::tx($db, function () use ($db, $in, $h, $n, $ala, $def, $t, $num) {
-            if ($n >= Catacumbas::PRIMEIRA) { // o andar mais fundo da campanha
+            if ($n >= Catacumbas::PRIMEIRA && $n <= Catacumbas::ULTIMA) { // o andar mais fundo da campanha
                 $a = Catacumbas::andar($n);
                 $db->prepare('INSERT INTO fundo (campaign_id, andar, herois, quando) VALUES (?, ?, ?, ?) ON CONFLICT(campaign_id) DO UPDATE SET andar = excluded.andar, herois = excluded.herois, quando = excluded.quando WHERE excluded.andar > fundo.andar')
                     ->execute([$h['campaign_id'], $a, json_encode(self::heroisDoPlacar($db, $h['campaign_id']), JSON_UNESCAPED_UNICODE), time()]);

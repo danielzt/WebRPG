@@ -313,22 +313,22 @@ Quando Malvar cai, o grupo tem hoje só as Catacumbas.
 | 21 | **Moradores com missões e dia e noite na Vila** | Missões em várias partes, contadas pelos moradores (a Dora e os pergaminhos da Pedra, o Pipo e os brinquedos perdidos), com prêmios únicos. A Vila passa por manhã, tarde e noite, com vaga-lumes e uma vendedora noturna. |
 
 
-**Ato 2: A Vingança Ridícula de Malvar (marcos 24 a 29, o maior; confirmado pelo usuário, e adiado por ele em 2026-12-08: fica para depois dos mercenários).** Malvar fugiu do tamanho de um rato. Uma carta chega ao Menino Pipo: *"Vou voltar MAIOR e mais BONITO. Ass.: Malvar (ainda lindo)"*. Ele quer os 4 **Espelhos da Vaidade** para crescer de novo. O grupo sai do castelo pela primeira vez. São 5 lugares novos, com níveis de 20 a 30 (o teto sobe junto com o Pesadelo), cada um com um morador que volta à Vila e vende alguma coisa nova:
+**Ato 2: A Vingança de Malvar (marcos 24 a 28; revisto pelo usuário em 2026-12-09).** Malvar fugiu do tamanho de um rato e quer crescer de novo com os quatro **Espelhos da Vaidade**. Uma carta pregada na estrada ao sul da Vila (que abre com a Chave das Catacumbas, de vencer Malvar) começa a caçada. Cada chefe guarda um Espelho, que abre o lugar seguinte; o último lugar pede os quatro. Pedidos do usuário nesta revisão: nomes de chefe no estilo do Ato 1 (nada infantil), lugares bem diferentes entre si (o circo virou um formigueiro), armadilhas em poucos lugares escolhidos de cada mapa e um enxame de dezenas de formigas.
 
-| # | Lugar | Monstros novos | Chefe | Como é a luta | O que destrava |
-|---|---|---|---|---|---|
-| 24 | **Floresta dos Sussurros**, ao sul da Vila (céu aberto, folhas caindo) | cogumelo saltitante, lobinho de folha, abelha gorducha | **Vovô Carvalho**, uma árvore rabugenta enfeitiçada que acha que todos querem podar o cabelo dela | Fase 1: raízes saem do chão com aviso (círculo de folhas). Fase 2: joga castanhas em arco e chama os esquilos. A arma de Fogo dá dano a mais. | Espelho 1. Na Vila, a lenhadora Tina vende o pet Esquilo (pega as moedas no chão) |
-| 25 | **Lago Espelhado**, uma vila de pescadores com pontes de tábua sobre a água | caranguejo de lado, sapo que pula, peixe-voador (mergulho) | **Dona Tinta**, um polvo vaidoso que se maquia com a própria tinta | Os tentáculos saem da água com aviso, e cortar os 8 a deixa tonta. A tinta escurece a tela por 2 s. A arma de Gelo congela a água e abre um atalho. | Espelho 2. Pescador Zeca: pet Tartaruguinha (segura 30% do dano por 3 s, a cada 20 s) |
-| 26 | **Montanha Uivante**, com minas de cristal, neve e uma ponte de corda | cabra-de-pedra (investida), morcego de cristal, boneco de neve | **Bocejo**, um dragão de gelo com sono | Alterna dois estados: dormindo, o ronco empurra todos para trás; acordado, sopra gelo em leque. Acender os 4 braseiros o mantém acordado e lento. | Espelho 3. Encantos de armadura na Ferreira: Espinhos, Sorte (mais ouro) e Vida |
-| 27 | **Circo Abandonado do Malvar**, com lona listrada, picadeiro e roda-gigante | palhaço de mola, urso de pelúcia, bola pula-pula | **Bufão**, o mestre de picadeiro (fã do Malvar) | O jogo das cartolas: ele se esconde numa de 3, e achar a certa o deixa tonto. Fase 2: malabares de bombas de confete. Fase 3: a roda-gigante gira e os heróis sobem nela. | Espelho 4. Barraca de prêmios: chapéus engraçados (só visuais) |
-| 28 | **Torre dos Espelhos**, a nova fortaleza do Malvar, de vidro roxo | reflexo (copia a classe de um herói), gárgula, armadura espelhada | (sem chefe: a subida) | Salas de quebra-cabeça com raios de luz e espelhos que se giram com Usar, até o topo. | O topo e a luta final |
-| 29 | **Topo da Torre** | (a guarda dele) | **Malvar Gigante** | Fase 1: gigante, pisa com onda de choque e se admira nos espelhos (a Pose de novo). Fase 2: os heróis sobem nas sacadas e acertam a coroa. Fase 3: ele encolhe de novo e foge correndo pela sala ("Minha coroa!"), e o grupo precisa alcançá-lo. | Fim do Ato 2, novo placar e o pet Malvarzinho (só enfeite: segue você fazendo pose) |
+| # | Ala | Lugar | Monstros novos | Chefe | Como é a luta | Destrava |
+|---|---|---|---|---|---|---|
+| 24 | 1001 | **Mata Profunda**: rio com ponte e vau, moinho, colmeia, toca e a clareira de raízes (3 alavancas abrem o portão) | Cogumelo Saltitante, Lobinho de Folha, Abelha Gorducha | **Carvalho Ancião**, guardião da mata, acordado por um feitiço | Raízes brotam do chão com aviso; na metade, castanhas em arco e lobinhos. Fogo dói mais | Espelho Verde; o pet Esquilo Ligeiro (+30% de ouro) na Tratadora |
+| 25 | 1002 | **Lago Espelhado**: vila de pescadores sobre pontes de tábua | caranguejo, sapo, peixe-voador | **Kraken de Cristal** | Tentáculos saem da água com aviso; cortar os tentáculos o deixa exposto; jatos de água | Espelho Azul |
+| 26 | 1003 | **Formigueiro Real**: túneis de terra, câmaras e a Câmara da Colônia | formiga operária (em enxames de dezenas), formiga soldado, besouro | **Imperatriz das Formigas** | Chama ondas de formigas; ácido em arco; na metade, cava e reaparece | Espelho Dourado |
+| 27 | 1004 | **Picos Gelados**: neve, gelo, ponte de corda e cavernas de cristal | cabra-montesa (investida), morcego de cristal, urso de gelo | **Dragão do Inverno** | Sopro de gelo em leque, voo com chuva de gelo; braseiros acesos o enfraquecem | Espelho Branco |
+| 28 | 1005 | **Torre dos Espelhos**: a fortaleza de vidro roxo do Malvar, a subida e o topo (pede os quatro Espelhos) | reflexo, gárgula, armadura espelhada | **Malvar, o Magnífico** (gigante) | Pisa com onda de choque e faz a Pose nos espelhos; no fim encolhe e foge correndo | Fim do Ato 2 e o placar |
 
-Detalhes técnicos que o Ato 2 vai pedir (decidir antes do marco 24):
-- **Números das alas:** 7 a 999 são as Catacumbas (`Ala::MAX_ALA`). A proposta é numerar o Ato 2 a partir de 1001 e subir o `MAX_ALA`, sem mexer nas Catacumbas já gravadas.
-- **Saída da Vila:** uma estrada nova ao sul (hoje é a chegada), que abre com a carta do Malvar.
-- **Monstros:** cada um com desenho 2D e modelo 3D (a regra de `docs/visual.md`), e o chefe com o seu roteiro em `combate.js`, como os Guardiões.
-- **Cada lugar tem o seu documento** em `docs/alas/` antes da grade, como as alas da história.
+Técnico (feito no marco 24):
+- **Números das alas:** o Ato 2 vai de 1001 a 1005 (`Ala::MAX_ALA` = 1005); as Catacumbas ficam de 7 a 999 (`Catacumbas::ULTIMA`).
+- **Chefes:** o roteiro de cada um fica em `public/js/chefes2.js` (o `combate.js` chama `criarChefe2`), com os números em `tabelas.php` (`guardioes`).
+- **Armadilhas:** o objeto `armadilha x,y` (espinhos que sobem e descem, `armadilha` em `tabelas.php`), poucas por mapa e em lugares de propósito.
+- **Nível:** o teto sobe para 30 (`nivelAgora` e `nivelMaximo`).
+- **Monstros:** cada um com desenho 2D e modelo 3D (`docs/visual.md`). **Cada lugar tem o seu documento** em `docs/alas/` antes da grade.
 
 **Para depois do Ato 2, se fizer falta:** Catacumbas com um Guardião Sombrio a cada 5 andares, andares especiais e desafio semanal; o Pesadelo (o castelo de novo, 10 níveis acima, nível 30 e itens Míticos); conquistas na ficha.
 

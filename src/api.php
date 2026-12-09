@@ -17,7 +17,7 @@ function respond(array $data, int $status = 200): void
 function alaPedida(): Ala
 {
     $n = $_GET['n'] ?? '';
-    if (!is_string($n) || !preg_match('/^\d{1,3}$/', $n) || ((int) $n < Catacumbas::PRIMEIRA && !is_file(__DIR__ . "/mundo/ala$n.txt"))) throw new ApiError('Ala não encontrada.', 404);
+    if (!is_string($n) || !preg_match('/^\d{1,4}$/', $n) || (((int) $n < Catacumbas::PRIMEIRA || (int) $n > Catacumbas::ULTIMA) && !is_file(__DIR__ . "/mundo/ala$n.txt"))) throw new ApiError('Ala não encontrada.', 404);
     // shortcut: lê o texto (ou monta o andar) a cada pedido; guardar o JSON em cache se pesar
     return Ala::numero((int) $n);
 }

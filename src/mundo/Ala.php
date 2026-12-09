@@ -13,8 +13,8 @@ final class Ala
     const PROPS_SALA = ['piso', 'parede', 'teto'];
 
     /** Chaves que o herói traz de outras alas: os 5 fragmentos dos Guardiões (o portão do trono pede todos). */
-    const DE_FORA = ['frag1', 'frag2', 'frag3', 'frag4', 'frag5', 'coroa'];
-    const MAX_ALA = 999; // 0 a 6: a história; 7 em diante: os andares das Catacumbas
+    const DE_FORA = ['frag1', 'frag2', 'frag3', 'frag4', 'frag5', 'coroa', 'espelho1', 'espelho2', 'espelho3', 'espelho4']; // e os Espelhos da Vaidade (Ato 2)
+    const MAX_ALA = 1005; // 0 a 6: a história; 7 a 999: os andares das Catacumbas; 1001 a 1005: o Ato 2
     public array $info = [];     // [ala]: chave => valor
     public array $grade = [];    // [mapa]: uma string por linha
     public array $salas = [];    // [salas]: letra, x, y, l, a, props (já com o que herdou da sala de fora)
@@ -23,7 +23,7 @@ final class Ala
     /** A ala de número n: o arquivo da história ou o andar das Catacumbas, montado na hora. */
     public static function numero(int $n): self
     {
-        if ($n >= Catacumbas::PRIMEIRA && $n <= self::MAX_ALA) return self::doTexto(Catacumbas::texto($n));
+        if ($n >= Catacumbas::PRIMEIRA && $n <= Catacumbas::ULTIMA) return self::doTexto(Catacumbas::texto($n));
         return self::ler(__DIR__ . "/ala$n.txt");
     }
 
@@ -249,7 +249,7 @@ final class Ala
         if ($num === 0) {
             if ($conta['santuario'] !== 1) $anota('conta', 'a Vila tem exatamente 1 santuário');
             if ($conta['monstro'] || $conta['guardiao']) $anota('conta', 'a Vila não tem monstros');
-        } elseif ($num >= 1 && $num <= 6) {
+        } elseif (($num >= 1 && $num <= 6) || $num > Catacumbas::ULTIMA) { // a história e o Ato 2
             // shortcut: faixa de monstros por ala não é conferida; o documento de cada ala traz o número
             if ($conta['bau'] < ($num === 6 ? 2 : 6) || $conta['bau'] > 12) $anota('conta', "baús: {$conta['bau']}, o esperado é de 6 a 12 (2 na Sala do Trono)"); // 12: os segredos do marco 16
             if ($conta['santuario'] < 1 || $conta['santuario'] > 2) $anota('conta', "santuários: {$conta['santuario']}, o esperado é 1 ou 2");

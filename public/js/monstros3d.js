@@ -163,6 +163,45 @@ export const MODELOS = {
     o.b(p, 'S', [8.5, 11, 0.8], [0, 7.5, -0.2]);
     o.rosto(p, SPRITES['espelho-malvar'].rows, 9, 12, [0, 7, 0.21]);
   },
+  // ---- Ato 2 · Floresta (ala 1001) ----
+  cogumelo: (o, p) => {
+    const pe = [-1, 1].map((s) => { const v = o.piv(p, [s * 1.5, 2, 0]); o.b(v, 'w', [1.6, 2, 1.6], [0, -1, 0]); return v; });
+    o.b(p, 'w', [6, 5, 5], [0, 4.5, 0]); o.rosto(p, ['......', '.k..k.', '..pp..', '......'], 6, 4, [0, 4.5, 2.51]);
+    o.b(p, 'R', [11, 3.5, 10], [0, 8.75, 0]); o.b(p, 'r', [8, 1.5, 7], [0, 11.2, 0]);
+    for (const [x, z] of [[-3, 3], [3, -2], [1, 4]]) o.b(p, 'w', [1.6, 0.6, 1.6], [x, 10.6, z]); // as pintas
+    return balanca([[pe[0], 1], [pe[1], -1]]);
+  },
+  lobinho: (o, p) => {
+    o.b(p, 'G', [4, 3.5, 7.5], [0, 3.5, 0]);
+    o.b(p, 'G', [4, 3.5, 3.5], [0, 5.2, 4.8]); o.rosto(p, ['y..y', '....', '.kk.', '.ww.'], 4, 3.5, [0, 5.2, 6.56]);
+    for (const s of [-1, 1]) o.b(p, 'g', [1, 1.8, 0.8], [s * 1.4, 7.8, 4.4]); // as orelhas de folha
+    o.b(p, 'g', [2.2, 2.2, 4], [0, 4.5, -5.5], [0.6, 0, 0]); // o rabo de folha
+    const patas = [[-1.4, 2.5], [1.4, 2.5], [-1.4, -2.5], [1.4, -2.5]].map(([x, z]) => { const v = o.piv(p, [x, 2, z]); o.b(v, 'g', [1, 2, 1], [0, -1, 0]); return v; });
+    return balanca(patas.map((v, i) => [v, i === 0 || i === 3 ? 1 : -1]));
+  },
+  abelha: (o, p) => {
+    o.b(p, 'Y', [5.5, 5, 6.5], [0, 4, 0]); o.rosto(p, ['......', 'k....k', '.r..r.', '......'], 5.5, 4, [0, 4.5, 3.26]);
+    for (const z of [-0.8, -2.6]) o.b(p, 'k', [5.7, 5.2, 0.8], [0, 4, z]); // as listras
+    o.b(p, 'k', [1, 1, 1.6], [0, 3, -3.8]); // o ferrão
+    const asas = [-1, 1].map((s) => { const v = o.piv(p, [s * 2, 6.5, 0]); o.b(v, 'w', [4, 0.4, 3], [s * 2, 0, 0]); return v; });
+    return { sempre: (t) => { const a = Math.sin(t * 22) * 0.6; asas[0].rotation.z = -a; asas[1].rotation.z = a; } };
+  },
+  'carvalho-anciao': (o, p) => {
+    const pe = [-1, 1].map((s) => { const v = o.piv(p, [s * 2, 5, 0]); o.b(v, 'b', [2.5, 5, 2.5], [0, -2.5, 0]); o.b(v, 'b', [3.5, 1, 4], [0, -4.6, 0.6]); return v; });
+    o.b(p, 'B', [8, 9, 6], [0, 9.5, 0]);
+    o.rosto(p, ['........', '.k....k.', '........', '..wwww..', '.wwwwww.', '..wwww..', '........'], 8, 7, [0, 10, 3.01]);
+    const br = [-1, 1].map((s) => { const v = o.piv(p, [s * 4, 12, 0]); o.b(v, 'B', [1.6, 6, 1.6], [s * 1.5, -2, 0], [0, 0, s * 0.5]); o.b(v, 'L', [3, 3, 3], [s * 3, -4.5, 0]); return v; });
+    o.b(p, 'L', [16, 7, 13], [0, 17.5, 0]); o.b(p, 'l', [10, 3, 9], [0, 22, 0]);
+    for (const [x, z] of [[-5, 4], [4, 5], [6, -3], [-6, -4]]) o.b(p, 'l', [3, 2, 3], [x, 19, z]);
+    return { ...balanca([[pe[0], 0.5], [pe[1], -0.5]]), sempre: (t) => { br[0].rotation.x = Math.sin(t * 1.5) * 0.2; br[1].rotation.x = -Math.sin(t * 1.5) * 0.2; } };
+  },
+  esquilo: (o, p) => {
+    o.b(p, 'O', [3.5, 3.5, 5], [0, 3, 0]); o.b(p, 'O', [3.5, 3, 3], [0, 5, 3]); o.rosto(p, ['k..k', '.ww.', '....'], 3.5, 3, [0, 5, 4.51]);
+    for (const s of [-1, 1]) o.b(p, 'O', [0.8, 1.4, 0.8], [s * 1.2, 7.2, 2.8]);
+    o.b(p, 'O', [3, 6, 2.5], [0, 6, -4], [-0.3, 0, 0]); o.b(p, 'o', [2.6, 2, 2], [0, 9, -5]); // o rabo enorme
+    const patas = [[-1, 1.5], [1, 1.5], [-1, -1.5], [1, -1.5]].map(([x, z]) => { const v = o.piv(p, [x, 1.4, z]); o.b(v, 'o', [0.8, 1.4, 0.8], [0, -0.7, 0]); return v; });
+    return balanca(patas.map((v, i) => [v, i === 0 || i === 3 ? 1 : -1]));
+  },
   // os pets (marco 14): pequenos e fofos; seguem o herói
   vagalume: (o, p) => {
     o.b(p, 'k', [2, 2, 2], [0, 4, 1]); o.rosto(p, ['w.w', '...'], 2, 2, [0, 4, 2.01]);

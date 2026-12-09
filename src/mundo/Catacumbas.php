@@ -8,6 +8,7 @@
 final class Catacumbas
 {
     const PRIMEIRA = 7;          // número da ala do andar 1
+    const ULTIMA = 999;          // o andar mais fundo; de 1001 em diante são as alas do Ato 2
     const VOLTA = '41,9';       // onde se chega na Vila, junto da porta das Catacumbas
     /** O tema do andar gira com ele: piso, parede, luz e a cor dos monstros (as alas da história). */
     const TEMAS = [

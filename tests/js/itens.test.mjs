@@ -124,7 +124,7 @@ test('pets: a loja diz o que já é seu e o que ainda falta', () => {
   assert.ok(l.find((p) => p.id === 'vagalume').tem);
   assert.equal(l.find((p) => p.id === 'raposa').falta, '');
   assert.ok(l.find((p) => p.id === 'dragao').falta.includes('3'));
-  for (const p of Object.values(T.pets)) assert.ok(p.cada > 0 && (p.dano || p.cura || p.mana), `${p.nome} ajuda em alguma coisa`);
+  for (const p of Object.values(T.pets)) assert.ok(p.cada > 0 && (p.dano || p.cura || p.mana || p.ouro), `${p.nome} ajuda em alguma coisa`);
 });
 
 test('peças do marco 17: bônus de cada espaço, teto e relíquia somada', () => {

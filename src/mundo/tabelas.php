@@ -5,10 +5,10 @@
  */
 return [
     'heroi' => [
-        'nivelAgora' => 20,                 // teto de nível de hoje (até a ala 5); sobe com as alas
+        'nivelAgora' => 30,                 // teto de nível de hoje: 30 com o Ato 2
         // habilidade melhorada (nome com +): 10 níveis depois de liberar. Multiplica dano/cura, duração, raio e recarga.
         'melhora' => ['niveis' => 10, 'mais' => 1.4, 'dura' => 1.3, 'raio' => 1.2, 'recarga' => 0.75],
-        'atributoInicial' => 3, 'bonusClasse' => 2, 'pontosIniciais' => 5, 'pontosPorNivel' => 2, 'nivelMaximo' => 20,
+        'atributoInicial' => 3, 'bonusClasse' => 2, 'pontosIniciais' => 5, 'pontosPorNivel' => 2, 'nivelMaximo' => 30,
         'xpPorNivel' => 20,                 // XP do nível n para o n+1: 20 × n²
         'vida' => [10, 4, 3],               // 10 + 4 × Vigor + 3 × nível
         'mana' => [0, 2, 1],                // 2 × Inteligência + nível
@@ -97,6 +97,10 @@ return [
         // ala 5: parada como armadura de enfeite até o herói chegar a 'disfarce' casas; então os olhos brilham roxo
         'armadura-viva' => ['nome' => 'Armadura Viva', 'artigo' => 'a', 'vida' => [22, 6], 'dano' => [6, 2], 'velocidade' => 1.5, 'alcance' => 1.0, 'aviso' => 0.6, 'recarga' => 1.6, 'xp' => [12, 3], 'ouro' => [3, 1], 'comportamento' => 'corpo', 'raio' => 0.35, 'disfarce' => 2.4],
         'goblin' => ['nome' => 'Goblin', 'vida' => [15, 6], 'dano' => [4.8, 1.6], 'velocidade' => 1.79, 'alcance' => 1.4, 'aviso' => 0.51, 'recarga' => 1.27, 'xp' => [8, 3], 'ouro' => [3, 2], 'comportamento' => 'corpo', 'raio' => 0.28],
+        // Ato 2 · Mata Profunda (ala 1001): o cogumelo pula atrás do herói, o lobinho vem em bando, a abelha voa e mergulha
+        'cogumelo' => ['nome' => 'Cogumelo Saltitante', 'vida' => [10, 4.5], 'dano' => [3.4, 1.5], 'velocidade' => 1.5, 'alcance' => 0.9, 'aviso' => 0.45, 'recarga' => 1.3, 'xp' => [5, 2], 'ouro' => [1, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
+        'lobinho' => ['nome' => 'Lobinho de Folha', 'vida' => [7, 3.2], 'dano' => [2.6, 1.4], 'velocidade' => 2.6, 'alcance' => 0.9, 'aviso' => 0.3, 'recarga' => 0.9, 'xp' => [4, 1.6], 'ouro' => [1, 1], 'comportamento' => 'enxame', 'raio' => 0.26],
+        'abelha' => ['nome' => 'Abelha Gorducha', 'artigo' => 'a', 'vida' => [8, 3.5], 'dano' => [3.4, 1.5], 'velocidade' => 2.1, 'alcance' => 0.7, 'aviso' => 0.5, 'recarga' => 2.0, 'xp' => [5, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6],
     ],
     'guardioes' => [
         // fase 1: pula até o herói (a sombra avisa onde cai) e descansa; fase 2 (metade da vida): divide em gosmas, a coroa precisa cair
@@ -148,6 +152,13 @@ return [
             'capa' => ['cada' => 7, 'aviso' => 0.8, 'velocidade' => 9, 'dano' => 22],
             'luz' => ['raio' => 3, 'mais' => 1.5, 'fora' => 0.6], 'minhaCoroa' => ['cada' => 15, 'parado' => 3.5, 'mais' => 2],
             'xp' => 2000, 'ouro' => 600, 'chave' => 'coroa'],
+        // ---- Ato 2 (alas 1001 a 1005): o roteiro de cada um fica em public/js/chefes2.js; a chave é um Espelho da Vaidade ----
+        // Floresta: anda devagar e bate com os galhos; raízes brotam do chão (com aviso); na metade, castanhas em arco e lobinhos. Fogo dói mais.
+        'carvalho-anciao' => ['nome' => 'Carvalho Ancião', 'nivel' => 22, 'vida' => 1900, 'dano' => 20, 'velocidade' => 0.9,
+            'raizes' => ['cada' => 3.2, 'n' => 3, 'aviso' => 1.0, 'raio' => 1.0, 'dano' => 22, 'espalha' => 2.4],
+            'castanhas' => ['cada' => 1.5, 'raio' => 0.9, 'voo' => 1.0, 'dano' => 16], 'fase2' => 0.5,
+            'lobinhos' => ['cada' => 12, 'n' => 3, 'max' => 6], 'fogo' => 1.5,
+            'xp' => 2400, 'ouro' => 700, 'chave' => 'espelho1'],
     ],
     // itens (marco 7): arma da classe e armadura, com raridade pela cor do nome. Um item é
     // {id, t: arma|armadura, b: classe ou tipo de armadura, r: raridade, n: nível, m: melhorias do ferreiro}.
@@ -210,6 +221,7 @@ return [
         'rainha-aranha' => ['nome' => 'Fio de Seda da Rainha', 'defesa' => 0.06, 'velocidade' => 0.06],
         'cavaleiro-onix' => ['nome' => 'Espora de Ônix', 'velocidade' => 0.08, 'dano' => 0.08],
         'malvar' => ['nome' => 'Bigode Postiço do Malvar', 'dano' => 0.1, 'defesa' => 0.05, 'vida' => 15],
+        'carvalho-anciao' => ['nome' => 'Bolota da Sorte', 'vida' => 20, 'velocidade' => 0.05, 'pocao' => 0.15],
     ],
     // missões dos moradores (marco 21): etapas em sequência; cada uma fica pronta quando a conta da ficha (contas[alvo]) chega em
     // 'quantos' (as contas somam desde o começo). alvo: pergaminho (lido), brinquedo (achado), elite ou o tipo de monstro vencido.
@@ -264,9 +276,11 @@ return [
         'vagalume' => ['nome' => 'Vaga-lume', 'texto' => 'Cura 5% da sua vida a cada 6 s.', 'cada' => 6, 'cura' => 0.05, 'preco' => 60, 'guardioes' => 0, 'voa' => 0.5],
         'raposa' => ['nome' => 'Raposinha', 'texto' => 'Morde o monstro acordado mais perto.', 'cada' => 1.4, 'dano' => 0.35, 'alcance' => 3, 'preco' => 120, 'guardioes' => 1, 'voa' => 0],
         'coruja' => ['nome' => 'Coruja Sábia', 'texto' => 'Devolve 12% da mana e cura 3% da vida a cada 5 s.', 'cada' => 5, 'mana' => 0.12, 'cura' => 0.03, 'preco' => 200, 'guardioes' => 2, 'voa' => 0.45],
+        'esquilo' => ['nome' => 'Esquilo Ligeiro', 'texto' => 'Acha moedas: +30% no ouro dos monstros que você vence.', 'cada' => 99, 'ouro' => 0.3, 'preco' => 500, 'guardioes' => 7, 'voa' => 0], // depois do Carvalho Ancião
         'dragao' => ['nome' => 'Dragãozinho', 'texto' => 'Cospe fogo de longe no monstro mais perto.', 'cada' => 2.4, 'dano' => 0.8, 'alcance' => 7, 'preco' => 350, 'guardioes' => 3, 'voa' => 0.4],
     ],
-    'alasProntas' =>[0, 1, 2, 3, 4, 5, 6], // as portas para alas que ainda não existem avisam "em breve"
+    'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001],
+    'alasAto2' => ['1001' => 'Mata Profunda', '1002' => 'Lago Espelhado', '1003' => 'Formigueiro Real', '1004' => 'Picos Gelados', '1005' => 'Torre dos Espelhos'], // as portas para alas que ainda não existem avisam "em breve"
     'vila' => ['pergaminho' => 7, 'sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
     // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada
     'pedidos' => [
@@ -291,6 +305,9 @@ return [
         'arvore' => ['vida' => 14, 'resto' => 'toco'], 'estatua-leao' => ['vida' => 16, 'resto' => 'escombros'],
         'armario' => ['vida' => 6, 'resto' => 'destrocos'], 'cadeira' => ['vida' => 2, 'resto' => 'destrocos'],
     ],
+    // armadilhas de espinhos (Ato 2): sobem e descem num ciclo de 'ciclo' s (cada uma com o seu tempo); ficam 'sobe' s em cima e tremem
+    // 'aviso' s antes de subir. Quem está na casa com os espinhos em cima leva dano (pulando, não): base + por nível da ala
+    'armadilha' => ['ciclo' => 2.6, 'sobe' => 0.8, 'aviso' => 0.6, 'dano' => [4, 1.1]],
     'quebrar' => ['ouroChance' => 0.35, 'ouro' => [1, 3], 'pocaoChance' => 0.05], // o que sai de dentro
     // monstros elite (marco 18): 1 em cada 'cada' (Ala::comElites, pela casa: o mesmo em todo aparelho), dourados e maiores;
     // vida, dano, xp e ouro multiplicam, e quem lutou ganha um item garantido

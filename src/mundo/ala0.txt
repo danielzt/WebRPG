@@ -46,7 +46,7 @@ Thhhhwhhhhh......................hhhhhhhhhhT
 Thhhhhhhhhhhhhhhhhh......hhhhhhhhhhhhhhhhhhT
 Thhhhhhhhhhhhhhhhhh......hhhhhhhhhhhhhhhhhhT
 Thhhhhhhhhhhhhhhhhh......hhhhhhhhhhhhhhhhhhT
-TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTTTTTTTXXTTTTTTTTTTTTTTTTTTTTT
 
 [salas]
 A  0,0    44x36  nome="Vila de Lume" piso=pedra:#9A8E7A piso2=pedra:#B8AA90 parede=reboco:#EADFC4 teto=ceu ceu=dia luz=neutra:1 nevoa=#D6ECF7:.02 segura
@@ -156,3 +156,8 @@ porta catacumbas 42,9 chave=coroa
 saida 43,9 ala=7 chegada=6,18 olha=norte   ; a chegada do andar 1 (tests/alas.php confere)
 decor teia 41,8
 decor vela 41,10
+
+; ---- Ato 2: a estrada ao sul, que abre com a Chave das Catacumbas (vencer Malvar), e a carta que ele deixou ----
+saida 21,35 ala=1001 chegada=24,2 olha=sul chave=coroa
+saida 22,35 ala=1001 chegada=24,2 olha=sul chave=coroa
+pergaminho 22,33 depois=malvar texto="Carta pregada na placa: Vocês acharam que tinham ganhado? Vou voltar MAIOR e mais BONITO. Os quatro Espelhos da Vaidade me esperam, começando pela Floresta. Ass.: Malvar (ainda lindo)"

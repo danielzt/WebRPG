@@ -1,0 +1,227 @@
+; Ala 1001 · Mata Profunda (Ato 2). Escrita à mão a partir de docs/alas/ala1001-floresta.md: mude aqui, não regenere.
+; Chega-se do norte (a estrada ao sul da Vila). Três alavancas de raiz (Bosque, Colmeia e Toca) abrem o portão G da Clareira do Carvalho Ancião.
+[ala]
+numero = 1001
+nome = Mata Profunda
+tamanho = 50x43
+cor = #4F8A3E
+nivel = 20-22
+chegada = 24,2           ; na trilha, logo abaixo da estrada que vem da Vila
+olhar = sul
+musica = patio
+
+[mapa]
+########################XX########################
+###.....HH.......####...,,...########............#
+##...............###....,,....#####..............#
+##...,,,,,,......##.....,,.....####..,,,,,,......#
+##...,....,.............,,...........,...........#
+##...,....,,,,,,,.,,,,,,,,,,,,,,..,,,,...HHHHH...#
+##...,....#......##.....,,.....####..,...H...H...#
+##...,...###.....###....,,....#####..,...H...H...#
+##...,....#......####...,,...######..,...HH.HH...#
+##...,,,,,,......#######,,#########..,,,,,,,,,...#
+##........,......##.....,,.....####..............#
+###.......,......##....,,......####..............#
+##........,.....H##...,,...##..####..............#
+##....HH..,.....H##...,,...##..#####............##
+##........,......##....,,......####.............##
+##...,,,,,,......###....,,....#####....HH.......##
+##...,...........##.....,,.....####.............##
+##...,,..........##.....,,.....#####...........###
+###..,,........#####....,,....########.......#####
+#~~~~,,~~~~~~~~~~~~~~~~~..~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~,,~~~~~~~~~~~~~~~~~..~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~,,~~~~~~~~~~~~~~~~~..~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~,,~~~~~~~~~~~~~~~~~..~~~~~~~~~~~~~~~~~~~~~~~#
+#....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...#
+#..H.......................HH...........H........#
+######..#################G###############..#######
+##....,,........########...##############..#######
+##....,,...~~~~.#####.........########.........###
+######D###.~~~~.####...........######...........##
+###......#.~~~~.###.............#####....##.....##
+###......W.~~~~.##...............####...........##
+###......#.~~~~.##...............#..S..##.......##
+###......#......##...............#..#...........##
+####S#####......##...............#####.........###
+###...#.........##...............######.......####
+###...#..,,,,...##...............########..#######
+#######.........##...............####...........##
+##.....HH.......###.............#####...........##
+##..............####...........######..........,,X
+##....HH........#####.........#######..........,,X
+##..............#######.....#########...........##
+###.............##################################
+##################################################
+
+[salas]
+z  0,0    50x43  nome="Mata Profunda" piso=grama:#4F8A3E:#6FA84A piso2=terra:#8A6A44:#A07E52 parede=caverna:#5E6E4A teto=ceu ceu=dia luz=neutra:.95 nevoa=#CFE8D0:.03 estandarte=#2F6B2C
+A  18,1   14x8   nome="Clareira da Chegada" segura
+B  1,1    16x18  nome="Bosque dos Cogumelos" piso=grama:#3E6E34:#4F7A3E luz=neutra:.7 nevoa=#2A3A2A:.05
+E  34,1   15x18  nome="Colmeia Velha" piso=grama:#6FA84A:#FFE08A
+I  18,10  14x9   nome="Trilha do Riacho"
+R  1,19   48x4   nome="Rio das Pedras" piso2=pedra:#9A9A8A:#7A7A6A
+p  24,19  2x4    nome="Ponte" piso=tabua:#7A5232:#9A6A3E
+M  1,23   48x2   nome="Margem Sul"
+F  1,26   15x16  nome="Moinho Velho"
+m  2,28   8x6    nome="Casa do Moinho" piso=tabua:#6A4A30:#7E5A3A parede=madeira teto=vigas:2.5 luz=quente:.6
+q  3,34   3x2    nome="Porão do Moinho" piso=terra parede=madeira teto=vigas:2 luz=quente:.4
+G  17,26  17x16  nome="Clareira do Carvalho Ancião" piso=grama:#7FB85A:#9FD07A luz=neutra:1
+D  36,26  13x10  nome="Toca dos Lobinhos" piso=terra:#5A4A34:#4A3A2A parede=caverna:#5A4A3A teto=pedra:3 luz=quente:.45 nevoa=#1A140E:.1
+k  34,31  2x2    nome="Esconderijo dos Lobinhos" teto=pedra:2 luz=quente:.4
+H  36,36  13x6   nome="Acampamento do Viajante" piso=terra:#8A6A44:#A07E52 segura
+
+[objetos]
+; ---- saídas: ao norte a estrada da Vila; a leste, o caminho do Lago (abre com o Espelho Verde, do Carvalho Ancião) ----
+saida 24,0 ala=0 chegada=21,33 olha=norte
+saida 25,0 ala=0 chegada=21,33 olha=norte
+saida 49,38 ala=1002 chegada=2,20 olha=leste chave=espelho1
+saida 49,39 ala=1002 chegada=2,20 olha=leste chave=espelho1
+
+; ---- A · Clareira da Chegada (segura): o acampamento de quem chega, o santuário e a carta do Malvar ----
+santuario 27,6
+decor braseiro 21,6
+decor banco 21,7
+decor barraca 28,3 cor=#2F5FA8
+decor lampiao 23,2
+decor flores 30,6 cor=#F28CA6
+decor flores 19,4 cor=#FFE08A
+decor arbusto 20,3
+pergaminho 20,4 texto="Querido herói: deixei o primeiro Espelho com o Carvalho Ancião. Ele dormia havia mil anos; eu o acordei com um feitiço caprichado. Boa sorte! Ass.: Malvar (ainda lindo)"
+
+; ---- B · Bosque dos Cogumelos: escuro, cogumelos que brilham, a alavanca de raiz e o vau ----
+alavanca raiz1 10,12 abre=25,25
+decor cogumelos 4,2
+decor cogumelos 13,3
+decor cogumelos 3,9
+decor cogumelos 14,8
+decor cogumelos 7,14
+decor cogumelos 12,17
+decor cogumelos 6,5
+decor cogumelos 11,10
+decor cogumelos 3,13
+decor cogumelos 15,13
+decor arvore 15,2
+decor arvore 2,6
+decor arvore 14,11
+decor pinheiro 9,3
+decor pinheiro 3,16
+decor pedras 13,6
+decor poca 8,10
+decor teia 15,5
+luz 10,12 raio=3 forca=.9 cor=#9FE08A
+bau 3,3 comum
+bau 15,16 comum
+monstro cogumelo 6,8 grupo=c1
+monstro cogumelo 12,4 grupo=c2
+monstro cogumelo 8,16 grupo=c3 nivel=21
+monstro abelha 13,11 grupo=a1
+
+; ---- E · Colmeia Velha: o prado de flores e o jardim de arbustos com a alavanca ----
+alavanca raiz2 43,7 abre=25,25
+decor arvore 47,12
+decor arvore 35,3
+decor arvore 47,2
+decor jarro 42,6
+decor jarro 44,6
+decor barril 44,7 cor=#E8B84A
+decor flores 37,11 cor=#F28CA6
+decor flores 40,13 cor=#FFE08A
+decor flores 45,15 cor=#8FB0FF
+decor flores 36,16 cor=#F28CA6
+decor flores 46,4 cor=#FFE08A
+decor borboleta 40,11
+decor borboleta 45,14
+decor pedras 38,17
+pergaminho 37,15 texto="Aviso das abelhas: o mel é nosso. Sim, estamos falando com você."
+bau 46,2 comum
+monstro abelha 38,3 grupo=a2
+monstro abelha 46,10 grupo=a3 nivel=21
+monstro lobinho 42,15 grupo=l1
+
+; ---- I · Trilha do Riacho: o caminho torto até a ponte ----
+decor arvore 20,12
+decor pinheiro 29,14
+decor arbusto 19,17
+decor flores 21,15 cor=#FFE08A
+decor pedras 28,11
+pergaminho 20,16 texto="Placa torta: PONTE. Abaixo, em letra miúda: cuidado: o Ancião acordou. Até as árvores estão de mau humor."
+bau 29,11 comum
+monstro lobinho 22,14 grupo=l2
+monstro abelha 28,16 grupo=a4
+
+; ---- armadilhas de espinhos, poucas e de propósito: o caminho estreito da trilha, o vau, a frente do baú do moinho e a do esconderijo da Toca ----
+armadilha 24,15
+armadilha 5,21
+armadilha 7,32
+armadilha 37,32
+
+; ---- Margem Sul: a trilha ao longo do rio, entre a ponte e as três partes do sul ----
+decor arbusto 9,24
+decor flores 17,24 cor=#F28CA6
+decor pedras 33,24
+decor arbusto 45,24
+decor lampiao 26,24
+monstro lobinho 12,24 grupo=l3
+monstro cogumelo 36,23 grupo=c4
+
+; ---- F · Moinho Velho: a casa, o lago do moinho, a horta e o porão escondido ----
+decor feno 3,29
+decor saco 8,29
+decor caixa 7,31
+decor vela 5,32
+decor lampiao 3,32
+pergaminho 4,30 texto="Diário do moleiro: o Carvalho Ancião guardava a mata e dava sombra a todos. Desde o feitiço, joga castanhas em quem passa. Tranquei o melhor no porão."
+bau 8,32 raro
+; o porão: uma tábua mais clara na parede sul da casa
+decor vela 3,34
+bau 5,35 segredo
+decor carrinho 12,33
+decor poca 10,32
+decor bonecotreino 10,38
+decor flores 4,37 cor=#FFE08A
+decor flores 12,39 cor=#F28CA6
+decor cogumelos 8,40
+decor arvore 15,27
+bau 14,40 comum
+monstro cogumelo 12,37 grupo=c5 nivel=21
+monstro lobinho 4,39 grupo=l4
+
+; ---- G · Clareira do Carvalho Ancião (arena): redonda, com o círculo de cogumelos ----
+guardiao carvalho-anciao 25,33 arena=G
+decor cogumelos 20,29
+decor cogumelos 30,29
+decor cogumelos 19,35
+decor cogumelos 31,35
+decor flores 22,38 cor=#F28CA6
+decor flores 28,38 cor=#FFE08A
+decor pedras 18,32
+decor pedras 32,32
+luz 25,33 raio=5 forca=.6 cor=#FFF0C0
+bau 21,30 raro depois=carvalho-anciao
+bau 29,30 raro depois=carvalho-anciao
+
+; ---- D · Toca dos Lobinhos: a caverna, a alavanca e o esconderijo atrás da pedra clara (parede oeste) ----
+alavanca raiz3 45,28 abre=25,25
+decor cogumelos 38,27
+decor cogumelos 46,33
+decor ossos-de-peixe 43,30
+decor pedras 44,31
+decor teia 37,28
+decor feno 46,27
+pergaminho 38,33 texto="Rabiscado na pedra: AUUUU. Depois, em outra letra: os lobinhos só são bravos com quem não traz biscoito."
+bau 47,30 raro
+decor vela 35,31
+bau 34,32 segredo
+monstro lobinho 39,28 grupo=l5 nivel=21
+monstro lobinho 45,31 grupo=l6 nivel=22
+monstro lobinho 40,32 grupo=l7 nivel=22
+
+; ---- H · Acampamento do Viajante (seguro): o segundo santuário e o caminho do Lago ----
+santuario 42,38
+decor braseiro 39,37
+decor barraca 46,40 cor=#C0392B
+decor banco 39,39
+decor lampiao 47,37
+decor flores 44,40 cor=#FFE08A

@@ -7,6 +7,9 @@ import * as I from './itens.js';
 import { criarBoneco } from './bonecos.js';
 import { criarMonstro3d, modo } from './monstros3d.js';
 import * as GP from './golpes.js';
+import { criarChefe2 } from './chefes2.js';
+/** Número de ala que é um andar das Catacumbas (7 a 999); de 1001 em diante é o Ato 2. */
+const catacumba = (n) => n >= 7 && n <= 999;
 
 const VIZ8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const VIZ_CRUZ = VIZ8.slice(0, 4);
@@ -23,7 +26,7 @@ const FALA_MORADOR = {
   'servindo-vinho': 'Derramei tudo quando virei pedra. Que vergonha.', 'lambendo-o-prato': 'Não contem para ninguém o que eu estava fazendo.',
 };
 const CORES_MORADOR = ['#4A8A5A', '#4A6FA5', '#A55D45', '#8C6F9A', '#C98A4A', '#6A8A9A'];
-const NOME_CHAVE = { coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
+const NOME_CHAVE = { espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
 const nomeChave = (id) => NOME_CHAVE[id] || 'Chave de ' + id[0].toUpperCase() + id.slice(1);
 /** Número fixo a partir de um texto: o baú dá sempre o mesmo ouro, sem sorteio. */
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
@@ -782,6 +785,11 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     chefe = c;
   }
   // a vida do Guardião é uma só para o grupo: o servidor soma o dano de todos pelo id 'guardiao' (o Rei se divide e fica de fora)
+  // os Guardiões do Ato 2 (public/js/chefes2.js); as funções vão embrulhadas porque algumas são declaradas mais abaixo
+  if (gDef && !chefe && !G.guardioes.includes(guardiaoObj.nome)) chefe = criarChefe2(guardiaoObj.nome, {
+    THREE, T, g: gDef, go: guardiaoObj, arena, h, f, mundo, monstros, criarMonstro, acordar, ferirHeroi, comNivel, casaDe,
+    empurrar: (...a) => empurrar(...a), fumaca: (...a) => fumaca(...a), toast, som,
+  });
   const guardiaoM = chefe && guardiaoObj.nome !== 'rei-gosmas' ? monstros.find((m) => m.coroa) : null;
   if (guardiaoM) {
     Object.assign(guardiaoM, { id: 'guardiao', origem: [guardiaoM.x, guardiaoM.z], enviado: { x: guardiaoM.x, z: guardiaoM.z } });
@@ -811,6 +819,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (m.chefe === 'malvar') valor *= chefe.mult();
     if (m.chefe === 'cavaleiro' && m.tonto > 0) valor *= gDef.espelho.guarda; // bateu no espelho: guarda aberta
     if (m.chefe === 'grimorio') valor *= (fogo ? gDef.fogo : 1) * (chefe.fase === 2 ? gDef.aberto : 1); // fraqueza: fogo; lendo, fica aberto
+    if (m.chefe && chefe?.dano) valor = chefe.dano(valor, fogo || f.arma?.e === 'fogo'); // Ato 2: cada chefe diz o que dói mais
     const d = Math.max(1, Math.round(comNivel(valor, f.nivel, m.nivel) * (0.9 + Math.random() * 0.2)));
     m.vida -= d; m.pisca = 0.12; m.acertei = true;
     if (m.id) for (let r = d; r > 0; r -= 500) danos.push({ id: m.id, valor: Math.min(500, r) }); // a vida é do grupo: o servidor soma o dano de todos (até 500 por item)
@@ -883,7 +892,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     m.premiado = true;
     // o XP vai inteiro para todo herói na ala, tenha acertado ou não; o pedido e o item, só para quem lutou
     const xp = Math.max(1, Math.round(comNivel(porNivel(m.def.xp, m.nivel), m.nivel, f.nivel) * (m.elite ? T.elite.xp : 1) * xpDoGrupo()));
-    const o = euMatei ? Math.round(porNivel(m.def.ouro, m.nivel) * (m.elite ? T.elite.ouro : 1)) : 0;
+    const o = euMatei ? Math.round(porNivel(m.def.ouro, m.nivel) * (m.elite ? T.elite.ouro : 1) * (1 + (T.pets[f.pet]?.ouro || 0))) : 0; // o Esquilo acha moedas
     petVenceu();
     ganharOuro(o);
     if (o) som('ouro');
@@ -944,7 +953,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       setTimeout(() => efeitos.balcao?.('final'), 9500);
       return;
     }
-    toast(`Você venceu o ${g.nome}! +${g.ouro} ouro para todos, o fragmento ${g.fragmento} da Pedra da Aurora e a ${nomeChave(g.chave)}.${f.pontos ? ' Aperte I para usar os pontos.' : ''}`, 6);
+    toast(`Você venceu ${g.artigo ?? 'o'} ${g.nome}! +${g.ouro} ouro para todos${g.fragmento ? `, o fragmento ${g.fragmento} da Pedra da Aurora` : ''} e ${g.chave.startsWith('espelho') ? 'o' : 'a'} ${nomeChave(g.chave)}.${f.pontos ? ' Aperte I para usar os pontos.' : ''}`, 6);
   };
 
   // ---------- ataques do herói ----------
@@ -1229,6 +1238,22 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
 
   // ---------- objetos da ala: baús, chaves, portas, passagens, santuários, pergaminhos ----------
   const objetos = mundo.objetos;
+  // armadilhas de espinhos (Ato 2): cada uma no seu tempo do ciclo (pela casa, igual em todo aparelho)
+  const espinhos = objetos.filter((v) => v.o.tipo === 'armadilha').map((v) => ({ v, fase: hash(chaveAla(v.o)) * T.armadilha.ciclo, y: v.sprite.position.y, alto: v.sprite.scale.y, acertou: false }));
+  let relogioEspinhos = 0;
+  const passoEspinhos = (dt) => {
+    const a = T.armadilha, [hx, hz] = casaDe(h.x, h.z);
+    relogioEspinhos += dt;
+    for (const e of espinhos) {
+      const k = (relogioEspinhos + e.fase) % a.ciclo, em = k < a.sobe, treme = k > a.ciclo - a.aviso;
+      e.v.sprite.position.y = em ? e.y : e.y - e.alto * 0.7;
+      e.v.sprite.position.x = e.v.x + (treme ? (Math.random() - 0.5) * 0.06 : 0);
+      if (!em) { e.acertou = false; continue; }
+      if (!e.acertou && !h.noAr && hx === Math.floor(e.v.o.x) && hz === Math.floor(e.v.o.y)) {
+        e.acertou = true; ferirHeroi(porNivel(a.dano, nivelAla), { x: e.v.x, z: e.v.z, vida: 0 }); toast('Espinhos!', 0.8);
+      }
+    }
+  };
   const portas = ala.objetos.filter((o) => o.tipo === 'porta');
   const nomeAbertura = (x, y) => `${ala.numero}:${x},${y}`;
   const alaLiberada = () => !!gDef && G.guardioes.includes(guardiaoObj.nome);
@@ -1421,7 +1446,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (!saindo && mundo.casa(hx, hz) === 'X') {
       const s = ala.objetos.find((o) => o.tipo === 'saida' && Math.floor(o.x) === hx && Math.floor(o.y) === hz);
       // chave=: só passa quem tem a chave (a de Bronze do Rei abre as Cozinhas); alas ainda não feitas só avisam
-      const falta = s && (!T.alasProntas.includes(+s.props.ala) && +s.props.ala < 7 ? 'Esta ala ainda não está pronta. Em breve!'
+      const falta = s && (!T.alasProntas.includes(+s.props.ala) && !catacumba(+s.props.ala) ? 'Esta ala ainda não está pronta. Em breve!'
         : s.props.chave && !f.chaves.includes(s.props.chave) ? `Fechado. Precisa da ${nomeChave(s.props.chave)}.` : '');
       if (falta) { if (!avisouSaida) toast(falta, 2.5); avisouSaida = true; }
       else if (s) { saindo = true; const [x, y] = String(s.props.chegada).split(',').map(Number); efeitos.viajar?.(+s.props.ala, x + 0.5, y + 0.5, OLHA[s.props.olha] ?? 0); }
@@ -1533,6 +1558,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (alvoAjuda && (performance.now() > alvoAjuda.ate || Math.hypot(alvoAjuda.x - h.x, alvoAjuda.z - h.z) < 2)) alvoAjuda = null;
     h.mana = Math.min(manaMax(), h.mana + TH.manaPorSegundo * dt);
     passarPor();
+    if (espinhos.length) passoEspinhos(dt);
 
     // projéteis
     for (let i = projeteis.length - 1; i >= 0; i--) {
@@ -1686,9 +1712,10 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
 
   /** O que o painel mostra. */
   const objetivo = () => {
-    if (ala.numero === 0) return 'Vila de Lume. Fale com os moradores (F) ou siga pela ponte ao norte para o castelo.';
+    if (ala.numero === 0) return G.guardioes.includes('malvar') && !G.guardioes.includes('carvalho-anciao') ? 'Vila de Lume. Malvar fugiu pela estrada ao sul, para a Mata Profunda!'
+      : 'Vila de Lume. Fale com os moradores (F) ou siga pela ponte ao norte para o castelo.';
     if (gDef?.final && G.guardioes.includes(guardiaoObj.nome)) return 'O castelo está livre! O placar fica na taverna da Vila.';
-    if (gDef && G.guardioes.includes(guardiaoObj.nome)) return `Ala liberada! A ${nomeChave(gDef.chave)} abre a próxima ala${T.alasProntas.includes(ala.numero + 1) ? ', pela porta ao norte' : ' (em breve)'}.`;
+    if (gDef && G.guardioes.includes(guardiaoObj.nome)) return `Ala liberada! ${gDef.chave.startsWith('espelho') ? 'O' : 'A'} ${nomeChave(gDef.chave)} abre a próxima ala${T.alasProntas.includes(ala.numero + 1) ? (ala.numero > 1000 ? ': siga a bússola' : ', pela porta ao norte') : ' (em breve)'}.`;
     const portaChefe = portas[0];
     const faltam = portaChefe ? portaChefe.props.chave.split('+').filter((k) => !tem(k)) : [];
     if (faltam.length && faltam.every((k) => k.startsWith('frag'))) return `Faltam ${faltam.length} fragmento${faltam.length > 1 ? 's' : ''} da Pedra da Aurora: cada Guardião das alas dá um.`;
@@ -1698,8 +1725,9 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   };
   /** Para onde a bússola aponta o objetivo: a saída seguinte, a porta do Guardião ou ele mesmo (as chaves não: achar é o jogo). */
   const alvoObjetivo = () => {
-    const saida = (n) => { const o = ala.objetos.find((o) => o.tipo === 'saida' && +o.props.ala === n); return o && { x: o.x + 0.5, z: o.y + 0.5, nome: n >= 7 && ala.numero >= 7 ? 'Escada' : 'Saída' }; };
-    if (ala.numero === 0 || ala.numero >= 7) return saida(ala.numero + 1);
+    const saida = (n) => { const o = ala.objetos.find((o) => o.tipo === 'saida' && +o.props.ala === n); return o && { x: o.x + 0.5, z: o.y + 0.5, nome: catacumba(n) && catacumba(ala.numero) ? 'Escada' : 'Saída' }; };
+    if (ala.numero === 0) return saida(G.guardioes.includes('malvar') ? 1001 : 1); // depois do Malvar, a estrada ao sul (Ato 2)
+    if (catacumba(ala.numero)) return saida(ala.numero + 1);
     if (gDef && G.guardioes.includes(guardiaoObj.nome)) return gDef.final ? null : saida(ala.numero + 1);
     const portaChefe = portas[0];
     if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return { x: portaChefe.x + 0.5, z: portaChefe.y + 0.5, nome: 'Porta do Guardião' };
@@ -2017,7 +2045,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     /** Para onde dá para viajar de um santuário: a Vila e os santuários acesos pelo grupo. */
     destinos() {
       const l = [{ nome: T.alas[0], ala: 0, x: null, z: null }];
-      for (const k of G.acesos) { const [n, xy] = k.split(':'), [x, y] = xy.split(',').map(Number); if (+n !== 0) l.push({ nome: `${T.alas[+n] || (+n >= 7 ? `Catacumbas, andar ${+n - 6}` : 'Ala ' + n)} · santuário`, ala: +n, x: x + 0.5, z: y + 1.5 }); }
+      for (const k of G.acesos) { const [n, xy] = k.split(':'), [x, y] = xy.split(',').map(Number); if (+n !== 0) l.push({ nome: `${T.alas[+n] || T.alasAto2?.[n] || (catacumba(+n) ? `Catacumbas, andar ${+n - 6}` : 'Ala ' + n)} · santuário`, ala: +n, x: x + 0.5, z: y + 1.5 }); }
       return l.filter((d) => !(d.ala === ala.numero && (d.x === null || Math.hypot(d.x - h.x, d.z - h.z) < 3)));
     },
   };

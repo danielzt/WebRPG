@@ -3,9 +3,10 @@
 require __DIR__ . '/../src/mundo/Ala.php';
 
 $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES);
-$alas = array_map(fn($f) => (int) substr(basename($f, '.txt'), 3), glob(__DIR__ . '/../src/mundo/ala[0-9].txt'));
+$alas = array_map(fn($f) => (int) substr(basename($f, '.txt'), 3), glob(__DIR__ . '/../src/mundo/ala[0-9]*.txt')); // a história e o Ato 2 (1001+)
+sort($alas);
 $n = $_GET['ala'] ?? ($alas[0] ?? null);
-$n = is_string($n) && preg_match('/^\d$/', $n) && in_array((int) $n, $alas, true) ? (int) $n : ($alas[0] ?? null);
+$n = is_string($n) && preg_match('/^\d{1,4}$/', $n) && in_array((int) $n, $alas, true) ? (int) $n : ($alas[0] ?? null);
 
 $ala = null;
 $erros = [];
