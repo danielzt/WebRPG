@@ -7,9 +7,11 @@ foreach (glob(__DIR__ . '/../src/mundo/ala*.txt') as $arquivo) {
     check(basename($arquivo) . " está boa:\n  " . implode("\n  ", $erros), $erros === []);
 }
 
-$exemplo = file_get_contents(__DIR__ . '/../src/mundo/ala9.txt');
-$quebrada = function (string $de, string $para) use ($exemplo): array {
-    $texto = str_replace($de, $para, $exemplo, $n);
+// tudo em LF: no Windows o git pode gravar este arquivo ou a ala em CRLF, e os trechos abaixo deixariam de ser achados
+$lf = fn(string $s) => str_replace("\r\n", "\n", $s);
+$exemplo = $lf(file_get_contents(__DIR__ . '/../src/mundo/ala9.txt'));
+$quebrada = function (string $de, string $para) use ($exemplo, $lf): array {
+    $texto = str_replace($lf($de), $lf($para), $exemplo, $n);
     if ($n !== 1) throw new LogicException("o teste não achou '$de' no exemplo");
     return Ala::doTexto($texto)->erros();
 };
