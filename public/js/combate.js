@@ -26,7 +26,7 @@ const FALA_MORADOR = {
   'servindo-vinho': 'Derramei tudo quando virei pedra. Que vergonha.', 'lambendo-o-prato': 'Não contem para ninguém o que eu estava fazendo.',
 };
 const CORES_MORADOR = ['#4A8A5A', '#4A6FA5', '#A55D45', '#8C6F9A', '#C98A4A', '#6A8A9A'];
-const NOME_CHAVE = { cristal: 'Cristal do Gelo', geleia: 'Geleia Real', farol: 'Chave do Farol', espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
+const NOME_CHAVE = { estrela: 'Estrela do Magnífico', cristal: 'Cristal do Gelo', geleia: 'Geleia Real', farol: 'Chave do Farol', espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
 const nomeChave = (id) => NOME_CHAVE[id] || 'Chave de ' + id[0].toUpperCase() + id.slice(1);
 /** A chave com o artigo certo: "o Espelho Verde", "o Cristal do Gelo", "a Chave do Farol". */
 const masculina = (id) => id === 'cristal' || id.startsWith('espelho');
@@ -951,6 +951,12 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (v.o.tipo === 'estatua') virarGente(v);
     }
     salvar(true);
+    if (g.fimAto2) { // o fim do Ato 2
+      toast('Malvar encolheu de novo, tropeçou na capa e saiu rolando escada abaixo: "Isso ainda não acabou!"', 4);
+      setTimeout(() => toast('Os quatro Espelhos da Vaidade se partiram. A torre roxa começa a perder a cor, e o céu clareia.', 5), 4200);
+      setTimeout(() => efeitos.balcao?.('final2'), 9500);
+      return;
+    }
     if (g.final) { // o fim do jogo
       chefe?.fugir?.();
       toast('Malvar encolheu até o tamanho de um rato: "Isso não fica assim!" E fugiu por um buraquinho no estrado.', 4);
@@ -1739,6 +1745,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (ala.numero === 0) return G.guardioes.includes('malvar') && !G.guardioes.includes('carvalho-anciao') ? 'Vila de Lume. Malvar fugiu pela estrada ao sul, para a Mata Profunda!'
       : 'Vila de Lume. Fale com os moradores (F) ou siga pela ponte ao norte para o castelo.';
     if (gDef?.final && G.guardioes.includes(guardiaoObj.nome)) return 'O castelo está livre! O placar fica na taverna da Vila.';
+    if (gDef?.fimAto2 && G.guardioes.includes(guardiaoObj.nome)) return 'Fim do Ato 2! Malvar foi vencido de novo. Os santuários levam de volta à Vila.';
     if (gDef && G.guardioes.includes(guardiaoObj.nome)) return `Ala liberada! ${gDef.chave.startsWith('espelho') ? 'O' : 'A'} ${nomeChave(gDef.chave)} abre a próxima ala${T.alasProntas.includes(ala.numero + 1) ? (ala.numero > 1000 ? ': siga a bússola' : ', pela porta ao norte') : ' (em breve)'}.`;
     const portaChefe = portas[0];
     const faltam = portaChefe ? portaChefe.props.chave.split('+').filter((k) => !tem(k)) : [];
@@ -1752,7 +1759,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     const saida = (n) => { const o = ala.objetos.find((o) => o.tipo === 'saida' && +o.props.ala === n); return o && { x: o.x + 0.5, z: o.y + 0.5, nome: catacumba(n) && catacumba(ala.numero) ? 'Escada' : 'Saída' }; };
     if (ala.numero === 0) return saida(G.guardioes.includes('malvar') ? 1001 : 1); // depois do Malvar, a estrada ao sul (Ato 2)
     if (catacumba(ala.numero)) return saida(ala.numero + 1);
-    if (gDef && G.guardioes.includes(guardiaoObj.nome)) return gDef.final ? null : saida(ala.numero + 1);
+    if (gDef && G.guardioes.includes(guardiaoObj.nome)) return gDef.final || gDef.fimAto2 ? null : saida(ala.numero + 1);
     const portaChefe = portas[0];
     if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return { x: portaChefe.x + 0.5, z: portaChefe.y + 0.5, nome: 'Porta do Guardião' };
     return guardiaoObj && { x: guardiaoObj.x + 0.5, z: guardiaoObj.y + 0.5, nome: gDef?.nome || 'Guardião' };

@@ -3,7 +3,7 @@
 import * as I from './itens.js';
 
 const QUEM = {
-  capitao: 'Capitão Brás, dos mercenários', noturna: 'Zélia, a mercadora da noite', mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
+  capitao: 'Capitão Brás, dos mercenários', final2: 'Fim do Ato 2! Malvar foi vencido de novo', noturna: 'Zélia, a mercadora da noite', mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
   dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', rei: 'O rei', placar: 'Placar da Taverna', final: 'Fim! O Castelo Lume está livre', santuario: 'Santuário', mochila: 'Mochila',
 };
 
@@ -34,7 +34,7 @@ function h(tag, props = {}, ...filhos) {
 export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar }) {
   const v = jogo.vila, f = jogo.ficha;
   let para = null; // o amigo escolhido para receber, na mochila
-  if (!v.missaoDe(quem) && !['capitao', 'noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (!v.missaoDe(quem) && !['capitao', 'noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final', 'final2'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
   const fazer = (fn) => () => { msg.textContent = fn() || ''; desenhar(); };
@@ -111,6 +111,11 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
     if (quem === 'bibliotecario') l.push(linha(h('span', {}, h('b', {}, 'Pergaminho de magia'), ' · recupera toda a mana'), botao(`${T.vila.pergaminho} ouro`, () => v.pergaminho())));
     if (quem === 'cozinheiro') l.push(linha(h('span', {}, h('b', {}, 'Sopa da casa'), ' · recupera toda a vida'), botao(`${T.vila.sopa} ouro`, () => v.sopa())));
     if (quem === 'curandeira') l.push(linha(h('span', {}, 'Recupera toda a vida e a mana.'), botao(`Curar ${T.vila.cura} ouro`, () => v.curar())));
+    if (quem === 'final2') { // o fim do Ato 2
+      l.push(h('p', {}, 'Malvar, o Magnífico, encolheu de novo e saiu rolando escada abaixo. Os quatro Espelhos da Vaidade se partiram, e com eles a vaidade dele (pelo menos por uns dias).'));
+      l.push(h('p', {}, 'A Mata, o Lago, o Formigueiro e os Picos estão em paz. Na Vila já estão contando a história, cada vez com um dragão maior.'));
+      l.push(h('p', {}, 'Obrigado por jogar o Ato 2!'));
+    }
     if (quem === 'final') {
       l.push(h('p', {}, 'Malvar fugiu do tamanho de um rato, a Pedra da Aurora brilha no alto do trono e todo o castelo acendeu. O rei voltou a ser gente e já está perguntando por sopa.'));
       l.push(h('p', {}, 'Obrigado por jogar!'));

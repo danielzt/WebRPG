@@ -99,6 +99,21 @@ const INSETO = ({ C = 'R', c = 'r', k = 'k', mandibula = null, chifre = null, as
   return { anda: (f) => pernas.forEach((v, i) => { v.rotation.y = Math.sin(f + i * 1.3) * 0.35; }), sempre: (t) => asa?.forEach((v, i) => { v.rotation.z = (i ? 1 : -1) * (0.3 + Math.sin(t * 6) * 0.2); }) };
 };
 export const MODELOS = {
+  // ---- Ato 2 · Torre dos Espelhos (ala 1005) ----
+  reflexo: (o, p) => {
+    const pe = [-1, 1].map((s) => { const v = o.piv(p, [s * 1, 4, 0]); o.b(v, 'v', [1.6, 4, 1.6], [0, -2, 0]); return v; });
+    o.b(p, 'V', [4.5, 5, 2.5], [0, 6.5, 0]); o.b(p, 'V', [3.5, 3.5, 3], [0, 10.7, 0]); o.rosto(p, ['.....', '.w.w.', '.....'], 3.5, 2, [0, 11, 1.51]);
+    const br = [-1, 1].map((s) => { const v = o.piv(p, [s * 3, 8.5, 0]); o.b(v, 'v', [1.2, 4.5, 1.2], [0, -2.2, 0]); return v; });
+    return { ...balanca([[pe[0], 1], [pe[1], -1], [br[0], -0.5], [br[1], 0.5]]), sempre: (t) => { p.position.x = Math.sin(t * 9) * 0.15; } }; // treme como um reflexo
+  },
+  gargula: (o, p) => {
+    o.b(p, 'S', [4.5, 5, 4], [0, 4.5, 0]); o.rosto(p, ['.....', '.y.y.', '.....', '.kkk.'], 4.5, 4, [0, 5, 2.01]);
+    for (const s of [-1, 1]) o.b(p, 's', [0.8, 2, 0.8], [s * 1.5, 7.8, 0], [0, 0, s * 0.3]); // os chifrinhos
+    o.b(p, 's', [1, 1, 4], [0, 3, -3], [0.4, 0, 0]); // o rabo de pedra
+    const asas = [-1, 1].map((s) => { const v = o.piv(p, [s * 2.2, 6, -0.5]); o.b(v, 's', [6, 0.5, 4], [s * 3, 0, 0]); return v; });
+    return { sempre: (t) => { const a = Math.sin(t * 10) * 0.45; asas[0].rotation.z = -a; asas[1].rotation.z = a; } };
+  },
+  'armadura-espelhada': ARMADURA({ viva: true, W: 'W', w: 'w', pluma: 'r', espada: ['W', 'Y'] }),
   // ---- Ato 2 · Picos Gelados (ala 1004) ----
   cabra: (o, p) => {
     o.b(p, 'W', [4, 4, 8], [0, 5, 0]); o.b(p, 'W', [3, 3.5, 4], [0, 7.5, 5]); o.rosto(p, ['k..k', '.ww.'], 3, 2, [0, 7.8, 7.01]);
@@ -347,6 +362,7 @@ export const MODELOS = {
     return { anda: (f) => { pe[0].rotation.x = Math.sin(f) * 0.6; pe[1].rotation.x = -Math.sin(f) * 0.6; }, sempre: (t) => { const a = Math.sin(t * 9) * 0.5; asas[0].rotation.z = -a; asas[1].rotation.z = a; } };
   },
 };
+MODELOS['malvar-magnifico'] = MODELOS.malvar; // o mesmo Malvar: o combate o faz gigante (Ato 2)
 
 export function criarMonstro3d(nome, cor) {
   if (!MODELOS[nome] || !SPRITES[nome]) return null;

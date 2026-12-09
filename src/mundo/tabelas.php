@@ -116,6 +116,11 @@ return [
         'cabra' => ['nome' => 'Cabra-Montesa', 'artigo' => 'a', 'vida' => [13, 5], 'dano' => [4, 1.7], 'velocidade' => 2.6, 'alcance' => 1.0, 'aviso' => 0.45, 'recarga' => 1.4, 'xp' => [7, 2.5], 'ouro' => [1, 1], 'comportamento' => 'corpo', 'raio' => 0.32],
         'morcego-cristal' => ['nome' => 'Morcego de Cristal', 'vida' => [9, 4], 'dano' => [3.8, 1.6], 'velocidade' => 2.2, 'alcance' => 0.7, 'aviso' => 0.5, 'recarga' => 2.0, 'xp' => [6, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6.5],
         'urso-gelo' => ['nome' => 'Urso de Gelo', 'vida' => [30, 9], 'dano' => [6, 2.2], 'velocidade' => 1.3, 'alcance' => 1.2, 'aviso' => 0.75, 'recarga' => 1.8, 'xp' => [12, 3.5], 'ouro' => [2, 1], 'comportamento' => 'corpo', 'raio' => 0.4],
+        // Ato 2 · Torre dos Espelhos (ala 1005): o reflexo some e reaparece atrás do herói, a gárgula mergulha, a armadura espelhada
+        // fica parada como enfeite até o herói chegar perto
+        'reflexo' => ['nome' => 'Reflexo', 'vida' => [18, 6], 'dano' => [6, 2.2], 'velocidade' => 1.9, 'alcance' => 1.1, 'aviso' => 0.5, 'recarga' => 1.4, 'xp' => [12, 3.5], 'ouro' => [2, 1], 'comportamento' => 'sombra', 'raio' => 0.3, 'some' => 1.2, 'cada' => [3, 5]],
+        'gargula' => ['nome' => 'Gárgula', 'artigo' => 'a', 'vida' => [14, 5], 'dano' => [5, 2], 'velocidade' => 2.0, 'alcance' => 0.8, 'aviso' => 0.5, 'recarga' => 2.0, 'xp' => [9, 3], 'ouro' => [2, 1], 'comportamento' => 'mergulho', 'raio' => 0.3, 'mergulho' => 6],
+        'armadura-espelhada' => ['nome' => 'Armadura Espelhada', 'artigo' => 'a', 'vida' => [28, 8], 'dano' => [6.5, 2.3], 'velocidade' => 1.5, 'alcance' => 1.1, 'aviso' => 0.6, 'recarga' => 1.6, 'xp' => [14, 4], 'ouro' => [3, 1], 'comportamento' => 'corpo', 'raio' => 0.35, 'disfarce' => 2.4],
     ],
     'guardioes' => [
         // fase 1: pula até o herói (a sombra avisa onde cai) e descansa; fase 2 (metade da vida): divide em gosmas, a coroa precisa cair
@@ -194,6 +199,13 @@ return [
             'voo' => ['cada' => 14, 'dura' => 8, 'raio' => 5, 'chuva' => 0.8, 'dano' => 18, 'tonto' => 2.5, 'protege' => 0.3],
             'fogo' => ['raio' => 2.2, 'mais' => 1.6],
             'xp' => 4200, 'ouro' => 1200, 'chave' => 'espelho4'],
+        // Torre: o fim do Ato 2. Gigante, pisa com uma onda de choque (pular escapa) e a cada tanto faz a Pose no espelho (leva o dobro).
+        // Fase 2 (60%): chama reflexos e dispara raios em linha. Fase 3 (25%): encolhe e foge correndo pela arena (leva mais).
+        'malvar-magnifico' => ['nome' => 'Malvar, o Magnífico', 'artigo' => '', 'nivel' => 30, 'vida' => 4200, 'dano' => 30, 'velocidade' => 1.2, 'fimAto2' => true,
+            'pisao' => ['cada' => 5, 'aviso' => 1.0, 'raio' => 3.0, 'dano' => 28], 'pose' => ['cada' => 12, 'dura' => 3, 'mais' => 2],
+            'fase2' => 0.6, 'reflexos' => ['cada' => 12, 'n' => 3, 'max' => 6], 'raios' => ['cada' => 3, 'aviso' => 0.8, 'raio' => 0.8, 'dano' => 22],
+            'fase3' => 0.25, 'fuga' => ['velocidade' => 2.8, 'mais' => 1.5],
+            'xp' => 6000, 'ouro' => 2000, 'chave' => 'estrela'],
     ],
     // itens (marco 7): arma da classe e armadura, com raridade pela cor do nome. Um item é
     // {id, t: arma|armadura, b: classe ou tipo de armadura, r: raridade, n: nível, m: melhorias do ferreiro}.
@@ -256,6 +268,7 @@ return [
         'rainha-aranha' => ['nome' => 'Fio de Seda da Rainha', 'defesa' => 0.06, 'velocidade' => 0.06],
         'cavaleiro-onix' => ['nome' => 'Espora de Ônix', 'velocidade' => 0.08, 'dano' => 0.08],
         'malvar' => ['nome' => 'Bigode Postiço do Malvar', 'dano' => 0.1, 'defesa' => 0.05, 'vida' => 15],
+        'malvar-magnifico' => ['nome' => 'Capa do Magnífico', 'dano' => 0.12, 'defesa' => 0.06, 'vida' => 30, 'velocidade' => 0.05],
         'dragao-inverno' => ['nome' => 'Escama do Inverno', 'defesa' => 0.07, 'vida' => 20],
         'imperatriz-formigas' => ['nome' => 'Coroa da Colônia', 'vida' => 25, 'rapidez' => 0.06],
         'kraken-cristal' => ['nome' => 'Escama de Cristal', 'defesa' => 0.06, 'mana' => 10],
@@ -325,7 +338,7 @@ return [
         'dragao' => ['nome' => 'Dragãozinho', 'texto' => 'Cospe fogo de longe no monstro mais perto.', 'cada' => 2.4, 'dano' => 0.8, 'alcance' => 7, 'preco' => 12000, 'nivel' => 20, 'voa' => 0.4],
         'fenix' => ['nome' => 'Fênix', 'texto' => 'Cospe fogo forte e de bem longe.', 'cada' => 2.0, 'dano' => 1.2, 'alcance' => 8, 'preco' => 20000, 'nivel' => 25, 'voa' => 0.5],
     ],
-    'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001, 1002, 1003, 1004],
+    'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001, 1002, 1003, 1004, 1005],
     'alasAto2' => ['1001' => 'Mata Profunda', '1002' => 'Lago Espelhado', '1003' => 'Formigueiro Real', '1004' => 'Picos Gelados', '1005' => 'Torre dos Espelhos'], // as portas para alas que ainda não existem avisam "em breve"
     'vila' => ['pergaminho' => 7, 'sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
     // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada

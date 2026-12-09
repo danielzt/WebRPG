@@ -18,8 +18,8 @@ function aviso({ THREE, mundo }, x, z, raio) {
 function golpes(ctx) {
   const lista = [], brotos = [];
   return {
-    lancar(x, z, { raio, dura, dano, desenho = null, de = null }) {
-      const g = { x, z, raio, dura, dano, de, t: 0, s: aviso(ctx, x, z, raio), sp: de && desenho ? ctx.mundo.criarSprite(desenho, ...de) : null, desenho };
+    lancar(x, z, { raio, dura, dano, desenho = null, de = null, pula = false }) { // pula: pulando, escapa (ondas de choque)
+      const g = { x, z, raio, dura, dano, de, pula, t: 0, s: aviso(ctx, x, z, raio), sp: de && desenho ? ctx.mundo.criarSprite(desenho, ...de) : null, desenho };
       lista.push(g);
     },
     passo(dt) {
@@ -219,7 +219,51 @@ function dragaoInverno(ctx) {
   return c;
 }
 
-const CHEFES = { 'carvalho-anciao': carvalhoAnciao, 'kraken-cristal': krakenCristal, 'imperatriz-formigas': imperatrizFormigas, 'dragao-inverno': dragaoInverno };
+// ---------- Torre (1005): Malvar, o Magnífico (o fim do Ato 2) ----------
+function malvarMagnifico(ctx) {
+  const { T, g, go, h, f, mundo, criarMonstro, acordar, ferirHeroi, comNivel, casaDe, toast, som, fumaca } = ctx;
+  const m = criarMonstro(go.nome, { ...T.monstros['armadura-espelhada'], nome: g.nome, velocidade: g.velocidade, alcance: 2.4, raio: 0.9, disfarce: undefined, artigo: '' }, g.nivel, go.x + 0.5, go.y + 0.5,
+    { vida: g.vida, dano: g.dano, tamanho: 3.0, desenho: go.nome, chefe: 'magnifico', coroa: true });
+  const gs = golpes(ctx);
+  const c = { fase: 1, m, tp: g.pisao.cada, tpose: g.pose.cada, posando: 0, tr: g.reflexos.cada / 2, tz: g.raios.cada };
+  c.rotulo = () => (c.fase === 3 ? 'fugindo!' : c.posando > 0 ? 'fazendo a Pose' : c.fase === 2 ? 'com os reflexos' : '');
+  c.dano = (valor) => valor * (c.posando > 0 ? g.pose.mais : 1) * (c.fase === 3 ? g.fuga.mais : 1);
+  c.passo = (dt) => {
+    for (const p of gs.passo(dt)) {
+      if (!p.desenho) { fumaca(p.x, p.z, mundo.alturaEm(p.x, p.z) + 0.3); h.tremor = 0.3; som('rei-cai', p); } else som('quebrar', p);
+      if (m.vida > 0 && Math.hypot(h.x - p.x, h.z - p.z) < p.raio && !(p.pula && h.noAr)) ferirHeroi(comNivel(p.dano, g.nivel, f.nivel), m);
+    }
+    if (m.vida <= 0) { gs.limpar(); return; }
+    if (m.estado === 'dorme') { if (naArena(ctx)) { acordar(m); toast('Malvar cresceu até o céu: "Contemplem o MAGNÍFICO!" Pule as ondas de choque.', 4); } return; }
+    if (c.fase === 1 && m.vida <= m.vidaMax * g.fase2) { c.fase = 2; toast('"Meus reflexos, ataquem!"', 2); }
+    if (c.fase === 2 && m.vida <= m.vidaMax * g.fase3) { // encolhe e foge
+      c.fase = 3; c.posando = 0; m.investindo = true; m.escala.multiplyScalar(0.45);
+      fumaca(m.x, m.z, mundo.alturaEm(m.x, m.z) + 0.5); som('dividir', m);
+      toast('Malvar encolheu! "Minha coroa! Minha capa! Minha dignidade!" Pegue-o!', 3.5);
+    }
+    if (c.fase === 3) { // foge para longe do herói, sem atravessar parede
+      const dx = m.x - h.x, dz = m.z - h.z, d = Math.hypot(dx, dz) || 1;
+      if (d < 7) for (const giro of [0, 0.8, -0.8, 1.6, -1.6]) {
+        const a = Math.atan2(dz, dx) + giro, k = g.fuga.velocidade * dt, nx = m.x + Math.cos(a) * k, nz = m.z + Math.sin(a) * k;
+        if (mundo.andavelMonstro(...casaDe(nx, nz))) { m.x = nx; m.z = nz; break; }
+      }
+      return;
+    }
+    if (c.posando > 0) { if ((c.posando -= dt) <= 0) { m.investindo = false; m.estado = 'vem'; } return; }
+    if ((c.tpose -= dt) <= 0) { c.tpose = g.pose.cada; c.posando = g.pose.dura; m.investindo = true; toast('Malvar parou para se admirar no espelho: a Pose! Agora!', 2); return; }
+    if ((c.tp -= dt) <= 0) { c.tp = g.pisao.cada; gs.lancar(m.x, m.z, { raio: g.pisao.raio, dura: g.pisao.aviso, dano: g.pisao.dano, pula: true }); som('aviso-goblin', m); }
+    if (c.fase < 2) return;
+    if ((c.tr -= dt) <= 0) { c.tr = g.reflexos.cada; if (chamar(ctx, m, 'reflexo', g.reflexos.n, g.nivel - 2, g.reflexos.max)) toast('Reflexos!', 1.2); }
+    if ((c.tz -= dt) <= 0) { // raios em linha, na direção do herói
+      c.tz = g.raios.cada;
+      const a = Math.atan2(h.x - m.x, h.z - m.z);
+      for (let r = 2; r <= 9; r += 1.6) gs.lancar(m.x + Math.sin(a) * r, m.z + Math.cos(a) * r, { raio: g.raios.raio, dura: g.raios.aviso, dano: g.raios.dano, desenho: 'dardo' });
+    }
+  };
+  return c;
+}
+
+const CHEFES = { 'carvalho-anciao': carvalhoAnciao, 'kraken-cristal': krakenCristal, 'imperatriz-formigas': imperatrizFormigas, 'dragao-inverno': dragaoInverno, 'malvar-magnifico': malvarMagnifico };
 
 /** O chefe do Ato 2 desta ala, ou null se o nome não é de um deles. */
 export function criarChefe2(nome, ctx) {

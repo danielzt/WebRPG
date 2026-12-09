@@ -1,0 +1,153 @@
+; Ala 1005 · Torre dos Espelhos (Ato 2, o fim). Escrita à mão a partir de docs/alas/ala1005-torre.md: mude aqui, não regenere.
+; A fortaleza de vidro roxo do Malvar, à noite. A subida é de verdade: o Terraço fica meia parede acima e o Topo uma parede inteira.
+[ala]
+numero = 1005
+nome = Torre dos Espelhos
+tamanho = 50x40
+cor = #8C6F9A
+nivel = 28-30
+chegada = 2,20           ; no Portão da Torre, vindo do Ninho do Dragão
+olhar = leste
+musica = trono
+
+[mapa]
+##################################################
+##############################W#########W#####W###
+################################444444#444444444##
+###############################4444444#4444444444#
+###############################4444444#4444444444#
+###############################4444444#4444444444W
+###############################4444444#4444444444#
+##########E#V#E#V#E#V#E#V#E########4###4444444444#
+##########.................####444444444444444444#
+######...#.................E###444444444444444444#
+######...S.................####444444444444444444W
+######...#.................####444444444444444444#
+#########E.................1234444444444444444444#
+##########....#.......#....1234444444444444444444#
+##########.................1234444444444444444444#
+##########.................1234444444444444444444#
+#........E.................#####4444444444444444##
+#........#.................#######################
+#........#.................#######################
+X.............#.......#....#######################
+X..........................E#########88888888888##
+#........#.................#########8888888888888#
+#........#.................#########8888888888888#
+#........#.................E########8888888888888#
+#########E.................#########8888#888#8888#
+##########....#.......#....#123456788888888888888#
+##########.................K123456788888888888888#
+##########.................#123456788888888888888#
+#########E.................#########8888888888888#
+##########.................E########8888888888888#
+##########.................#########8888888888888#
+############P#####D#####P###########8888888888888#
+##########.................#########8888888888888#
+##########.................#########8888888888888#
+#########P.................#########8888#888#8888#
+##########.................P########8888888888888#
+###########S#..............#########8888888888888#
+##########..#..............#########8888888888888#
+##########..#..............##########88888888888##
+##################################################
+
+[salas]
+z  0,0    50x40  nome="Torre dos Espelhos" piso=marmore:#3A2A4A:#8C6F9A piso2=marmore:#E8DFF0:#8C6F9A parede=marmore:#6A4A8A teto=abobada:5 ceu=noite luz=fria:.7 nevoa=#1A0A2A:.06 tapete=#7A2A8A:#E8B84A estandarte=#7E3A8E quadros=malvar
+A  1,16   8x8    nome="Portão da Torre" teto=ceu luz=fria:.8 segura
+S  10,8   17x23  nome="Salão dos Reflexos" teto=abobada:6 luz=fria:.75
+a  21,25  6x6    nome="Altar dos Espelhos" segura
+e  6,9    3x3    nome="Atrás do Espelho" teto=pedra:2 luz=fria:.5
+T  10,32  17x7   nome="Sala dos Troféus" teto=vigas:3 luz=quente:.6
+t  10,37  2x2    nome="Vitrine Escondida" teto=vigas:2 luz=quente:.5
+r  27,12  4x4    nome="Escada do Terraço"
+G  31,2   18x15  nome="Terraço das Gárgulas" teto=ceu luz=fria:.85
+B  31,2   7x5    nome="Biblioteca do Malvar" teto=vigas:3 luz=quente:.65 quadros=malvar
+s  28,25  8x3    nome="Escadaria do Topo" teto=abobada:4
+M  36,20  13x19  nome="Topo da Torre" teto=ceu luz=fria:.9
+
+[objetos]
+; ---- a saída: a oeste, de volta aos Picos Gelados ----
+saida 0,19 ala=1004 chegada=47,34 olha=oeste
+saida 0,20 ala=1004 chegada=47,34 olha=oeste
+
+; ---- Portão da Torre (seguro): o santuário e a última carta do Malvar ----
+santuario 4,18
+decor lampiao 2,16
+decor lampiao 2,23
+decor estatua-leao 7,17
+decor estatua-leao 7,22
+pergaminho 5,22 texto="Bilhete perfumado: Parabéns por chegar até aqui! Lá em cima tenho os quatro Espelhos... ah, não, eles estão com VOCÊ. Então suba e me devolva. Ass.: Malvar, o Magnífico"
+
+; ---- Salão dos Reflexos: espelhos, vitrais, o tapete roxo e o Altar dos Espelhos (seguro) ----
+decor lustre 18,12
+decor lustre 18,22
+decor candelabro 11,9
+decor candelabro 25,9
+decor armadura-decor 11,30
+decor espelho-grande 25,12
+decor espelho-grande 11,18
+decor vaso-flor 25,18
+decor tapete 18,16
+santuario 24,28
+decor candelabro 22,26
+decor pedestal 26,26
+bau 11,9 comum
+; atrás do espelho falso da parede oeste
+decor vela 6,9
+bau 7,10 segredo
+monstro reflexo 14,11 grupo=r1
+monstro reflexo 20,19 grupo=r2 nivel=29
+monstro armadura-espelhada 12,24 grupo=e1
+monstro gargula 22,10 grupo=g1
+
+; ---- Sala dos Troféus: as armaduras do Malvar, os quadros dele e a vitrine escondida no canto ----
+decor armadura-decor 14,33
+decor armadura-decor 18,33
+decor armadura-decor 22,33
+decor espada-parede 26,33
+decor escudo-parede 26,37
+decor candelabro 16,37
+bau 14,35 comum
+bau 25,37 raro
+decor vela 10,37
+bau 10,38 segredo
+monstro armadura-espelhada 15,36 grupo=e2 nivel=29
+monstro armadura-espelhada 21,36 grupo=e3 nivel=29
+
+; ---- Terraço das Gárgulas (meia parede acima): o céu da noite, as gárgulas e a Biblioteca do Malvar ----
+decor estrela-cadente 40,3
+decor braseiro 33,15
+decor braseiro 47,9
+decor pedras 44,14
+decor armadura-decor 39,9
+bau 47,3 raro
+bau 33,14 comum
+monstro gargula 41,5 grupo=g2 nivel=29
+monstro gargula 46,13 grupo=g3 nivel=29
+monstro reflexo 36,12 grupo=r3 nivel=29
+monstro armadura-espelhada 44,9 grupo=e4 nivel=30
+decor atril 33,4
+decor pilha-livros 36,3
+decor vela 35,5
+bau 32,3 raro
+pergaminho 34,5 texto="Diário do Malvar, página 1: hoje me olhei no espelho por três horas. Página 2: hoje me olhei por quatro. Página 3: comprei mais espelhos."
+
+; ---- armadilhas de espinhos, de propósito: as duas escadas, entre os pilares do Salão e a entrada dos Troféus ----
+armadilha 29,13
+armadilha 31,26
+armadilha 18,16
+armadilha 18,32
+
+; ---- o portão do Topo (os quatro Espelhos da Vaidade) e o Topo da Torre (arena), a céu aberto ----
+porta topo 27,26 chave=espelho1+espelho2+espelho3+espelho4
+guardiao malvar-magnifico 42,29 arena=M
+decor estrela-cadente 42,22
+decor pedestal 38,22
+decor pedestal 46,22
+decor pedestal 38,36
+decor pedestal 46,36
+decor espelho-grande 42,37
+luz 42,29 raio=8 forca=.9 cor=#C9A6FF
+bau 38,29 raro depois=malvar-magnifico
+bau 46,29 raro depois=malvar-magnifico
