@@ -3,7 +3,7 @@
 import * as I from './itens.js';
 
 const QUEM = {
-  noturna: 'Zélia, a mercadora da noite', mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
+  capitao: 'Capitão Brás, dos mercenários', noturna: 'Zélia, a mercadora da noite', mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
   dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', rei: 'O rei', placar: 'Placar da Taverna', final: 'Fim! O Castelo Lume está livre', santuario: 'Santuário', mochila: 'Mochila',
 };
 
@@ -34,7 +34,7 @@ function h(tag, props = {}, ...filhos) {
 export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar }) {
   const v = jogo.vila, f = jogo.ficha;
   let para = null; // o amigo escolhido para receber, na mochila
-  if (!v.missaoDe(quem) && !['noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (!v.missaoDe(quem) && !['capitao', 'noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
   const fazer = (fn) => () => { msg.textContent = fn() || ''; desenhar(); };
@@ -81,6 +81,14 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
         l.push(linha(h('span', {}, h('b', {}, p.nome), ` · ${p.texto}`, p.falta ? h('small', { class: 'falta' }, ` ${p.falta}`) : '', idade ? h('small', {}, idade) : ''),
           p.tem ? botao(ativo ? 'Deixar na Vila' : 'Levar', () => v.escolherPet(ativo ? null : p.id)) : botao(`${p.preco} ouro`, () => v.comprarPet(p.id), !!p.falta)));
       }
+    }
+    if (quem === 'capitao') { // marco 22: mercenários
+      const ms = v.mercenarios(), max = T.mercenarios.max;
+      l.push(h('h3', {}, `Seus mercenários (${ms.length} de ${max})`));
+      if (!ms.length) l.push(h('p', {}, 'Ninguém ainda. Eles seguem você e lutam junto. Se caírem, vão embora de vez; o santuário e a Vila curam.'));
+      for (const m of ms) l.push(linha(h('span', {}, h('b', {}, m.nome), ` · ${T.classes[m.classe].nome} nv ${m.nivel} · vida ${m.vida}/${m.vidaMax}`), botao('Dispensar', () => v.dispensar(m.id))));
+      l.push(h('h3', {}, 'Para contratar'));
+      for (const c of v.candidatos()) l.push(linha(h('span', {}, h('b', {}, c.nome), ` · ${T.classes[c.classe].nome} nv ${c.nivel}`), botao(`${c.preco} ouro`, () => v.contratar(c), ms.length >= max)));
     }
     if (quem === 'noturna') { // marco 21: só à noite, na praça
       l.push(h('p', {}, 'Coisas raras, de lugares estranhos. Amanhã já são outras.'));

@@ -371,6 +371,12 @@ final class Campanhas
         $lista = fn($v) => is_array($v) && array_is_list($v) && count($v) <= 500 && !array_filter($v, fn($s) => !is_string($s) || strlen($s) > 40);
         foreach (['missoes' => 20, 'contas' => 10_000_000] as $k => $max) if (!$mapa($f[$k] ?? [], $max)) throw $erro($k);
         foreach (['lidos', 'achados'] as $k) if (!$lista($f[$k] ?? [])) throw $erro($k);
+        // mercenários (marco 22): no máximo 'max', das 4 classes, com nível, nome e a vida que têm agora
+        $mercs = $f['mercenarios'] ?? [];
+        $tm = $tabelas['mercenarios'];
+        if (!is_array($mercs) || !array_is_list($mercs) || count($mercs) > $tm['max']) throw $erro('mercenários');
+        foreach ($mercs as $m) if (!is_array($m) || !is_string($m['id'] ?? null) || strlen($m['id']) > 12 || !isset($tm['classes'][$m['classe'] ?? '']) || !$int($m['nivel'] ?? null, 1, $t['nivelMaximo'])
+            || !is_string($m['nome'] ?? null) || mb_strlen($m['nome']) > 16 || !$int($m['vida'] ?? null, 0, 100_000)) throw $erro('mercenário');
         // vitórias de cada pet (marco 18): o pet cresce. Vem como objeto {pet: n}; vazio, o PHP lê como []
         $petVitorias = $f['petVitorias'] ?? [];
         if (!is_array($petVitorias) || (array_is_list($petVitorias) && $petVitorias) || array_filter($petVitorias, fn($n, $p) => !isset($tabelas['pets'][$p]) || !is_int($n) || $n < 0 || $n > 1_000_000, ARRAY_FILTER_USE_BOTH)) throw $erro('vitórias do pet');
@@ -395,6 +401,7 @@ final class Campanhas
             'petVitorias' => (object) $petVitorias,
             'missoes' => (object) ($f['missoes'] ?? []), 'contas' => (object) ($f['contas'] ?? []),
             'lidos' => array_values(array_unique($f['lidos'] ?? [])), 'achados' => array_values(array_unique($f['achados'] ?? [])),
+            'mercenarios' => array_map(fn($m) => array_intersect_key($m, ['id' => 1, 'classe' => 1, 'nivel' => 1, 'nome' => 1, 'vida' => 1]), $mercs),
         ] + $pecas;
     }
 

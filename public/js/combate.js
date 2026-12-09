@@ -34,7 +34,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   f.pets ||= []; f.pet ??= null; // e de antes do marco 14
   f.reliquias ||= []; f.reliquia ??= null;
   for (const k of ['petVitorias', 'missoes', 'contas']) if (!f[k] || Array.isArray(f[k])) f[k] = {}; // marcos 18 e 21 (o PHP devolve [] quando vazio)
-  f.lidos ||= []; f.achados ||= []; // marco 21: pergaminhos lidos e brinquedos achados // e do 17 (as peças novas ficam undefined até equipar)
+  f.lidos ||= []; f.achados ||= []; // marco 21: pergaminhos lidos e brinquedos achados
+  f.mercenarios ||= []; // marco 22 // e do 17 (as peças novas ficam undefined até equipar)
   const { toast, numero, ferido, salvar, sincronizar, som } = efeitos;
   const G = estado.grupo; // do grupo: abertas, acesos, guardioes, baus, quebrados
   G.quebrados ||= [];
@@ -1000,6 +1001,67 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     pet = f.pet && T.pets[f.pet] ? novoPet(f.pet, h.x, h.z, petAdulto(f.pet)) : null;
   };
   trocarPet();
+  // ---------- mercenários (marco 22): contratados na Vila, seguem o herói em fila atrás dele e lutam; caído, o mercenário vai embora ----------
+  const TM = T.mercenarios;
+  const statsMerc = (d) => { const c = TM.classes[d.classe]; return { ...c, vidaMax: Math.round(porNivel(TM.vida, d.nivel) * c.vida), dano: porNivel(TM.dano, d.nivel) * c.dano }; };
+  const VAGAS = [[-0.9, 1.3], [0.9, 1.3], [0, 2.1], [-1.7, 2.3], [1.7, 2.3]]; // [à direita, atrás] do herói
+  /** A vaga i atrás do herói, no chão do mundo. */
+  const vagaDe = (i) => { const [l, t] = VAGAS[i % VAGAS.length], s = Math.sin(h.angulo), c = Math.cos(h.angulo); return [h.x + c * l - s * t, h.z + s * l + c * t]; };
+  const mercs = [];
+  const novoMerc = (d, i) => {
+    const sprite = criarBoneco(d.classe), [x, z] = vagaDe(i), s = statsMerc(d);
+    mundo.cena.add(sprite);
+    return { d, s, sprite, x, z, rec: 0, apanha: 0, cura: s.cura?.cada ?? 0, passo: 0, golpeT: -1, combo: 0 };
+  };
+  f.mercenarios.forEach((d, i) => mercs.push(novoMerc(d, i)));
+  const curarMercs = () => { for (const m of mercs) m.d.vida = m.s.vidaMax; };
+  if (ala.numero === 0) curarMercs(); // na Vila eles descansam
+  /** O mercenário vai até o monstro (corpo a corpo) ou atira de onde está (arqueiro e mago); monstro acordado encostado bate nele. */
+  const passoMercs = (dt) => {
+    for (let i = mercs.length - 1; i >= 0; i--) {
+      const m = mercs[i], s = m.s;
+      const alvo = monstros.filter((x) => x.vida > 0 && x.estado !== 'dorme' && !(x.sumida > 0) && Math.hypot(x.x - h.x, x.z - h.z) < TM.ver)
+        .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0];
+      const dAlvo = alvo ? Math.hypot(alvo.x - m.x, alvo.z - m.z) : Infinity;
+      const [tx, tz] = alvo && s.alcance < 3 ? [alvo.x, alvo.z] : vagaDe(i);
+      const dx = tx - m.x, dz = tz - m.z, d = Math.hypot(dx, dz);
+      let andou = 0;
+      if (d > 0.15 && !(dAlvo <= s.alcance * 0.85)) {
+        const k = Math.min(d, TM.velocidade * (d > 4 ? 1.6 : 1) * dt), nx = m.x + dx / d * k, nz = m.z + dz / d * k;
+        if (!mundo.parede(nx, nz)) { m.x = nx; m.z = nz; andou = k; }
+      }
+      if (Math.hypot(h.x - m.x, h.z - m.z) > 9) [m.x, m.z] = [h.x, h.z]; // preso atrás de uma parede: aparece junto do herói
+      if ((m.rec -= dt) <= 0 && dAlvo <= s.alcance) { // ataca
+        m.rec = s.cada; m.golpeT = 0; m.combo = (m.combo % 3) + 1;
+        if (s.alcance < 3) { ferirMonstro(alvo, s.dano); som(m.d.classe === 'guardiao' ? 'maca' : 'espada', m, 0.5); }
+        else { // flecha ou dardo, como os do herói
+          const y = mundo.alturaEm(m.x, m.z) + 0.6, ux = (alvo.x - m.x) / dAlvo, uz = (alvo.z - m.z) / dAlvo, dy = (alvo.sprite.position.y - y) / dAlvo;
+          const x0 = m.x + ux * 0.4, z0 = m.z + uz * 0.4, sp = m.d.classe === 'arqueiro' ? mundo.criarFlecha(x0, y, z0, ux, dy, uz) : mundo.criarSprite('dardo', x0, z0);
+          sp.position.y = y;
+          projeteis.push({ s: sp, x: x0, y, z: z0, dx: ux, dy, dz: uz, v: 11, resta: s.alcance + 2, dano: s.dano });
+          som(m.d.classe === 'arqueiro' ? 'flecha' : 'dardo', m, 0.5);
+        }
+      }
+      if (s.cura && (m.cura -= dt) <= 0) { // o mago cura o herói de tempos em tempos
+        m.cura = s.cura.cada;
+        if (h.vida < vidaMax()) { h.vida = Math.min(vidaMax(), h.vida + Math.round(vidaMax() * s.cura.fracao)); som('santuario', m, 0.3); }
+      }
+      const bate = monstros.find((x) => x.vida > 0 && x.estado !== 'dorme' && Math.hypot(x.x - m.x, x.z - m.z) < (x.def?.alcance ?? 1.2) * (x.tamanho || 1) + 0.35);
+      if (bate && (m.apanha -= dt) <= 0) { m.apanha = bate.def?.recarga ?? 1.5; m.d.vida = Math.max(0, m.d.vida - Math.max(1, Math.round((bate.dano || 10) * TM.apanha))); }
+      if (m.d.vida <= 0) { // caiu: vai embora de vez
+        fumaca(m.x, m.z, mundo.alturaEm(m.x, m.z) + 0.5); som('heroi-cai', m, 0.6); toast(`${m.d.nome} caiu e foi embora.`, 3);
+        m.sprite.removeFromParent(); mercs.splice(i, 1); f.mercenarios.splice(f.mercenarios.indexOf(m.d), 1); salvar(true);
+        continue;
+      }
+      const ang = alvo ? Math.atan2(alvo.x - m.x, -(alvo.z - m.z)) : andou ? Math.atan2(dx, -dz) : h.angulo;
+      m.sprite.rotation.y = Math.PI - ang;
+      m.passo += dt; m.sprite.anda(m.passo, Math.min(1, andou / Math.max(dt, 0.001) / 3));
+      if (m.golpeT >= 0) m.golpeT += dt;
+      m.sprite.golpe(m.golpeT, m.combo);
+      m.sprite.position.set(m.x, mundo.alturaEm(m.x, m.z), m.z);
+      m.sprite.tingir(...mundo.luzEm(m.x, m.z));
+    }
+  };
   /** A ajuda do pet, a cada d.cada segundos: cura e mana se faltar, ou um ataque no monstro acordado mais perto. */
   const ajudaPet = (dt) => {
     const d = pet.d;
@@ -1349,7 +1411,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
           const k = chaveAla(v.o);
           if (!G.acesos.includes(k)) { doGrupo('acesos', k, { acender: k }); som('santuario'); toast('Santuário aceso! Se cair, você volta aqui.', 2.5); }
           f.santuario = { x: v.x, z: v.z + 1, ala: ala.numero };
-          h.vida = vidaMax(); h.mana = manaMax();
+          h.vida = vidaMax(); h.mana = manaMax(); curarMercs();
           salvar(true);
         }
       } else if (santuarioPerto === v && d > 2.5) santuarioPerto = null;
@@ -1514,6 +1576,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (a.pet) seguir(a.pet, a.x, a.z, a.ta ?? 0, dt); // o pet do amigo só aparece: a ajuda dele roda no aparelho do amigo
     }
     if (pet) { seguir(pet, h.x, h.z, h.angulo, dt); ajudaPet(dt); }
+    if (mercs.length) passoMercs(dt);
     for (const m of monstros) {
       if (m.vida <= 0) continue;
       if (m.servidor && m.estado === 'dorme') { // dormindo e de outro herói: vai para onde o amigo deixou
@@ -1658,6 +1721,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       nomes: [
         ...monstros.filter((m) => m.vida > 0 && Math.hypot(m.x - h.x, m.z - h.z) < 7).map((m) => ({ m, texto: `${m.nome} · nv ${m.nivel}`, cor: corNivel(m.nivel), vida: m.vida / m.vidaMax })),
         ...[...amigos.values()].map((a) => ({ m: a, texto: `${a.nome} · nv ${a.nivel}`, cor: 'amigo', vida: a.vidaMax ? a.vida / a.vidaMax : 1 })),
+        ...mercs.map((m) => ({ m, texto: `${m.d.nome} · nv ${m.d.nivel}`, cor: 'amigo', vida: m.d.vida / m.s.vidaMax })), // marco 22
       ],
       bussola: {
         angulo: h.angulo,
@@ -1861,6 +1925,27 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       return `${I.nomeItem(T, f.arma)}: o encanto pegou!`;
     },
     guardioes: () => G.guardioes.length,
+    /** Mercenários (marco 22): os contratados, os candidatos (um de cada classe, nível perto do herói), contratar e dispensar. */
+    mercenarios: () => mercs.map((m) => ({ id: m.d.id, nome: m.d.nome, classe: m.d.classe, nivel: m.d.nivel, vida: m.d.vida, vidaMax: m.s.vidaMax })),
+    candidatos: () => Object.keys(TM.classes).map((classe, i) => {
+      const nivel = Math.max(1, Math.min(T.heroi.nivelMaximo, f.nivel + [-1, 0, 1, 0][i % 4]));
+      return { classe, nivel, nome: TM.nomes[Math.floor(hash(`${classe}:${f.nivel}:${f.mercenarios.map((m) => m.id).join()}`) * TM.nomes.length)], preco: Math.round(porNivel(TM.preco, nivel)) };
+    }),
+    contratar(c) {
+      if (f.mercenarios.length >= TM.max) return `No máximo ${TM.max} mercenários.`;
+      if (!gastar(c.preco)) return semOuro(c.preco);
+      const d = { id: I.novoId(), classe: c.classe, nivel: c.nivel, nome: c.nome, vida: 0 };
+      d.vida = statsMerc(d).vidaMax;
+      f.mercenarios.push(d); mercs.push(novoMerc(d, mercs.length)); salvar(true);
+      return `${c.nome} agora luta com você!`;
+    },
+    dispensar(id) {
+      const i = mercs.findIndex((m) => m.d.id === id);
+      if (i < 0) return '';
+      const [m] = mercs.splice(i, 1);
+      m.sprite.removeFromParent(); f.mercenarios.splice(f.mercenarios.indexOf(m.d), 1); salvar(true);
+      return `${m.d.nome} foi embora. Obrigado pelos serviços!`;
+    },
     /** A missão do morador (marco 21): a etapa de agora, quanto falta e se está pronta para entregar. null: ele não tem missão. */
     missaoDe(npc) {
       const id = Object.keys(T.missoes || {}).find((k) => T.missoes[k].npc === npc);
@@ -1916,7 +2001,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     curar() {
       if (h.vida >= vidaMax() && h.mana >= manaMax()) return 'Você já está novo em folha.';
       if (!gastar(T.vila.cura)) return semOuro(T.vila.cura);
-      h.vida = vidaMax(); h.mana = manaMax(); som('santuario'); salvar(true);
+      h.vida = vidaMax(); h.mana = manaMax(); curarMercs(); som('santuario'); salvar(true);
       return 'Novo em folha!';
     },
     pedidos: () => mural.map((p) => ({ ...p, def: I.pedidoDef(T, p), pronto: I.pedidoPronto(T, p) })).filter((p) => p.def),

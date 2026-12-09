@@ -245,6 +245,18 @@ return [
     'dia' => ['ciclo' => 1200, 'entardecer' => 0.5, 'noite' => 0.65],
     // a Mercadora Noturna (só à noite, na praça): itens raros sorteados por noite, iguais para todos naquela noite
     'noturna' => ['itens' => 3, 'raridade' => 'azul', 'preco' => 1.2],
+    // mercenários (marco 22): o Capitão Brás, na taverna da Vila, oferece um de cada classe, com o nível perto do herói (-1 a +1).
+    // vida e dano: [base, por nível], vezes o da classe; alcance em casas e 'cada' segundos entre ataques. apanha: fração do dano
+    // do monstro que eles levam quando um monstro acordado encosta. Caído, o mercenário vai embora. O santuário e a Vila curam.
+    'mercenarios' => ['max' => 5, 'preco' => [30, 18], 'vida' => [24, 9], 'dano' => [2.5, 1.1], 'velocidade' => 3.6, 'ver' => 7, 'apanha' => 0.8,
+        'classes' => [
+            'guerreiro' => ['vida' => 1.2, 'dano' => 1.2, 'alcance' => 1.4, 'cada' => 1.0],
+            'guardiao' => ['vida' => 1.6, 'dano' => 0.9, 'alcance' => 1.3, 'cada' => 1.1],
+            'arqueiro' => ['vida' => 0.9, 'dano' => 1.0, 'alcance' => 8, 'cada' => 1.3],
+            'mago' => ['vida' => 0.8, 'dano' => 0.9, 'alcance' => 7, 'cada' => 1.4, 'cura' => ['cada' => 8, 'fracao' => 0.06]], // o mago também cura o herói
+        ],
+        'nomes' => ['Brutus', 'Leda', 'Tobias', 'Mirela', 'Galdino', 'Isolda', 'Rufino', 'Zuleica', 'Otávio', 'Brisa', 'Caetano', 'Fausta', 'Horácio', 'Jacinta', 'Lauro', 'Nina', 'Péricles', 'Quitéria', 'Sabino', 'Tereza'],
+    ],
     // pets da Tratadora Lia, na Vila (marco 14): seguem o herói, não morrem e os monstros não os atacam. Um ativo por vez.
     // cada: segundos entre uma ajuda e outra. cura e mana: fração do máximo; dano: fração do dano do ataque do herói,
     // no monstro acordado mais perto a até 'alcance' casas do herói. voa: altura do chão (o olho fica a 0,7). guardioes: o que o grupo precisa ter vencido.
