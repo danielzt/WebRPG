@@ -27,6 +27,7 @@
   <div id="seta" hidden aria-live="polite"><b aria-hidden="true">▲</b><span></span></div>
   <button id="ajuda" type="button" data-acao="ajuda">AJUDA</button>
   <button id="abrirMenu" type="button" aria-label="Menu: câmera, som e sair">MENU</button>
+  <button id="abrirMapa" type="button" aria-label="Mapa da ala">MAPA</button>
   <div id="chefe" hidden><span></span><div class="barra"><i></i></div></div>
   <p id="aviso" role="status" hidden></p>
   <div id="status">
@@ -68,9 +69,18 @@
     <button type="button" class="fechar">Fechar (Esc)</button>
   </section>
   <section id="balcao" hidden aria-label="Conversa"></section>
+  <section id="mapa" hidden aria-label="Mapa da ala">
+    <h2></h2>
+    <canvas></canvas>
+    <p class="contagem"></p>
+    <p class="legenda"><b style="color:#FFE08A">▲</b> você · <b style="color:#6FB0FF">●</b> amigos · <b style="color:#6FE0FF">●</b> santuário · <b style="color:#E8B84A">■</b> baú · <b style="color:#C48CFF">■</b> segredo · <b style="color:#6FD87A">■</b> saída · <b style="color:#E8533A">●</b> Guardião</p>
+    <button type="button" class="fechar">Fechar</button>
+  </section>
   <section id="menu" hidden aria-label="Menu">
     <h2>Menu</h2>
     <button type="button" class="continuar">Continuar</button>
+    <button type="button" class="mapa">Mapa da ala</button>
+    <p class="contagem"></p>
     <button type="button" class="camera"></button>
     <button type="button" class="som"></button>
     <button type="button" class="musica"></button>

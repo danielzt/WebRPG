@@ -11,6 +11,7 @@ import * as sons from './js/sons.js';
 import { abrirBalcao } from './js/balcao.js';
 import { criarBoneco } from './js/bonecos.js';
 import { modo } from './js/monstros3d.js';
+import { criarMapa, textoContagem } from './js/mapa.js';
 import * as golpes from './js/golpes.js';
 
 THREE.ColorManagement.enabled = false; // contas de cor direto no sRGB, como na cena de referência
@@ -75,8 +76,31 @@ const mostrarMenu = () => {
 const mostrarSom = () => mostrarMenu();
 const alternarSom = () => { sons.alternar(); mostrarMenu(); };
 const trocarCamera = () => { terceira = !terceira; localStorage.setItem('lume.camera', terceira ? '3' : '1'); mostrarMenu(); };
-const abrirMenu = (abrir = menu.hidden) => { menu.hidden = !abrir; if (abrir) { mostrarMenu(); document.exitPointerLock?.(); } };
+const abrirMenu = (abrir = menu.hidden) => {
+  menu.hidden = !abrir;
+  if (!abrir) return;
+  mapa.hidden = true; // uma tela por vez
+  mostrarMenu(); document.exitPointerLock?.();
+  menu.querySelector('.contagem').textContent = jogo && mapaAla ? textoContagem(mapaAla.contagem(jogo.grupo)) : ''; // marco 19
+};
 $('#abrirMenu').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (jogo) abrirMenu(); });
+
+// ---------- o mapa da ala (marco 19): tecla N, botão MAPA ou pelo menu ----------
+const mapa = $('#mapa');
+let mapaAla = null, alaAtual = null;
+function abrirMapa(abrir = mapa.hidden) {
+  mapa.hidden = !abrir;
+  if (!abrir || !jogo || !mapaAla) return;
+  menu.hidden = true; // uma tela por vez
+  document.exitPointerLock?.();
+  const g = alaAtual.objetos.find((o) => o.tipo === 'guardiao');
+  mapa.querySelector('h2').textContent = alaAtual.nome;
+  mapaAla.desenhar(mapa.querySelector('canvas'), { heroi: jogo.heroi, amigos: [...jogo.amigos.values()], grupo: jogo.grupo, guardiaoVencido: !!g && jogo.grupo.guardioes.includes(g.nome) });
+  mapa.querySelector('.contagem').textContent = textoContagem(mapaAla.contagem(jogo.grupo));
+}
+mapa.querySelector('.fechar').addEventListener('click', () => abrirMapa(false));
+$('#abrirMapa').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (jogo) abrirMapa(); });
+menu.querySelector('.mapa').addEventListener('click', () => { abrirMenu(false); abrirMapa(true); });
 menu.querySelector('.continuar').addEventListener('click', () => { abrirMenu(false); if (controles.modo !== 'toque') controles.travarMouse(); });
 menu.querySelector('.camera').addEventListener('click', trocarCamera);
 menu.querySelector('.som').addEventListener('click', alternarSom);
@@ -142,7 +166,7 @@ ciclo();
 const beacon = (rota, dados) => navigator.sendBeacon?.(rota, new Blob([JSON.stringify(dados)], { type: 'application/json' }));
 // no celular, trocar de app nem sempre dispara pagehide: salva também quando a página some da tela
 addEventListener('visibilitychange', () => { if (document.hidden && jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });
-addEventListener('pagehide', () => { if (jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });
+addEventListener('pagehide', () => { mapaAla?.gravar(); if (jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });
 
 // ---------- entrar na ala ----------
 let mundo = null, musicaAla = null;
@@ -162,7 +186,8 @@ async function iniciar(tk, alaN = null) {
   musicaAla = ala.info.musica || null;
   sons.musica(musicaAla);
   jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som, viajar, balcao: (quem, fala) => abrirBalcao(balcao, jogo, tabelas, quem, fala, { toast, aoViajar: (d) => viajar(d.ala, d.x, d.z), placar: () => api('placar', { token }) }) } });
-  if (q.has('teste')) Object.assign(window, { jogo, sons, mundo, renderer, camera }); // para os testes automáticos
+  mapaAla?.gravar(); mapaAla = criarMapa(ala, mundo, token.slice(0, 8)); alaAtual = ala;
+  if (q.has('teste')) Object.assign(window, { jogo, sons, mundo, renderer, camera, mapaAla }); // para os testes automáticos
   if (q.get('pos')) {
     const [x, z, a] = q.get('pos').split(',').map(Number);
     Object.assign(jogo.heroi, { x, z, angulo: (a || 0) * Math.PI / 180, y: mundo.alturaEm(x, z) });
@@ -352,8 +377,8 @@ function abrirFicha(abrir = ficha.hidden) {
 ficha.querySelector('.fechar').addEventListener('click', () => abrirFicha(false));
 ficha.querySelector('.mochila').addEventListener('click', () => { abrirFicha(false); abrirBalcao(balcao, jogo, tabelas, 'mochila', null, { toast, aoViajar: () => {} }); });
 $('#nivel').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (jogo) abrirFicha(); });
-const fecharTela = (t) => { if (t === menu) abrirMenu(false); else if (t === ficha) abrirFicha(false); else { balcao.hidden = true; balcao.replaceChildren(); } };
-addEventListener('keydown', (e) => { if (e.code === 'Escape') [menu, ficha, balcao].filter((t) => !t.hidden).forEach(fecharTela); });
+const fecharTela = (t) => { if (t === menu) abrirMenu(false); else if (t === ficha) abrirFicha(false); else if (t === mapa) abrirMapa(false); else { balcao.hidden = true; balcao.replaceChildren(); } };
+addEventListener('keydown', (e) => { if (e.code === 'Escape') [menu, ficha, balcao, mapa].filter((t) => !t.hidden).forEach(fecharTela); });
 /** Controle nas telas abertas: o direcional passa de botão em botão, A aperta, B fecha. */
 function navegarTela(t, c) {
   const botoes = () => [...t.querySelectorAll('button:not([disabled])')].filter((b) => b.offsetParent);
@@ -459,18 +484,21 @@ if (fpsEl) fpsEl.hidden = false;
 let quadros = 0, tempoFps = 0, piorQuadro = 0, antes = 0;
 // sem escolha no menu, mede os fps jogando (em janelas de 6 s) e liga o modo simples se ficar abaixo de 40
 const lento = { n: 0, t: 0 };
+let vendo = 0;
 function quadro(agora) {
   if (!jogo) { requestAnimationFrame(quadro); return; } // trocando de ala
   const real = (agora - antes) / 1000, dt = Math.min(0.05, real);
   antes = agora;
   const c = controles.ler();
-  const aberta = [menu, ficha, balcao].find((t) => !t.hidden);
+  const aberta = [menu, ficha, balcao, mapa].find((t) => !t.hidden);
   if (aberta && controles.temControle) navegarTela(aberta, c);
   if (c.ficha) abrirFicha();
   if (c.mudo) alternarSom();
   if (c.camera) trocarCamera();
   if (c.menu) abrirMenu();
-  if (!aberta && ficha.hidden && balcao.hidden && menu.hidden) jogo.passo(dt, c); // fechar com B não vira esquiva
+  if (c.mapa) abrirMapa();
+  if (!aberta && ficha.hidden && balcao.hidden && menu.hidden && mapa.hidden) jogo.passo(dt, c);
+  vendo += dt; if (vendo > 0.3) { vendo = 0; mapaAla?.ver(jogo.heroi.x, jogo.heroi.z); } // o mapa marca o que o herói viu // fechar com B não vira esquiva
   if (!modo.simples && localStorage.getItem('lume.simples') === null && menu.hidden && real < 0.25) {
     lento.n++; lento.t += real;
     if (lento.t >= 6) { if (lento.n / lento.t < 40) trocarSimples(true); lento.n = 0; lento.t = 0; }

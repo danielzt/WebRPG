@@ -1875,5 +1875,5 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   /** A ficha como fica ao chegar em outra ala (pos null: na chegada dela). */
   const fichaParaViajar = (n, x, z, a = 0) => ({ ...fichaParaSalvar(), ala: n, pos: x === null ? null : { x, z, a } });
 
-  return { heroi: h, classe, ficha: f, monstros, refazerCorpos, projeteis, chefeAgora: () => chefe, amigos, passo, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, fichaParaViajar, vidaMax, manaMax, vila, classeId: dados.classe };
+  return { heroi: h, grupo: G, classe, ficha: f, monstros, refazerCorpos, projeteis, chefeAgora: () => chefe, amigos, passo, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, fichaParaViajar, vidaMax, manaMax, vila, classeId: dados.classe };
 }
