@@ -1,0 +1,185 @@
+; Ala 1002 · Lago Espelhado (Ato 2). Escrita à mão a partir de docs/alas/ala1002-lago.md: mude aqui, não regenere.
+; Vila de pescadores sobre pontes, ao entardecer. A Chave do Farol (com o Caranguejo Ladrão) abre o píer da Ilha do Kraken.
+[ala]
+numero = 1002
+nome = Lago Espelhado
+tamanho = 50x40
+cor = #3F7FC0
+nivel = 22-24
+chegada = 2,20           ; no cais, vindo da Mata Profunda
+olhar = leste
+dica = um Caranguejo Ladrão roubou a chave do píer; ele anda perto do farol
+musica = vila
+
+[mapa]
+##################################################
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#####~#
+#~~...#######............#########.......~~#...#~#
+#~~...#.....#............#.....#.#.......~~#...#~#
+#~~...#.....#............#.....S.#.......~~#...#~#
+#~~...#.....#............#.....#.#.......~~##D##~#
+#~~...###D###............####D####.......~.......#
+#~~......................................~.......#
+#~~..............................................#
+#~~..............................................#
+#~~......................................~.......#
+#~~..~~~~~~~~~~~~~~~~~~~~.~~~~~~~~~~~~~~~~.......#
+#~~..~~~~~~~~~~~~~~~~~~~~.~~~~~~~~~~~~~~~~.......#
+#~~..~~~~~~~~~~~~~~~~~~~~.~~~~~~~~~~~~~~~~~~..~~~#
+#~~..~~~~~~~~~~~~~~~~~~~~.~~~~~~~~~~~~~~~~~~..~~~#
+#~~..~~~~~~~~~~~~~~~~~~~~K~~~~~~~~~~~~~~~~~~..~~~#
+#........~~~~~~~~~~~~.........~~~~~~~~~~~~~~..~~~#
+#........~~~~~~~~~~~...........~~~~~~~~~~~~~..~~~#
+#........~~~~~~~~~~.............~~~~~~~~~~~~..~~~#
+X........~~~~~~~~~~....~~~~~....~~~~~~~~~~~~..~~~#
+X........~~~~~~~~~~....~~~~~....~~~~~~~~~........#
+#........~~~~~~~~~~....~~~~~....~~~~~~~~~........#
+#........~~~~~~~~~~.............~~~~~~~~~........#
+#........~~~~~~~~~~.............~~~~~~~~~........#
+#~~..~~~~~~~~~~~~~~.............~~~~~~~~~........#
+#~~..~~~~~~~~~~~~~~~...........~~~~~~~~~~........X
+#~~..~~~~~~~~~~~~~~~~.........~~~~~~~~~~~........X
+#~~..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........#
+#~~..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........#
+#~~..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........#
+#~~..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........#
+#................................................#
+#..HH..,,,,,,,,,,,,,,..~~~~...###D####..HHH......#
+#.~~~..,.......HH........~~~..#....#.#...........#
+#.~~~..,....................H.#....S.#....HH.....#
+#......,,,,,,,,......HH.......#....#.#...........#
+#..HH.........~~~~............#....###...........#
+#.............................########...........#
+#................................................#
+##################################################
+
+[salas]
+z  0,0    50x40  nome="Lago Espelhado" piso=tabua:#8A6A44:#A07E52 piso2=pedra:#B8AA90:#9A8E7A parede=madeira:#6A4A30 teto=ceu ceu=entardecer luz=quente:.9 nevoa=#E8C8B0:.03
+C  1,16   8x8    nome="Cais da Chegada" segura
+w  3,11   2x5    nome="Passarela Oeste"
+V  3,2    38x9   nome="Vila dos Pescadores"
+P  13,2   12x7   nome="Peixaria" piso2=pedra:#C9BC9A:#B7A67E
+Z  6,2    7x5    nome="Casa do Zeca" piso=tabua:#6A4A30:#7E5A3A teto=vigas:2.5 luz=quente:.6
+R  25,2   9x5    nome="Casa da Rede" piso=tabua:#6A4A30:#7E5A3A teto=vigas:2.5 luz=quente:.55
+r  32,3   1x3    nome="Esconderijo da Rede" teto=vigas:2 luz=quente:.4
+F  42,1   7x12   nome="Farol" piso=pedra:#B8AA90:#9A8E7A parede=pedra:#E8E0D0
+f  43,1   5x5    nome="Torre do Farol" teto=abobada:6 luz=quente:.95
+p  25,11  1x5    nome="Píer do Kraken"
+I  19,16  13x11  nome="Ilha do Kraken" piso=pedra:#8FA8B8:#C8DCE8 luz=fria:.9
+E  44,13  2x7    nome="Passarela do Farol"
+x  3,24   2x7    nome="Passarela Sul"
+D  41,20  8x11   nome="Cais Leste" segura
+M  1,31   48x8   nome="Mangue" piso=terra:#5A6A3A:#6A7A4A piso2=tabua:#7A5232:#9A6A3E
+B  30,32  8x6    nome="Casa de Barcos" piso=tabua:#5A3A22:#6A4A30 teto=vigas:2.5 luz=quente:.5
+c  36,33  1x3    nome="Esconderijo dos Barcos" teto=vigas:2 luz=quente:.4
+
+[objetos]
+; ---- saídas: a oeste a Mata Profunda; a leste os túneis do Formigueiro (abrem com o Espelho Azul, do Kraken) ----
+saida 0,19 ala=1001 chegada=47,38 olha=oeste
+saida 0,20 ala=1001 chegada=47,38 olha=oeste
+saida 49,25 ala=1003 chegada=2,20 olha=leste chave=espelho2
+saida 49,26 ala=1003 chegada=2,20 olha=leste chave=espelho2
+
+; ---- Cais da Chegada (seguro): barcos amarrados, redes secando e o santuário ----
+santuario 5,18
+decor lencol 2,16
+decor barril 1,22
+decor caixa 2,23
+decor lampiao 8,16
+decor lampiao 8,23
+decor carrinho 6,22
+
+; ---- Vila dos Pescadores: o calçadão de tábua, a casa do Zeca, a Peixaria e a Casa da Rede ----
+decor mesa 8,4
+decor cama 11,3
+decor vela 10,5
+pergaminho 7,5 texto="Diário do pescador Zeca: um bicho de vidro mora no meio do lago. Malvar jogou um espelho lá dentro e o bicho cresceu. Cresceu MUITO."
+bau 11,5 comum
+decor barraca 15,3 cor=#2F5FA8
+decor barraca 21,3 cor=#C0392B
+decor ossos-de-peixe 17,5
+decor barril 14,7
+decor jarro 23,4
+decor lampiao 19,7
+bau 23,8 comum
+decor lencol 27,4
+decor saco 30,3
+decor vela 26,5
+; atrás da rede pendurada, uma tábua solta na parede leste da Casa da Rede
+decor vela 32,3
+bau 32,4 segredo
+decor lampiao 6,8
+decor lampiao 14,9
+decor lampiao 30,9
+decor lampiao 38,8
+decor barril 36,3
+decor caixa 39,5
+decor flores 34,6 cor=#F28CA6
+monstro caranguejo 16,8 grupo=c1
+monstro sapo 31,8 grupo=s1
+monstro caranguejo 37,4 grupo=c2 nivel=23
+monstro peixe 10,9 grupo=p1
+
+; ---- Farol: a torre alta que se vê de longe; o caranguejo ladrão roubou a chave do píer ----
+luz 45,3 raio=6 forca=1.4 cor=#FFE8A0
+decor braseiro 45,4
+bau 44,2 raro
+pergaminho 46,2 texto="Bilhete do faroleiro: um caranguejo levou a chave do píer. Ele anda de lado, mas foge rápido."
+decor barril 42,10
+decor caixa 48,11
+decor lampiao 42,7
+monstro caranguejo 45,9 grupo=f1 nivel=23 leva=farol nome="Caranguejo Ladrão"
+monstro peixe 47,12 grupo=f2
+
+; ---- o píer e a Ilha do Kraken (arena): o portão do píer pede a Chave do Farol ----
+porta farol 25,15 chave=farol
+guardiao kraken-cristal 25,22 arena=I
+decor cristal 20,18
+decor cristal 30,18
+decor cristal 20,25
+decor cristal 30,24
+decor pedras 22,23
+decor pedras 28,17
+luz 25,23 raio=5 forca=1 cor=#9FE0FF
+bau 20,23 raro depois=kraken-cristal
+bau 30,22 raro depois=kraken-cristal
+
+; ---- armadilhas de espinhos, de propósito: o píer até o Kraken, a porta do farol e a passarela estreita do sul ----
+armadilha 25,13
+armadilha 45,6
+armadilha 4,27
+
+; ---- Cais Leste (seguro): o segundo santuário, a carta do Malvar e o caminho dos túneis ----
+santuario 46,22
+decor barraca 47,28 cor=#2F5FA8
+decor banco 43,24
+decor lampiao 42,21
+decor lampiao 48,30
+decor barril 41,29
+pergaminho 43,28 texto="Bilhete molhado: O segundo Espelho está com o Kraken. O terceiro levei para as formigas: elas guardam tudo muito bem. Ass.: Malvar (ainda lindo, um pouco molhado)"
+
+; ---- Mangue: juncos, poças, a trilha de tábua e a Casa de Barcos com o esconderijo atrás da parede oeste do quarto ----
+decor arbusto 9,32
+decor arbusto 24,35
+decor cogumelos 12,34
+decor cogumelos 40,33
+decor flores 18,36 cor=#FFE08A
+decor pedras 28,38
+decor poca 33,38
+decor lampiao 6,31
+decor lampiao 27,31
+pergaminho 15,35 texto="Placa: CUIDADO, SAPOS. Abaixo, riscado: cuidado, peixes que voam. Abaixo, riscado de novo: cuidado com tudo."
+bau 2,37 comum
+bau 22,33 comum
+decor carrinho 32,34
+decor barril 31,33
+decor vela 34,36
+bau 31,36 raro
+decor vela 36,33
+bau 36,35 segredo
+monstro sapo 8,35 grupo=s2
+monstro sapo 20,33 grupo=s3 nivel=23
+monstro peixe 14,37 grupo=p2
+monstro caranguejo 25,37 grupo=c3 nivel=23
+monstro sapo 40,37 grupo=s4 nivel=24
+monstro caranguejo 45,35 grupo=c4 nivel=24

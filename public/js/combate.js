@@ -26,7 +26,7 @@ const FALA_MORADOR = {
   'servindo-vinho': 'Derramei tudo quando virei pedra. Que vergonha.', 'lambendo-o-prato': 'Não contem para ninguém o que eu estava fazendo.',
 };
 const CORES_MORADOR = ['#4A8A5A', '#4A6FA5', '#A55D45', '#8C6F9A', '#C98A4A', '#6A8A9A'];
-const NOME_CHAVE = { espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
+const NOME_CHAVE = { farol: 'Chave do Farol', espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
 const nomeChave = (id) => NOME_CHAVE[id] || 'Chave de ' + id[0].toUpperCase() + id.slice(1);
 /** Número fixo a partir de um texto: o baú dá sempre o mesmo ouro, sem sorteio. */
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };

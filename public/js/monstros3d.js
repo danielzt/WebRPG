@@ -195,6 +195,38 @@ export const MODELOS = {
     for (const [x, z] of [[-5, 4], [4, 5], [6, -3], [-6, -4]]) o.b(p, 'l', [3, 2, 3], [x, 19, z]);
     return { ...balanca([[pe[0], 0.5], [pe[1], -0.5]]), sempre: (t) => { br[0].rotation.x = Math.sin(t * 1.5) * 0.2; br[1].rotation.x = -Math.sin(t * 1.5) * 0.2; } };
   },
+  // ---- Ato 2 · Lago Espelhado (ala 1002) ----
+  caranguejo: (o, p) => {
+    o.b(p, 'R', [8, 3, 6], [0, 3, 0]); o.rosto(p, ['..w....w..', '..k....k..'], 8, 2, [0, 3.5, 3.01]);
+    for (const s of [-1, 1]) { o.b(p, 'R', [0.8, 2.2, 0.8], [s * 1.6, 5.2, 1.5]); o.b(p, 'w', [1, 1, 1], [s * 1.6, 6.6, 1.5]); } // os olhos em haste
+    const garras = [-1, 1].map((s) => { const v = o.piv(p, [s * 4, 3.5, 2]); o.b(v, 'r', [2.5, 2, 3], [s * 1, 0, 1.5]); return v; });
+    const patas = [-1, 1].flatMap((s) => [-1.5, 0, 1.5].map((z) => { const v = o.piv(p, [s * 4, 2, z]); o.b(v, 'R', [2.5, 0.6, 0.6], [s * 1.2, -0.8, 0], [0, 0, s * -0.6]); return v; }));
+    return { anda: (f) => patas.forEach((v, i) => { v.rotation.y = Math.sin(f + i) * 0.3; }), sempre: (t) => garras.forEach((v, i) => { v.rotation.x = Math.sin(t * 4 + i * 2) * 0.3; }) };
+  },
+  sapo: (o, p) => {
+    o.b(p, 'G', [6, 3.5, 6], [0, 2.5, 0]); o.rosto(p, ['......', 'pppppp'], 6, 1.5, [0, 2.2, 3.01]);
+    for (const s of [-1, 1]) { o.b(p, 'y', [1.8, 1.8, 1.8], [s * 2, 5, 2]); o.b(p, 'k', [0.8, 0.8, 0.4], [s * 2, 5.1, 2.95]); }
+    const pernas = [-1, 1].map((s) => { const v = o.piv(p, [s * 3, 1.5, -2]); o.b(v, 'g', [1.4, 1.2, 4], [0, -0.6, 0.5]); return v; });
+    return balanca([[pernas[0], 1], [pernas[1], 1]]);
+  },
+  peixe: (o, p) => {
+    o.b(p, 'B', [3, 4, 8], [0, 4, 0]); o.rosto(p, ['k..k', '....'], 3, 2, [0, 4.5, 4.01]);
+    o.b(p, 'b', [0.6, 3, 2.5], [0, 4, -5]); // o rabo
+    const asas = [-1, 1].map((s) => { const v = o.piv(p, [s * 1.5, 5, 1]); o.b(v, 'w', [4, 0.3, 3], [s * 2, 0, 0]); return v; });
+    return { sempre: (t) => { const a = Math.sin(t * 14) * 0.5; asas[0].rotation.z = -a; asas[1].rotation.z = a; } };
+  },
+  tentaculo: (o, p) => {
+    const partes = [0, 1, 2, 3].map((i) => o.piv(p, [0, i * 3, 0]));
+    partes.forEach((v, i) => o.b(v, i % 2 ? 'c' : 'C', [2.6 - i * 0.4, 3, 2.6 - i * 0.4], [0, 1.5, 0]));
+    o.b(partes[3], 'w', [1, 1, 1], [0, 3.2, 0.6]);
+    return { sempre: (t) => partes.forEach((v, i) => { v.rotation.z = Math.sin(t * 2 + i) * 0.18 * i; }) };
+  },
+  'kraken-cristal': (o, p) => {
+    o.b(p, 'C', [10, 9, 9], [0, 10, 0]); o.b(p, 'w', [6, 3, 6], [0, 15.5, 0]);
+    o.rosto(p, ['..........', '.yk....ky.', '..........', '...cccc...'], 10, 4, [0, 9.5, 4.51]);
+    const bracos = [0, 1, 2, 3, 4, 5].map((i) => { const a = i / 6 * Math.PI * 2, v = o.piv(p, [Math.cos(a) * 4, 5.5, Math.sin(a) * 4]); o.b(v, i % 2 ? 'c' : 'C', [1.8, 6, 1.8], [0, -3, 0]); return v; });
+    return { sempre: (t) => bracos.forEach((v, i) => { v.rotation.x = Math.sin(t * 2 + i) * 0.4; v.rotation.z = Math.cos(t * 1.7 + i) * 0.3; }) };
+  },
   esquilo: (o, p) => {
     o.b(p, 'O', [3.5, 3.5, 5], [0, 3, 0]); o.b(p, 'O', [3.5, 3, 3], [0, 5, 3]); o.rosto(p, ['k..k', '.ww.', '....'], 3.5, 3, [0, 5, 4.51]);
     for (const s of [-1, 1]) o.b(p, 'O', [0.8, 1.4, 0.8], [s * 1.2, 7.2, 2.8]);

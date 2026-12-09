@@ -93,7 +93,55 @@ function carvalhoAnciao(ctx) {
   return c;
 }
 
-const CHEFES = { 'carvalho-anciao': carvalhoAnciao };
+// ---------- Lago (1002): Kraken de Cristal ----------
+function krakenCristal(ctx) {
+  const { T, g, go, h, f, mundo, monstros, criarMonstro, acordar, ferirHeroi, comNivel, casaDe, toast, som } = ctx;
+  const m = criarMonstro(go.nome, { ...T.monstros.tentaculo, nome: g.nome, raio: 0.9, alcance: 2.4 }, g.nivel, go.x + 0.5, go.y + 0.5,
+    { vida: g.vida, dano: g.dano, tamanho: 2.2, desenho: go.nome, chefe: 'kraken', coroa: true });
+  m.voando = true; // não sai do poço: a IA comum não mexe nele, só o roteiro
+  const gs = golpes(ctx);
+  const c = { fase: 1, m, tj: 2, exposto: 0, tents: [] };
+  const vivos = () => c.tents.filter((t) => t.vida > 0).length;
+  c.rotulo = () => (c.exposto > 0 ? 'exposto!' : c.fase === 2 ? 'o redemoinho' : '');
+  c.dano = (valor) => valor * (c.exposto > 0 ? g.exposto.mais : vivos() ? g.protegido : 1); // com tentáculos, quase não sente
+  const soltar = () => {
+    c.tents = [];
+    for (let i = 0; i < g.tentaculos.n; i++) {
+      const a = (i / g.tentaculos.n) * Math.PI * 2 + Math.random() * 0.6, x = m.x + Math.cos(a) * g.tentaculos.raio, z = m.z + Math.sin(a) * g.tentaculos.raio;
+      if (!mundo.andavelMonstro(...casaDe(x, z))) continue;
+      const t = criarMonstro('tentaculo', T.monstros.tentaculo, g.nivel - 1, x, z, { vida: g.tentaculos.vida, dano: g.tentaculos.dano, tamanho: 1.3 });
+      t.doChefe = true; t.estado = 'vem'; c.tents.push(t);
+    }
+    toast('Tentáculos saíram da água! Corte todos para expor o Kraken.', 2.5); som('dividir', m);
+  };
+  c.passo = (dt) => {
+    for (const p of gs.passo(dt)) {
+      som('quebrar', p);
+      if (m.vida > 0 && Math.hypot(h.x - p.x, h.z - p.z) < p.raio) ferirHeroi(comNivel(p.dano, g.nivel, f.nivel), m);
+    }
+    if (m.vida <= 0) { gs.limpar(); return; }
+    if (m.estado === 'dorme') { if (naArena(ctx)) { acordar(m); soltar(); toast('O Kraken de Cristal saiu do poço!', 3); } return; }
+    if (c.fase === 1 && m.vida <= m.vidaMax * g.fase2) { c.fase = 2; toast('O Kraken girou a água: o redemoinho puxa para o poço!', 2.5); }
+    if (c.exposto > 0) { if ((c.exposto -= dt) <= 0) soltar(); }
+    else if (c.tents.length && !vivos()) { c.exposto = g.exposto.dura; toast('Os tentáculos caíram: o Kraken está exposto!', 2.5); som('rei-cai', m); }
+    if ((c.tj -= dt) <= 0) { // jatos de água onde o herói está, com aviso
+      c.tj = g.jatos.cada * (c.fase === 2 ? 0.7 : 1);
+      for (let i = 0; i < g.jatos.n; i++) gs.lancar(h.x + (i ? (Math.random() - 0.5) * g.jatos.espalha * 2 : 0), h.z + (i ? (Math.random() - 0.5) * g.jatos.espalha * 2 : 0), { raio: g.jatos.raio, dura: g.jatos.aviso, dano: g.jatos.dano, desenho: 'jato' });
+    }
+    if (c.fase === 2 && !h.noAr && naArena(ctx)) { // o redemoinho: puxa o herói para o poço, sem entrar na água nem na parede
+      const dx = m.x - h.x, dz = m.z - h.z, d = Math.hypot(dx, dz);
+      if (d > 1.6 && d < g.redemoinho.raio) {
+        const nx = h.x + (dx / d) * g.redemoinho.forca * dt, nz = h.z + (dz / d) * g.redemoinho.forca * dt;
+        if (!mundo.parede(nx, nz) && mundo.casa(...casaDe(nx, nz)) !== '~') { h.x = nx; h.z = nz; }
+      }
+    }
+    // de perto, o Kraken bate com os braços
+    if ((c.tb = (c.tb ?? 1.5) - dt) <= 0 && Math.hypot(h.x - m.x, h.z - m.z) < 2.4) { c.tb = 1.6; ferirHeroi(comNivel(g.dano, g.nivel, f.nivel), m); som('golpe-pesado', m); }
+  };
+  return c;
+}
+
+const CHEFES = { 'carvalho-anciao': carvalhoAnciao, 'kraken-cristal': krakenCristal };
 
 /** O chefe do Ato 2 desta ala, ou null se o nome não é de um deles. */
 export function criarChefe2(nome, ctx) {

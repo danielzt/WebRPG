@@ -101,6 +101,12 @@ return [
         'cogumelo' => ['nome' => 'Cogumelo Saltitante', 'vida' => [10, 4.5], 'dano' => [3.4, 1.5], 'velocidade' => 1.5, 'alcance' => 0.9, 'aviso' => 0.45, 'recarga' => 1.3, 'xp' => [5, 2], 'ouro' => [1, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
         'lobinho' => ['nome' => 'Lobinho de Folha', 'vida' => [7, 3.2], 'dano' => [2.6, 1.4], 'velocidade' => 2.6, 'alcance' => 0.9, 'aviso' => 0.3, 'recarga' => 0.9, 'xp' => [4, 1.6], 'ouro' => [1, 1], 'comportamento' => 'enxame', 'raio' => 0.26],
         'abelha' => ['nome' => 'Abelha Gorducha', 'artigo' => 'a', 'vida' => [8, 3.5], 'dano' => [3.4, 1.5], 'velocidade' => 2.1, 'alcance' => 0.7, 'aviso' => 0.5, 'recarga' => 2.0, 'xp' => [5, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6],
+        // Ato 2 · Lago Espelhado (ala 1002): o caranguejo anda de lado e belisca, o sapo vem em bando, o peixe-voador mergulha;
+        // o tentáculo é do Kraken (não anda: bate em quem chega perto)
+        'caranguejo' => ['nome' => 'Caranguejo Bravo', 'vida' => [12, 5], 'dano' => [3.6, 1.6], 'velocidade' => 1.7, 'alcance' => 0.9, 'aviso' => 0.45, 'recarga' => 1.3, 'xp' => [6, 2], 'ouro' => [1, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
+        'sapo' => ['nome' => 'Sapo Saltador', 'vida' => [9, 4], 'dano' => [3.2, 1.5], 'velocidade' => 2.4, 'alcance' => 1.0, 'aviso' => 0.4, 'recarga' => 1.2, 'xp' => [5, 2], 'ouro' => [1, 1], 'comportamento' => 'enxame', 'raio' => 0.28],
+        'peixe' => ['nome' => 'Peixe-Voador', 'vida' => [7, 3.2], 'dano' => [3.4, 1.5], 'velocidade' => 2.3, 'alcance' => 0.7, 'aviso' => 0.5, 'recarga' => 2.0, 'xp' => [5, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6.5],
+        'tentaculo' => ['nome' => 'Tentáculo', 'vida' => [30, 0], 'dano' => [4, 1.6], 'velocidade' => 0, 'alcance' => 1.6, 'aviso' => 0.7, 'recarga' => 1.6, 'xp' => [2, 1], 'ouro' => [0, 0], 'comportamento' => 'corpo', 'raio' => 0.35],
     ],
     'guardioes' => [
         // fase 1: pula até o herói (a sombra avisa onde cai) e descansa; fase 2 (metade da vida): divide em gosmas, a coroa precisa cair
@@ -159,6 +165,13 @@ return [
             'castanhas' => ['cada' => 1.5, 'raio' => 0.9, 'voo' => 1.0, 'dano' => 16], 'fase2' => 0.5,
             'lobinhos' => ['cada' => 12, 'n' => 3, 'max' => 6], 'fogo' => 1.5,
             'xp' => 2400, 'ouro' => 700, 'chave' => 'espelho1'],
+        // Lago: não sai do poço. Solta tentáculos em volta da ilha; com algum vivo leva pouco dano (protegido); cortados todos, fica
+        // exposto por um tempo (leva mais) e depois eles voltam. Jatos de água com aviso; na metade, o redemoinho puxa o herói para o poço.
+        'kraken-cristal' => ['nome' => 'Kraken de Cristal', 'nivel' => 24, 'vida' => 2400, 'dano' => 22,
+            'tentaculos' => ['n' => 4, 'vida' => 90, 'dano' => 14, 'raio' => 3.4], 'protegido' => 0.25, 'exposto' => ['dura' => 6, 'mais' => 1.6],
+            'jatos' => ['cada' => 2.6, 'n' => 2, 'aviso' => 0.9, 'raio' => 1.0, 'dano' => 20, 'espalha' => 1.5], 'fase2' => 0.5,
+            'redemoinho' => ['forca' => 1.1, 'raio' => 7],
+            'xp' => 3000, 'ouro' => 850, 'chave' => 'espelho2'],
     ],
     // itens (marco 7): arma da classe e armadura, com raridade pela cor do nome. Um item é
     // {id, t: arma|armadura, b: classe ou tipo de armadura, r: raridade, n: nível, m: melhorias do ferreiro}.
@@ -221,6 +234,7 @@ return [
         'rainha-aranha' => ['nome' => 'Fio de Seda da Rainha', 'defesa' => 0.06, 'velocidade' => 0.06],
         'cavaleiro-onix' => ['nome' => 'Espora de Ônix', 'velocidade' => 0.08, 'dano' => 0.08],
         'malvar' => ['nome' => 'Bigode Postiço do Malvar', 'dano' => 0.1, 'defesa' => 0.05, 'vida' => 15],
+        'kraken-cristal' => ['nome' => 'Escama de Cristal', 'defesa' => 0.06, 'mana' => 10],
         'carvalho-anciao' => ['nome' => 'Bolota da Sorte', 'vida' => 20, 'velocidade' => 0.05, 'pocao' => 0.15],
     ],
     // missões dos moradores (marco 21): etapas em sequência; cada uma fica pronta quando a conta da ficha (contas[alvo]) chega em
@@ -279,7 +293,7 @@ return [
         'esquilo' => ['nome' => 'Esquilo Ligeiro', 'texto' => 'Acha moedas: +30% no ouro dos monstros que você vence.', 'cada' => 99, 'ouro' => 0.3, 'preco' => 500, 'guardioes' => 7, 'voa' => 0], // depois do Carvalho Ancião
         'dragao' => ['nome' => 'Dragãozinho', 'texto' => 'Cospe fogo de longe no monstro mais perto.', 'cada' => 2.4, 'dano' => 0.8, 'alcance' => 7, 'preco' => 350, 'guardioes' => 3, 'voa' => 0.4],
     ],
-    'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001],
+    'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001, 1002],
     'alasAto2' => ['1001' => 'Mata Profunda', '1002' => 'Lago Espelhado', '1003' => 'Formigueiro Real', '1004' => 'Picos Gelados', '1005' => 'Torre dos Espelhos'], // as portas para alas que ainda não existem avisam "em breve"
     'vila' => ['pergaminho' => 7, 'sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
     // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada
