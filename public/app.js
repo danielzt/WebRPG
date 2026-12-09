@@ -71,6 +71,7 @@ const mostrarMenu = () => {
   menu.querySelector('.som').textContent = `Som: ${sons.ligado() ? 'ligado' : 'desligado'}`;
   menu.querySelector('.musica').textContent = `Música: ${sons.musicaLigada() ? 'ligada' : 'desligada'}`;
   menu.querySelector('.simples').textContent = `Monstros: ${modo.simples ? '2D (modo simples, mais leve)' : '3D'}`;
+  menu.querySelector('.vila').disabled = alaAtual?.numero === 0;
   menu.querySelector('.minimapa').textContent = `Minimapa: ${localStorage.getItem('lume.minimapa') !== '0' ? 'ligado' : 'desligado'}`;
   menu.querySelector('.dica').textContent = controles.temControle ? AJUDA_CONTROLE : controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M o minimapa, N o mapa, K liga e desliga o som.';
 };
@@ -102,6 +103,14 @@ function abrirMapa(abrir = mapa.hidden) {
 mapa.querySelector('.fechar').addEventListener('click', () => abrirMapa(false));
 $('#abrirMapa').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (jogo) abrirMapa(); });
 menu.querySelector('.mapa').addEventListener('click', () => { abrirMenu(false); abrirMapa(true); });
+// voltar para a Vila pelo menu: leva à chegada da Vila; não vale caído nem com a barra do Guardião na tela (não é fuga da luta)
+const motivoSemVila = () => !jogo ? 'Espere o jogo carregar.' : alaAtual?.numero === 0 ? 'Você já está na Vila.' : jogo.heroi.morto > 0 ? 'Espere voltar de pé.'
+  : jogo.painel().chefe ? 'Não dá para fugir no meio da luta com o Guardião!' : '';
+menu.querySelector('.vila').addEventListener('click', () => {
+  const motivo = motivoSemVila();
+  if (motivo) { toast(motivo, 2); return; }
+  abrirMenu(false); toast('Voltando para a Vila…', 1.5); viajar(0, null, null);
+});
 // o minimapa no canto (tecla M ou pelo menu); a escolha fica no aparelho
 const minimapa = $('#minimapa');
 let miniLigado = localStorage.getItem('lume.minimapa') !== '0';
