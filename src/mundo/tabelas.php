@@ -317,6 +317,9 @@ return [
     'mercenarios' => ['max' => 1, 'preco' => [150, 60], 'vida' => [24, 9], 'dano' => [2.5, 1.1], 'velocidade' => 3.6, 'ver' => 7, 'apanha' => 0.8,
         // folga: até essa distância do herói o mercenário fica onde está (passinhos à toa, olhando para ele); mais longe, vai até ficar a 'perto'
         'folga' => 5, 'perto' => 2.6, 'toa' => [3, 6],
+        // a cabeça deles: quem ataca de longe recua se um monstro chega a 'recua' casas, até ficar a 'distancia'; com menos de 'fraco' da
+        // vida, todos voltam para perto do herói (e os de perto param de lutar); o mago só cura com o herói abaixo de 'curaAbaixo' da vida
+        'recua' => 2, 'distancia' => 4, 'fraco' => 0.25, 'curaAbaixo' => 0.7,
         'classes' => [
             'guerreiro' => ['vida' => 1.2, 'dano' => 1.2, 'alcance' => 1.4, 'cada' => 1.0],
             'guardiao' => ['vida' => 1.6, 'dano' => 0.9, 'alcance' => 1.3, 'cada' => 1.1],

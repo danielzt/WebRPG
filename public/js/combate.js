@@ -1064,29 +1064,49 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const passoMercs = (dt) => {
     for (let i = mercs.length - 1; i >= 0; i--) {
       const m = mercs[i], s = m.s;
-      const alvo = monstros.filter((x) => x.vida > 0 && x.estado !== 'dorme' && !(x.sumida > 0) && Math.hypot(x.x - h.x, x.z - h.z) < TM.ver)
-        .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0];
+      const acordados = monstros.filter((x) => x.vida > 0 && x.estado !== 'dorme' && !(x.sumida > 0) && Math.hypot(x.x - h.x, x.z - h.z) < TM.ver);
+      const perto = (a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z);
+      // de perto: primeiro o monstro que está batendo no herói; depois o mais perto do mercenário
+      const noHeroi = acordados.filter((x) => Math.hypot(x.x - h.x, x.z - h.z) < (x.def?.alcance ?? 1.2) * (x.tamanho || 1) + 0.8).sort(perto)[0];
+      const alvo = (s.alcance < 3 && noHeroi) || acordados.sort(perto)[0];
       const dAlvo = alvo ? Math.hypot(alvo.x - m.x, alvo.z - m.z) : Infinity;
+      const fraco = m.d.vida < m.s.vidaMax * TM.fraco; // quase caindo: volta para perto do herói
+      // quem ataca de longe não deixa monstro encostar: recua até ficar a 'distancia' dele (sem entrar em parede)
+      const ameacas = s.alcance >= 3 ? acordados.filter((x) => Math.hypot(x.x - m.x, x.z - m.z) < (m.recuando ? TM.distancia - 0.2 : TM.recua)) : [];
+      m.recuando = ameacas.length > 0; // começou a recuar: vai até ficar a 'distancia'
+      let recuo = null;
+      if (ameacas.length) { // foge de todos os que estão perto ao mesmo tempo (a soma das direções, os mais perto pesam mais)
+        let ux = 0, uz = 0;
+        for (const a of ameacas) { const dd = Math.hypot(a.x - m.x, a.z - m.z) || 0.1; ux += (m.x - a.x) / dd / dd; uz += (m.z - a.z) / dd / dd; }
+        const n = Math.hypot(ux, uz) || 1; ux /= n; uz /= n;
+        const da = Math.min(...ameacas.map((a) => Math.hypot(a.x - m.x, a.z - m.z)));
+        for (const giro of [0, 0.7, -0.7, 1.4, -1.4]) { // reto para trás; se tiver parede, de lado
+          const c = Math.cos(giro), sn = Math.sin(giro), px = m.x + (ux * c - uz * sn) * (TM.distancia - da), pz = m.z + (ux * sn + uz * c) * (TM.distancia - da);
+          if (!mundo.parede(px, pz)) { recuo = [px, pz]; break; }
+        }
+      }
       // sem luta: perto do herói fica onde está (uns passinhos à toa); se o herói se afasta além da folga, vai até ficar perto, do lado em que está
       const dh = Math.hypot(m.x - h.x, m.z - h.z) || 1;
       m.seguindo = dh > TM.folga || (m.seguindo && dh > TM.perto + 0.3); // passou da folga: vem até ficar perto
       const segue = m.seguindo;
-      if (segue || (alvo && s.alcance < 3)) m.toa = null;
+      const corpo = alvo && s.alcance < 3 && !fraco; // vai até o monstro
+      if (segue || corpo || recuo || fraco) m.toa = null;
       else if ((m.toaT = (m.toaT ?? 0) - dt) <= 0) {
         m.toaT = TM.toa[0] + Math.random() * (TM.toa[1] - TM.toa[0]);
         const a = Math.random() * Math.PI * 2, px = m.x + Math.cos(a) * 0.6, pz = m.z + Math.sin(a) * 0.6;
         m.toa = mundo.parede(px, pz) || Math.hypot(px - h.x, pz - h.z) < 1.2 ? null : [px, pz];
       }
-      const [tx, tz] = alvo && s.alcance < 3 ? [alvo.x, alvo.z] : segue ? [h.x + (m.x - h.x) / dh * TM.perto, h.z + (m.z - h.z) / dh * TM.perto] : m.toa || [m.x, m.z];
-      const devagar = !segue && !(alvo && s.alcance < 3) ? 0.3 : 1; // à toa, anda devagar
+      const pertoDoHeroi = [h.x + (m.x - h.x) / dh * Math.min(dh, 1.4), h.z + (m.z - h.z) / dh * Math.min(dh, 1.4)];
+      const [tx, tz] = recuo || (fraco ? pertoDoHeroi : corpo ? [alvo.x, alvo.z] : segue ? [h.x + (m.x - h.x) / dh * TM.perto, h.z + (m.z - h.z) / dh * TM.perto] : m.toa || [m.x, m.z]);
+      const devagar = segue || corpo || recuo || fraco ? 1 : 0.3; // à toa, anda devagar
       const dx = tx - m.x, dz = tz - m.z, d = Math.hypot(dx, dz);
       let andou = 0;
-      if (d > 0.15 && !(dAlvo <= s.alcance * 0.85)) {
+      if (d > 0.15 && (recuo || fraco || !(dAlvo <= s.alcance * 0.85))) {
         const k = Math.min(d, TM.velocidade * devagar * (d > 4 ? 1.6 : 1) * dt), nx = m.x + dx / d * k, nz = m.z + dz / d * k;
         if (!mundo.parede(nx, nz)) { m.x = nx; m.z = nz; andou = k; }
       }
       if (Math.hypot(h.x - m.x, h.z - m.z) > 12) { const [vx, vz] = vagaDe(i); [m.x, m.z] = mundo.parede(vx, vz) ? [h.x, h.z] : [vx, vz]; } // ficou preso longe: aparece perto do herói
-      if ((m.rec -= dt) <= 0 && dAlvo <= s.alcance) { // ataca
+      if ((m.rec -= dt) <= 0 && dAlvo <= s.alcance && !(fraco && s.alcance < 3)) { // ataca (fraco, o de perto não briga)
         m.rec = s.cada; m.golpeT = 0; m.combo = (m.combo % 3) + 1; m.golpes = (m.golpes || 0) + 1;
         if (s.alcance < 3) { ferirMonstro(alvo, s.dano); som(m.d.classe === 'guardiao' ? 'maca' : 'espada', m, 0.5); }
         else { // flecha ou dardo, como os do herói
@@ -1097,9 +1117,9 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
           som(m.d.classe === 'arqueiro' ? 'flecha' : 'dardo', m, 0.5);
         }
       }
-      if (s.cura && (m.cura -= dt) <= 0) { // o mago cura o herói de tempos em tempos
+      if (s.cura && (m.cura -= dt) <= 0 && h.vida < vidaMax() * TM.curaAbaixo && !h.morto) { // o mago guarda a cura para quando o herói precisa
         m.cura = s.cura.cada;
-        if (h.vida < vidaMax()) { h.vida = Math.min(vidaMax(), h.vida + Math.round(vidaMax() * s.cura.fracao)); som('santuario', m, 0.3); }
+        h.vida = Math.min(vidaMax(), h.vida + Math.round(vidaMax() * s.cura.fracao)); som('santuario', m, 0.3);
       }
       const bate = monstros.find((x) => x.vida > 0 && x.estado !== 'dorme' && Math.hypot(x.x - m.x, x.z - m.z) < (x.def?.alcance ?? 1.2) * (x.tamanho || 1) + 0.35);
       if (bate && (m.apanha -= dt) <= 0) { m.apanha = bate.def?.recarga ?? 1.5; m.d.vida = Math.max(0, m.d.vida - Math.max(1, Math.round((bate.dano || 10) * TM.apanha))); }

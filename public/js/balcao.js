@@ -87,8 +87,8 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
       if (!ms.length) l.push(h('p', {}, 'Ele já foi embora.'));
       for (const m of ms) {
         l.push(h('h3', {}, `${m.nome} · ${T.classes[m.classe].nome} nível ${m.nivel}`));
-        l.push(h('p', {}, `Vida ${m.vida}/${m.vidaMax} · dano ${m.dano.toFixed(1)} por golpe · ${m.alcance < 3 ? 'luta de perto' : `ataca de longe (${m.alcance} casas)`}${m.cura ? ` · cura você a cada ${m.cura.cada} s` : ''}`));
-        l.push(h('p', {}, 'Ele segue você de perto, luta com os monstros acordados e se cura no santuário e na Vila. Se cair, vai embora.'));
+        l.push(h('p', {}, `Vida ${m.vida}/${m.vidaMax} · dano ${m.dano.toFixed(1)} por golpe · ${m.alcance < 3 ? 'luta de perto' : `ataca de longe (${m.alcance} casas)`}${m.cura ? ` · cura você quando sua vida cai (até a cada ${m.cura.cada} s)` : ''}`));
+        l.push(h('p', {}, `${m.alcance < 3 ? 'Ele vai primeiro no monstro que está batendo em você.' : 'Ele ataca de longe e recua quando um monstro chega perto.'} Quase sem vida, volta para perto de você. Cura-se no santuário e na Vila; se cair, vai embora.`));
         l.push(linha(h('span', {}, 'Não precisa mais dele?'), botao('Dispensar', () => v.dispensar(m.id))));
       }
     }
