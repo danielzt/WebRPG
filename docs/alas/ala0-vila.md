@@ -55,7 +55,7 @@ Chega pela estrada ao sul. A praça fica no meio, com o chafariz e a chama do sa
 | **Mural de Pedidos** | parede | Um quadro de cortiça na parede da torre, com papéis presos. | `P` com `quadros=mapa` e uma `vela` em cada lado. |
 | **Taverna "O Caneco Torto"** | 8×6, porta `D` | Interior aconchegante, lareira `F` acesa, só de enfeite e para o mural de recordes. | `mesa` com `cadeira`, `barril` empilhado, `lampiao`, quadros de `natureza-morta`. Aqui fica o **placar** (tempo da campanha e Catacumbas). |
 | **Ponte e portão** | 6×4 | O fosso `~` com a ponte de tábua por cima e o portão `X` na muralha `T`. | Duas `estatua-leao`, `B` estandartes azuis nas torres, duas tochas `t`. |
-| **Horta** | 6×5 | Canteiros de terra com `H` baixa. | `cogumelos`, `flores`, `bonecotreino` vestido de espantalho. |
+| **Horta** | 6×5 | Canteiros de terra com `H` baixa. Também é onde a Tratadora Lia cuida dos pets. | `cogumelos`, `flores`, `bonecotreino` vestido de espantalho, uma `raposa` e um `vagalume` de enfeite. |
 | **Porta das Catacumbas** | 1 casa | Porta `K` velha no muro leste, trancada até derrotar Malvar. | `teia`, uma `vela` apagada. |
 
 ## Moradores
@@ -65,6 +65,7 @@ Chega pela estrada ao sul. A praça fica no meio, com o chafariz e a chama do sa
 | Mercador Teobaldo | barraca | "Poções fresquinhas! Bom, frescas. Bom, poções." |
 | Ferreira Ruta | forja | "Traz a espada que eu deixo ela mais teimosa que você." |
 | Curandeira Ilma | casa | "Senta. Respira. Pronto, novo em folha. São 10 moedas." |
+| Tratadora Lia | horta | "Todo herói precisa de um amigo de pelo. Ou de pena. Ou de escama!" Vende os pets (marco 14). |
 | Menino Pipo | praça, correndo | "Meu avô virou estátua na cozinha do castelo! Ele estava provando a sopa." |
 | Velha Dora | banco da praça | Conta a história da Pedra da Aurora em 3 falas, uma por visita. |
 

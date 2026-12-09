@@ -138,6 +138,10 @@ decor flores 37,27 cor=#F28CA6
 decor flores 38,29 cor=#FFE08A
 decor bonecotreino 40,28   ; vestido de espantalho
 decor feno 34,29
+; a Tratadora Lia vende os pets (marco 14), com dois bichinhos dela de enfeite
+npc tratadora 37,28 fala="Todo herói precisa de um amigo de pelo. Ou de pena. Ou de escama!"
+decor raposa 36,29
+decor vagalume 38,27
 
 ; ---- estrada de chegada ----
 decor arvore 19,34

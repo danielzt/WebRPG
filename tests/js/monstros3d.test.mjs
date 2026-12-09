@@ -30,3 +30,11 @@ test('os modelos 3D só usam cores da paleta do desenho 2D e animam sem erro', (
     assert.deepEqual(faltam, [], `${nome}: cores fora da paleta do desenho 2D`);
   }
 });
+
+test('todo pet tem desenho 2D e modelo 3D, e a Tratadora tem desenho', () => {
+  for (const nome of Object.keys(T.pets)) {
+    assert.ok(SPRITES[nome], `falta o desenho 2D do pet ${nome}`);
+    assert.ok(MODELOS[nome], `falta o modelo 3D do pet ${nome}`);
+  }
+  assert.ok(SPRITES.tratadora);
+});

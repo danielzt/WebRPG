@@ -339,6 +339,11 @@ final class Campanhas
         $item = fn($i) => self::conferirItem($i, $tabelas) ?? throw $erro('item');
         $mochila = $f['mochila'] ?? [];
         if (!is_array($mochila) || !array_is_list($mochila) || count($mochila) > $tabelas['itens']['mochila']) throw $erro('mochila');
+        // pets (marco 14): os comprados e o que acompanha agora; fichas antigas não têm
+        $pets = $f['pets'] ?? [];
+        if (!is_array($pets) || !array_is_list($pets) || array_filter($pets, fn($p) => !is_string($p) || !isset($tabelas['pets'][$p]))) throw $erro('pets');
+        $pet = $f['pet'] ?? null;
+        if ($pet !== null && !in_array($pet, $pets, true)) throw $erro('pet');
 
         // o ouro de cada herói fica na campanha (Mundo), porque os outros também põem ouro nele: a ficha guarda sempre 0
         return [
@@ -349,6 +354,7 @@ final class Campanhas
             'saco' => $saco === null ? null : $limpa($saco) + ['arma' => self::conferirItem($saco['arma'] ?? null, $tabelas), 'armadura' => self::conferirItem($saco['armadura'] ?? null, $tabelas)],
             'mochila' => array_map($item, $mochila), 'arma' => ($f['arma'] ?? null) === null ? null : $item($f['arma']),
             'armadura' => ($f['armadura'] ?? null) === null ? null : $item($f['armadura']),
+            'pets' => array_values(array_unique($pets)), 'pet' => $pet,
         ];
     }
 
@@ -359,6 +365,8 @@ final class Campanhas
         $tipoOk = ($i['t'] ?? null) === 'arma' ? isset($t['itens']['armas'][$i['b'] ?? '']) : (($i['t'] ?? null) === 'armadura' && isset($t['itens']['armaduras'][$i['b'] ?? '']));
         $int = fn($v, $min, $max) => is_int($v) && $v >= $min && $v <= $max;
         if (!$tipoOk || !isset($t['itens']['raridades'][$i['r'] ?? '']) || !$int($i['n'] ?? null, 1, $t['heroi']['nivelMaximo']) || !$int($i['m'] ?? null, 0, $t['itens']['melhorarMax'])) return null;
-        return ['id' => $i['id'], 't' => $i['t'], 'b' => $i['b'], 'r' => $i['r'], 'n' => $i['n'], 'm' => $i['m']];
+        $e = $i['e'] ?? null; // encanto da Ferreira (marco 15): só na arma
+        if ($e !== null && !($i['t'] === 'arma' && is_string($e) && isset($t['itens']['encantos'][$e]))) return null;
+        return ['id' => $i['id'], 't' => $i['t'], 'b' => $i['b'], 'r' => $i['r'], 'n' => $i['n'], 'm' => $i['m']] + ($e === null ? [] : ['e' => $e]);
     }
 }

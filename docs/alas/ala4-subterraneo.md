@@ -9,7 +9,7 @@ Outra referência: [ala4-tunel-frio.png](../referencias/ala4-tunel-frio.png), pa
 | Arquivo | `src/mundo/ala4.txt` |
 | Tamanho | 84×80, a maior ala |
 | Céu | nenhum. Teto baixo nos túneis e alto nas cavernas. |
-| Nível | 11–15 |
+| Nível | 11–14 (monstros um nível abaixo desde 2026-12-08: morriam demais) |
 | Cor dos monstros | terracota `#A55D45` |
 | Marco | o Poço de Cristal, uma caverna com cristais azuis enormes que se veem brilhando de longe, pelos túneis |
 | Guardião | Rainha Aranha, na Toca · **fragmento 4** e a **Chave Real** (abre a ala 5) |
@@ -73,12 +73,12 @@ Cada região tem uma **alavanca**, e as três juntas baixam a grade da Toca da R
 
 | Tipo | Quantos | Onde |
 |---|---|---|
-| Rato Gigante (nv 11–12) | 12 | túneis, celas |
-| Aranha (nv 12–14) | 14 | túneis, grutas, toca |
-| Morcego (nv 11–13) | 8 | escadaria, canal |
-| Gosma terracota (nv 12–13) | 6 | grutas |
-| Sombra (nv 13–15) | 6 | poço de cristal |
-| Golem de pedra (nv 14–15) | 3 | minas |
+| Rato Gigante (nv 11) | 12 | túneis, celas |
+| Aranha (nv 11–13) | 14 | túneis, grutas, toca |
+| Morcego (nv 11–12) | 8 | escadaria, canal |
+| Gosma terracota (nv 11) | 6 | grutas |
+| Sombra (nv 12–13) | 6 | poço de cristal |
+| Golem de pedra (nv 13–14) | 3 | minas |
 | **Total** | ~49 | |
 
 As aranhas são redondinhas, com olhos grandes e brilhantes, e nunca peludas nem realistas. Quando morrem, viram fumaça como todos os monstros.

@@ -163,6 +163,37 @@ export const MODELOS = {
     o.b(p, 'S', [8.5, 11, 0.8], [0, 7.5, -0.2]);
     o.rosto(p, SPRITES['espelho-malvar'].rows, 9, 12, [0, 7, 0.21]);
   },
+  // os pets (marco 14): pequenos e fofos; seguem o herói
+  vagalume: (o, p) => {
+    o.b(p, 'k', [2, 2, 2], [0, 4, 1]); o.rosto(p, ['w.w', '...'], 2, 2, [0, 4, 2.01]);
+    o.b(p, 'Y', [2.6, 2.6, 3], [0, 3, -1.4]); o.b(p, 'y', [1.6, 1.6, 1], [0, 3, -3.2]); // o rabinho que acende
+    const asas = [-1, 1].map((s) => { const v = o.piv(p, [s, 5, 0]); o.b(v, 'w', [3, 0.3, 2], [s * 1.5, 0, 0]); return v; });
+    return { sempre: (t) => { const a = Math.sin(t * 20) * 0.6; asas[0].rotation.z = -a; asas[1].rotation.z = a; } };
+  },
+  raposa: (o, p) => {
+    o.b(p, 'O', [4, 3, 7], [0, 3.5, 0]);
+    o.b(p, 'O', [4, 3.5, 3.5], [0, 5, 4.5]); o.rosto(p, ['k..k', '....', '.ww.', '.wk.'], 4, 3.5, [0, 5, 6.26]);
+    for (const s of [-1, 1]) o.b(p, 'O', [1, 1.6, 0.8], [s * 1.4, 7.5, 4]);
+    o.b(p, 'O', [2, 2, 4.5], [0, 4.5, -5.5], [0.5, 0, 0]); o.b(p, 'w', [1.6, 1.6, 1.4], [0, 6, -7.6]); // o rabo com a ponta branca
+    const patas = [[-1.4, 2.5], [1.4, 2.5], [-1.4, -2.5], [1.4, -2.5]].map(([x, z]) => { const v = o.piv(p, [x, 2, z]); o.b(v, 'o', [1, 2, 1], [0, -1, 0]); return v; });
+    return balanca(patas.map((v, i) => [v, i === 0 || i === 3 ? 1 : -1]));
+  },
+  coruja: (o, p) => {
+    o.b(p, 'B', [5, 7, 4], [0, 4.5, 0]); o.rosto(p, ['YY.YY', 'Yk.kY', '..o..', '.ccc.', 'ccccc', 'cBcBc', '.ccc.'], 5, 7, [0, 4.5, 2.01]);
+    for (const s of [-1, 1]) o.b(p, 'b', [1, 1.5, 1], [s * 2, 8.6, 0]); // as orelhas de pena
+    const asas = [-1, 1].map((s) => { const v = o.piv(p, [s * 2.5, 6.5, 0]); o.b(v, 'b', [0.8, 4.5, 3], [s * 0.4, -2.2, 0]); return v; });
+    o.b(p, 'o', [3.5, 0.6, 1.5], [0, 0.5, 0.5]); // os pés
+    return { sempre: (t) => { const a = Math.sin(t * 6) * 0.35 + 0.2; asas[0].rotation.z = -a; asas[1].rotation.z = a; } };
+  },
+  dragao: (o, p) => {
+    o.b(p, 'G', [5, 4.5, 6], [0, 4, 0]); o.b(p, 'r', [3.6, 3, 0.4], [0, 3.6, 3.1]); // a barriga
+    o.b(p, 'G', [4.5, 4, 4], [0, 8, 2]); o.rosto(p, ['k..k', '....', '.ww.', '....'], 4.5, 4, [0, 8, 4.01]);
+    for (const s of [-1, 1]) o.b(p, 'Y', [0.8, 1.6, 0.8], [s * 1.4, 10.6, 1.5]); // os chifrinhos
+    o.b(p, 'g', [1.6, 1.6, 5], [0, 2.5, -5], [0.4, 0, 0]); // o rabo
+    const pe = [-1, 1].map((s) => { const v = o.piv(p, [s * 1.6, 2, 0.5]); o.b(v, 'g', [1.4, 2, 1.6], [0, -1, 0]); return v; });
+    const asas = [-1, 1].map((s) => { const v = o.piv(p, [s * 2.4, 6, -0.5]); o.b(v, 'r', [5, 0.4, 3.5], [s * 2.5, 0, 0]); return v; });
+    return { anda: (f) => { pe[0].rotation.x = Math.sin(f) * 0.6; pe[1].rotation.x = -Math.sin(f) * 0.6; }, sempre: (t) => { const a = Math.sin(t * 9) * 0.5; asas[0].rotation.z = -a; asas[1].rotation.z = a; } };
+  },
 };
 
 export function criarMonstro3d(nome, cor) {

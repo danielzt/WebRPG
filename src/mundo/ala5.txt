@@ -44,9 +44,9 @@ V..........##11##E,.,.,.,.,.,.,.,.,.,.,.,.E##11W.......HHH.W
 V..........##..###########........###########..W...........W
 #..........D...###########........###########..D...........W
 #..........##..###########........###########..W...........W
-#############..##############DD##############..W...........W
-#############..................................W...........W
-#############..................................W...........W
+##S##########..##############DD##############..W...........W
+##..#########..................................W...........W
+##..#########..................................W...........W
 ############E..................................W...........W
 #############..................................WWWWWWWWWWWWW
 ############E..................................E############
@@ -72,6 +72,7 @@ D  1,1   9x12  nome="Quartos Reais" piso=tabua:#6A4A40:#7A5A48 parede=reboco:#C8
 q  11,2  1x3   nome="Atrás do Guarda-roupa" piso=tabua:#6A4A40:#7A5A48 parede=reboco:#C8B4D8 teto=vigas:3
 e  10,35 2x1   nome="Atrás do Espelho"
 E  48,10 11x22 nome="Jardim de Inverno" piso=grama piso2=pedra teto=ceu luz=quente:.85
+x  2,29  2x2   nome="Sacristia Escondida" piso=lajota:#D8D0E0:#B8A8C8 parede=pedra:#D8D0C8 teto=pedra:2 luz=quente:.45
 
 [objetos]
 ; ---- portas da ala ----
@@ -183,3 +184,8 @@ monstro armadura-viva 53,22 grupo=a5 nivel=18 leva=fita-azul nome="Armadura da F
 monstro gosma 50,13 grupo=m1 nivel=15 cor=#8C6F9A
 monstro gosma 57,29 grupo=m2 nivel=16 cor=#8C6F9A
 monstro livro 51,27 grupo=l2 nivel=16 cor=#8C6F9A
+
+; ---- segredo (marco 16): no canto da Capela, atrás do último banco, uma pedra mais clara dá na sacristia ----
+bau 3,30 segredo
+decor vela 2,30
+pergaminho 3,29 texto="Lista de quem cantou desafinado no coral: Malvar, Malvar, Malvar e, uma vez, o rei."

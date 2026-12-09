@@ -52,6 +52,19 @@ check('mochila cheia demais não salva', $erro(fn() => Campanhas::salvar($db, ['
 Campanhas::salvar($db, ['token' => $t, 'ficha' => ['arma' => ['dano' => 999] + $espada] + $com]);
 check('campo extra do item é jogado fora', !isset(Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['arma']['dano']));
 
+// encantos (marco 15) e pets (marco 14)
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['arma' => ['e' => 'fogo'] + $espada, 'pets' => ['raposa', 'vagalume'], 'pet' => 'raposa'] + $com]);
+$com2 = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
+check('arma encantada e pets salvos', $com2['arma']['e'] === 'fogo' && $com2['pets'] === ['raposa', 'vagalume'] && $com2['pet'] === 'raposa');
+check('encanto inventado não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['arma' => ['e' => 'raio'] + $espada] + $com2])) !== null);
+check('armadura encantada não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['armadura' => ['e' => 'fogo'] + $couro] + $com2])) !== null);
+check('pet inventado não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['pets' => ['unicornio']] + $com2])) !== null);
+check('pet que não comprou não acompanha', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['pet' => 'dragao'] + $com2])) !== null);
+check('lista de pets com objeto não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['pets' => [['x' => 1]], 'pet' => null] + $com2])) !== null);
+Campanhas::salvar($db, ['token' => $t, 'ficha' => array_diff_key($com2, ['pets' => 1, 'pet' => 1])]);
+$sem = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
+check('ficha antiga sem pets entra vazia', $sem['pets'] === [] && $sem['pet'] === null);
+
 for ($i = 0; $i < 7; $i++) heroiEm($db, $base + ['nome' => "H$i", 'classe' => 'mago', 'atributos' => $pontos]);
 check('no máximo 8 heróis', $erro(fn() => heroiEm($db, $base + ['nome' => 'Nono', 'classe' => 'mago', 'atributos' => $pontos]))?->status === 409);
 

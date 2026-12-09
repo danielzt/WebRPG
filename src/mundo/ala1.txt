@@ -16,9 +16,9 @@ TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTBTTTXXTTTBTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 T..........................T,,,,,,,,,,,,,,,,T..........############TTTTT
 T................H.........T,,,,,,,,,,,,,,,,T..........#4444444444#TTTTT
 T................H.........T,,,,,,,,,,,,,,,,T..........#4444444444#TTTTT
-T................H.........T,,,,,,,,,,,,,,,,T..........#4444444444#TTTTT
-TTt..............H.........T,,,,,,,,,,,,,,,,T..........#........22#TTTTT
-TTT..............H.........B,,,,........,,,,B..........#..........#####T
+T................H.........T,,,,,,,,,,,,,,,,T..........#4444444444#T..TT
+TTt..............H.........T,,,,,,,,,,,,,,,,T..........#........22#T..TT
+TTT..............H.........B,,,,........,,,,B..........#..........##S##T
 T.S..............H.........T,,,,.~~~~~~.,,,,T..........#..........#...#T
 TTT.............,,,........T,,,,.~~11~~.,,,,T..........#..........S...#T
 TTt.............,,,........T,,,,.~~11~~.,,,,T..........#..........#...#T
@@ -92,6 +92,7 @@ g  12,42 5x4   nome="Galpão" piso=tabua parede=madeira teto=vigas:2 luz=quente:
 H  1,2   17x14 nome="Pomar"
 I  3,25  9x11  nome="Capelinha" piso=lajota parede=reboco teto=abobada:3 luz=quente:.45 tapete=#2F5FA8:#E8B84A segura
 J  27,0  18x17 nome="Fonte Real" piso=pedra:#C9BC9A:#B7A67E piso2=mosaico:#D2C29C:#B7A67E
+e  68,4  2x2   nome="Esconderijo do Esconderijo" piso=palha parede=madeira teto=vigas:2 luz=quente:.4
 
 [objetos]
 ; ---- portas da ala ----
@@ -255,3 +256,8 @@ decor flores 22,40 cor=#F28CA6
 decor flores 49,40 cor=#FFE08A
 decor flores 33,40 cor=#F28CA6
 decor flores 38,40 cor=#FFE08A
+
+; ---- segredo (marco 16): dentro do Esconderijo do Celeiro, uma tábua mais clara na parede norte dá num esconderijo ainda menor ----
+bau 69,4 segredo
+decor vela 68,4
+pergaminho 69,5 texto="Se você achou isto, é mais curioso que o Malvar. Ele nunca olhou atrás do feno. Nem atrás disto aqui."

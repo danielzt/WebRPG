@@ -152,6 +152,7 @@ final class Mundo
                 'vx' => $num($p['vx'] ?? null) ? max(-20, min(20, $p['vx'])) : 0, 'vz' => $num($p['vz'] ?? null) ? max(-20, min(20, $p['vz'])) : 0,
                 'nome' => $h['nome'], 'classe' => $h['classe'], 'vida' => $int($p['vida'] ?? null, 10_000), 'vidaMax' => $int($p['vidaMax'] ?? null, 10_000),
                 'nivel' => $int($p['nivel'] ?? null, 99), 'golpes' => $int($p['golpes'] ?? null, PHP_INT_MAX), 'combo' => $int($p['combo'] ?? null, 3),
+                'pet' => is_string($p['pet'] ?? null) && isset($t['pets'][$p['pet']]) ? $p['pet'] : null, // os amigos veem o pet junto
             ];
             if (($in['ajuda'] ?? false) === true && isset($s['pos'][$eu])) {
                 $s['ajudas'][] = ['n' => ++$s['ajudaN'], 'de' => $eu, 'nome' => $h['nome'], 'ala' => $n, 'x' => $s['pos'][$eu]['x'], 'z' => $s['pos'][$eu]['z'], 't' => time()];

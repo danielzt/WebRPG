@@ -83,6 +83,7 @@ return [
     ],
     // comportamento: corpo (vem até você), enxame (rápido, em bando), mergulho (voa e mergulha com aviso)
     // dificuldade (2026-12-07): quem jogou achou fácil; vida ×1,5, dano ×1,6, mais rápidos, aviso e recarga ×0,85
+    // 2026-12-08: na ala 4 morriam demais (herói 11, monstros 13); monstros da ala um nível abaixo e aranha com menos dano
     'monstros' => [
         'gosma'  => ['nome' => 'Gosma', 'vida' => [9, 4.5], 'dano' => [3.2, 1.6], 'velocidade' => 1.23, 'alcance' => 0.9, 'aviso' => 0.42, 'recarga' => 1.19, 'xp' => [4, 2], 'ouro' => [1, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
         'rato'   => ['nome' => 'Rato Gigante', 'vida' => [4.5, 3], 'dano' => [1.6, 1.6], 'velocidade' => 2.58, 'alcance' => 0.8, 'aviso' => 0.26, 'recarga' => 0.85, 'xp' => [2, 1], 'ouro' => [0, 1], 'comportamento' => 'enxame', 'raio' => 0.22],
@@ -92,7 +93,7 @@ return [
         'livro'  => ['nome' => 'Livro Voador', 'vida' => [10, 4], 'dano' => [4, 1.6], 'velocidade' => 2.2, 'alcance' => 0.7, 'aviso' => 0.45, 'recarga' => 1.9, 'xp' => [5, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6.5],
         'sombra' => ['nome' => 'Sombra', 'vida' => [16, 6], 'dano' => [6, 2], 'velocidade' => 1.7, 'alcance' => 1.1, 'aviso' => 0.5, 'recarga' => 1.4, 'xp' => [12, 3], 'ouro' => [3, 2], 'comportamento' => 'sombra', 'raio' => 0.3, 'some' => 1.3, 'cada' => [3, 5.5]],
         // ala 4: redondinha, de olhos grandes; anda rápido e morde
-        'aranha' => ['nome' => 'Aranha', 'vida' => [12, 4.5], 'dano' => [5, 1.8], 'velocidade' => 2.0, 'alcance' => 0.9, 'aviso' => 0.45, 'recarga' => 1.4, 'xp' => [9, 3], 'ouro' => [2, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
+        'aranha' => ['nome' => 'Aranha', 'vida' => [12, 4.5], 'dano' => [4.5, 1.5], 'velocidade' => 2.0, 'alcance' => 0.9, 'aviso' => 0.45, 'recarga' => 1.4, 'xp' => [9, 3], 'ouro' => [2, 1], 'comportamento' => 'corpo', 'raio' => 0.3],
         // ala 5: parada como armadura de enfeite até o herói chegar a 'disfarce' casas; então os olhos brilham roxo
         'armadura-viva' => ['nome' => 'Armadura Viva', 'artigo' => 'a', 'vida' => [22, 6], 'dano' => [6, 2], 'velocidade' => 1.5, 'alcance' => 1.0, 'aviso' => 0.6, 'recarga' => 1.6, 'xp' => [12, 3], 'ouro' => [3, 1], 'comportamento' => 'corpo', 'raio' => 0.35, 'disfarce' => 2.4],
         'goblin' => ['nome' => 'Goblin', 'vida' => [15, 6], 'dano' => [4.8, 1.6], 'velocidade' => 1.79, 'alcance' => 1.4, 'aviso' => 0.51, 'recarga' => 1.27, 'xp' => [8, 3], 'ouro' => [3, 2], 'comportamento' => 'corpo', 'raio' => 0.28],
@@ -120,7 +121,7 @@ return [
             'fogo' => 2, 'xp' => 420, 'ouro' => 200, 'fragmento' => 3, 'chave' => 'onix'],
         // fase 1: anda pelas paredes da toca, para, infla e cospe teia (prende 1 s); fase 2 (metade): desce e chama aranhas.
         // Fraqueza: luz. Passar perto de uma tocha acesa da toca (os heróis acendem com Usar) a deixa tonta.
-        'rainha-aranha' => ['nome' => 'Rainha Aranha', 'artigo' => 'a', 'nivel' => 15, 'vida' => 950, 'dano' => 16, 'velocidade' => 1.9, 'parede' => 2.4,
+        'rainha-aranha' => ['nome' => 'Rainha Aranha', 'artigo' => 'a', 'nivel' => 14, 'vida' => 950, 'dano' => 16, 'velocidade' => 1.9, 'parede' => 2.4,
             'teia' => ['cada' => 2.2, 'aviso' => 0.7, 'velocidade' => 7, 'prende' => 1.0, 'dano' => 10, 'alcance' => 14],
             'filhas' => ['n' => 4, 'cada' => 9, 'vida' => 30, 'dano' => 7], 'luz' => ['raio' => 1.8, 'tonta' => 2.5, 'espera' => 5],
             'xp' => 700, 'ouro' => 300, 'fragmento' => 4, 'chave' => 'real'],
@@ -167,12 +168,27 @@ return [
         'pede' => [3, 1],                   // um item de nível n pede 3 + n no atributo (a arma, no atributo da classe)
         'defesaMax' => 0.6,
         'melhorar' => 0.2, 'melhorarMax' => 3, // cada + do ferreiro: +20% no bônus, até +3
+        // encantos da Ferreira (marco 15), só na arma e um por vez: preço [base, por nível do item]; guardioes: quantos o grupo precisa ter vencido
+        'encantos' => [
+            'fogo' => ['nome' => 'Fogo', 'de' => 'de Fogo', 'cor' => '#FF8A3A', 'texto' => '+25% de dano em cada golpe', 'mais' => 0.25, 'preco' => [40, 10], 'guardioes' => 0],
+            'gelo' => ['nome' => 'Gelo', 'de' => 'de Gelo', 'cor' => '#8FD8FF', 'texto' => 'o monstro fica lento por 2 s', 'lento' => 2, 'preco' => [60, 12], 'guardioes' => 1],
+            'veneno' => ['nome' => 'Veneno', 'de' => 'Venenosa', 'cor' => '#8ED86F', 'texto' => 'envenena: 30% do dano por segundo, por 4 s', 'porSegundo' => 0.3, 'duracao' => 4, 'preco' => [80, 14], 'guardioes' => 2],
+        ],
         'preco' => [20, 12],                // (20 + 12 × nível) × mult²; o mercador compra pela metade
         'mochila' => 1000,                  // na prática sem limite: o teto só protege o servidor de uma ficha gigante
         'chanceMonstro' => 0.08,            // chance de um monstro soltar item ao morrer
         'chanceBau' => ['comum' => 0.5, 'raro' => 0.9, 'segredo' => 1], 'bauMelhor' => ['comum' => 0, 'raro' => 1, 'segredo' => 2],
     ],
-    'alasProntas' => [0, 1, 2, 3, 4, 5, 6], // as portas para alas que ainda não existem avisam "em breve"
+    // pets da Tratadora Lia, na Vila (marco 14): seguem o herói, não morrem e os monstros não os atacam. Um ativo por vez.
+    // cada: segundos entre uma ajuda e outra. cura e mana: fração do máximo; dano: fração do dano do ataque do herói,
+    // no monstro acordado mais perto a até 'alcance' casas do herói. voa: altura do chão (o olho fica a 0,7). guardioes: o que o grupo precisa ter vencido.
+    'pets' => [
+        'vagalume' => ['nome' => 'Vaga-lume', 'texto' => 'Cura 5% da sua vida a cada 6 s.', 'cada' => 6, 'cura' => 0.05, 'preco' => 60, 'guardioes' => 0, 'voa' => 0.5],
+        'raposa' => ['nome' => 'Raposinha', 'texto' => 'Morde o monstro acordado mais perto.', 'cada' => 1.4, 'dano' => 0.35, 'alcance' => 3, 'preco' => 120, 'guardioes' => 1, 'voa' => 0],
+        'coruja' => ['nome' => 'Coruja Sábia', 'texto' => 'Devolve 12% da mana e cura 3% da vida a cada 5 s.', 'cada' => 5, 'mana' => 0.12, 'cura' => 0.03, 'preco' => 200, 'guardioes' => 2, 'voa' => 0.45],
+        'dragao' => ['nome' => 'Dragãozinho', 'texto' => 'Cospe fogo de longe no monstro mais perto.', 'cada' => 2.4, 'dano' => 0.8, 'alcance' => 7, 'preco' => 350, 'guardioes' => 3, 'voa' => 0.4],
+    ],
+    'alasProntas' =>[0, 1, 2, 3, 4, 5, 6], // as portas para alas que ainda não existem avisam "em breve"
     'vila' => ['pergaminho' => 7, 'sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
     // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada
     'pedidos' => [

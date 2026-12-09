@@ -54,8 +54,8 @@ t...#...#.#...#...#.....###..................##................#
 #........................###.................#.......#3333######
 #........................D...................#.......#4444######
 t........................###.................#########4444######
-#........................###.................#########5555t#####
-#........................###GG.GGG.GGG.GGG.G.#########5555######
+#........................###.................S..######5555t#####
+#........................###GG.GGG.GGG.GGG.G.#..######5555######
 #........................#.#...#...#...#...#.#########6666######
 #.,,,,,,,,,,,,,,,,,,,,,,.S.#...#...#...#...#.#########6666######
 #........................#.#...#...#...#...#.#########7777t#####
@@ -78,6 +78,7 @@ m  26,42 1x3   nome="Fim do Trilho" luz=quente:.55
 B  28,33 17x12 nome="Celas" luz=quente:.55
 b  46,33 7x6   nome="Sala do Carcereiro" piso=tabua:#5A3A22:#6A4A30 luz=quente:.75 segura
 A  54,33 4x14  nome="Escadaria" teto=pedra:2.5 luz=quente:.55
+k  46,40 2x2   nome="Cela Esquecida" piso=palha teto=pedra:2 luz=quente:.4
 
 [objetos]
 ; ---- portas da ala ----
@@ -125,12 +126,12 @@ decor teia 1,17
 decor poca 21,13
 decor pedras 11,13
 monstro rato 5,5 grupo=r3 nivel=11
-monstro rato 19,7 grupo=r4 nivel=12
-monstro rato 7,21 grupo=r5 nivel=12
-monstro rato 17,27 grupo=r6 nivel=12
-monstro aranha 3,13 grupo=a1 nivel=12
-monstro aranha 21,19 grupo=a2 nivel=13
-monstro aranha 13,25 grupo=a3 nivel=13
+monstro rato 19,7 grupo=r4 nivel=11
+monstro rato 7,21 grupo=r5 nivel=11
+monstro rato 17,27 grupo=r6 nivel=11
+monstro aranha 3,13 grupo=a1 nivel=11
+monstro aranha 21,19 grupo=a2 nivel=12
+monstro aranha 13,25 grupo=a3 nivel=12
 
 ; ---- D · Poço de Cristal (o marco: cristais azuis) ----
 decor cristal 28,19
@@ -144,8 +145,8 @@ luz 36,24 raio=7 forca=1.1 cor=#6FE0FF
 luz 29,20 raio=3 forca=.7 cor=#A8D8F8
 luz 42,29 raio=3 forca=.7 cor=#A8D8F8
 bau 35,25 raro
-monstro sombra 29,27 grupo=s1 nivel=13
-monstro sombra 42,23 grupo=s2 nivel=14
+monstro sombra 29,27 grupo=s1 nivel=12
+monstro sombra 42,23 grupo=s2 nivel=13
 
 ; ---- H · Toca da Rainha (arena): as tochas apagadas são a fraqueza dela ----
 guardiao rainha-aranha 35,6 arena=H
@@ -175,15 +176,15 @@ decor pedras 61,14
 luz 51,8 raio=6 forca=.7 cor=#7BD389
 luz 57,13 raio=5 forca=.6 cor=#B5F0A0
 bau 62,15 comum
-monstro gosma 50,12 grupo=g1 nivel=12 cor=#A55D45
-monstro gosma 52,4 grupo=g2 nivel=12 cor=#A55D45
-monstro aranha 55,14 grupo=a4 nivel=13
-monstro aranha 49,8 grupo=a5 nivel=14
+monstro gosma 50,12 grupo=g1 nivel=11 cor=#A55D45
+monstro gosma 52,4 grupo=g2 nivel=11 cor=#A55D45
+monstro aranha 55,14 grupo=a4 nivel=12
+monstro aranha 49,8 grupo=a5 nivel=13
 
 ; ---- F · Canal ----
 bau 48,19 comum
-monstro morcego 52,25 grupo=m2 nivel=12
-monstro morcego 58,19 grupo=m3 nivel=13
+monstro morcego 52,25 grupo=m2 nivel=11
+monstro morcego 58,19 grupo=m3 nivel=12
 
 ; ---- G · Minas Velhas, e o trilho que entra na parede ----
 decor carrinho 3,44
@@ -197,6 +198,11 @@ decor lampiao 17,41
 bau 23,46 comum
 bau 1,34 comum
 bau 26,43 segredo
-monstro golem 8,40 grupo=o1 nivel=14
-monstro golem 18,45 grupo=o2 nivel=15
-monstro aranha 12,35 grupo=a6 nivel=13
+monstro golem 8,40 grupo=o1 nivel=13
+monstro golem 18,45 grupo=o2 nivel=14
+monstro aranha 12,35 grupo=a6 nivel=12
+
+; ---- segredo (marco 16): no fundo das Celas, um tijolo solto dá numa cela que nem o carcereiro lembrava ----
+bau 47,41 segredo
+decor vela 46,41
+pergaminho 47,40 texto="Dia 300: ensinei a aranha a dar a patinha. Dia 301: ela me ensinou a fugir. Volto para buscar o baú."

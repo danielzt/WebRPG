@@ -3,7 +3,7 @@
 import * as I from './itens.js';
 
 const QUEM = {
-  mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
+  mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
   dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', rei: 'O rei', placar: 'Placar da Taverna', final: 'Fim! O Castelo Lume está livre', santuario: 'Santuário', mochila: 'Mochila',
 };
 
@@ -31,7 +31,7 @@ function h(tag, props = {}, ...filhos) {
  */
 export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar }) {
   const v = jogo.vila, f = jogo.ficha;
-  if (!['mercador', 'ferreira', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (!['mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
   const fazer = (fn) => () => { msg.textContent = fn() || ''; desenhar(); };
@@ -61,6 +61,21 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
         if (!item) { l.push(linha(h('span', {}, `Sem ${t} equipada.`))); continue; }
         const c = I.custoMelhorar(T, item);
         l.push(linha(descreve(item), botao(c === null ? 'No máximo' : `Melhorar ${c} ouro`, () => v.melhorar(t), c === null)));
+      }
+      l.push(h('h3', {}, 'Encantar a arma'));
+      l.push(h('p', {}, 'Um encanto por vez: um novo toma o lugar do antigo.'));
+      for (const [e, d] of Object.entries(T.itens.encantos)) {
+        const p = I.podeEncantar(T, f.arma, e, jogo.vila.guardioes());
+        l.push(linha(h('span', {}, h('b', { style: `color:${d.cor}` }, d.nome), ` · ${d.texto}`, p.ok ? '' : h('small', { class: 'falta' }, ` ${p.motivo}`)),
+          botao(f.arma ? `${I.custoEncanto(T, f.arma, e)} ouro` : 'Sem arma', () => v.encantar(e), !p.ok)));
+      }
+    }
+    if (quem === 'tratadora') {
+      l.push(h('p', {}, 'Os bichinhos não se machucam: os monstros nem olham para eles. Só um vai com você por vez.'));
+      for (const p of v.pets()) {
+        const ativo = v.petAtivo() === p.id;
+        l.push(linha(h('span', {}, h('b', {}, p.nome), ` · ${p.texto}`, p.falta ? h('small', { class: 'falta' }, ` ${p.falta}`) : ''),
+          p.tem ? botao(ativo ? 'Deixar na Vila' : 'Levar', () => v.escolherPet(ativo ? null : p.id)) : botao(`${p.preco} ouro`, () => v.comprarPet(p.id), !!p.falta)));
       }
     }
     if (quem === 'carcereiro') {

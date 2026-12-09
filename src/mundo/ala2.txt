@@ -47,8 +47,8 @@ musica = cozinhas
 #............t....#................D............#..............#
 #............#....#................#............################
 #............######....C......C....#............################
-#............######................#............################
-#............######................#............################
+#............###..S................#............################
+#............###..#................#............################
 #............######................#............################
 #####XX#########################################################
 
@@ -68,6 +68,7 @@ F  14,24 4x8   nome="Escada das Adegas" parede=tijolo:#8E5A44 teto=pedra:2 luz=q
 G  19,24 16x12 nome="Adega dos Vinhos" piso=tabua:#6A5040:#7E5E48 parede=tijolo:#8E5A44 teto=vigas:2.5 luz=quente:.36 nevoa=#140C0A:.14
 H  36,24 12x12 nome="Adega Fria" piso=pedra:#8A94A4:#6A7484 parede=pedra:#7A8494 teto=abobada:2.5 luz=fria:.4 nevoa=#140C0A:.14
 k  49,24 14x7  nome="Antessala da Adega" parede=tijolo:#8E5A44 teto=pedra:2 luz=quente:.5 segura
+e  16,33 2x2   nome="Esconderijo do Vô Bento" piso=tabua:#6A5040:#7E5E48 parede=tijolo:#8E5A44 teto=pedra:2 luz=quente:.45
 
 [objetos]
 ; ---- portas da ala ----
@@ -230,3 +231,8 @@ santuario 57,27
 decor vela 50,25
 decor vela 61,29
 decor banco 53,29
+
+; ---- segredo (marco 16): um tijolo mais claro na parede oeste da Adega dos Vinhos dá no esconderijo do Vô Bento ----
+bau 17,34 segredo
+decor vela 16,33
+pergaminho 16,34 texto="Receita secreta da sopa: uma pitada de coragem. Não conte ao Cozinheiro de Pedra. Ass.: Bento"

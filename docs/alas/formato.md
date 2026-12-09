@@ -151,7 +151,7 @@ Cada `monstro` escrito vira um bando de 3 (`bando` em `tabelas.php`): as cópias
 3. Toda casa de chão está numa sala, e toda sala tem `piso`, `parede` e `teto`.
 4. Da `chegada` se alcança toda casa de chão, sem subir mais de 2 de altura de uma casa para a vizinha, considerando que uma porta `K` só abre depois que a chave dela foi alcançada (busca em largura com as chaves). Ou seja, nenhuma chave fica atrás da própria porta.
 5. Todo objeto fica numa casa de chão, e nenhum objeto fica em cima de outro que bloqueia (baú, mesa, barril).
-6. Contagens dentro da faixa do documento da ala: baús (6 a 10), santuários (1 ou 2), Guardião (exatamente 1, menos na Vila), monstros.
+6. Contagens dentro da faixa do documento da ala: baús (6 a 12, contando os escondidos), santuários (1 ou 2), Guardião (exatamente 1, menos na Vila), monstros.
 7. Nenhum monstro a menos de 6 casas de um santuário, e nenhum dentro de uma sala `segura`.
 8. Toda casa `K` e `X` tem o objeto que a descreve (`porta` e `saida`).
 9. Alturas: como a regra 4 já anda sem pulos, todo chão elevado precisa de degraus. Uma sacada que é só de enfeite deve ser parede, não chão.

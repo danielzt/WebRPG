@@ -1,6 +1,6 @@
 // Itens, loja, ferreiro e pedidos do mural (marco 7). Só contas, sem tela: o combate e a vila usam, e
 // tests/js/itens.test.mjs confere. Números em tabelas.php (itens, vila, pedidos).
-// Um item é { id, t: 'arma' | 'armadura', b: classe (arma) ou tipo de armadura, r: raridade, n: nível, m: melhorias }.
+// Um item é { id, t: 'arma' | 'armadura', b: classe (arma) ou tipo de armadura, r: raridade, n: nível, m: melhorias, e?: encanto }.
 
 const NOME_ATRIBUTO = { for: 'Força', vig: 'Vigor', int: 'Inteligência', agi: 'Agilidade' };
 
@@ -11,7 +11,7 @@ export const raridade = (T, item) => T.itens.raridades[item.r] || T.itens.rarida
 
 export function nomeItem(T, item) {
   const base = item.t === 'arma' ? T.itens.armas[item.b] : T.itens.armaduras[item.b]?.nome;
-  return `${base || 'Item'} nv ${item.n}${item.m ? ` +${item.m}` : ''}`;
+  return `${base || 'Item'}${item.e ? ` ${T.itens.encantos[item.e]?.de || ''}` : ''} nv ${item.n}${item.m ? ` +${item.m}` : ''}`;
 }
 
 /** Quanto o item soma: dano (fração a mais), defesa (fração tirada do dano recebido) e mana. */
@@ -81,8 +81,26 @@ export function estoque(T, classe, guardioes) {
 export function itemValido(T, i) {
   return !!i && typeof i.id === 'string' && i.id.length <= 12 && (i.t === 'arma' ? !!T.itens.armas[i.b] : i.t === 'armadura' && !!T.itens.armaduras[i.b])
     && !!T.itens.raridades[i.r] && Number.isInteger(i.n) && i.n >= 1 && i.n <= T.heroi.nivelMaximo
-    && Number.isInteger(i.m) && i.m >= 0 && i.m <= T.itens.melhorarMax;
+    && Number.isInteger(i.m) && i.m >= 0 && i.m <= T.itens.melhorarMax
+    && (i.e == null || (i.t === 'arma' && !!T.itens.encantos[i.e]));
 }
+
+// ---------- encantos da Ferreira (marco 15) e pets da Tratadora (marco 14) ----------
+/** Quanto custa pôr o encanto e na arma: base + por nível do item. */
+export const custoEncanto = (T, item, e) => T.itens.encantos[e].preco[0] + T.itens.encantos[e].preco[1] * item.n;
+const depoisDe = (n) => `Depois de vencer ${n} Guardi${n > 1 ? 'ões' : 'ão'}`;
+/** Pode encantar? Só arma, com o grupo tendo vencido Guardiões bastantes, e não o mesmo encanto que já tem. */
+export function podeEncantar(T, item, e, guardioes) {
+  const d = T.itens.encantos[e];
+  if (!item || item.t !== 'arma') return { ok: false, motivo: 'Só armas levam encanto.' };
+  if (guardioes < d.guardioes) return { ok: false, motivo: depoisDe(d.guardioes) };
+  if (item.e === e) return { ok: false, motivo: 'Já tem este encanto.' };
+  return { ok: true, motivo: '' };
+}
+/** O que a Tratadora mostra: todos os pets, se já é seu e, se ainda não dá para comprar, por quê. */
+export const lojaPets = (T, tem, guardioes) => Object.entries(T.pets).map(([id, p]) => ({
+  id, ...p, tem: tem.includes(id), falta: guardioes < p.guardioes ? depoisDe(p.guardioes) : '',
+}));
 
 // ---------- pedidos do mural ----------
 /** Os três pedidos de um herói: completa a lista com os que ele não tem, na ordem da tabela, a partir de n. */

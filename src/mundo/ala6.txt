@@ -64,8 +64,8 @@ chaves = fragmentos
 ##########,,,,rrrr,,,,##########
 ##########,,,,rrrr,,,,##########
 ###############DD###############
-############rrrrrrrr############
-###########PrrrrrrrrP###########
+############rrrrrrrrS..#########
+###########PrrrrrrrrP..#########
 ############rrrrrrrr############
 ###########PrrrrrrrrP###########
 ############rrrrrrrr############
@@ -79,8 +79,8 @@ chaves = fragmentos
 ############rrrrrrrr############
 ############rrrrrrrr############
 ##########E#E##DD##E#E##########
-#########,,,,,rrrr,,,,,#########
-########E,,,,,rrrr,,,,,E########
+######..S,,,,,rrrr,,,,,#########
+######..E,,,,,rrrr,,,,,E########
 #########,,,,,rrrr,,,,,#########
 ########E,,,,,rrrr,,,,,E########
 #########,,,,,rrrr,,,,,#########
@@ -97,6 +97,8 @@ D  2,1   28x40 nome="Sala do Trono" luz=quente:.85
 C  10,42 12x6  nome="Portão do Trono" segura luz=quente:.6
 B  12,49 8x14  nome="Galeria do Malvar" teto=abobada:5 luz=quente:.7
 A  9,64  14x10 nome="Antecâmara dos Espelhos" segura teto=abobada:4 luz=quente:.8
+E  21,49 2x2   nome="Camarim do Malvar" teto=pedra:2 luz=quente:.5
+F  6,64  2x2   nome="Despensa do Rei" teto=pedra:2 luz=quente:.45
 
 [objetos]
 ; ---- portas ----
@@ -159,3 +161,13 @@ decor pedestal 20,11
 decor pedestal 24,9
 bau 10,1 raro depois=malvar
 bau 21,1 raro depois=malvar
+
+; ---- segredos (marco 16) ----
+; o retrato do Malvar no canto da Galeria pisca para uma pedra mais clara: atrás, o camarim dele
+bau 22,50 segredo
+decor vela 21,49
+pergaminho 22,49 texto="Lembrete: praticar a Pose da Vitória 100 vezes por dia. Comprar mais pomada de bigode."
+; na Antecâmara, ao lado do primeiro candelabro, a despensa onde o rei escondia biscoitos
+bau 7,65 segredo
+decor vela 6,64
+decor queijos 6,65

@@ -102,3 +102,25 @@ test('pedidos: três de cada vez, contam e ficam prontos', () => {
   assert.equal(resto.length, 3);
   assert.ok(!resto.slice(0, 2).some((x) => x.id === p[0].id) || resto[2].id !== p[1].id);
 });
+
+test('encantos: nome, custo, só na arma e com Guardiões vencidos', () => {
+  assert.equal(I.nomeItem(T, { ...arma(3, 'comum', 1), e: 'fogo' }), 'Espada de Fogo nv 3 +1');
+  assert.ok(I.itemValido(T, { ...arma(3), e: 'gelo' }));
+  assert.ok(!I.itemValido(T, { ...arma(3), e: 'raio' }), 'encanto inventado');
+  assert.ok(!I.itemValido(T, { ...armadura('couro', 1), e: 'fogo' }), 'armadura não leva encanto');
+  assert.ok(I.custoEncanto(T, arma(5), 'fogo') > I.custoEncanto(T, arma(1), 'fogo'), 'nível maior custa mais');
+  assert.ok(I.podeEncantar(T, arma(1), 'fogo', 0).ok);
+  assert.ok(!I.podeEncantar(T, arma(1), 'veneno', 0).ok, 'veneno pede Guardiões');
+  assert.ok(!I.podeEncantar(T, { ...arma(1), e: 'fogo' }, 'fogo', 5).ok, 'o mesmo de novo não');
+  assert.ok(!I.podeEncantar(T, armadura('couro', 1), 'fogo', 5).ok);
+  assert.ok(!I.podeEncantar(T, null, 'fogo', 5).ok);
+});
+
+test('pets: a loja diz o que já é seu e o que ainda falta', () => {
+  const l = I.lojaPets(T, ['vagalume'], 1);
+  assert.equal(l.length, Object.keys(T.pets).length);
+  assert.ok(l.find((p) => p.id === 'vagalume').tem);
+  assert.equal(l.find((p) => p.id === 'raposa').falta, '');
+  assert.ok(l.find((p) => p.id === 'dragao').falta.includes('3'));
+  for (const p of Object.values(T.pets)) assert.ok(p.cada > 0 && (p.dano || p.cura || p.mana), `${p.nome} ajuda em alguma coisa`);
+});
