@@ -165,6 +165,28 @@ return [
             'malha' => ['nome' => 'Cota de Malha', 'defesa' => [0.05, 0.02], 'pede' => 'for'],
             'manto' => ['nome' => 'Manto Encantado', 'defesa' => [0.02, 0.01], 'mana' => [2, 1], 'pede' => 'int'],
         ],
+        // marco 17: as peças além da arma e da armadura, cada uma num espaço da ficha (botas, calca, luvas, anel).
+        // Bônus [base, por nível], vezes a raridade e as melhorias, como a armadura. velocidade: fração a mais ao andar;
+        // rapidez: fração a menos na recarga do ataque; vida e mana: pontos a mais.
+        'pecas' => [
+            'botas' => ['nome' => 'Botas', 'tipos' => [
+                'leves' => ['nome' => 'Botas Leves', 'velocidade' => [0.03, 0.006], 'pede' => 'agi'],
+                'ferro' => ['nome' => 'Botas de Ferro', 'defesa' => [0.015, 0.006], 'pede' => 'for'],
+            ]],
+            'calca' => ['nome' => 'Calça', 'tipos' => [
+                'couro' => ['nome' => 'Calça de Couro', 'defesa' => [0.015, 0.006], 'pede' => 'agi'],
+                'acolchoada' => ['nome' => 'Calça Acolchoada', 'vida' => [3, 1.2], 'pede' => 'vig'],
+            ]],
+            'luvas' => ['nome' => 'Luvas', 'tipos' => [
+                'couro' => ['nome' => 'Luvas de Couro', 'rapidez' => [0.03, 0.006], 'pede' => 'agi'],
+                'manoplas' => ['nome' => 'Manoplas', 'dano' => [0.04, 0.012], 'pede' => 'for'],
+            ]],
+            'anel' => ['nome' => 'Anel', 'tipos' => [
+                'rubi' => ['nome' => 'Anel de Rubi', 'vida' => [4, 1.5], 'pede' => 'vig'],
+                'safira' => ['nome' => 'Anel de Safira', 'mana' => [2, 1], 'pede' => 'int'],
+            ]],
+        ],
+        'velocidadeMax' => 0.35, 'rapidezMax' => 0.4, // tetos do somado, como defesaMax
         'pede' => [3, 1],                   // um item de nível n pede 3 + n no atributo (a arma, no atributo da classe)
         'defesaMax' => 0.6,
         'melhorar' => 0.2, 'melhorarMax' => 3, // cada + do ferreiro: +20% no bônus, até +3
@@ -178,6 +200,16 @@ return [
         'mochila' => 1000,                  // na prática sem limite: o teto só protege o servidor de uma ficha gigante
         'chanceMonstro' => 0.08,            // chance de um monstro soltar item ao morrer
         'chanceBau' => ['comum' => 0.5, 'raro' => 0.9, 'segredo' => 1], 'bauMelhor' => ['comum' => 0, 'raro' => 1, 'segredo' => 2],
+    ],
+    // relíquias (marco 17): cada Guardião vencido dá a sua a todo o grupo, como a chave e o fragmento. Uma equipada por vez,
+    // sem nível nem atributo pedido. Os bônus são os mesmos das peças, já prontos (sem nível); pocao: as poções curam essa fração a mais.
+    'reliquias' => [
+        'rei-gosmas' => ['nome' => 'Coroa Torta do Rei', 'vida' => 12, 'pocao' => 0.25],
+        'cozinheiro-pedra' => ['nome' => 'Colher de Pau do Cozinheiro', 'dano' => 0.08, 'vida' => 8],
+        'grimorio' => ['nome' => 'Marcador de Página Encantado', 'mana' => 8, 'rapidez' => 0.06],
+        'rainha-aranha' => ['nome' => 'Fio de Seda da Rainha', 'defesa' => 0.06, 'velocidade' => 0.06],
+        'cavaleiro-onix' => ['nome' => 'Espora de Ônix', 'velocidade' => 0.08, 'dano' => 0.08],
+        'malvar' => ['nome' => 'Bigode Postiço do Malvar', 'dano' => 0.1, 'defesa' => 0.05, 'vida' => 15],
     ],
     // pets da Tratadora Lia, na Vila (marco 14): seguem o herói, não morrem e os monstros não os atacam. Um ativo por vez.
     // cada: segundos entre uma ajuda e outra. cura e mana: fração do máximo; dano: fração do dano do ataque do herói,

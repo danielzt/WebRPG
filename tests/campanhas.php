@@ -84,3 +84,14 @@ $l = Campanhas::lobby($db, ['senha' => 'zana'])['campanhas'];
 check('aberta com alguém jogando aparece no lobby, a fechada não', count($l) === 1 && $l[0]['codigo'] === $c['codigo'] && $l[0]['herois'][0]['nome'] === 'Ana' && $l[0]['herois'][0]['nivel'] === 2);
 $db->exec('UPDATE campaigns SET acesso = acesso - 600');
 check('parada há 10 min some do lobby', Campanhas::lobby($db, ['senha' => 'zana'])['campanhas'] === []);
+
+// peças e relíquias (marco 17)
+$botas = ['id' => 'bot001', 't' => 'botas', 'b' => 'leves', 'r' => 'comum', 'n' => 1, 'm' => 0];
+$f17 = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['botas' => $botas, 'mochila' => [['t' => 'anel', 'b' => 'rubi', 'id' => 'anl001'] + $botas], 'reliquias' => ['rei-gosmas'], 'reliquia' => 'rei-gosmas'] + $f17]);
+$g17 = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
+check('botas, anel na mochila e relíquia salvos', $g17['botas'] === $botas && $g17['mochila'][0]['t'] === 'anel' && $g17['reliquia'] === 'rei-gosmas' && $g17['luvas'] === null);
+check('botas no espaço do anel não salvam', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['anel' => $botas] + $g17])) !== null);
+check('peça de tipo inventado não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['botas' => ['b' => 'aladas'] + $botas] + $g17])) !== null);
+check('relíquia inventada não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['reliquias' => ['coroa-falsa']] + $g17])) !== null);
+check('relíquia que não ganhou não equipa', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['reliquia' => 'malvar'] + $g17])) !== null);

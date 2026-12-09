@@ -32,6 +32,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const T = tabelas, TH = T.heroi, classe = T.classes[dados.classe], f = dados.ficha;
   f.mochila ||= []; f.arma ??= null; f.armadura ??= null; // fichas de antes do marco 7
   f.pets ||= []; f.pet ??= null; // e de antes do marco 14
+  f.reliquias ||= []; f.reliquia ??= null; // e do 17 (as peças novas ficam undefined até equipar)
   const { toast, numero, ferido, salvar, sincronizar, som } = efeitos;
   const G = estado.grupo; // do grupo: abertas, acesos, guardioes, baus, quebrados
   G.quebrados ||= [];
@@ -51,7 +52,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
 
   // ---------- herói ----------
   const at = () => f.atributos;
-  const vidaMax = () => TH.vida[0] + TH.vida[1] * at().vig + TH.vida[2] * f.nivel;
+  const vidaMax = () => TH.vida[0] + TH.vida[1] * at().vig + TH.vida[2] * f.nivel + eq().vida;
   const eq = () => I.bonusEquipado(T, f); // o que a arma e a armadura somam
   const manaMax = () => TH.mana[0] + TH.mana[1] * at().int + TH.mana[2] * f.nivel + eq().mana;
   const [cx, cy] = String(ala.info.chegada).split(',').map(Number);
@@ -878,7 +879,15 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     contar(m.tipo);
     if (Math.random() < T.itens.chanceMonstro) ganharItem(I.itemQueCai(T, dados.classe, m.nivel, sorteios())); // cada herói sorteia o seu
   };
-  /** Chaves e fragmentos dos Guardiões que o grupo venceu, para quem não estava na luta (ou chegou depois). */
+  /** A relíquia do Guardião (marco 17), uma vez por herói. avisar: mostra o aviso (não ao abrir a ala, para quem já tinha vencido). */
+  const ganharReliquia = (nome, avisar = true) => {
+    const r = T.reliquias?.[nome];
+    if (!r || f.reliquias.includes(nome)) return false;
+    f.reliquias.push(nome);
+    if (avisar) setTimeout(() => toast(`Relíquia: ${r.nome}! Equipe na mochila (${I.textoBonus(r)}).`, 4), 6500);
+    return true;
+  };
+  /** Chaves, fragmentos e relíquias dos Guardiões que o grupo venceu, para quem não estava na luta (ou chegou depois). */
   const herdar = (gravar = true) => {
     let mudou = false;
     for (const nome of G.guardioes) {
@@ -886,6 +895,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (!d) continue;
       if (d.chave && !f.chaves.includes(d.chave)) { f.chaves.push(d.chave); mudou = true; }
       if (d.fragmento && !f.fragmentos.includes(d.fragmento)) { f.fragmentos.push(d.fragmento); mudou = true; }
+      if (ganharReliquia(nome, gravar)) mudou = true;
     }
     if (mudou && gravar) salvar(true);
   };
@@ -896,6 +906,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     doGrupo('guardioes', guardiaoObj.nome, { guardiao: guardiaoObj.nome });
     if (g.fragmento && !f.fragmentos.includes(g.fragmento)) f.fragmentos.push(g.fragmento);
     if (!f.chaves.includes(g.chave)) f.chaves.push(g.chave);
+    ganharReliquia(guardiaoObj.nome);
     ganharXp(g.xp);
     for (const v of objetos) { // quem aparece com a vitória (os baús do estrado, o morador que volta a ser gente)
       if (v.o.props.depois === guardiaoObj.nome) v.sprite.visible = true;
@@ -1009,7 +1020,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       } else atirar(a.tipo, h.angulo, dano, { arma: true });
       if (acertou) { h.parada = 0.05; if (c.tremor) h.tremor = c.tremor; if (c.somAcerto) som(c.somAcerto); } // um instante parado no acerto: dá peso
     } };
-    h.recAtaque = a.recarga * (c.recarga ?? 1) * Math.max(0.5, 1 - 0.02 * at().agi) * (h.furia > 0 ? hab('furia').rapido : 1);
+    h.recAtaque = a.recarga * (c.recarga ?? 1) * Math.max(0.5, 1 - 0.02 * at().agi) * (h.furia > 0 ? hab('furia').rapido : 1) * (1 - eq().rapidez);
     h.comboT = h.recAtaque + GP.JANELA;
   };
   // ---------- habilidades: 5 por classe nos níveis 1, 3, 5, 7 e 9; o Mago tem 7 (tabelas: classes.*.habilidades) ----------
@@ -1348,7 +1359,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   let paraSalvar = 20;
   function passo(dt, c) {
     if (h.morto > 0) { h.morto -= dt; if (h.morto <= 0) voltar(); return; }
-    const vel = porNivel(TH.velocidade, at().agi) * (c.correr && !h.escudo ? TH.corrida : 1) * (h.invisivel > 0 ? hab('passoLeve').rapido : 1);
+    const vel = porNivel(TH.velocidade, at().agi) * (c.correr && !h.escudo ? TH.corrida : 1) * (h.invisivel > 0 ? hab('passoLeve').rapido : 1) * (1 + eq().velocidade);
     h.angulo += c.giroTecla * 2.4 * dt + c.giroArrasto;
     h.olhar = Math.max(-0.6, Math.min(0.6, h.olhar + c.olhar));
     const sen = Math.sin(h.angulo), cos = Math.cos(h.angulo);
@@ -1402,7 +1413,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (c.pocao) {
       if (f.pocoes <= 0) toast('Sem poções.', 1);
       else if (h.vida >= vidaMax()) toast('A vida já está cheia.', 1);
-      else { som('pocao'); f.pocoes--; const cura = Math.round(vidaMax() * TH.pocaoCura); h.vida = Math.min(vidaMax(), h.vida + cura); toast(`Poção: +${cura} de vida`, 1); }
+      else { som('pocao'); f.pocoes--; const cura = Math.round(vidaMax() * TH.pocaoCura * (1 + eq().pocao)); h.vida = Math.min(vidaMax(), h.vida + cura); toast(`Poção: +${cura} de vida`, 1); }
     }
     if (c.usar) usar();
     if (c.ajuda) {
@@ -1738,14 +1749,21 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (!pode.ok) return pode.motivo;
       f.mochila.splice(i, 1);
       if (f[item.t]) f.mochila.push(f[item.t]);
-      f[item.t] = item; h.mana = Math.min(h.mana, manaMax()); salvar(true);
+      f[item.t] = item; h.mana = Math.min(h.mana, manaMax()); h.vida = Math.min(h.vida, vidaMax()); salvar(true);
       return `Equipou ${I.nomeItem(T, item)}.`;
     },
     tirar(t) {
       if (!f[t]) return '';
       if (f.mochila.length >= T.itens.mochila) return 'A mochila está cheia.';
-      f.mochila.push(f[t]); f[t] = null; h.mana = Math.min(h.mana, manaMax()); salvar(true);
+      f.mochila.push(f[t]); f[t] = null; h.mana = Math.min(h.mana, manaMax()); h.vida = Math.min(h.vida, vidaMax()); salvar(true);
       return 'Guardou na mochila.';
+    },
+    /** A relíquia equipada (marco 17): uma por vez; null tira. */
+    reliquias: () => f.reliquias.map((id) => ({ id, ...T.reliquias[id], ativa: f.reliquia === id })),
+    usarReliquia(id) {
+      if (id !== null && !f.reliquias.includes(id)) return '';
+      f.reliquia = id; h.mana = Math.min(h.mana, manaMax()); h.vida = Math.min(h.vida, vidaMax()); salvar(true);
+      return id ? `Equipou ${T.reliquias[id].nome}.` : 'Guardou a relíquia.';
     },
     melhorar(t) {
       const item = f[t]; if (!item) return 'Equipe primeiro.';

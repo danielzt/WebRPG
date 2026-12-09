@@ -28,7 +28,7 @@ test('armadura dá defesa com teto, e o manto dá mana', () => {
   assert.equal(I.bonus(T, armadura('malha', 20, 'dourado', 3)).defesa, T.itens.defesaMax);
   assert.ok(I.bonus(T, armadura('manto', 2)).mana > 0);
   assert.equal(I.bonus(T, armadura('couro', 2)).mana, 0);
-  assert.deepEqual(I.bonus(T, null), { dano: 0, defesa: 0, mana: 0 });
+  assert.deepEqual(I.bonus(T, null), { dano: 0, defesa: 0, mana: 0, vida: 0, velocidade: 0, rapidez: 0, pocao: 0 });
   const total = I.bonusEquipado(T, { arma: arma(2), armadura: armadura('malha', 2) });
   assert.ok(total.dano > 0 && total.defesa > 0);
 });
@@ -64,9 +64,11 @@ test('sorteio de raridade segue as chances e "melhor" sobe degraus', () => {
 test('item que cai é válido e respeita a classe', () => {
   const a = I.itemQueCai(T, 'mago', 3, [0.1, 0.5, 0.2]);
   assert.equal(a.t, 'arma'); assert.equal(a.b, 'mago'); assert.equal(a.n, 3);
-  const b = I.itemQueCai(T, 'mago', 0, [0.9, 0.99, 0.2]);
+  const b = I.itemQueCai(T, 'mago', 0, [0.9, 0.01, 0.2]);
   assert.equal(b.t, 'armadura'); assert.equal(b.n, 1);
-  assert.ok(I.itemValido(T, a) && I.itemValido(T, b));
+  const c = I.itemQueCai(T, 'mago', 2, [0.9, 0.99, 0.2]); // o fim da lista: as peças do marco 17
+  assert.equal(c.t, 'anel');
+  assert.ok(I.itemValido(T, a) && I.itemValido(T, b) && I.itemValido(T, c));
 });
 
 test('loja: níveis crescem com os Guardiões e param no teto', () => {
@@ -123,4 +125,23 @@ test('pets: a loja diz o que já é seu e o que ainda falta', () => {
   assert.equal(l.find((p) => p.id === 'raposa').falta, '');
   assert.ok(l.find((p) => p.id === 'dragao').falta.includes('3'));
   for (const p of Object.values(T.pets)) assert.ok(p.cada > 0 && (p.dano || p.cura || p.mana), `${p.nome} ajuda em alguma coisa`);
+});
+
+test('peças do marco 17: bônus de cada espaço, teto e relíquia somada', () => {
+  const peca = (t, b, n = 1, r = 'comum') => ({ id: 'p', t, b, r, n, m: 0 });
+  assert.ok(I.bonus(T, peca('botas', 'leves')).velocidade > 0);
+  assert.ok(I.bonus(T, peca('luvas', 'couro')).rapidez > 0);
+  assert.ok(I.bonus(T, peca('luvas', 'manoplas')).dano > 0);
+  assert.ok(I.bonus(T, peca('anel', 'rubi', 3)).vida > I.bonus(T, peca('anel', 'rubi', 1)).vida, 'nível maior dá mais');
+  assert.equal(I.nomeItem(T, peca('calca', 'acolchoada', 2)), 'Calça Acolchoada nv 2');
+  assert.ok(I.itemValido(T, peca('anel', 'safira')));
+  assert.ok(!I.itemValido(T, peca('anel', 'diamante')), 'tipo inventado');
+  assert.ok(!I.itemValido(T, peca('chapeu', 'couro')), 'espaço inventado');
+  assert.ok(!I.podeUsar(T, peca('botas', 'ferro', 5), 'mago', { for: 3, vig: 3, int: 9, agi: 3 }).ok, 'pede Força');
+  const sem = I.bonusEquipado(T, {}), com = I.bonusEquipado(T, { reliquia: 'rei-gosmas' });
+  assert.equal(com.vida - sem.vida, T.reliquias['rei-gosmas'].vida);
+  assert.ok(com.pocao > 0);
+  const muito = I.bonusEquipado(T, { botas: peca('botas', 'leves', 20, 'dourado'), reliquia: 'cavaleiro-onix' });
+  assert.ok(muito.velocidade <= T.itens.velocidadeMax, 'velocidade com teto');
+  assert.match(I.textoBonus(T.reliquias.malvar), /dano.*dano recebido.*vida/);
 });

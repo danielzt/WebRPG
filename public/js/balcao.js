@@ -13,6 +13,8 @@ export function tempo(s) {
   return [d && `${d} dia${d > 1 ? 's' : ''}`, hs && `${hs} h`, `${m} min`].filter(Boolean).join(' ');
 }
 
+const NOME_ESPACO = { arma: 'Arma', armadura: 'Armadura', botas: 'Botas', calca: 'Calça', luvas: 'Luvas', anel: 'Anel' };
+
 function h(tag, props = {}, ...filhos) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -38,7 +40,7 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
   const nomeCor = (item) => h('b', { style: `color:${I.raridade(T, item).cor}` }, I.nomeItem(T, item));
   const descreve = (item) => {
     const b = I.bonus(T, item), p = I.podeUsar(T, item, jogo.classeId, f.atributos);
-    const txt = item.t === 'arma' ? `+${Math.round(b.dano * 100)}% de dano` : `-${Math.round(b.defesa * 100)}% de dano recebido${b.mana ? `, +${b.mana} mana` : ''}`;
+    const txt = I.textoBonus(b);
     return h('span', {}, nomeCor(item), ` ${I.raridade(T, item).nome} · ${txt}`, p.ok ? '' : h('small', { class: 'falta' }, ` ${p.motivo}`));
   };
   const linha = (...filhos) => h('div', { class: 'item' }, ...filhos);
@@ -56,9 +58,9 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
     }
     if (quem === 'ferreira') {
       l.push(h('p', {}, 'Cada melhoria deixa o item 20% mais forte, até +3.'));
-      for (const t of ['arma', 'armadura']) {
+      for (const t of I.ESPACOS) {
         const item = f[t];
-        if (!item) { l.push(linha(h('span', {}, `Sem ${t} equipada.`))); continue; }
+        if (!item) { l.push(linha(h('span', {}, `${NOME_ESPACO[t]}: nada equipado.`))); continue; }
         const c = I.custoMelhorar(T, item);
         l.push(linha(descreve(item), botao(c === null ? 'No máximo' : `Melhorar ${c} ouro`, () => v.melhorar(t), c === null)));
       }
@@ -105,7 +107,12 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
     }
     if (quem === 'mochila') {
       l.push(h('h3', {}, 'Equipado'));
-      for (const t of ['arma', 'armadura']) l.push(f[t] ? linha(descreve(f[t]), botao('Guardar', () => v.tirar(t))) : linha(h('span', {}, t === 'arma' ? 'Arma inicial' : 'Sem armadura')));
+      for (const t of I.ESPACOS) l.push(f[t] ? linha(descreve(f[t]), botao('Guardar', () => v.tirar(t))) : linha(h('span', {}, t === 'arma' ? 'Arma inicial' : `${NOME_ESPACO[t]}: nada`)));
+      // relíquias dos Guardiões (marco 17): uma equipada por vez
+      const rels = v.reliquias();
+      l.push(h('h3', {}, `Relíquias (${rels.length} de ${Object.keys(T.reliquias).length})`));
+      if (!rels.length) l.push(h('p', {}, 'Cada Guardião vencido deixa uma relíquia para todo o grupo.'));
+      for (const r of rels) l.push(linha(h('span', {}, h('b', { style: 'color:#F2C14E' }, r.nome), ` · ${I.textoBonus(r)}`), botao(r.ativa ? 'Guardar' : 'Equipar', () => v.usarReliquia(r.ativa ? null : r.id))));
       l.push(h('h3', {}, `Mochila (${f.mochila.length})`));
       if (!f.mochila.length) l.push(h('p', {}, 'Vazia. Itens caem de monstros e baús, e o Mercador da Vila vende.'));
       for (const item of f.mochila) l.push(linha(descreve(item), botao('Equipar', () => v.equipar(item.id))));

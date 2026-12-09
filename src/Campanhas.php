@@ -344,6 +344,16 @@ final class Campanhas
         if (!is_array($pets) || !array_is_list($pets) || array_filter($pets, fn($p) => !is_string($p) || !isset($tabelas['pets'][$p]))) throw $erro('pets');
         $pet = $f['pet'] ?? null;
         if ($pet !== null && !in_array($pet, $pets, true)) throw $erro('pet');
+        // relíquias dos Guardiões (marco 17): as ganhas e a equipada
+        $reliquias = $f['reliquias'] ?? [];
+        if (!is_array($reliquias) || !array_is_list($reliquias) || array_filter($reliquias, fn($r) => !is_string($r) || !isset($tabelas['reliquias'][$r]))) throw $erro('relíquias');
+        $reliquia = $f['reliquia'] ?? null;
+        if ($reliquia !== null && !in_array($reliquia, $reliquias, true)) throw $erro('relíquia');
+        $pecas = []; // as peças novas: cada uma só no seu espaço
+        foreach (array_keys($tabelas['itens']['pecas']) as $k) {
+            $pecas[$k] = ($f[$k] ?? null) === null ? null : $item($f[$k]);
+            if ($pecas[$k] !== null && $pecas[$k]['t'] !== $k) throw $erro($k);
+        }
 
         // o ouro de cada herói fica na campanha (Mundo), porque os outros também põem ouro nele: a ficha guarda sempre 0
         return [
@@ -355,14 +365,21 @@ final class Campanhas
             'mochila' => array_map($item, $mochila), 'arma' => ($f['arma'] ?? null) === null ? null : $item($f['arma']),
             'armadura' => ($f['armadura'] ?? null) === null ? null : $item($f['armadura']),
             'pets' => array_values(array_unique($pets)), 'pet' => $pet,
-        ];
+            'reliquias' => array_values(array_unique($reliquias)), 'reliquia' => $reliquia,
+        ] + $pecas;
     }
 
     /** Um item da mochila (as mesmas regras de itemValido em public/js/itens.js). null: inválido. */
     public static function conferirItem(mixed $i, array $t): ?array
     {
         if (!is_array($i) || !is_string($i['id'] ?? null) || strlen($i['id']) > 12) return null;
-        $tipoOk = ($i['t'] ?? null) === 'arma' ? isset($t['itens']['armas'][$i['b'] ?? '']) : (($i['t'] ?? null) === 'armadura' && isset($t['itens']['armaduras'][$i['b'] ?? '']));
+        $tipo = is_string($i['t'] ?? null) ? $i['t'] : '';
+        $b = is_string($i['b'] ?? null) ? $i['b'] : '';
+        $tipoOk = match ($tipo) { // a arma, a armadura ou uma peça do marco 17 (botas, calça, luvas, anel)
+            'arma' => isset($t['itens']['armas'][$b]),
+            'armadura' => isset($t['itens']['armaduras'][$b]),
+            default => isset($t['itens']['pecas'][$tipo]['tipos'][$b]),
+        };
         $int = fn($v, $min, $max) => is_int($v) && $v >= $min && $v <= $max;
         if (!$tipoOk || !isset($t['itens']['raridades'][$i['r'] ?? '']) || !$int($i['n'] ?? null, 1, $t['heroi']['nivelMaximo']) || !$int($i['m'] ?? null, 0, $t['itens']['melhorarMax'])) return null;
         $e = $i['e'] ?? null; // encanto da Ferreira (marco 15): só na arma
