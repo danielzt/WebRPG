@@ -90,3 +90,11 @@ check('catacumbas: o mesmo andar sai igual', Catacumbas::texto(9) === Catacumbas
 $vila = Ala::ler(__DIR__ . '/../src/mundo/ala0.txt');
 $porta = array_values(array_filter($vila->objetos, fn($o) => $o['tipo'] === 'saida' && (int) $o['props']['ala'] === 7))[0];
 check('catacumbas: a porta da Vila chega na chegada do andar 1', $porta['props']['chegada'] === Ala::numero(7)->info['chegada']);
+
+// monstros elite (marco 18): os mesmos a cada leitura, perto de 1 em 20, e só monstros
+$elites = fn() => array_values(array_map(fn($o) => "{$o['x']},{$o['y']}", array_filter(Ala::numero(1)->comBando(3, 20)->objetos, fn($o) => isset($o['props']['elite']))));
+$e1 = $elites();
+$total = count(array_filter(Ala::numero(1)->comBando(3, 20)->objetos, fn($o) => $o['tipo'] === 'monstro'));
+check('elites: os mesmos a cada leitura', $e1 === $elites());
+check("elites: perto de 1 em 20 (" . count($e1) . " de $total)", count($e1) >= 1 && count($e1) <= $total / 8);
+check('sem eliteCada, nenhum elite', !array_filter(Ala::numero(1)->comBando(3)->objetos, fn($o) => isset($o['props']['elite'])));

@@ -246,6 +246,12 @@ return [
         'armario' => ['vida' => 6, 'resto' => 'destrocos'], 'cadeira' => ['vida' => 2, 'resto' => 'destrocos'],
     ],
     'quebrar' => ['ouroChance' => 0.35, 'ouro' => [1, 3], 'pocaoChance' => 0.05], // o que sai de dentro
+    // monstros elite (marco 18): 1 em cada 'cada' (Ala::comElites, pela casa: o mesmo em todo aparelho), dourados e maiores;
+    // vida, dano, xp e ouro multiplicam, e quem lutou ganha um item garantido
+    'elite' => ['cada' => 20, 'vida' => 2.5, 'dano' => 1.4, 'xp' => 3, 'ouro' => 3, 'tamanho' => 1.3],
+    // pet adulto (marco 18): depois de tantos monstros vencidos com ele junto, ajuda 'mais' vezes mais e fica maior
+    'petAdulto' => ['vitorias' => 200, 'mais' => 1.25, 'tamanho' => 1.3],
+    'grupoClasses' => 0.05, // bônus de grupo (marco 18): cada classe diferente na ala, além da sua, dá 5% de XP a mais
     'bando' => 3,           // cada monstro escrito na ala vira 3 (Ala::comBando), mais 1 a cada 2 heróis além de 2 (Ala::bandoPara)
     // grupo grande: cada monstro com +25% de vida e +8% de dano por herói além do primeiro (até 8 heróis)
     'grupo' => ['vida' => 0.25, 'dano' => 0.08, 'max' => 8],

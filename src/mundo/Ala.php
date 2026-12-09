@@ -318,9 +318,9 @@ final class Ala
     /** Quantos monstros por monstro escrito, com tantos heróis: 3 até 3 heróis, 4 com 4-5, 5 com 6-7, 6 com 8. */
     public static function bandoPara(int $base, int $herois): int { return $base + intdiv(max(0, min(8, $herois) - 2), 2); }
 
-    public function comBando(int $fator): self
+    public function comBando(int $fator, int $eliteCada = 0): self
     {
-        if ($fator <= 1) return $this;
+        if ($fator <= 1) return $this->comElites($eliteCada);
         $ocupada = [];
         foreach ($this->objetos as $o) $ocupada[(int) $o['x'] . ',' . (int) $o['y']] = true;
         $novos = [];
@@ -349,6 +349,19 @@ final class Ala
             }
         }
         $this->objetos = [...$this->objetos, ...$novos];
+        return $this->comElites($eliteCada);
+    }
+
+    /**
+     * Monstros elite (marco 18): 1 em cada $cada, escolhido por uma conta fixa sobre a ala e a casa (sem sorteio),
+     * então o servidor e todos os aparelhos marcam os mesmos. O monstro ganha a propriedade elite=1.
+     */
+    private function comElites(int $cada): self
+    {
+        if ($cada <= 0) return $this;
+        $n = $this->info['numero'] ?? '0';
+        foreach ($this->objetos as &$o) if ($o['tipo'] === 'monstro' && crc32("$n:{$o['x']},{$o['y']}") % $cada === 0) $o['props']['elite'] = '1';
+        unset($o);
         return $this;
     }
 

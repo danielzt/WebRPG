@@ -77,7 +77,8 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
       l.push(h('p', {}, 'Os bichinhos não se machucam: os monstros nem olham para eles. Só um vai com você por vez.'));
       for (const p of v.pets()) {
         const ativo = v.petAtivo() === p.id;
-        l.push(linha(h('span', {}, h('b', {}, p.nome), ` · ${p.texto}`, p.falta ? h('small', { class: 'falta' }, ` ${p.falta}`) : ''),
+        const idade = p.tem ? (p.adulto ? ' · Adulto!' : ` · ${p.vitorias}/${T.petAdulto.vitorias} vitórias para crescer`) : '';
+        l.push(linha(h('span', {}, h('b', {}, p.nome), ` · ${p.texto}`, p.falta ? h('small', { class: 'falta' }, ` ${p.falta}`) : '', idade ? h('small', {}, idade) : ''),
           p.tem ? botao(ativo ? 'Deixar na Vila' : 'Levar', () => v.escolherPet(ativo ? null : p.id)) : botao(`${p.preco} ouro`, () => v.comprarPet(p.id), !!p.falta)));
       }
     }

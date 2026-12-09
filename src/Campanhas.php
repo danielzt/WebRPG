@@ -366,6 +366,9 @@ final class Campanhas
         $reliquias = $f['reliquias'] ?? [];
         if (!is_array($reliquias) || !array_is_list($reliquias) || array_filter($reliquias, fn($r) => !is_string($r) || !isset($tabelas['reliquias'][$r]))) throw $erro('relíquias');
         $reliquia = $f['reliquia'] ?? null;
+        // vitórias de cada pet (marco 18): o pet cresce. Vem como objeto {pet: n}; vazio, o PHP lê como []
+        $petVitorias = $f['petVitorias'] ?? [];
+        if (!is_array($petVitorias) || (array_is_list($petVitorias) && $petVitorias) || array_filter($petVitorias, fn($n, $p) => !isset($tabelas['pets'][$p]) || !is_int($n) || $n < 0 || $n > 1_000_000, ARRAY_FILTER_USE_BOTH)) throw $erro('vitórias do pet');
         if ($reliquia !== null && !in_array($reliquia, $reliquias, true)) throw $erro('relíquia');
         $pecas = []; // as peças novas: cada uma só no seu espaço
         foreach (array_keys($tabelas['itens']['pecas']) as $k) {
@@ -384,6 +387,7 @@ final class Campanhas
             'armadura' => ($f['armadura'] ?? null) === null ? null : $item($f['armadura']),
             'pets' => array_values(array_unique($pets)), 'pet' => $pet,
             'reliquias' => array_values(array_unique($reliquias)), 'reliquia' => $reliquia,
+            'petVitorias' => (object) $petVitorias,
         ] + $pecas;
     }
 

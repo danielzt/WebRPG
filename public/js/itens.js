@@ -114,8 +114,9 @@ export function podeEncantar(T, item, e, guardioes) {
   return { ok: true, motivo: '' };
 }
 /** O que a Tratadora mostra: todos os pets, se já é seu e, se ainda não dá para comprar, por quê. */
-export const lojaPets = (T, tem, guardioes) => Object.entries(T.pets).map(([id, p]) => ({
+export const lojaPets = (T, tem, guardioes, vitorias = {}) => Object.entries(T.pets).map(([id, p]) => ({
   id, ...p, tem: tem.includes(id), falta: guardioes < p.guardioes ? depoisDe(p.guardioes) : '',
+  vitorias: vitorias[id] || 0, adulto: (vitorias[id] || 0) >= T.petAdulto.vitorias, // marco 18: o pet cresce
 }));
 
 // ---------- pedidos do mural ----------

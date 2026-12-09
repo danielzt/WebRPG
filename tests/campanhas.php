@@ -95,3 +95,10 @@ check('botas no espaço do anel não salvam', $erro(fn() => Campanhas::salvar($d
 check('peça de tipo inventado não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['botas' => ['b' => 'aladas'] + $botas] + $g17])) !== null);
 check('relíquia inventada não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['reliquias' => ['coroa-falsa']] + $g17])) !== null);
 check('relíquia que não ganhou não equipa', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['reliquia' => 'malvar'] + $g17])) !== null);
+
+// pets que crescem (marco 18): vitórias por pet
+$h18 = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['petVitorias' => ['raposa' => 12]] + $h18]);
+check('vitórias do pet salvas', Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['petVitorias'] === ['raposa' => 12]);
+check('vitórias de pet inventado não salvam', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['petVitorias' => ['grifo' => 3]] + $h18])) !== null);
+check('vitórias negativas não salvam', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['petVitorias' => ['raposa' => -1]] + $h18])) !== null);

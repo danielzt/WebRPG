@@ -32,7 +32,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const T = tabelas, TH = T.heroi, classe = T.classes[dados.classe], f = dados.ficha;
   f.mochila ||= []; f.arma ??= null; f.armadura ??= null; // fichas de antes do marco 7
   f.pets ||= []; f.pet ??= null; // e de antes do marco 14
-  f.reliquias ||= []; f.reliquia ??= null; // e do 17 (as peças novas ficam undefined até equipar)
+  f.reliquias ||= []; f.reliquia ??= null;
+  if (!f.petVitorias || Array.isArray(f.petVitorias)) f.petVitorias = {}; // marco 18 (o PHP devolve [] quando vazio) // e do 17 (as peças novas ficam undefined até equipar)
   const { toast, numero, ferido, salvar, sincronizar, som } = efeitos;
   const G = estado.grupo; // do grupo: abertas, acesos, guardioes, baus, quebrados
   G.quebrados ||= [];
@@ -132,7 +133,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       posicionar(m);
     }
     trocarPet(); // os pets também
-    for (const a of amigos.values()) if (a.pet) { a.pet.corpo.removeFromParent(); a.pet = novoPet(a.pet.id, a.x, a.z); }
+    for (const a of amigos.values()) if (a.pet) { a.pet.corpo.removeFromParent(); a.pet = novoPet(a.pet.id, a.x, a.z, a.pet.adulto); }
   };
   // grupo grande (estado.herois, decidido pelo servidor ao entrar na ala): mais vida e mais dano, a mesma conta de Mundo.php
   const grupo = Math.max(1, Math.min(T.grupo.max, estado.herois || 1));
@@ -141,9 +142,10 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const doServidor = new Map(estado.monstros.map((s) => [s.id, s]));
   for (const o of ala.objetos) {
     if (o.tipo !== 'monstro' || !T.monstros[o.nome]) continue;
-    const nv = parseInt(o.props.nivel, 10) || nivelAla, dm = T.monstros[o.nome];
-    const m = criarMonstro(o.nome, dm, nv, o.x + 0.5, o.y + 0.5, { vida: Math.round(Math.round(porNivel(dm.vida, nv)) * maisVida), dano: porNivel(dm.dano, nv) * maisDano, grupo: o.props.grupo, cor: o.props.cor, desenho: T.monstros[o.nome].disfarce ? 'armadura' : undefined, nome: o.props.nome || (o.props.leva ? `${T.monstros[o.nome].nome} Ladrão` : undefined) });
+    const nv = parseInt(o.props.nivel, 10) || nivelAla, dm = T.monstros[o.nome], el = o.props.elite ? T.elite : null; // elite: marcado pelo servidor (Ala::comElites)
+    const m = criarMonstro(o.nome, dm, nv, o.x + 0.5, o.y + 0.5, { vida: Math.round(Math.round(Math.round(porNivel(dm.vida, nv)) * (el?.vida ?? 1)) * maisVida), dano: porNivel(dm.dano, nv) * maisDano * (el?.dano ?? 1), tamanho: el?.tamanho, grupo: o.props.grupo, cor: o.props.cor, desenho: T.monstros[o.nome].disfarce ? 'armadura' : undefined, nome: o.props.nome || (o.props.leva ? `${T.monstros[o.nome].nome} Ladrão` : undefined) });
     m.leva = o.props.leva || null;
+    if (el) { m.elite = true; m.nome += ' Elite'; }
     m.id = `${o.x},${o.y}`; m.origem = [m.x, m.z];
     const s = doServidor.get(m.id);
     if (s) { m.x = s.x; m.z = s.z; m.vida = s.vida; m.sprite.visible = s.vida > 0; }
@@ -869,15 +871,25 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (m.premiado) return;
     m.premiado = true;
     // o XP vai inteiro para todo herói na ala, tenha acertado ou não; o pedido e o item, só para quem lutou
-    const xp = Math.max(1, Math.round(comNivel(porNivel(m.def.xp, m.nivel), m.nivel, f.nivel)));
-    const o = euMatei ? Math.round(porNivel(m.def.ouro, m.nivel)) : 0;
+    const xp = Math.max(1, Math.round(comNivel(porNivel(m.def.xp, m.nivel), m.nivel, f.nivel) * (m.elite ? T.elite.xp : 1) * xpDoGrupo()));
+    const o = euMatei ? Math.round(porNivel(m.def.ouro, m.nivel) * (m.elite ? T.elite.ouro : 1)) : 0;
+    petVenceu();
     ganharOuro(o);
     if (o) som('ouro');
     toast(`+${xp} XP${o ? ` · +${o} ouro para todos` : ''}`, 1);
     ganharXp(xp);
     if (!m.acertei) return;
     contar(m.tipo);
-    if (Math.random() < T.itens.chanceMonstro) ganharItem(I.itemQueCai(T, dados.classe, m.nivel, sorteios())); // cada herói sorteia o seu
+    if (m.elite || Math.random() < T.itens.chanceMonstro) ganharItem(I.itemQueCai(T, dados.classe, m.nivel, sorteios(), m.elite ? 1 : 0)); // cada herói sorteia o seu; o elite dá sempre, e melhor
+  };
+  /** Bônus de grupo (marco 18): cada classe diferente na ala, além da minha, dá XP a mais. */
+  const xpDoGrupo = () => 1 + (T.grupoClasses || 0) * (new Set([dados.classe, ...[...amigos.values()].map((a) => a.classe)]).size - 1);
+  /** O pet junto conta a vitória; na conta certa ele vira adulto (marco 18). */
+  const petVenceu = () => {
+    if (!f.pet) return;
+    const n = (f.petVitorias[f.pet] || 0) + 1;
+    f.petVitorias[f.pet] = n;
+    if (n === T.petAdulto.vitorias) { toast(`${T.pets[f.pet].nome} cresceu! Agora é adulto: maior e ajuda mais.`, 4); som('nivel'); trocarPet(); salvar(true); }
   };
   /** A relíquia do Guardião (marco 17), uma vez por herói. avisar: mostra o aviso (não ao abrir a ala, para quem já tinha vencido). */
   const ganharReliquia = (nome, avisar = true) => {
@@ -953,10 +965,11 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
 
   // ---------- pet (marco 14): segue o herói, não morre e os monstros não o veem. Cura, devolve mana ou ataca (tabelas: pets) ----------
   /** Corpo de um pet (o seu ou o de um amigo), em 3D ou 2D como os monstros, a 60% do desenho: perto da câmera, cheio parecia enorme. */
-  const novoPet = (id, x, z) => {
-    const corpo = criarCorpo(id, x, z); corpo.scale.multiplyScalar(0.6);
-    return { id, d: T.pets[id], corpo, x, z, fase: 0, t: T.pets[id].cada };
+  const novoPet = (id, x, z, adulto = false) => {
+    const corpo = criarCorpo(id, x, z); corpo.scale.multiplyScalar(0.6 * (adulto ? T.petAdulto.tamanho : 1));
+    return { id, d: T.pets[id], corpo, x, z, fase: 0, t: T.pets[id].cada, adulto, k: adulto ? T.petAdulto.mais : 1 };
   };
+  const petAdulto = (id) => (f.petVitorias[id] || 0) >= T.petAdulto.vitorias;
   /** Anda até um pouco à frente e à direita do dono (dá para ver em 1ª pessoa), sem entrar em parede, e olha para onde ele olha. */
   const seguir = (p, x, z, angulo, dt) => {
     const s = Math.sin(angulo), c = Math.cos(angulo), tx = x + s * 2.2 + c * 0.8, tz = z - c * 2.2 + s * 0.8;
@@ -973,7 +986,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   let pet = null;
   const trocarPet = () => {
     pet?.corpo.removeFromParent();
-    pet = f.pet && T.pets[f.pet] ? novoPet(f.pet, h.x, h.z) : null;
+    pet = f.pet && T.pets[f.pet] ? novoPet(f.pet, h.x, h.z, petAdulto(f.pet)) : null;
   };
   trocarPet();
   /** A ajuda do pet, a cada d.cada segundos: cura e mana se faltar, ou um ataque no monstro acordado mais perto. */
@@ -989,12 +1002,12 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         const y = pet.corpo.position.y, dx = alvo.x - pet.x, dz = alvo.z - pet.z, n = Math.hypot(dx, dz) || 1;
         const s = mundo.criarSprite('bola-fogo', pet.x, pet.z); s.position.y = y;
         const dy = (alvo.sprite.position.y - y) / n;
-        projeteis.push({ s, x: pet.x, y, z: pet.z, dx: dx / n, dy, dz: dz / n, v: 8, resta: d.alcance + 3, dano: danoBase() * d.dano, fogo: true });
+        projeteis.push({ s, x: pet.x, y, z: pet.z, dx: dx / n, dy, dz: dz / n, v: 8, resta: d.alcance + 3, dano: danoBase() * d.dano * pet.k, fogo: true });
         som('dardo', pet, 0.5);
-      } else { pet.x = alvo.x; pet.z = alvo.z; pet.pulo = 0.25; ferirMonstro(alvo, danoBase() * d.dano); } // perto: pula e morde
+      } else { pet.x = alvo.x; pet.z = alvo.z; pet.pulo = 0.25; ferirMonstro(alvo, danoBase() * d.dano * pet.k); } // perto: pula e morde
       return;
     }
-    const cura = Math.min(vidaMax() * (d.cura || 0), vidaMax() - h.vida), mana = Math.min(manaMax() * (d.mana || 0), manaMax() - h.mana);
+    const cura = Math.min(vidaMax() * (d.cura || 0) * pet.k, vidaMax() - h.vida), mana = Math.min(manaMax() * (d.mana || 0) * pet.k, manaMax() - h.mana);
     if (cura < 0.5 && mana < 0.5) { pet.t = 0.5; return; }
     pet.t = d.cada; h.vida += cura; h.mana += mana;
     som('santuario', pet, 0.3);
@@ -1562,7 +1575,9 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     const pulo = andou > 0.001 && !voa ? Math.abs(Math.sin(m.fase)) * 0.07 : 0, resp = 1 + Math.sin(performance.now() / 500 + (m.origem?.[0] || 0)) * 0.015;
     m.sprite.scale.set(m.escala.x * aviso / resp, m.escala.y / aviso * resp, m.escala.z);
     m.sprite.position.set(m.x, mundo.alturaEm(m.x, m.z) + m.sprite.scale.y / 2 + voa + (m.voo || 0) + pulo, m.z);
-    if (m.estado === 'aviso' || m.quente > 0) m.sprite.tingir(1.4, 0.8, 0.8); else m.sprite.tingir(...mundo.luzEm(m.x, m.z));
+    if (m.estado === 'aviso' || m.quente > 0) m.sprite.tingir(1.4, 0.8, 0.8);
+    else if (m.elite) { const [r, g, b] = mundo.luzEm(m.x, m.z); m.sprite.tingir(r * 1.35, g * 1.15, b * 0.55); } // o elite é dourado
+    else m.sprite.tingir(...mundo.luzEm(m.x, m.z));
     if (m.sprite.isGroup) { // o 3D olha para onde anda ou, acordado, para o herói
       const r = m.sprite.rotation, alvo = andou > 0.001 ? Math.atan2(dx, dz) : m.estado !== 'dorme' ? Math.atan2(h.x - m.x, h.z - m.z) + (m.deCostas ? Math.PI : 0) : r.y;
       r.y += Math.atan2(Math.sin(alvo - r.y), Math.cos(alvo - r.y)) * 0.2;
@@ -1641,7 +1656,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     return {
       dados: {
         ala: ala.numero, monstros: andou, danos: ds, eventos: evs, ajuda,
-        pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2), vx: +(h.vx ?? 0).toFixed(2), vz: +(h.vz ?? 0).toFixed(2), vida: Math.max(0, Math.round(h.vida)), vidaMax: vidaMax(), nivel: f.nivel, golpes: h.golpes, combo: h.combo, pet: f.pet },
+        pos: { x: +h.x.toFixed(2), z: +h.z.toFixed(2), a: +h.angulo.toFixed(2), vx: +(h.vx ?? 0).toFixed(2), vz: +(h.vz ?? 0).toFixed(2), vida: Math.max(0, Math.round(h.vida)), vidaMax: vidaMax(), nivel: f.nivel, golpes: h.golpes, combo: h.combo, pet: f.pet, petAdulto: !!f.pet && petAdulto(f.pet) },
       },
       ok() {
         for (const v of andou) Object.assign(porId(v.id).enviado, v);
@@ -1713,7 +1728,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
           projeteis.push({ s: sp, x: a.x + dx * 0.4, y, z: a.z + dz * 0.4, dx, dy: 0, dz, v: at2.velocidade, resta: at2.alcance, dano: 0, visual: true });
         }
       }
-      if ((a.pet || null) !== (o.pet?.id || null)) { o.pet?.corpo.removeFromParent(); o.pet = a.pet && T.pets[a.pet] ? novoPet(a.pet, a.x, a.z) : null; }
+      if ((a.pet || null) !== (o.pet?.id || null) || !!a.petAdulto !== !!o.pet?.adulto) { o.pet?.corpo.removeFromParent(); o.pet = a.pet && T.pets[a.pet] ? novoPet(a.pet, a.x, a.z, !!a.petAdulto) : null; }
       Object.assign(o, { id: a.id, nome: a.nome, classe: a.classe, nivel: a.nivel, vida: a.vida, vidaMax: a.vidaMax, golpes: a.golpes, tx: a.x, tz: a.z, ta: a.a, vx: a.vx, vz: a.vz, px: a.x, pz: a.z, recebido: performance.now() });
     }
     for (const [id, o] of amigos) if (!vistos.has(id)) { o.sprite.removeFromParent(); o.pet?.corpo.removeFromParent(); amigos.delete(id); }
@@ -1807,7 +1822,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       return `${I.nomeItem(T, f.arma)}: o encanto pegou!`;
     },
     guardioes: () => G.guardioes.length,
-    pets: () => I.lojaPets(T, f.pets, G.guardioes.length),
+    pets: () => I.lojaPets(T, f.pets, G.guardioes.length, f.petVitorias),
     petAtivo: () => f.pet,
     comprarPet(id) {
       const p = T.pets[id];

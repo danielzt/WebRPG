@@ -71,14 +71,14 @@ final class Mundo
         $bando ??= Campanhas::tabelas()['bando'];
         if (isset($cache["$n:$bando"])) return $cache["$n:$bando"];
         if ($n < Catacumbas::PRIMEIRA && !is_file(__DIR__ . "/mundo/ala$n.txt")) throw new ApiError('Ala não encontrada.', 404);
-        $ala = Ala::numero($n)->comBando($bando);
+        $ala = Ala::numero($n)->comBando($bando, (int) Campanhas::tabelas()['elite']['cada']);
         $t = Campanhas::tabelas()['monstros'];
         $nivelAla = (int) ($ala->info['nivel'] ?? 1); // "1-4" vale 1
         $monstros = [];
         foreach ($ala->objetos as $o) {
             if ($o['tipo'] !== 'monstro' || !isset($t[$o['nome']])) continue;
             $nivel = (int) ($o['props']['nivel'] ?? 0) ?: $nivelAla;
-            $monstros["{$o['x']},{$o['y']}"] = ['x' => $o['x'] + 0.5, 'z' => $o['y'] + 0.5, 'vida' => (int) round($t[$o['nome']]['vida'][0] + $t[$o['nome']]['vida'][1] * $nivel)];
+            $monstros["{$o['x']},{$o['y']}"] = ['x' => $o['x'] + 0.5, 'z' => $o['y'] + 0.5, 'vida' => (int) round(round($t[$o['nome']]['vida'][0] + $t[$o['nome']]['vida'][1] * $nivel) * (isset($o['props']['elite']) ? Campanhas::tabelas()['elite']['vida'] : 1))]; // a mesma conta do combate.js
         }
         // o Guardião: uma vida só para o grupo (id 'guardiao'). O Rei das Gosmas se divide em pedaços e fica de fora.
         $gs = Campanhas::tabelas()['guardioes'];
@@ -155,6 +155,7 @@ final class Mundo
                 'nome' => $h['nome'], 'classe' => $h['classe'], 'vida' => $int($p['vida'] ?? null, 10_000), 'vidaMax' => $int($p['vidaMax'] ?? null, 10_000),
                 'nivel' => $int($p['nivel'] ?? null, 99), 'golpes' => $int($p['golpes'] ?? null, PHP_INT_MAX), 'combo' => $int($p['combo'] ?? null, 3),
                 'pet' => is_string($p['pet'] ?? null) && isset($t['pets'][$p['pet']]) ? $p['pet'] : null, // os amigos veem o pet junto
+                'petAdulto' => ($p['petAdulto'] ?? false) === true,
             ];
             if (($in['ajuda'] ?? false) === true && isset($s['pos'][$eu])) {
                 $s['ajudas'][] = ['n' => ++$s['ajudaN'], 'de' => $eu, 'nome' => $h['nome'], 'ala' => $n, 'x' => $s['pos'][$eu]['x'], 'z' => $s['pos'][$eu]['z'], 't' => time()];
