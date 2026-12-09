@@ -395,7 +395,8 @@ final class Campanhas
         // mercenários (marco 22): no máximo 'max', das 4 classes, com nível, nome e a vida que têm agora
         $mercs = $f['mercenarios'] ?? [];
         $tm = $tabelas['mercenarios'];
-        if (!is_array($mercs) || !array_is_list($mercs) || count($mercs) > $tm['max']) throw $erro('mercenários');
+        if (!is_array($mercs) || !array_is_list($mercs)) throw $erro('mercenários');
+        $mercs = array_slice($mercs, 0, $tm['max']); // o máximo caiu (de 5 para 1): fica o primeiro, os outros vão embora
         foreach ($mercs as $m) if (!is_array($m) || !is_string($m['id'] ?? null) || strlen($m['id']) > 12 || !isset($tm['classes'][$m['classe'] ?? '']) || !$int($m['nivel'] ?? null, 1, $t['nivelMaximo'])
             || !is_string($m['nome'] ?? null) || mb_strlen($m['nome']) > 16 || !$int($m['vida'] ?? null, 0, 100_000)) throw $erro('mercenário');
         // vitórias de cada pet (marco 18): o pet cresce. Vem como objeto {pet: n}; vazio, o PHP lê como []

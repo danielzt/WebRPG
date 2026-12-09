@@ -315,6 +315,8 @@ return [
     // vida e dano: [base, por nível], vezes o da classe; alcance em casas e 'cada' segundos entre ataques. apanha: fração do dano
     // do monstro que eles levam quando um monstro acordado encosta. Caído, o mercenário vai embora. O santuário e a Vila curam.
     'mercenarios' => ['max' => 1, 'preco' => [150, 60], 'vida' => [24, 9], 'dano' => [2.5, 1.1], 'velocidade' => 3.6, 'ver' => 7, 'apanha' => 0.8,
+        // folga: até essa distância do herói o mercenário fica onde está (passinhos à toa, olhando para ele); mais longe, vai até ficar a 'perto'
+        'folga' => 5, 'perto' => 2.6, 'toa' => [3, 6],
         'classes' => [
             'guerreiro' => ['vida' => 1.2, 'dano' => 1.2, 'alcance' => 1.4, 'cada' => 1.0],
             'guardiao' => ['vida' => 1.6, 'dano' => 0.9, 'alcance' => 1.3, 'cada' => 1.1],

@@ -3,7 +3,7 @@
 import * as I from './itens.js';
 
 const QUEM = {
-  capitao: 'Capitão Brás, dos mercenários', final2: 'Fim do Ato 2! Malvar foi vencido de novo', noturna: 'Zélia, a mercadora da noite', mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
+  mercenario: 'Seu mercenário', capitao: 'Capitão Brás, dos mercenários', final2: 'Fim do Ato 2! Malvar foi vencido de novo', noturna: 'Zélia, a mercadora da noite', mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
   dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', rei: 'O rei', placar: 'Placar da Taverna', final: 'Fim! O Castelo Lume está livre', santuario: 'Santuário', mochila: 'Mochila',
 };
 
@@ -34,7 +34,7 @@ function h(tag, props = {}, ...filhos) {
 export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar }) {
   const v = jogo.vila, f = jogo.ficha;
   let para = null; // o amigo escolhido para receber, na mochila
-  if (!v.missaoDe(quem) && !['capitao', 'noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final', 'final2'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (!v.missaoDe(quem) && !['mercenario', 'capitao', 'noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final', 'final2'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
   const fazer = (fn) => () => { msg.textContent = fn() || ''; desenhar(); };
@@ -80,6 +80,16 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
         const idade = p.tem ? (p.adulto ? ' · Adulto!' : ` · ${p.vitorias}/${T.petAdulto.vitorias} vitórias para crescer`) : '';
         l.push(linha(h('span', {}, h('b', {}, p.nome), ` · ${p.texto}`, p.falta ? h('small', { class: 'falta' }, ` ${p.falta}`) : '', idade ? h('small', {}, idade) : ''),
           p.tem ? botao(ativo ? 'Deixar na Vila' : 'Levar', () => v.escolherPet(ativo ? null : p.id)) : botao(`${p.preco} ouro`, () => v.comprarPet(p.id), !!p.falta)));
+      }
+    }
+    if (quem === 'mercenario') { // conversar com o mercenário (USAR perto dele): os status e dispensar
+      const ms = v.mercenarios();
+      if (!ms.length) l.push(h('p', {}, 'Ele já foi embora.'));
+      for (const m of ms) {
+        l.push(h('h3', {}, `${m.nome} · ${T.classes[m.classe].nome} nível ${m.nivel}`));
+        l.push(h('p', {}, `Vida ${m.vida}/${m.vidaMax} · dano ${m.dano.toFixed(1)} por golpe · ${m.alcance < 3 ? 'luta de perto' : `ataca de longe (${m.alcance} casas)`}${m.cura ? ` · cura você a cada ${m.cura.cada} s` : ''}`));
+        l.push(h('p', {}, 'Ele segue você de perto, luta com os monstros acordados e se cura no santuário e na Vila. Se cair, vai embora.'));
+        l.push(linha(h('span', {}, 'Não precisa mais dele?'), botao('Dispensar', () => v.dispensar(m.id))));
       }
     }
     if (quem === 'capitao') { // marco 22: mercenários

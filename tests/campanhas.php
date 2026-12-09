@@ -102,3 +102,10 @@ Campanhas::salvar($db, ['token' => $t, 'ficha' => ['petVitorias' => ['raposa' =>
 check('vitórias do pet salvas', Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['petVitorias'] === ['raposa' => 12]);
 check('vitórias de pet inventado não salvam', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['petVitorias' => ['grifo' => 3]] + $h18])) !== null);
 check('vitórias negativas não salvam', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['petVitorias' => ['raposa' => -1]] + $h18])) !== null);
+
+// mercenários: acima do máximo, a ficha salva com os primeiros (o máximo caiu de 5 para 1 em 2026-12-09)
+$fm = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
+$merc = fn($i) => ['id' => "mer00$i", 'classe' => 'arqueiro', 'nivel' => 1, 'nome' => "M$i", 'vida' => 10];
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['mercenarios' => [$merc(1), $merc(2), $merc(3), $merc(4)]] + $fm]);
+$sm = Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['mercenarios'];
+check('mercenários demais: salva só os primeiros', count($sm) === Campanhas::tabelas()['mercenarios']['max'] && $sm[0]['id'] === 'mer001');

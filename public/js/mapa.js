@@ -50,10 +50,16 @@ export function criarMapa(ala, mundo, chave) {
   /** O mapa inteiro, na tela do mapa (N). */
   function desenhar(canvas, estado) {
     const k = 8; // desenha nítido e a tela estica (pixelated) até caber
-    canvas.width = L * k; canvas.height = A * k;
-    canvas.style.width = `min(88vw, ${(66 * L / A).toFixed(1)}vh)`;
+    // só o pedaço já visto (com margem e o herói dentro): a parte explorada fica grande, mesmo no celular
+    let x0 = Math.floor(estado.heroi.x), x1 = x0, y0 = Math.floor(estado.heroi.z), y1 = y0;
+    for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) if (visto[y * L + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(L - 1, x1 + 2); y1 = Math.min(A - 1, y1 + 2);
+    const w = Math.max(x1 - x0 + 1, 12), hh = Math.max(y1 - y0 + 1, 12);
+    canvas.width = w * k; canvas.height = hh * k;
+    canvas.style.setProperty('--prop', (w / hh).toFixed(3)); // o tamanho cabe na tela pelo CSS (#mapa canvas)
     const c = canvas.getContext('2d');
-    pintar(c, estado, 0, 0, L, A, k);
+    pintar(c, estado, x0, y0, w, hh, k);
+    c.save(); c.translate(-x0 * k, -y0 * k); // os nomes, nas coordenadas da ala
     // os marcos: o nome de cada sala já vista, no meio dela (as salas que cobrem a ala quase toda ficam sem nome)
     c.font = `bold ${k * 1.7}px 'Trebuchet MS', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = '#120C0A'; c.fillStyle = '#FFF4DC';
@@ -66,9 +72,10 @@ export function criarMapa(ala, mundo, chave) {
       if (!viu) continue;
       nomes.add(nome);
       const meia = c.measureText(nome).width / 2 + 3; // perto da borda, o nome se encaixa dentro do mapa
-      const cx = Math.min(L * k - meia, Math.max(meia, (s.x + s.l / 2) * k)), cy = Math.min(A * k - k, Math.max(k, (s.y + s.a / 2) * k));
+      const cx = Math.min((x0 + w) * k - meia, Math.max(x0 * k + meia, (s.x + s.l / 2) * k)), cy = Math.min((y0 + hh) * k - k, Math.max(y0 * k + k, (s.y + s.a / 2) * k));
       c.strokeText(nome, cx, cy); c.fillText(nome, cx, cy);
     }
+    c.restore();
   }
   /** O minimapa (M): as casas vistas num quadrado de 2 × raio + 1 casas em volta do herói, com o norte para cima. */
   function desenharMini(canvas, estado, raio = 10) {

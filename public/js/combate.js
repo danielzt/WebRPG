@@ -59,7 +59,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   f.reliquias ||= []; f.reliquia ??= null;
   for (const k of ['petVitorias', 'missoes', 'contas']) if (!f[k] || Array.isArray(f[k])) f[k] = {}; // marcos 18 e 21 (o PHP devolve [] quando vazio)
   f.lidos ||= []; f.achados ||= []; // marco 21: pergaminhos lidos e brinquedos achados
-  f.mercenarios ||= []; // marco 22 // e do 17 (as peças novas ficam undefined até equipar)
+  f.mercenarios = (f.mercenarios || []).slice(0, T.mercenarios.max); // marco 22; se o máximo caiu, fica o primeiro // e do 17 (as peças novas ficam undefined até equipar)
   const { toast, numero, ferido, salvar, sincronizar, som } = efeitos;
   const G = estado.grupo; // do grupo: abertas, acesos, guardioes, baus, quebrados
   G.quebrados ||= [];
@@ -1057,6 +1057,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     return { d, s, sprite, x, z, rec: 0, apanha: 0, cura: s.cura?.cada ?? 0, passo: 0, golpeT: -1, combo: 0 };
   };
   f.mercenarios.forEach((d, i) => mercs.push(novoMerc(d, i)));
+  const mercPerto = () => mercs.find((m) => Math.hypot(m.x - h.x, m.z - h.z) < 1.6);
   const curarMercs = () => { for (const m of mercs) m.d.vida = m.s.vidaMax; };
   if (ala.numero === 0) curarMercs(); // na Vila eles descansam
   /** O mercenário vai até o monstro (corpo a corpo) ou atira de onde está (arqueiro e mago); monstro acordado encostado bate nele. */
@@ -1066,14 +1067,25 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       const alvo = monstros.filter((x) => x.vida > 0 && x.estado !== 'dorme' && !(x.sumida > 0) && Math.hypot(x.x - h.x, x.z - h.z) < TM.ver)
         .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0];
       const dAlvo = alvo ? Math.hypot(alvo.x - m.x, alvo.z - m.z) : Infinity;
-      const [tx, tz] = alvo && s.alcance < 3 ? [alvo.x, alvo.z] : vagaDe(i);
+      // sem luta: perto do herói fica onde está (uns passinhos à toa); se o herói se afasta além da folga, vai até ficar perto, do lado em que está
+      const dh = Math.hypot(m.x - h.x, m.z - h.z) || 1;
+      m.seguindo = dh > TM.folga || (m.seguindo && dh > TM.perto + 0.3); // passou da folga: vem até ficar perto
+      const segue = m.seguindo;
+      if (segue || (alvo && s.alcance < 3)) m.toa = null;
+      else if ((m.toaT = (m.toaT ?? 0) - dt) <= 0) {
+        m.toaT = TM.toa[0] + Math.random() * (TM.toa[1] - TM.toa[0]);
+        const a = Math.random() * Math.PI * 2, px = m.x + Math.cos(a) * 0.6, pz = m.z + Math.sin(a) * 0.6;
+        m.toa = mundo.parede(px, pz) || Math.hypot(px - h.x, pz - h.z) < 1.2 ? null : [px, pz];
+      }
+      const [tx, tz] = alvo && s.alcance < 3 ? [alvo.x, alvo.z] : segue ? [h.x + (m.x - h.x) / dh * TM.perto, h.z + (m.z - h.z) / dh * TM.perto] : m.toa || [m.x, m.z];
+      const devagar = !segue && !(alvo && s.alcance < 3) ? 0.3 : 1; // à toa, anda devagar
       const dx = tx - m.x, dz = tz - m.z, d = Math.hypot(dx, dz);
       let andou = 0;
       if (d > 0.15 && !(dAlvo <= s.alcance * 0.85)) {
-        const k = Math.min(d, TM.velocidade * (d > 4 ? 1.6 : 1) * dt), nx = m.x + dx / d * k, nz = m.z + dz / d * k;
+        const k = Math.min(d, TM.velocidade * devagar * (d > 4 ? 1.6 : 1) * dt), nx = m.x + dx / d * k, nz = m.z + dz / d * k;
         if (!mundo.parede(nx, nz)) { m.x = nx; m.z = nz; andou = k; }
       }
-      if (Math.hypot(h.x - m.x, h.z - m.z) > 9) [m.x, m.z] = [h.x, h.z]; // preso atrás de uma parede: aparece junto do herói
+      if (Math.hypot(h.x - m.x, h.z - m.z) > 12) { const [vx, vz] = vagaDe(i); [m.x, m.z] = mundo.parede(vx, vz) ? [h.x, h.z] : [vx, vz]; } // ficou preso longe: aparece perto do herói
       if ((m.rec -= dt) <= 0 && dAlvo <= s.alcance) { // ataca
         m.rec = s.cada; m.golpeT = 0; m.combo = (m.combo % 3) + 1; m.golpes = (m.golpes || 0) + 1;
         if (s.alcance < 3) { ferirMonstro(alvo, s.dano); som(m.d.classe === 'guardiao' ? 'maca' : 'espada', m, 0.5); }
@@ -1096,7 +1108,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         m.sprite.removeFromParent(); mercs.splice(i, 1); f.mercenarios.splice(f.mercenarios.indexOf(m.d), 1); salvar(true);
         continue;
       }
-      const ang = alvo ? Math.atan2(alvo.x - m.x, -(alvo.z - m.z)) : andou ? Math.atan2(dx, -dz) : h.angulo;
+      const ang = alvo ? Math.atan2(alvo.x - m.x, -(alvo.z - m.z)) : andou && segue ? Math.atan2(dx, -dz) : Math.atan2(h.x - m.x, -(h.z - m.z)); // parado, olha para o herói
       m.sprite.rotation.y = Math.PI - ang;
       m.passo += dt; m.sprite.anda(m.passo, Math.min(1, andou / Math.max(dt, 0.001) / 3));
       if (m.golpeT >= 0) m.golpeT += dt;
@@ -1419,6 +1431,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const usar = () => {
     const caido = caidoPerto();
     if (caido && !levantando) { levantando = { id: caido.id, t: T.reviver.tempo }; toast(`Levantando ${caido.nome}… fique perto.`, T.reviver.tempo); return; }
+    if (mercPerto() && !objetoPerto()) { efeitos.balcao?.('mercenario', 'Às ordens, chefe!'); return; } // conversar com o mercenário
     const melhor = objetoPerto();
     if (melhor) {
       const o = melhor.o;
@@ -1826,7 +1839,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     return {
       vida: h.vida, vidaMax: vidaMax(), mana: h.mana, manaMax: manaMax(), xp: f.xp, xpProximo: TH.xpPorNivel * f.nivel ** 2,
       nivel: f.nivel, pontos: f.pontos, ouro: ouroAgora(), pocoes: f.pocoes, objetivo: objetivo(), morto: h.morto > 0, levantavel: h.morto > 0 && amigos.size > 0, casa: casaDe(h.x, h.z), // casa da ala, como em alaN.txt
-      usar: caidoPerto() ? 'levantar' : ((v) => v && (v.o.nome === 'tochao' ? 'acender' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
+      usar: caidoPerto() ? 'levantar' : mercPerto() && !objetoPerto() ? 'conversar' : ((v) => v && (v.o.nome === 'tochao' ? 'acender' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
       habilidades: habs.map((hb) => ({ nome: forte(hb).nome, nivel: hb.nivel, liberada: liberada(hb), pronta: liberada(hb) && !(recHab[hb.id] > 0) && h.mana >= hb.mana })),
       efeitos: [h.furia > 0 && 'Fúria', h.bloqueio > 0 && 'Bloqueio', h.muralha > 0 && 'Muralha', h.segunda > 0 && 'Segunda Chance', h.invisivel > 0 && 'Passo Leve', h.escudoArcano > 0 && `Escudo ${Math.ceil(h.escudoArcano)}`].filter(Boolean).join(' · '),
       chefe: coroa && (coroa.estado !== 'dorme') ? { nome: gDef.nome, vida: coroa.chefe === 'rei' ? (coroa.vida - coroa.vidaMax / 2) / (coroa.vidaMax / 2) : coroa.vida / coroa.vidaMax, fase: chefe.fase,
@@ -2052,7 +2065,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     },
     guardioes: () => G.guardioes.length,
     /** Mercenários (marco 22): os contratados, os candidatos (um de cada classe, nível perto do herói), contratar e dispensar. */
-    mercenarios: () => mercs.map((m) => ({ id: m.d.id, nome: m.d.nome, classe: m.d.classe, nivel: m.d.nivel, vida: m.d.vida, vidaMax: m.s.vidaMax })),
+    mercenarios: () => mercs.map((m) => ({ id: m.d.id, nome: m.d.nome, classe: m.d.classe, nivel: m.d.nivel, vida: Math.round(m.d.vida), vidaMax: m.s.vidaMax, dano: m.s.dano, alcance: m.s.alcance, cura: m.s.cura })),
     candidatos: () => Object.keys(TM.classes).map((classe, i) => {
       const nivel = Math.max(1, Math.min(T.heroi.nivelMaximo, f.nivel + [-1, 0, 1, 0][i % 4]));
       return { classe, nivel, nome: TM.nomes[Math.floor(hash(`${classe}:${f.nivel}:${f.mercenarios.map((m) => m.id).join()}`) * TM.nomes.length)], preco: Math.round(porNivel(TM.preco, nivel)) };
