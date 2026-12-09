@@ -1,0 +1,171 @@
+; Ala 1004 · Picos Gelados (Ato 2). Escrita à mão a partir de docs/alas/ala1004-picos.md: mude aqui, não regenere.
+; Neve, um abismo com a ponte de corda, a mina de cristal e o ninho do dragão. O Cristal do Gelo (Gruta Azul) abre o Ninho.
+[ala]
+numero = 1004
+nome = Picos Gelados
+tamanho = 50x40
+cor = #8FB0D8
+nivel = 26-28
+chegada = 2,20           ; no Acampamento da Encosta, vindo do Formigueiro
+olhar = leste
+dica = na Gruta Azul, no canto do Platô dos Ursos, do outro lado da ponte de corda
+musica = saloes
+
+[mapa]
+##################################################
+##################################################
+###########...........##########.........#......##
+##########.............########..........#.......#
+##########.............########..........#.......#
+##########.........#...########..........#.......#
+##########...#.........########..........#.......#
+##########.............########..........###.#####
+##########.......#.....#ooooooo..................#
+##########.............#ooooooo....##............#
+###########............#ooooooo..................#
+###########S##..######..ooooooo..................#
+###########..#..######......................#....#
+##############..######...........................#
+##########..............ooooooo..................#
+#########...............ooooooo#########..########
+##......................ooooooo#########..########
+#...........##..........ooooooo#########K#########
+#.......................ooooooo#................##
+X.......................ooooooo..................#
+X.......................ooooooo..................#
+#.................##....ooooooo..................#
+#.......................ooooooo..................#
+##......................ooooooo..................#
+##########.............#ooooooo..................#
+##############..###############.....#.......#....#
+##########...................##..................#
+#########.....................#..................#
+#########.....................#..................#
+#########.....................#..................#
+#########..........##.........#..................#
+#########.....................#.....#.......#....#
+#########.##D###..............#..................#
+#########.#....#..............#..................#
+#########.#....#..............#..................X
+#########.#....#......#...##S##..................X
+#########.#....#..........#...#..................#
+#########.######..........#...#..................#
+##########................#...##................##
+##################################################
+
+[salas]
+z  0,0    50x40  nome="Picos Gelados" piso=grama:#E8F0F8:#D0E0F0 piso2=pedra:#B8C0CC:#9AA4B0 parede=pedra:#C8D0DC teto=ceu ceu=dia luz=neutra:1.05 nevoa=#E8F0FF:.05
+A  1,16   8x8    nome="Acampamento da Encosta" segura
+T  9,14   15x11  nome="Trilha da Neve"
+N  10,2   13x9   nome="Mina de Cristal" piso=pedra:#5A6070:#4A5060 parede=caverna:#6A7080 teto=pedra:3 luz=fria:.5 nevoa=#0A1020:.08
+n  11,12  2x1    nome="Esconderijo da Mina" piso=pedra:#5A6070:#4A5060 parede=caverna:#6A7080 teto=pedra:2 luz=fria:.4
+p  24,12  7x2    nome="Ponte de Corda" piso=tabua:#7A5232:#9A6A3E
+P  31,2   18x13  nome="Platô dos Ursos"
+g  42,2   7x5    nome="Gruta Azul" piso=pedra:#8FB0D8:#6F90B8 parede=caverna:#5A7AA8 teto=pedra:2.5 luz=fria:.7
+G  31,18  18x21  nome="Ninho do Dragão" piso=pedra:#D8E0EC:#B8C4D4
+Q  9,26   21x13  nome="Lago Congelado" piso=marmore:#D8ECF8:#B8D8F0
+c  10,32  6x6    nome="Cabana do Pastor" piso=tabua:#6A4A30:#7E5A3A parede=madeira teto=vigas:2.5 luz=quente:.7 segura
+q  27,36  3x3    nome="Gruta de Gelo" piso=marmore:#C8E8FF:#A8D0F0 parede=caverna:#8FB0D8 teto=pedra:2 luz=fria:.6
+
+[objetos]
+; ---- saídas: a oeste o Formigueiro; no Ninho do Dragão, o caminho da Torre dos Espelhos (abre com o Espelho Branco, do Dragão) ----
+saida 0,19 ala=1003 chegada=47,5 olha=oeste
+saida 0,20 ala=1003 chegada=47,5 olha=oeste
+saida 49,34 ala=1005 chegada=2,20 olha=leste chave=espelho4
+saida 49,35 ala=1005 chegada=2,20 olha=leste chave=espelho4
+
+; ---- Acampamento da Encosta (seguro): a fogueira, as barracas e o santuário ----
+santuario 4,18
+decor braseiro 6,21
+decor barraca 2,21 cor=#C0392B
+decor banco 7,18
+decor lampiao 8,17
+decor pinheiro 3,17
+pergaminho 7,22 texto="Diário de um alpinista: a ponte de corda balança, mas aguenta. O dragão dorme no ninho e só sente frio perto do fogo. Ou seja: não sente frio."
+
+; ---- Trilha da Neve: pinheiros, rochas e a beira do abismo ----
+decor pinheiro 11,15
+decor pinheiro 21,16
+decor pinheiro 10,22
+decor pinheiro 16,23
+decor pedras 15,20
+decor pedras 22,22
+decor arbusto 18,15
+bau 10,23 comum
+monstro cabra 16,18 grupo=b1
+monstro cabra 20,22 grupo=b2 nivel=27
+
+; ---- Mina de Cristal: a caverna com os cristais que brilham e o esconderijo atrás da pedra clara no chão ----
+decor cristal 12,3
+decor cristal 21,5
+decor cristal 15,9
+decor cristal 20,9
+decor picareta 17,4
+decor carrinho 12,8
+decor trilho-fim 21,3
+luz 16,5 raio=6 forca=.9 cor=#9FD8FF
+bau 21,4 comum
+decor vela 11,12
+bau 12,12 segredo
+monstro morcego-cristal 13,4 grupo=m1
+monstro morcego-cristal 20,7 grupo=m2 nivel=27
+monstro cabra 18,3 grupo=b3
+
+; ---- o Abismo e a Ponte de Corda: o marco da ala ----
+decor lampiao 23,12
+decor lampiao 31,13
+
+; ---- Platô dos Ursos e a Gruta Azul (o Cristal do Gelo, que abre o Ninho) ----
+decor pinheiro 33,4
+decor pinheiro 38,12
+decor pinheiro 47,13
+decor pedras 34,8
+decor ossos-de-peixe 39,10
+chave cristal 46,3
+decor cristal 43,3
+decor cristal 47,5
+luz 45,4 raio=4 forca=.9 cor=#9FD8FF
+bau 44,3 raro
+bau 32,3 comum
+pergaminho 36,13 texto="Placa de madeira, meio enterrada na neve: NINHO DO DRAGÃO. PROIBIDO ACORDAR. Embaixo, um desenho do Malvar dando tchau."
+monstro urso-gelo 36,6 grupo=u1
+monstro urso-gelo 45,11 grupo=u2 nivel=27
+monstro cabra 34,12 grupo=b4 nivel=27
+monstro morcego-cristal 39,3 grupo=m3
+
+; ---- armadilhas de espinhos, de propósito: a ponte de corda, o túnel estreito da Mina e o túnel do Ninho ----
+armadilha 27,13
+armadilha 14,12
+armadilha 40,16
+
+; ---- Ninho do Dragão (arena): os quatro braseiros acesos (perto deles o Dragão sente mais) e as rochas ----
+porta cristal 40,17 chave=cristal
+guardiao dragao-inverno 40,28 arena=G
+decor braseiro 34,22
+decor braseiro 46,22
+decor braseiro 34,35
+decor braseiro 46,35
+decor ossos-de-peixe 38,33
+decor pedras 42,20
+decor pedras 33,29
+bau 37,37 raro depois=dragao-inverno
+bau 43,37 raro depois=dragao-inverno
+
+; ---- Lago Congelado: o gelo azul, a Cabana do Pastor (segura) e a gruta de gelo atrás do gelo claro ----
+santuario 13,34
+decor cama 11,33
+decor braseiro 14,36
+decor vela 11,35
+pergaminho 12,34 texto="Bilhete do pastor: levei as cabras para baixo. O dragão espirrou e congelou o lago inteiro. Duas vezes."
+bau 11,36 comum
+decor pinheiro 10,27
+decor pinheiro 28,28
+decor pedras 17,33
+decor pedras 25,29
+decor cristal 21,37
+bau 28,27 comum
+decor vela 27,36
+bau 29,37 segredo
+monstro cabra 20,28 grupo=b5 nivel=27
+monstro urso-gelo 24,33 grupo=u3 nivel=28
+monstro morcego-cristal 18,27 grupo=m4 nivel=27

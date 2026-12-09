@@ -112,6 +112,10 @@ return [
         'formiga' => ['nome' => 'Formiga Operária', 'artigo' => 'a', 'vida' => [4, 1.6], 'dano' => [1.4, 0.7], 'velocidade' => 2.8, 'alcance' => 0.7, 'aviso' => 0.3, 'recarga' => 1.0, 'xp' => [1, 0.5], 'ouro' => [0, 0.3], 'comportamento' => 'enxame', 'raio' => 0.2],
         'formiga-soldado' => ['nome' => 'Formiga Soldado', 'artigo' => 'a', 'vida' => [14, 5.5], 'dano' => [4, 1.7], 'velocidade' => 1.8, 'alcance' => 1.0, 'aviso' => 0.5, 'recarga' => 1.3, 'xp' => [7, 2.5], 'ouro' => [1, 1], 'comportamento' => 'corpo', 'raio' => 0.32],
         'besouro' => ['nome' => 'Besouro Couraçado', 'vida' => [24, 8], 'dano' => [5, 2], 'velocidade' => 1.1, 'alcance' => 1.1, 'aviso' => 0.7, 'recarga' => 1.7, 'xp' => [10, 3], 'ouro' => [2, 1], 'comportamento' => 'corpo', 'raio' => 0.38],
+        // Ato 2 · Picos Gelados (ala 1004): a cabra corre e dá chifrada, o morcego de cristal mergulha, o urso de gelo aguenta e bate forte
+        'cabra' => ['nome' => 'Cabra-Montesa', 'artigo' => 'a', 'vida' => [13, 5], 'dano' => [4, 1.7], 'velocidade' => 2.6, 'alcance' => 1.0, 'aviso' => 0.45, 'recarga' => 1.4, 'xp' => [7, 2.5], 'ouro' => [1, 1], 'comportamento' => 'corpo', 'raio' => 0.32],
+        'morcego-cristal' => ['nome' => 'Morcego de Cristal', 'vida' => [9, 4], 'dano' => [3.8, 1.6], 'velocidade' => 2.2, 'alcance' => 0.7, 'aviso' => 0.5, 'recarga' => 2.0, 'xp' => [6, 2], 'ouro' => [1, 1], 'comportamento' => 'mergulho', 'raio' => 0.25, 'mergulho' => 6.5],
+        'urso-gelo' => ['nome' => 'Urso de Gelo', 'vida' => [30, 9], 'dano' => [6, 2.2], 'velocidade' => 1.3, 'alcance' => 1.2, 'aviso' => 0.75, 'recarga' => 1.8, 'xp' => [12, 3.5], 'ouro' => [2, 1], 'comportamento' => 'corpo', 'raio' => 0.4],
     ],
     'guardioes' => [
         // fase 1: pula até o herói (a sombra avisa onde cai) e descansa; fase 2 (metade da vida): divide em gosmas, a coroa precisa cair
@@ -183,6 +187,13 @@ return [
             'ondas' => ['cada' => 9, 'n' => 6, 'max' => 16], 'acido' => ['cada' => 2.8, 'n' => 3, 'raio' => 1.0, 'voo' => 1.1, 'dano' => 20], 'fase2' => 0.5,
             'cava' => ['cada' => 8, 'dura' => 2.2, 'raio' => 1.8, 'dano' => 30],
             'xp' => 3600, 'ouro' => 1000, 'chave' => 'espelho3'],
+        // Picos: anda e sopra gelo em leque (círculos de aviso). Na fase 2 levanta voo em volta do ninho, faz chover gelo e pousa tonto.
+        // Perto de um braseiro aceso do ninho sente mais (fogo); voando, quase não sente.
+        'dragao-inverno' => ['nome' => 'Dragão do Inverno', 'nivel' => 28, 'vida' => 3300, 'dano' => 26, 'velocidade' => 1.4,
+            'sopro' => ['cada' => 4, 'aviso' => 0.9, 'raio' => 0.9, 'dano' => 22, 'abertura' => 0.45], 'fase2' => 0.6,
+            'voo' => ['cada' => 14, 'dura' => 8, 'raio' => 5, 'chuva' => 0.8, 'dano' => 18, 'tonto' => 2.5, 'protege' => 0.3],
+            'fogo' => ['raio' => 2.2, 'mais' => 1.6],
+            'xp' => 4200, 'ouro' => 1200, 'chave' => 'espelho4'],
     ],
     // itens (marco 7): arma da classe e armadura, com raridade pela cor do nome. Um item é
     // {id, t: arma|armadura, b: classe ou tipo de armadura, r: raridade, n: nível, m: melhorias do ferreiro}.
@@ -245,6 +256,7 @@ return [
         'rainha-aranha' => ['nome' => 'Fio de Seda da Rainha', 'defesa' => 0.06, 'velocidade' => 0.06],
         'cavaleiro-onix' => ['nome' => 'Espora de Ônix', 'velocidade' => 0.08, 'dano' => 0.08],
         'malvar' => ['nome' => 'Bigode Postiço do Malvar', 'dano' => 0.1, 'defesa' => 0.05, 'vida' => 15],
+        'dragao-inverno' => ['nome' => 'Escama do Inverno', 'defesa' => 0.07, 'vida' => 20],
         'imperatriz-formigas' => ['nome' => 'Coroa da Colônia', 'vida' => 25, 'rapidez' => 0.06],
         'kraken-cristal' => ['nome' => 'Escama de Cristal', 'defesa' => 0.06, 'mana' => 10],
         'carvalho-anciao' => ['nome' => 'Bolota da Sorte', 'vida' => 20, 'velocidade' => 0.05, 'pocao' => 0.15],
@@ -313,7 +325,7 @@ return [
         'dragao' => ['nome' => 'Dragãozinho', 'texto' => 'Cospe fogo de longe no monstro mais perto.', 'cada' => 2.4, 'dano' => 0.8, 'alcance' => 7, 'preco' => 12000, 'nivel' => 20, 'voa' => 0.4],
         'fenix' => ['nome' => 'Fênix', 'texto' => 'Cospe fogo forte e de bem longe.', 'cada' => 2.0, 'dano' => 1.2, 'alcance' => 8, 'preco' => 20000, 'nivel' => 25, 'voa' => 0.5],
     ],
-    'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001, 1002, 1003],
+    'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001, 1002, 1003, 1004],
     'alasAto2' => ['1001' => 'Mata Profunda', '1002' => 'Lago Espelhado', '1003' => 'Formigueiro Real', '1004' => 'Picos Gelados', '1005' => 'Torre dos Espelhos'], // as portas para alas que ainda não existem avisam "em breve"
     'vila' => ['pergaminho' => 7, 'sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido
     // pedidos do mural: de cada herói, três por vez; quebrar conta qualquer coisa quebrada

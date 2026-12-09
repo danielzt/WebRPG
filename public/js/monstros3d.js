@@ -99,6 +99,36 @@ const INSETO = ({ C = 'R', c = 'r', k = 'k', mandibula = null, chifre = null, as
   return { anda: (f) => pernas.forEach((v, i) => { v.rotation.y = Math.sin(f + i * 1.3) * 0.35; }), sempre: (t) => asa?.forEach((v, i) => { v.rotation.z = (i ? 1 : -1) * (0.3 + Math.sin(t * 6) * 0.2); }) };
 };
 export const MODELOS = {
+  // ---- Ato 2 · Picos Gelados (ala 1004) ----
+  cabra: (o, p) => {
+    o.b(p, 'W', [4, 4, 8], [0, 5, 0]); o.b(p, 'W', [3, 3.5, 4], [0, 7.5, 5]); o.rosto(p, ['k..k', '.ww.'], 3, 2, [0, 7.8, 7.01]);
+    for (const s of [-1, 1]) o.b(p, 'h', [0.8, 3, 0.8], [s * 1, 10, 4], [-0.6, 0, s * 0.3]); // os chifres
+    o.b(p, 'w', [1.4, 2, 1], [0, 5.5, 5.8]); // a barbicha
+    const patas = [[-1.4, 3], [1.4, 3], [-1.4, -3], [1.4, -3]].map(([x, z]) => { const v = o.piv(p, [x, 3, z]); o.b(v, 'w', [1, 3, 1], [0, -1.5, 0]); return v; });
+    return balanca(patas.map((v, i) => [v, i === 0 || i === 3 ? 1 : -1]));
+  },
+  'morcego-cristal': (o, p) => {
+    o.b(p, 'k', [4, 4, 3.5], [0, 4, 0]); o.rosto(p, ['....', 'w..w', '....', '....'], 4, 4, [0, 4, 1.76]);
+    for (const s of [-1, 1]) o.b(p, 'k', [1, 1.5, 1], [s * 1.3, 6.75, 0]);
+    const asas = [-1, 1].map((s) => { const v = o.piv(p, [s * 2, 5, 0]); o.b(v, 'W', [7, 0.5, 4], [s * 3.5, 0, 0]); return v; });
+    return { sempre: (t) => { const a = Math.sin(t * 12) * 0.5; asas[0].rotation.z = -a; asas[1].rotation.z = a; } };
+  },
+  'urso-gelo': (o, p) => {
+    o.b(p, 'W', [7, 5.5, 10], [0, 5.5, 0]); o.b(p, 'W', [5, 4.5, 4.5], [0, 8, 6]); o.rosto(p, ['k...k', '.....', '.bkb.'], 5, 3, [0, 8, 8.26]);
+    for (const s of [-1, 1]) o.b(p, 'W', [1.2, 1.2, 1], [s * 2, 10.6, 5.5]);
+    const patas = [[-2.3, 3.5], [2.3, 3.5], [-2.3, -3.5], [2.3, -3.5]].map(([x, z]) => { const v = o.piv(p, [x, 3, z]); o.b(v, 'w', [2, 3, 2], [0, -1.5, 0]); return v; });
+    return balanca(patas.map((v, i) => [v, (i === 0 || i === 3 ? 1 : -1) * 0.6]));
+  },
+  'dragao-inverno': (o, p) => {
+    o.b(p, 'B', [8, 6, 11], [0, 7, 0]); o.b(p, 'b', [5, 1, 8], [0, 3.8, 0.5]);
+    o.b(p, 'B', [3, 5, 3], [0, 11, 5.5], [0.5, 0, 0]);                        // o pescoço
+    o.b(p, 'B', [5, 4, 6], [0, 14, 8]); o.rosto(p, ['k...k', '.....', '.www.'], 5, 3, [0, 14.5, 11.01]);
+    for (const s of [-1, 1]) o.b(p, 'w', [0.8, 3, 0.8], [s * 1.6, 17, 6.8], [-0.5, 0, s * 0.3]);   // os chifres
+    o.b(p, 'b', [2.5, 2.5, 9], [0, 6, -9], [0.3, 0, 0]);                         // o rabo
+    const asas = [-1, 1].map((s) => { const v = o.piv(p, [s * 4, 10, 0]); o.b(v, 'w', [11, 0.6, 7], [s * 5.5, 0, 0]); return v; });
+    const patas = [[-3, 3.5], [3, 3.5], [-3, -3.5], [3, -3.5]].map(([x, z]) => { const v = o.piv(p, [x, 4, z]); o.b(v, 'b', [2, 4, 2], [0, -2, 0]); return v; });
+    return { ...balanca(patas.map((v, i) => [v, (i === 0 || i === 3 ? 1 : -1) * 0.5])), sempre: (t) => { const a = Math.sin(t * 3) * 0.35; asas[0].rotation.z = -a; asas[1].rotation.z = a; } };
+  },
   // ---- Ato 2 · Formigueiro Real (ala 1003) ----
   formiga: INSETO({}),
   'formiga-soldado': INSETO({ mandibula: 'y', largo: 1.2 }),

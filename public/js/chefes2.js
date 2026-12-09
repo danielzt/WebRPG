@@ -179,7 +179,47 @@ function imperatrizFormigas(ctx) {
   return c;
 }
 
-const CHEFES = { 'carvalho-anciao': carvalhoAnciao, 'kraken-cristal': krakenCristal, 'imperatriz-formigas': imperatrizFormigas };
+// ---------- Picos (1004): Dragão do Inverno ----------
+function dragaoInverno(ctx) {
+  const { T, g, go, h, f, mundo, criarMonstro, acordar, ferirHeroi, comNivel, toast, som, fumaca } = ctx;
+  const m = criarMonstro(go.nome, { ...T.monstros['urso-gelo'], nome: g.nome, velocidade: g.velocidade, alcance: 2.0, raio: 0.8, artigo: 'o' }, g.nivel, go.x + 0.5, go.y + 0.5,
+    { vida: g.vida, dano: g.dano, tamanho: 2.3, desenho: go.nome, chefe: 'dragao', coroa: true });
+  const gs = golpes(ctx), cx = go.x + 0.5, cz = go.y + 0.5;
+  // os braseiros acesos do ninho: perto deles o Dragão sente mais
+  const braseiros = mundo.objetos.filter((v) => v.o.nome === 'braseiro' && mundo.salaDe(Math.floor(v.o.x), Math.floor(v.o.y))?.letra === ctx.arena);
+  const c = { fase: 1, m, ts: 2.5, tv: 3, voando: 0, ang: 0, tc: 0 };
+  const pertoDoFogo = () => braseiros.some((b) => Math.hypot(b.x - m.x, b.z - m.z) < g.fogo.raio);
+  c.rotulo = () => (c.voando > 0 ? 'voando' : pertoDoFogo() ? 'derretendo!' : c.fase === 2 ? 'furioso' : '');
+  c.dano = (valor, fogo) => valor * (pertoDoFogo() ? g.fogo.mais : 1) * (fogo ? 1.3 : 1) * (c.voando > 0 ? g.voo.protege : 1);
+  c.passo = (dt) => {
+    for (const p of gs.passo(dt)) {
+      som('quebrar', p);
+      if (m.vida > 0 && Math.hypot(h.x - p.x, h.z - p.z) < p.raio && !(p.de && h.noAr)) ferirHeroi(comNivel(p.dano, g.nivel, f.nivel), m);
+    }
+    if (m.vida <= 0) { gs.limpar(); return; }
+    if (m.estado === 'dorme') { if (naArena(ctx)) { acordar(m); toast('O Dragão do Inverno acordou! Atraia-o para perto dos braseiros: o fogo o enfraquece.', 4); } return; }
+    if (pertoDoFogo()) m.quente = 0.3; // vermelho, derretendo
+    if (c.fase === 1 && m.vida <= m.vidaMax * g.fase2) { c.fase = 2; c.tv = 1; toast('O Dragão do Inverno abriu as asas!', 2); }
+    if (c.voando > 0) { // voa em volta do ninho e faz chover gelo onde o herói está
+      c.ang += dt * 0.8; m.x = cx + Math.cos(c.ang) * g.voo.raio; m.z = cz + Math.sin(c.ang) * g.voo.raio;
+      if ((c.tc -= dt) <= 0) { c.tc = g.voo.chuva; gs.lancar(h.x + (Math.random() - 0.5), h.z + (Math.random() - 0.5), { raio: 0.9, dura: 0.9, dano: g.voo.dano, desenho: 'gelo', de: [m.x, m.z] }); }
+      if ((c.voando -= dt) <= 0) { m.voo = 0; m.investindo = false; m.tonto = g.voo.tonto; m.estado = 'vem'; fumaca(m.x, m.z, mundo.alturaEm(m.x, m.z) + 0.5); som('rei-cai', m); h.tremor = 0.3; toast('Pousou tonto: agora!', 1.5); }
+      return;
+    }
+    if (c.fase === 2 && (c.tv -= dt) <= 0) { c.tv = g.voo.cada; c.voando = g.voo.dura; m.voo = 1.6; m.investindo = true; c.ang = Math.atan2(m.z - cz, m.x - cx); toast('O Dragão levantou voo: chuva de gelo!', 2); return; }
+    if ((c.ts -= dt) <= 0 && !(m.tonto > 0)) { // o sopro de gelo em leque, na direção do herói
+      c.ts = g.sopro.cada * (c.fase === 2 ? 0.8 : 1);
+      const a = Math.atan2(h.x - m.x, h.z - m.z);
+      for (const d of [-g.sopro.abertura, 0, g.sopro.abertura]) for (const r of [1.8, 3.2, 4.6]) {
+        gs.lancar(m.x + Math.sin(a + d) * r, m.z + Math.cos(a + d) * r, { raio: g.sopro.raio, dura: g.sopro.aviso, dano: g.sopro.dano, desenho: 'gelo' });
+      }
+      som('aviso-goblin', m);
+    }
+  };
+  return c;
+}
+
+const CHEFES = { 'carvalho-anciao': carvalhoAnciao, 'kraken-cristal': krakenCristal, 'imperatriz-formigas': imperatrizFormigas, 'dragao-inverno': dragaoInverno };
 
 /** O chefe do Ato 2 desta ala, ou null se o nome não é de um deles. */
 export function criarChefe2(nome, ctx) {

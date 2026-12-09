@@ -358,6 +358,12 @@ export const SPRITES = {
   besouro: { altura: .45, cor: 'Bb', pal: { B: '#3E6E8A', b: '#8FD0E8', k: '#1B1830' }, rows: ['..k....k..', '...kBBk...', '..BBBBBB..', '.BBbBBbBB.', 'BBBBBBBBBB', 'BbBBBBBBbB', 'BBBBbbBBBB', '.BBBBBBBB.', 'k.k.kk.k.k'] },
   'imperatriz-formigas': { altura: 1.4, pal: { R: '#8A3A2A', r: '#B85A3A', Y: '#F2C14E', k: '#1B1830', y: '#E8D8B0', w: '#E8F0FF' }, rows: ['...Y.Y..Y.Y...', '...YYYYYYYY...', '....RRRRRR....', '...RkRRRRkR...', '...RRRRRRRR...', '.y..RyRRyR..y.', '..y.RRRRRR.y..', '....RRRRRR....', '..wwRRRRRRww..', '.wwwRRRRRRwww.', '.ww.RRrrRR.ww.', '....RRRRRR....', '...RRRRRRRR...', '..RRrRRRRrRR..', '..RRRRRRRRRR..', '.k.k.k..k.k.k.'] },
   acido: { altura: .25, brilha: true, pal: { g: '#8ED86F', G: '#C8F0A0' }, rows: ['.gg.', 'gGGg', 'gGGg', '.gg.'] },
+  // ---- Ato 2 · Picos Gelados (ala 1004) ----
+  cabra: { altura: .5, cor: 'Ww', pal: { W: '#E8E8E8', w: '#B8B8C0', k: '#1B1830', h: '#8A6A44' }, rows: ['h.h.........', '.hh.........', 'WWWW......W.', 'WkWW....WWWW', '.WWwWWWWWWW.', '..WWWWWWWWW.', '..WwWWWWwW..', '..w.w...w.w.'] },
+  'morcego-cristal': { altura: .32, voa: .85, pal: { W: '#8FD8FF', k: '#3A5A8A', w: '#FFFFFF' }, rows: ['W.............W', 'WW...k...k...WW', 'WWW..kkkkk..WWW', 'WWWWkwkkkwkWWWW', '.WWWkkkkkkkWWW.', '..WW.kkkkk.WW..', '.......k.......'] },
+  'urso-gelo': { altura: .8, cor: 'Ww', pal: { W: '#F0F4F8', w: '#C8D0DC', k: '#1B1830', b: '#8FB0D8' }, rows: ['.W....W.', 'WWWWWWWW', 'WkWWWWkW', 'WWWbbWWW', '.WWkkWW.', 'WWWWWWWW', 'WWwWWwWW', 'WWWWWWWW', '.WW..WW.', '.ww..ww.'] },
+  'dragao-inverno': { altura: 1.5, pal: { B: '#8FB8E8', b: '#5A7AA8', w: '#E8F4FF', k: '#1B1830' }, rows: ['......BB........', '.....BBBB.......', '....BkBBkB......', '....BBBBBB......', '.....BwwB....w..', 'w...BBBBBB..ww..', 'ww.BBBBBBBB.www.', 'wwwBBbbbbBBwww..', '.wwBBbBBbBBww...', '...BBBBBBBB.....', '...BB.BB.BB.....', '..BB...B..BB.BBb', '..bb......bbbb..'] },
+  gelo: { altura: .3, brilha: true, pal: { w: '#E8F4FF', b: '#8FD8FF' }, rows: ['.w.', 'wbw', 'wbw', '.b.'] },
   raiz: { altura: .7, pal: { B: '#7A5232', b: '#4A3020', l: '#5FA35A' }, rows: ['...l..', '..Bl..', '..BB..', '.bBB..', '.BBb.l', '.BBBBl', 'bBBBB.', 'BBbBBb'] },
   castanha: { altura: .22, brilha: true, pal: { B: '#7A4A22', b: '#4A2A12', y: '#C9A060' }, rows: ['..yy..', '.yyyy.', 'BBBBBB', 'BbBBBB', 'BBBBbB', '.BBBB.'] },
   // pets novos (2026-12-09): os de enfeite e os que ajudam

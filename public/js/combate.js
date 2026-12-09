@@ -26,8 +26,12 @@ const FALA_MORADOR = {
   'servindo-vinho': 'Derramei tudo quando virei pedra. Que vergonha.', 'lambendo-o-prato': 'Não contem para ninguém o que eu estava fazendo.',
 };
 const CORES_MORADOR = ['#4A8A5A', '#4A6FA5', '#A55D45', '#8C6F9A', '#C98A4A', '#6A8A9A'];
-const NOME_CHAVE = { geleia: 'Geleia Real', farol: 'Chave do Farol', espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
+const NOME_CHAVE = { cristal: 'Cristal do Gelo', geleia: 'Geleia Real', farol: 'Chave do Farol', espelho1: 'Espelho Verde', espelho2: 'Espelho Azul', espelho3: 'Espelho Dourado', espelho4: 'Espelho Branco', coroa: 'Chave das Catacumbas', 'fita-rosa': 'Fita Rosa', 'fita-dourada': 'Fita Dourada', 'fita-azul': 'Fita Azul', dourada: 'Chave da Porta Dourada', real: 'Chave Real', despensa: 'Chave da Despensa', onix: 'Chave de Ônix', selo1: 'Página do Saber', selo2: 'Página da Memória', selo3: 'Página Proibida' };
 const nomeChave = (id) => NOME_CHAVE[id] || 'Chave de ' + id[0].toUpperCase() + id.slice(1);
+/** A chave com o artigo certo: "o Espelho Verde", "o Cristal do Gelo", "a Chave do Farol". */
+const masculina = (id) => id === 'cristal' || id.startsWith('espelho');
+const aChave = (id) => `${masculina(id) ? 'o' : 'a'} ${nomeChave(id)}`;
+const daChave = (id) => `${masculina(id) ? 'do' : 'da'} ${nomeChave(id)}`;
 /** Número fixo a partir de um texto: o baú dá sempre o mesmo ouro, sem sorteio. */
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 
@@ -96,7 +100,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const pegarChave = (m) => {
     if (!m.leva || f.chaves.includes(m.leva)) return;
     f.chaves.push(m.leva);
-    toast(`${m.def.artigo === 'a' ? 'A' : 'O'} ${m.nome} deixou cair a ${nomeChave(m.leva)}!`, 3); som('chave');
+    toast(`${m.def.artigo === 'a' ? 'A' : 'O'} ${m.nome} deixou cair ${aChave(m.leva)}!`, 3); som('chave');
     salvar(true);
   };
   /**
@@ -1381,7 +1385,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         const tipoBau = o.flags[0] || 'comum';
         if (Math.random() < (T.itens.chanceBau[tipoBau] ?? 0.5)) ganharItem(I.itemQueCai(T, dados.classe, nivelAla + (T.itens.bauMelhor[tipoBau] ?? 0), sorteios(), T.itens.bauMelhor[tipoBau] ?? 0));
         melhor.sprite.material.map = mundo.spriteTex('bau-aberto');
-        toast(`Baú: +${ouroBau} ouro para todos${pocao ? ' e uma poção' : ''}${o.props.chave ? ` e a ${nomeChave(o.props.chave)}` : ''}`, 2);
+        toast(`Baú: +${ouroBau} ouro para todos${pocao ? ' e uma poção' : ''}${o.props.chave ? ` e ${aChave(o.props.chave)}` : ''}`, 2);
         if (tipoBau === 'segredo') { // marco 16: quantos segredos da ala o grupo já achou
           const todos = ala.objetos.filter((b) => b.tipo === 'bau' && b.flags[0] === 'segredo');
           setTimeout(() => toast(`Segredo achado! ${todos.filter((b) => G.baus.includes(chaveAla(b))).length} de ${todos.length} nesta ala.`, 2.5), 2100);
@@ -1447,7 +1451,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       const d = Math.hypot(v.x - h.x, v.z - h.z);
       if (v.o.tipo === 'chave' && v.sprite.visible && d < 0.8) {
         v.sprite.visible = false; f.chaves.push(v.o.nome);
-        toast(`Pegou a ${nomeChave(v.o.nome)}!`, 2.5); som('chave'); salvar(true);
+        toast(`Pegou ${aChave(v.o.nome)}!`, 2.5); som('chave'); salvar(true);
       }
       if (v.o.tipo === 'santuario' && d < 1.6) {
         if (santuarioPerto !== v) {
@@ -1466,7 +1470,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       const s = ala.objetos.find((o) => o.tipo === 'saida' && Math.floor(o.x) === hx && Math.floor(o.y) === hz);
       // chave=: só passa quem tem a chave (a de Bronze do Rei abre as Cozinhas); alas ainda não feitas só avisam
       const falta = s && (!T.alasProntas.includes(+s.props.ala) && !catacumba(+s.props.ala) ? 'Esta ala ainda não está pronta. Em breve!'
-        : s.props.chave && !f.chaves.includes(s.props.chave) ? `Fechado. Precisa da ${nomeChave(s.props.chave)}.` : '');
+        : s.props.chave && !f.chaves.includes(s.props.chave) ? `Fechado. Precisa ${daChave(s.props.chave)}.` : '');
       if (falta) { if (!avisouSaida) toast(falta, 2.5); avisouSaida = true; }
       else if (s) { saindo = true; const [x, y] = String(s.props.chegada).split(',').map(Number); efeitos.viajar?.(+s.props.ala, x + 0.5, y + 0.5, OLHA[s.props.olha] ?? 0); }
     } else avisouSaida = false;
@@ -1739,7 +1743,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     const portaChefe = portas[0];
     const faltam = portaChefe ? portaChefe.props.chave.split('+').filter((k) => !tem(k)) : [];
     if (faltam.length && faltam.every((k) => k.startsWith('frag'))) return `Faltam ${faltam.length} fragmento${faltam.length > 1 ? 's' : ''} da Pedra da Aurora: cada Guardião das alas dá um.`;
-    if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y)) && faltam.length) return `Ache ${faltam.length > 1 ? `as ${faltam.length} ${ala.info.chaves || 'chaves'} que faltam` : `a ${nomeChave(faltam[0])}`}${ala.info.dica ? ` (${ala.info.dica})` : ''}.`;
+    if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y)) && faltam.length) return `Ache ${faltam.length > 1 ? `as ${faltam.length} ${ala.info.chaves || 'chaves'} que faltam` : aChave(faltam[0])}${ala.info.dica ? ` (${ala.info.dica})` : ''}.`;
     if (portaChefe && !G.abertas.includes(nomeAbertura(portaChefe.x, portaChefe.y))) return `Abra a entrada: ${mundo.salaDe(guardiaoObj.x, guardiaoObj.y)?.props.nome || 'arena'} (Usar perto dela).`;
     return gDef ? `Vença ${[gDef.artigo ?? "o", gDef.nome].filter(Boolean).join(" ")}.` : (ala.info.objetivo || 'Explore a ala.');
   };
