@@ -102,9 +102,16 @@ export function abrirTelas(raiz, tabelas, aoJogar) {
     const chave = h('input', { maxlength: 6, placeholder: 'CHAVE', 'aria-label': 'Chave da campanha', autocapitalize: 'characters' });
     const entrar = h('button', { type: 'submit' }, 'Entrar');
     const abrir = (c) => (e) => ocupado(e.currentTarget, async () => telaCampanha(await pedirHerois(c), x));
+    const renomear = (e) => {
+      const nome = prompt('Novo nome do herói (até 16 letras):', x.nome)?.trim();
+      if (nome && nome !== x.nome) ocupado(e.currentTarget, async () => {
+        x.nome = (await api('renomear', { senha: senha.get(), jogador: conta.ler().jogador, heroi: x.id, nome })).nome;
+        telaMundo(x);
+      });
+    };
     mostrar(h('div', { class: 'topo' },
       h('div', {}, h('h1', {}, `Onde ${x.nome} vai jogar?`), h('p', {}, `${x.nome} · ${descreve(x)}`)),
-      h('button', { class: 'link', onclick: telaHerois }, 'Trocar de herói')),
+      h('div', {}, h('button', { class: 'link', onclick: renomear }, 'Renomear'), h('button', { class: 'link', onclick: telaHerois }, 'Trocar de herói'))),
     h('div', { class: 'lobby' },
       h('section', {}, h('h2', {}, `Onde ${x.nome} já jogou`),
         x.mundos.length ? h('div', { class: 'lista' }, x.mundos.map((m) => h('div', { class: 'campanha' },

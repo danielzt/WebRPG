@@ -24,6 +24,11 @@ Campanhas::salvar($db, ['token' => $tk, 'ficha' => ['ala' => 1, 'chaves' => ['br
 
 $outro = Campanhas::jogador($db, ['senha' => 'zana']);
 check('herói de outro jogador não entra', $erro(fn() => Campanhas::entrar($db, $emB + $outro + ['heroi' => $bruna]))?->status === 403);
+check('herói de outro jogador não é renomeado', $erro(fn() => Campanhas::renomear($db, $outro + ['senha' => 'zana', 'heroi' => $bruna, 'nome' => 'Xis']))?->status === 403);
+check('nome vazio não renomeia', $erro(fn() => Campanhas::renomear($db, $eu + ['senha' => 'zana', 'heroi' => $bruna, 'nome' => ' ']))?->status === 400);
+Campanhas::renomear($db, $eu + ['senha' => 'zana', 'heroi' => $bruna, 'nome' => '  Bruna  Maga ']);
+check('renomear troca o nome (espaços arrumados)', Campanhas::meus($db, $eu)['herois'][0]['nome'] === 'Bruna Maga');
+Campanhas::renomear($db, $eu + ['senha' => 'zana', 'heroi' => $bruna, 'nome' => 'Bruna']);
 
 Campanhas::entrar($db, $emB + $eu + ['heroi' => $bruna]);
 $f = Campanhas::eu($db, ['token' => $tk])['heroi']['ficha'];

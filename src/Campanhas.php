@@ -236,14 +236,32 @@ final class Campanhas
         return $ouro;
     }
 
+    private static function conferirNome(array $in): string
+    {
+        $nome = is_string($in['nome'] ?? null) ? trim(preg_replace('/\s+/u', ' ', $in['nome'])) : '';
+        if (mb_strlen($nome) < 1 || mb_strlen($nome) > 16) throw new ApiError('O nome tem de 1 a 16 letras.');
+        return $nome;
+    }
+
+    /** Troca o nome de um herói do jogador. */
+    public static function renomear(PDO $db, array $in): array
+    {
+        self::conferirSenha($in);
+        $j = self::pelaConta($db, $in);
+        $nome = self::conferirNome($in);
+        $q = $db->prepare('UPDATE heroes SET nome = ? WHERE id = ? AND jogador_id = ?');
+        $q->execute([$nome, is_int($in['heroi'] ?? null) ? $in['heroi'] : 0, $j['id']]);
+        if ($q->rowCount() !== 1) throw new ApiError('Esse herói não é seu.', 403);
+        return ['nome' => $nome];
+    }
+
     /** Herói novo, do jogador e ainda sem mundo: o primeiro mundo onde entrar começa na Vila. */
     public static function criarHeroi(PDO $db, array $in): array
     {
         self::conferirSenha($in);
         $j = self::pelaConta($db, $in);
         $t = self::tabelas();
-        $nome = is_string($in['nome'] ?? null) ? trim(preg_replace('/\s+/u', ' ', $in['nome'])) : '';
-        if (mb_strlen($nome) < 1 || mb_strlen($nome) > 16) throw new ApiError('O nome tem de 1 a 16 letras.');
+        $nome = self::conferirNome($in);
         $classe = $in['classe'] ?? null;
         if (!is_string($classe) || !isset($t['classes'][$classe])) throw new ApiError('Escolha uma das 4 classes.');
         $dist = $in['atributos'] ?? null;

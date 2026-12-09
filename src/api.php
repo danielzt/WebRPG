@@ -42,6 +42,7 @@ try {
         'POST heroi' => Campanhas::criarHeroi($db, $in),
         'POST jogador' => Campanhas::jogador($db, $in),
         'POST meus' => Campanhas::meus($db, $in),
+        'POST renomear' => Campanhas::renomear($db, $in),
         'POST juntar' => Campanhas::juntar($db, $in),
         'POST entrar' => Campanhas::entrar($db, $in),
         'POST lobby' => Campanhas::lobby($db, $in),
