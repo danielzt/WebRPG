@@ -143,6 +143,13 @@ const TEMAS = {
   saloes: { escala: [0, 2, 4, 5, 7, 9, 11], tonica: 262, bpm: 132, compasso: 3, timbre: 'triangle', cheia: 0.7 },
   trono: { escala: [0, 2, 3, 5, 7, 8, 11], tonica: 196, bpm: 92, compasso: 4, timbre: 'square', cheia: 0.6 },
   catacumbas: { escala: [0, 1, 3, 5, 7, 8, 10], tonica: 147, bpm: 64, compasso: 4, timbre: 'triangle', cheia: 0.3 },
+  // a luta com o Guardião: lá menor harmônico, rápida, melodia escrita (não sorteada), baixo pulsando, bumbo e caixa
+  chefe: {
+    escala: [0, 2, 3, 5, 7, 8, 11], tonica: 220, bpm: 150, compasso: 4, timbre: 'square', pulso: true,
+    baixos: [0, 5, 3, 4], // um por compasso: Lá menor, Fá, Ré menor, Mi
+    notas: [7, null, 7, 9, 11, null, 9, 7, 12, null, 11, 9, 12, 11, 9, null,
+      10, null, 9, 10, 12, null, 10, 9, 11, null, 13, null, 11, 10, 9, 8],
+  },
 };
 let trilha = null, tema = null, passoMus = 0, proxima = 0, relogioMus = null, melodia = null;
 const semente = (s) => () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
@@ -154,7 +161,7 @@ export function musica(nome) {
   // a melodia: um passeio pela escala, com pausas, sempre igual para o mesmo tema
   const r = semente([...nome].reduce((t, c) => t * 31 + c.charCodeAt(0), 7));
   let grau = 7;
-  melodia = Array.from({ length: 32 }, (_, i) => {
+  melodia = tema.notas || Array.from({ length: 32 }, (_, i) => {
     if (i % tema.compasso !== 0 && r() > tema.cheia) return null;
     grau = Math.max(0, Math.min(13, grau + Math.round((r() - 0.5) * 4)));
     return grau;
@@ -181,7 +188,12 @@ function agendar() {
   while (proxima < ctx.currentTime + 0.3) {
     const i = passoMus % melodia.length;
     if (melodia[i] !== null) nota(freq(melodia[i]), proxima, tempo * 1.8, 0.35, tema.timbre);
-    if (i % (tema.compasso * 2) === 0) nota(freq(0) / 2, proxima, tempo * tema.compasso * 1.6, 0.4, 'sine'); // o baixo, na tônica
+    if (tema.pulso) {
+      const b = freq(tema.baixos[Math.floor(i / 8) % tema.baixos.length]);
+      nota(b / (i % 2 ? 2 : 4), proxima, tempo * 0.9, 0.3, 'sawtooth'); // colcheias, oitava sim, oitava não
+      if (i % 4 === 0) tom(trilha, proxima, { f1: 150, f2: 45, dur: 0.15, tipo: 'sine', vol: 0.7 }); // bumbo
+      if (i % 4 === 2) ruido(trilha, proxima, { dur: 0.1, f1: 1800, filtro: 'bandpass', vol: 0.4 }); // caixa
+    } else if (i % (tema.compasso * 2) === 0) nota(freq(0) / 2, proxima, tempo * tema.compasso * 1.6, 0.4, 'sine'); // o baixo, na tônica
     else if (tema.compasso === 3 && i % 2 === 0) nota(freq(4) / 2, proxima, tempo, 0.18, 'sine'); // a valsa: tum-pá-pá
     passoMus++; proxima += tempo;
   }

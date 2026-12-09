@@ -138,7 +138,7 @@ addEventListener('visibilitychange', () => { if (document.hidden && jogo) { beac
 addEventListener('pagehide', () => { if (jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });
 
 // ---------- entrar na ala ----------
-let mundo = null;
+let mundo = null, musicaAla = null;
 let rodando = false;
 async function iniciar(tk, alaN = null) {
   token = tk;
@@ -152,7 +152,8 @@ async function iniciar(tk, alaN = null) {
   if (mundo.ceu) cena.add(mundo.ceu);
   cena.fog = mundo.nevoa;
   cena.background = mundo.nevoa.color;
-  sons.musica(ala.info.musica || null);
+  musicaAla = ala.info.musica || null;
+  sons.musica(musicaAla);
   jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som, viajar, balcao: (quem, fala) => abrirBalcao(balcao, jogo, tabelas, quem, fala, { toast, aoViajar: (d) => viajar(d.ala, d.x, d.z), placar: () => api('placar', { token }) }) } });
   if (q.has('teste')) Object.assign(window, { jogo, sons, mundo, renderer, camera }); // para os testes automáticos
   if (q.get('pos')) {
@@ -392,6 +393,7 @@ function atualizarPainel(p) {
   const ef = $('#efeitos'); ef.hidden = !p.efeitos; escrever(ef, p.efeitos);
   const ch = $('#chefe');
   ch.hidden = !p.chefe;
+  sons.musica(p.chefe ? 'chefe' : musicaAla); // a barra do Guardião na tela: música de luta
   if (p.chefe) { escrever(ch.querySelector('span'), p.chefe.fase2 ? `${p.chefe.nome} · ${p.chefe.fase2}` : p.chefe.nome); barra(ch.querySelector('i'), p.chefe.vida); }
   $('#morte').hidden = !p.morto;
   // nome e nível sobre os monstros perto
