@@ -102,6 +102,7 @@ decor banco 26,22
 npc dora 17,21 fala="A Pedra da Aurora protegia o castelo. Malvar a quebrou em cinco pedaços."
 npc pipo 25,15 fala="Meu avô virou estátua na cozinha do castelo! Ele estava provando a sopa."
 decor barraca 11,14 cor=#C0392B
+npc noturna 15,18 hora=noite fala="Psiu! Coisas raras, só esta noite."   ; marco 21: a Mercadora Noturna, só à noite
 npc mercador 12,15 fala="Poções fresquinhas! Bom, frescas. Bom, poções."
 decor caixa 10,15
 decor barril 10,13

@@ -12,7 +12,7 @@ const VIZ8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -
 const VIZ_CRUZ = VIZ8.slice(0, 4);
 const porNivel = ([base, por], n) => base + por * n;
 // o que o botão USAR diz perto de cada objeto (a tocha da Toca, nome 'tochao', é "acender")
-const ACAO_USAR = { bau: 'abrir baú', pergaminho: 'ler', estatua: 'olhar', santuario: 'santuário', npc: 'falar', alavanca: 'puxar' };
+const ACAO_USAR = { brinquedo: 'pegar', bau: 'abrir baú', pergaminho: 'ler', estatua: 'olhar', santuario: 'santuário', npc: 'falar', alavanca: 'puxar' };
 const SOM_ATAQUE = { arco: 'espada', golpe: 'maca', flecha: 'flecha', dardo: 'dardo' };
 const angDif = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /** O que cada morador diz quando volta a ser gente (as estátuas sem vira=). */
@@ -33,7 +33,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   f.mochila ||= []; f.arma ??= null; f.armadura ??= null; // fichas de antes do marco 7
   f.pets ||= []; f.pet ??= null; // e de antes do marco 14
   f.reliquias ||= []; f.reliquia ??= null;
-  if (!f.petVitorias || Array.isArray(f.petVitorias)) f.petVitorias = {}; // marco 18 (o PHP devolve [] quando vazio) // e do 17 (as peças novas ficam undefined até equipar)
+  for (const k of ['petVitorias', 'missoes', 'contas']) if (!f[k] || Array.isArray(f[k])) f[k] = {}; // marcos 18 e 21 (o PHP devolve [] quando vazio)
+  f.lidos ||= []; f.achados ||= []; // marco 21: pergaminhos lidos e brinquedos achados // e do 17 (as peças novas ficam undefined até equipar)
   const { toast, numero, ferido, salvar, sincronizar, som } = efeitos;
   const G = estado.grupo; // do grupo: abertas, acesos, guardioes, baus, quebrados
   G.quebrados ||= [];
@@ -861,6 +862,15 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   /** Pedidos do mural: conta e avisa quando um fica pronto. */
   // o mural é do grupo: conta aqui para a tela e manda ao servidor, que soma o de todos
   let mural = estado.mural || [];
+  // ---------- missões dos moradores (marco 21): as contas da ficha; a etapa fica pronta quando a conta chega no número ----------
+  const etapaDe = (id) => f.missoes[id] || 0;
+  const missaoConta = (alvo) => {
+    f.contas[alvo] = (f.contas[alvo] || 0) + 1;
+    for (const [id, d] of Object.entries(T.missoes || {})) {
+      const e = d.etapas[etapaDe(id)];
+      if (e?.alvo === alvo && f.contas[alvo] === e.quantos) toast(`Missão "${d.nome}": etapa pronta! Fale com ${d.quem} na Vila.`, 3.5);
+    }
+  };
   const contar = (alvo) => {
     if (!T.pedidos.some((p) => p.alvo === alvo)) return;
     eventos.push({ contar: alvo });
@@ -880,6 +890,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     ganharXp(xp);
     if (!m.acertei) return;
     contar(m.tipo);
+    missaoConta(m.tipo); if (m.elite) missaoConta('elite');
     if (m.elite || Math.random() < T.itens.chanceMonstro) ganharItem(I.itemQueCai(T, dados.classe, m.nivel, sorteios(), m.elite ? 1 : 0)); // cada herói sorteia o seu; o elite dá sempre, e melhor
   };
   /** Bônus de grupo (marco 18): cada classe diferente na ala, além da minha, dá XP a mais. */
@@ -1173,6 +1184,9 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (v.o.tipo === 'chave' && f.chaves.includes(v.o.nome)) v.sprite.visible = false;
     // depois=<guardião>: o morador só aparece quando o grupo vence aquele Guardião (o avô do Pipo, na Vila)
     if (v.o.props.depois && !G.guardioes.includes(v.o.props.depois)) v.sprite.visible = false;
+    // hora=noite: só aparece nessa hora da Vila (a Mercadora Noturna); o brinquedo já achado some (marco 21)
+    if (v.o.props.hora && v.o.props.hora !== ala.info.hora) v.sprite.visible = false;
+    if (v.o.tipo === 'brinquedo' && f.achados.includes(chaveAla(v.o))) v.sprite.visible = false;
     if (v.o.tipo === 'estatua' && alaLiberada()) virarGente(v); // voltou a ser gente
   }
   let sacoSprite = null;
@@ -1269,7 +1283,15 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         if (o.props.chave && !f.chaves.includes(o.props.chave)) f.chaves.push(o.props.chave);
         salvar(true);
       }
-      if (o.tipo === 'pergaminho') toast(`Pergaminho: "${o.props.texto}"`, 5);
+      if (o.tipo === 'pergaminho') {
+        toast(`Pergaminho: "${o.props.texto}"`, 5);
+        if (!f.lidos.includes(chaveAla(o))) { f.lidos.push(chaveAla(o)); missaoConta('pergaminho'); salvar(true); } // marco 21: a missão da Dora
+      }
+      if (o.tipo === 'brinquedo' && !f.achados.includes(chaveAla(o))) { // marco 21: os brinquedos do Pipo
+        f.achados.push(chaveAla(o)); melhor.sprite.visible = false; som('chave');
+        toast(`Achou um brinquedo do Pipo (${o.nome})! ${f.achados.length} de 4.`, 2.5);
+        missaoConta('brinquedo'); salvar(true);
+      }
       if (o.tipo === 'estatua' && alaLiberada()) toast(`Morador: "${FALA_MORADOR[o.nome] || 'Obrigado! Eu nem lembro quanto tempo fiquei de pedra.'}"`, 3.5);
       else if (o.tipo === 'estatua') toast(`Um morador virou pedra (${o.nome.replace(/-/g, ' ')}). Quando a ala for liberada, ele volta.`, 3);
       if (o.tipo === 'santuario') efeitos.balcao?.('santuario');
@@ -1785,8 +1807,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     /** O carcereiro (depois da ala 4): armaduras pesadas, azuis, no nível mais alto da loja. */
     pesadas: () => ['malha', 'couro'].map((b) => ({ id: `pesada-${b}`, t: 'armadura', b, r: 'azul', n: I.nivelLoja(T, G.guardioes.length), m: 0 })),
     comprarPocao() { if (f.pocoes >= 99) return 'Não cabe mais poção.'; if (!gastar(T.vila.pocao)) return semOuro(T.vila.pocao); f.pocoes++; salvar(true); return 'Comprou uma poção.'; },
-    comprar(item) {
-      const p = I.preco(T, item);
+    comprar(item, p = I.preco(T, item)) {
       if (f.mochila.length >= T.itens.mochila) return 'A mochila está cheia. Venda alguma coisa antes.';
       if (!gastar(p)) return semOuro(p);
       f.mochila.push({ ...item, id: I.novoId() }); salvar(true);
@@ -1840,6 +1861,31 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       return `${I.nomeItem(T, f.arma)}: o encanto pegou!`;
     },
     guardioes: () => G.guardioes.length,
+    /** A missão do morador (marco 21): a etapa de agora, quanto falta e se está pronta para entregar. null: ele não tem missão. */
+    missaoDe(npc) {
+      const id = Object.keys(T.missoes || {}).find((k) => T.missoes[k].npc === npc);
+      if (!id) return null;
+      const d = T.missoes[id], i = etapaDe(id), et = d.etapas[i], n = et ? f.contas[et.alvo] || 0 : 0;
+      return { id, d, etapa: i, total: d.etapas.length, et, feito: et ? Math.min(n, et.quantos) : 0, pronta: !!et && n >= et.quantos, acabou: !et };
+    },
+    entregarMissao(id) {
+      const d = T.missoes[id], i = etapaDe(id), et = d.etapas[i];
+      if (!et || (f.contas[et.alvo] || 0) < et.quantos) return '';
+      f.missoes[id] = i + 1; ganharXp(et.xp);
+      if (i + 1 < d.etapas.length) { if (et.ouro) { eventos.push({ receber: et.ouro }); sincronizar(); } som('ouro'); salvar(true); return `"${et.fim}" +${et.xp} XP${et.ouro ? ` e +${et.ouro} ouro` : ''}.`; }
+      const p = d.premio, item = { id: I.novoId(), t: p.t, b: p.b, r: p.r, n: Math.min(T.heroi.nivelMaximo, f.nivel), m: 0 };
+      eventos.push({ receber: p.ouro }); sincronizar();
+      f.mochila.push(item); if (p.pocoes) f.pocoes = Math.min(99, f.pocoes + p.pocoes);
+      som('nivel'); salvar(true);
+      return `"${et.fim}" Prêmio: ${I.nomeItem(T, item)} (${I.raridade(T, item).nome}), +${p.ouro} ouro${p.pocoes ? ` e ${p.pocoes} poções` : ''}. Está na mochila!`;
+    },
+    /** A Mercadora Noturna (marco 21): itens raros sorteados pela noite (iguais para todos naquela noite), a um preço maior. */
+    noturna() {
+      const noite = Math.floor(Date.now() / 1000 / T.dia.ciclo), nv = I.nivelLoja(T, G.guardioes.length);
+      // a primeira é uma arma; as outras, peças diferentes entre si (espalhadas pela lista a partir do sorteio da noite)
+      return Array.from({ length: T.noturna.itens }, (_, i) => ({ ...I.itemQueCai(T, dados.classe, nv, [i ? 0.9 : 0, (hash(`n${noite}`) + i / T.noturna.itens) % 1, 0], 0, `noite-${i}`), r: T.noturna.raridade }));
+    },
+    precoNoturna: (item) => Math.round(I.preco(T, item) * T.noturna.preco),
     pets: () => I.lojaPets(T, f.pets, G.guardioes.length, f.petVitorias),
     petAtivo: () => f.pet,
     comprarPet(id) {

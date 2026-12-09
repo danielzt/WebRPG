@@ -211,6 +211,40 @@ return [
         'cavaleiro-onix' => ['nome' => 'Espora de Ônix', 'velocidade' => 0.08, 'dano' => 0.08],
         'malvar' => ['nome' => 'Bigode Postiço do Malvar', 'dano' => 0.1, 'defesa' => 0.05, 'vida' => 15],
     ],
+    // missões dos moradores (marco 21): etapas em sequência; cada uma fica pronta quando a conta da ficha (contas[alvo]) chega em
+    // 'quantos' (as contas somam desde o começo). alvo: pergaminho (lido), brinquedo (achado), elite ou o tipo de monstro vencido.
+    // Entregar a etapa dá xp e ouro; a última dá o prêmio: um item Lendário do nível do herói, ouro e às vezes poções.
+    'missoes' => [
+        'dora' => ['nome' => 'A história da Pedra', 'npc' => 'dora', 'quem' => 'a Velha Dora', 'etapas' => [
+            ['texto' => 'Leia 3 pergaminhos no castelo', 'alvo' => 'pergaminho', 'quantos' => 3, 'xp' => 60, 'ouro' => 40,
+                'pede' => 'Os pergaminhos do castelo contam o que Malvar fez. Leia três e venha me contar!', 'fim' => 'Então foi assim que a Pedra rachou...'],
+            ['texto' => 'Leia 8 pergaminhos ao todo', 'alvo' => 'pergaminho', 'quantos' => 8, 'xp' => 150, 'ouro' => 0,
+                'pede' => 'Ainda faltam pedaços da história. Alguns pergaminhos estão escondidos atrás de paredes!', 'fim' => 'Agora sei a história inteira. Tome, era do meu avô.'],
+        ], 'premio' => ['t' => 'anel', 'b' => 'safira', 'r' => 'dourado', 'ouro' => 150]],
+        'pipo' => ['nome' => 'Os brinquedos do Pipo', 'npc' => 'pipo', 'quem' => 'o Menino Pipo', 'etapas' => [
+            ['texto' => 'Ache 2 brinquedos do Pipo no castelo', 'alvo' => 'brinquedo', 'quantos' => 2, 'xp' => 60, 'ouro' => 30,
+                'pede' => 'Perdi meus brinquedos fugindo do castelo! Um urso, um pião, um cavalinho e uma boneca.', 'fim' => 'Meu urso! E o pião!'],
+            ['texto' => 'Ache os 4 brinquedos', 'alvo' => 'brinquedo', 'quantos' => 4, 'xp' => 150, 'ouro' => 0,
+                'pede' => 'Faltam dois. A boneca deve estar lá embaixo, onde o carcereiro ficava...', 'fim' => 'Todos! Você é o melhor herói do mundo!'],
+        ], 'premio' => ['t' => 'botas', 'b' => 'leves', 'r' => 'dourado', 'ouro' => 120]],
+        'teobaldo' => ['nome' => 'Caçada aos dourados', 'npc' => 'mercador', 'quem' => 'o Mercador Teobaldo', 'etapas' => [
+            ['texto' => 'Vença 3 monstros elite (os dourados)', 'alvo' => 'elite', 'quantos' => 3, 'xp' => 100, 'ouro' => 60,
+                'pede' => 'Monstros dourados! Dizem que dão sorte. Vença três e eu pago bem.', 'fim' => 'Três! Que coragem.'],
+            ['texto' => 'Vença 8 monstros elite ao todo', 'alvo' => 'elite', 'quantos' => 8, 'xp' => 250, 'ouro' => 0,
+                'pede' => 'Mais! Meus clientes adoram histórias de monstro dourado.', 'fim' => 'Lendário! Guardei isto para um herói como você.'],
+        ], 'premio' => ['t' => 'luvas', 'b' => 'manoplas', 'r' => 'dourado', 'ouro' => 300]],
+        'bento' => ['nome' => 'A sopa perfeita', 'npc' => 'cozinheiro', 'quem' => 'o Vô Bento', 'etapas' => [
+            ['texto' => 'Vença 15 gosmas (geleia para a sopa)', 'alvo' => 'gosma', 'quantos' => 15, 'xp' => 80, 'ouro' => 40,
+                'pede' => 'A sopa perfeita leva geleia de gosma. Não faça essa cara!', 'fim' => 'Que geleia bonita!'],
+            ['texto' => 'Vença 6 golens (sal de pedra)', 'alvo' => 'golem', 'quantos' => 6, 'xp' => 200, 'ouro' => 0,
+                'pede' => 'Agora sal de pedra. Os golens têm de sobra.', 'fim' => 'A sopa perfeita! Tome, e leve umas poções.'],
+        ], 'premio' => ['t' => 'calca', 'b' => 'acolchoada', 'r' => 'dourado', 'ouro' => 100, 'pocoes' => 5]],
+    ],
+    // dia e noite na Vila (marco 21): um relógio de 'ciclo' segundos, igual para todos; a Vila é montada na hora em que se chega.
+    // De 0 até 'entardecer' (fração do ciclo) é dia, até 'noite' entardece, e o resto é noite.
+    'dia' => ['ciclo' => 1200, 'entardecer' => 0.5, 'noite' => 0.65],
+    // a Mercadora Noturna (só à noite, na praça): itens raros sorteados por noite, iguais para todos naquela noite
+    'noturna' => ['itens' => 3, 'raridade' => 'azul', 'preco' => 1.2],
     // pets da Tratadora Lia, na Vila (marco 14): seguem o herói, não morrem e os monstros não os atacam. Um ativo por vez.
     // cada: segundos entre uma ajuda e outra. cura e mana: fração do máximo; dano: fração do dano do ataque do herói,
     // no monstro acordado mais perto a até 'alcance' casas do herói. voa: altura do chão (o olho fica a 0,7). guardioes: o que o grupo precisa ter vencido.

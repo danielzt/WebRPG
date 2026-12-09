@@ -192,3 +192,5 @@ decor cristal 35,12
 bau 21,43 segredo
 decor candelabro 20,42
 pergaminho 21,42 texto="Inventário do cofre: uma coroa reserva, duas meias de seda e o melhor livro de piadas do reino."
+; marco 21: um brinquedo do Pipo, embaixo da mesa da Sala de Leitura
+brinquedo cavalinho 2,18

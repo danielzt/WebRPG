@@ -261,3 +261,5 @@ decor flores 38,40 cor=#FFE08A
 bau 69,4 segredo
 decor vela 68,4
 pergaminho 69,5 texto="Se você achou isto, é mais curioso que o Malvar. Ele nunca olhou atrás do feno. Nem atrás disto aqui."
+; marco 21: um brinquedo do Pipo, esquecido no Galpão
+brinquedo urso 14,44

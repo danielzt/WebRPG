@@ -236,3 +236,5 @@ decor banco 53,29
 bau 17,34 segredo
 decor vela 16,33
 pergaminho 16,34 texto="Receita secreta da sopa: uma pitada de coragem. Não conte ao Cozinheiro de Pedra. Ass.: Bento"
+; marco 21: um brinquedo do Pipo, num canto da Despensa
+brinquedo piao 3,33

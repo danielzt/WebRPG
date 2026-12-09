@@ -42,6 +42,25 @@ export function textura(canvas, mipmap = true) {
 
 const numero = (s, padrao) => { const n = parseFloat(String(s ?? '').replace(',', '.')); return Number.isFinite(n) ? n : padrao; };
 
+/**
+ * Dia e noite na Vila (marco 21): pela hora do relógio (tabelas.dia, igual para todos), troca o céu e a luz das salas a céu aberto
+ * da Vila antes de montar, e anota a hora em ala.info.hora ('dia', 'entardecer' ou 'noite'). As outras alas ficam como estão.
+ */
+export function naHora(ala, dia, agora = Date.now()) {
+  if (ala.numero !== 0 || !dia) return ala;
+  const k = (agora / 1000 % dia.ciclo) / dia.ciclo, hora = k < dia.entardecer ? 'dia' : k < dia.noite ? 'entardecer' : 'noite';
+  ala.info.hora = hora;
+  if (hora === 'dia') return ala;
+  for (const s of ala.salas) {
+    if (s.props.teto !== 'ceu') continue;
+    const quente = String(s.props.luz || '').startsWith('quente');
+    s.props.ceu = hora;
+    s.props.luz = hora === 'noite' ? (quente ? 'quente:.6' : 'fria:.5') : 'quente:.8';
+    s.props.nevoa = hora === 'noite' ? '#1A2238:.03' : '#E8B894:.025';
+  }
+  return ala;
+}
+
 export function montarAla(ala) {
   const casa = (x, y) => (ala.grade[y] ?? '')[x] ?? '#';
   const salas = Object.fromEntries(ala.salas.map((s) => [s.letra, s]));
@@ -365,7 +384,7 @@ export function montarAla(ala) {
   const ocupadas = new Set(), alturaMovel = new Map(); // casa ocupada -> altura do móvel (dá para pular os baixos)
   for (const o of ala.objetos) {
     const x = centro(o.x), z = centro(o.y);
-    const nome = o.props.desenho && arte.SPRITES[o.props.desenho] ? o.props.desenho : ['decor', 'monstro', 'guardiao', 'npc'].includes(o.tipo) ? o.nome : o.tipo === 'chave' && o.nome.startsWith('selo') ? 'selo' : o.tipo;
+    const nome = o.props.desenho && arte.SPRITES[o.props.desenho] ? o.props.desenho : ['decor', 'monstro', 'guardiao', 'npc', 'brinquedo'].includes(o.tipo) ? o.nome : o.tipo === 'chave' && o.nome.startsWith('selo') ? 'selo' : o.tipo;
     if (OCUPA.includes(nome)) {
       const k = `${Math.floor(o.x)},${Math.floor(o.y)}`;
       ocupadas.add(k); alturaMovel.set(k, Math.max(alturaMovel.get(k) ?? 0, arte.SPRITES[nome]?.altura ?? 9));

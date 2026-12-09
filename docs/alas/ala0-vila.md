@@ -65,6 +65,7 @@ Chega pela estrada ao sul. A praça fica no meio, com o chafariz e a chama do sa
 | Mercador Teobaldo | barraca | "Poções fresquinhas! Bom, frescas. Bom, poções." |
 | Ferreira Ruta | forja | "Traz a espada que eu deixo ela mais teimosa que você." |
 | Curandeira Ilma | casa | "Senta. Respira. Pronto, novo em folha. São 10 moedas." |
+| Zélia, a mercadora da noite | praça, só à noite | "Psiu! Coisas raras, só esta noite." Uma arma e duas peças raras, sorteadas a cada noite (marco 21). |
 | Tratadora Lia | horta | "Todo herói precisa de um amigo de pelo. Ou de pena. Ou de escama!" Vende os pets (marco 14). |
 | Menino Pipo | praça, correndo | "Meu avô virou estátua na cozinha do castelo! Ele estava provando a sopa." |
 | Velha Dora | banco da praça | Conta a história da Pedra da Aurora em 3 falas, uma por visita. |

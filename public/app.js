@@ -2,7 +2,7 @@
 // Para testes: ?token=… entra direto com o herói, ?pos=x,z,graus muda onde ele começa, ?ala=N troca a ala.
 import * as THREE from './vendor/three-0.187.0/three.module.min.js';
 import { api, errorText } from './api.js';
-import { montarAla } from './js/mundo3d.js';
+import { montarAla, naHora } from './js/mundo3d.js';
 import { criarControles } from './js/controles.js';
 import { abrirTelas } from './js/telas.js';
 import { criarJogo } from './js/combate.js';
@@ -177,7 +177,7 @@ async function iniciar(tk, alaN = null) {
   // primeiro o mundo (diz o tamanho do grupo nesta ala), depois a ala com o bando desse tamanho
   const n = Number(alaN ?? q.get('ala') ?? heroi.ficha.ala ?? 1);
   const estado = await api('mundo', { token, ala: n });
-  const ala = await api(`ala?n=${n}&herois=${estado.herois || 1}`);
+  const ala = naHora(await api(`ala?n=${n}&herois=${estado.herois || 1}`), tabelas.dia); // a Vila de dia, ao entardecer ou à noite (marco 21)
   mundo = montarAla(ala);
   cena.add(mundo.cena);
   if (mundo.ceu) cena.add(mundo.ceu);

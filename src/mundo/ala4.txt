@@ -206,3 +206,5 @@ monstro aranha 12,35 grupo=a6 nivel=12
 bau 47,41 segredo
 decor vela 46,41
 pergaminho 47,40 texto="Dia 300: ensinei a aranha a dar a patinha. Dia 301: ela me ensinou a fugir. Volto para buscar o baú."
+; marco 21: um brinquedo do Pipo, na Sala do Carcereiro (ele guardou)
+brinquedo boneca 48,34

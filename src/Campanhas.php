@@ -366,6 +366,11 @@ final class Campanhas
         $reliquias = $f['reliquias'] ?? [];
         if (!is_array($reliquias) || !array_is_list($reliquias) || array_filter($reliquias, fn($r) => !is_string($r) || !isset($tabelas['reliquias'][$r]))) throw $erro('relíquias');
         $reliquia = $f['reliquia'] ?? null;
+        // missões dos moradores (marco 21): a etapa de cada missão, as contas, e os pergaminhos lidos e brinquedos achados
+        $mapa = fn($v, int $max) => is_array($v) && !($v && array_is_list($v)) && count($v) <= 100 && !array_filter($v, fn($n, $k) => !is_string($k) || strlen($k) > 30 || !is_int($n) || $n < 0 || $n > $max, ARRAY_FILTER_USE_BOTH);
+        $lista = fn($v) => is_array($v) && array_is_list($v) && count($v) <= 500 && !array_filter($v, fn($s) => !is_string($s) || strlen($s) > 40);
+        foreach (['missoes' => 20, 'contas' => 10_000_000] as $k => $max) if (!$mapa($f[$k] ?? [], $max)) throw $erro($k);
+        foreach (['lidos', 'achados'] as $k) if (!$lista($f[$k] ?? [])) throw $erro($k);
         // vitórias de cada pet (marco 18): o pet cresce. Vem como objeto {pet: n}; vazio, o PHP lê como []
         $petVitorias = $f['petVitorias'] ?? [];
         if (!is_array($petVitorias) || (array_is_list($petVitorias) && $petVitorias) || array_filter($petVitorias, fn($n, $p) => !isset($tabelas['pets'][$p]) || !is_int($n) || $n < 0 || $n > 1_000_000, ARRAY_FILTER_USE_BOTH)) throw $erro('vitórias do pet');
@@ -388,6 +393,8 @@ final class Campanhas
             'pets' => array_values(array_unique($pets)), 'pet' => $pet,
             'reliquias' => array_values(array_unique($reliquias)), 'reliquia' => $reliquia,
             'petVitorias' => (object) $petVitorias,
+            'missoes' => (object) ($f['missoes'] ?? []), 'contas' => (object) ($f['contas'] ?? []),
+            'lidos' => array_values(array_unique($f['lidos'] ?? [])), 'achados' => array_values(array_unique($f['achados'] ?? [])),
         ] + $pecas;
     }
 

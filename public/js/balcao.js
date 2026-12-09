@@ -3,7 +3,7 @@
 import * as I from './itens.js';
 
 const QUEM = {
-  mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
+  noturna: 'Zélia, a mercadora da noite', mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
   dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', rei: 'O rei', placar: 'Placar da Taverna', final: 'Fim! O Castelo Lume está livre', santuario: 'Santuário', mochila: 'Mochila',
 };
 
@@ -34,7 +34,7 @@ function h(tag, props = {}, ...filhos) {
 export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar }) {
   const v = jogo.vila, f = jogo.ficha;
   let para = null; // o amigo escolhido para receber, na mochila
-  if (!['mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (!v.missaoDe(quem) && !['noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
   const fazer = (fn) => () => { msg.textContent = fn() || ''; desenhar(); };
@@ -80,6 +80,20 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
         const idade = p.tem ? (p.adulto ? ' · Adulto!' : ` · ${p.vitorias}/${T.petAdulto.vitorias} vitórias para crescer`) : '';
         l.push(linha(h('span', {}, h('b', {}, p.nome), ` · ${p.texto}`, p.falta ? h('small', { class: 'falta' }, ` ${p.falta}`) : '', idade ? h('small', {}, idade) : ''),
           p.tem ? botao(ativo ? 'Deixar na Vila' : 'Levar', () => v.escolherPet(ativo ? null : p.id)) : botao(`${p.preco} ouro`, () => v.comprarPet(p.id), !!p.falta)));
+      }
+    }
+    if (quem === 'noturna') { // marco 21: só à noite, na praça
+      l.push(h('p', {}, 'Coisas raras, de lugares estranhos. Amanhã já são outras.'));
+      for (const item of v.noturna()) l.push(linha(descreve(item), botao(`${v.precoNoturna(item)} ouro`, () => v.comprar(item, v.precoNoturna(item)))));
+    }
+    const ms = v.missaoDe(quem); // marco 21: a missão do morador
+    if (ms) {
+      l.push(h('h3', {}, `Missão: ${ms.d.nome}`));
+      if (ms.acabou) l.push(h('p', {}, 'Missão completa. Obrigado!'));
+      else {
+        l.push(h('p', { class: 'fala' }, `"${ms.et.pede}"`));
+        l.push(linha(h('span', {}, h('b', {}, `Etapa ${ms.etapa + 1} de ${ms.total}: `), `${ms.et.texto} · ${ms.feito}/${ms.et.quantos}`),
+          botao(ms.pronta ? 'Entregar' : 'Em andamento', () => v.entregarMissao(ms.id), !ms.pronta)));
       }
     }
     if (quem === 'carcereiro') {
