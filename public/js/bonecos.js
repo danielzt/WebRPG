@@ -136,9 +136,9 @@ export function criarBoneco(classe) {
   };
   /** Golpe do combo: t = segundos desde o golpe (-1: nenhum), combo = 1, 2, 3 (0: o de habilidade). Chamar depois de anda(). */
   boneco.golpe = (t, combo) => {
-    if (!(t >= 0)) return;
     const lista = POSES_BONECO[C.arma] || POSES_BONECO.espada, q = lista[Math.max(0, (combo || 1) - 1) % lista.length];
-    const k = Math.min(1, t / GP.passo(C.arma, combo).dura);
+    const k = t / GP.passo(C.arma, combo).dura;
+    if (!(t >= 0) || k >= 1) return; // acabou: vale a pose de anda(). Com k = 1 o findIndex falha e a pose é extrapolada (boneco deitado)
     const i = Math.max(0, q.findIndex((v) => v.t > k) - 1), a = q[i], b = q[i + 1] || a;
     const e = b === a ? 0 : suave((k - a.t) / (b.t - a.t));
     const v = (n) => (a[n] ?? REPOUSO[n]) + ((b[n] ?? REPOUSO[n]) - (a[n] ?? REPOUSO[n])) * e;
