@@ -61,9 +61,11 @@ export function criarControles(area, { aoMudarModo } = {}) {
   addEventListener('blur', () => apertadas.clear());
 
   const preso = () => document.pointerLockElement === area;
+  // menu, ficha, loja e queda são <section> dentro da área: com uma aberta, o mouse fica solto para clicar
+  const telaAberta = () => !!area.querySelector?.('section:not([hidden])');
   // movimento cru (sem a aceleração do Windows); se o navegador não aceitar, prende do jeito normal
   const travarMouse = () => {
-    if (preso() || !area.requestPointerLock) return;
+    if (preso() || !area.requestPointerLock || telaAberta()) return;
     const p = area.requestPointerLock({ unadjustedMovement: true });
     p?.catch?.(() => area.requestPointerLock()?.catch?.(() => {}));
   };
@@ -127,6 +129,7 @@ export function criarControles(area, { aoMudarModo } = {}) {
      * a vista (rad); atacar/usar/esquiva/pular valem só neste quadro.
      */
     ler() {
+      if (preso() && telaAberta()) document.exitPointerLock?.(); // um pedido de prender que chegou depois de abrir o menu
       let frente = (apertadas.has('frente') ? 1 : 0) - (apertadas.has('tras') ? 1 : 0);
       let lado = (apertadas.has('dir') ? 1 : 0) - (apertadas.has('esq') ? 1 : 0);
       const j = this.joystick;

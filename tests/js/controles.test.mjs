@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 
 globalThis.matchMedia = () => ({ matches: true });
 globalThis.addEventListener = () => {};
+globalThis.document = { pointerLockElement: null };
 const pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) };
 Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [null, pad] }, configurable: true });
 const { criarControles } = await import('../../public/js/controles.js');
@@ -61,11 +62,15 @@ test('clicar com o mouse num menu não prende o mouse; clicar na cena prende', (
   globalThis.document = { pointerLockElement: null };
   const ouvintes = {};
   let prendeu = 0;
-  const area = { addEventListener: (n, f) => { ouvintes[n] = f; }, requestPointerLock: () => { prendeu++; } };
+  let aberta = false;
+  const area = { addEventListener: (n, f) => { ouvintes[n] = f; }, requestPointerLock: () => { prendeu++; }, querySelector: () => (aberta ? {} : null) };
   criarControles(area);
   const clique = (dentroDeMenu) => ouvintes.pointerdown({ pointerType: 'mouse', button: 0, target: { closest: () => (dentroDeMenu ? {} : null) } });
   clique(true);
   assert.equal(prendeu, 0, 'o clique no item do menu é do botão');
   clique(false);
   assert.equal(prendeu, 1);
+  aberta = true;
+  clique(false);
+  assert.equal(prendeu, 1, 'com um menu aberto, nem o clique fora dele prende o mouse');
 });
