@@ -8,7 +8,7 @@ cor = #8C6F9A
 nivel = 28-30
 chegada = 2,20           ; no Portão da Torre, vindo do Ninho do Dragão
 olhar = leste
-musica = trono
+musica = torre
 
 [mapa]
 ##################################################

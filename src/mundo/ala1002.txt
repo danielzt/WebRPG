@@ -9,7 +9,7 @@ nivel = 22-24
 chegada = 2,20           ; no cais, vindo da Mata Profunda
 olhar = leste
 dica = um Caranguejo Ladrão roubou a chave do píer; ele anda perto do farol
-musica = vila
+musica = lago
 
 [mapa]
 ##################################################

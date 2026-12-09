@@ -9,7 +9,7 @@ nivel = 26-28
 chegada = 2,20           ; no Acampamento da Encosta, vindo do Formigueiro
 olhar = leste
 dica = na Gruta Azul, no canto do Platô dos Ursos, do outro lado da ponte de corda
-musica = saloes
+musica = picos
 
 [mapa]
 ##################################################

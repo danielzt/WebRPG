@@ -143,6 +143,22 @@ const TEMAS = {
   saloes: { escala: [0, 2, 4, 5, 7, 9, 11], tonica: 262, bpm: 132, compasso: 3, timbre: 'triangle', cheia: 0.7 },
   trono: { escala: [0, 2, 3, 5, 7, 8, 11], tonica: 196, bpm: 92, compasso: 4, timbre: 'square', cheia: 0.6 },
   catacumbas: { escala: [0, 1, 3, 5, 7, 8, 10], tonica: 147, bpm: 64, compasso: 4, timbre: 'triangle', cheia: 0.3 },
+  // ---- Ato 2: melodias escritas (graus da escala, null é pausa), uma por lugar ----
+  // Mata Profunda: Ré dórico, flauta (triangle) em 6/8 que balança como folha
+  mata: { escala: [0, 2, 3, 5, 7, 9, 10], tonica: 294, bpm: 104, compasso: 3, timbre: 'triangle',
+    notas: [4, null, 5, 7, 5, 4, 2, null, 4, 3, null, null, 4, null, 5, 7, 9, 7, 8, null, 7, 4, null, null, 7, 5, 4, 2, 4, null, 0, null] },
+  // Lago Espelhado: Fá maior pentatônico, devagar e cheio de eco, como água ao entardecer
+  lago: { escala: [0, 2, 4, 7, 9], tonica: 349, bpm: 72, compasso: 4, timbre: 'sine',
+    notas: [5, null, 7, null, 6, 5, null, null, 4, null, 5, 3, null, null, 2, null, 5, null, 7, 8, null, 7, 6, null, 5, null, 3, null, 4, null, null, null] },
+  // Formigueiro Real: Mi frígio, staccato apressado, sempre em marcha (com bumbo e caixa)
+  formigueiro: { escala: [0, 1, 3, 5, 7, 8, 10], tonica: 165, bpm: 138, compasso: 4, timbre: 'square', pulso: true, baixos: [0, 1, 0, 6],
+    notas: [7, 7, null, 8, 7, null, 5, null, 7, 7, null, 8, 10, null, 8, null, 7, 8, 10, 8, 7, null, 5, 4, 5, null, 4, null, 2, 1, 0, null] },
+  // Picos Gelados: Lá menor natural, sininhos altos e espaçados sobre o vento
+  picos: { escala: [0, 2, 3, 5, 7, 8, 10], tonica: 220, bpm: 84, compasso: 4, timbre: 'sine',
+    notas: [11, null, 9, null, 7, null, null, null, 9, null, 10, null, 11, null, 13, null, 12, null, 11, null, 9, null, 7, null, 8, null, 7, null, 4, null, null, null] },
+  // Torre dos Espelhos: Si menor harmônico, valsa pomposa e vaidosa do Malvar
+  torre: { escala: [0, 2, 3, 5, 7, 8, 11], tonica: 247, bpm: 120, compasso: 3, timbre: 'square',
+    notas: [7, 9, 11, 12, null, 11, 9, null, 7, 6, null, null, 7, 9, 11, 12, null, 14, 13, null, 11, 12, null, null, 11, 9, 7, 6, 4, null, 7, null] },
   // a luta com o Guardião: lá menor harmônico, rápida, melodia escrita (não sorteada), baixo pulsando, bumbo e caixa
   chefe: {
     escala: [0, 2, 3, 5, 7, 8, 11], tonica: 220, bpm: 150, compasso: 4, timbre: 'square', pulso: true,

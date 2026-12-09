@@ -9,7 +9,7 @@ nivel = 24-26
 chegada = 2,20           ; na Boca do Formigueiro, vindo do Lago
 olhar = leste
 dica = está no baú no meio da Câmara da Colônia; cuidado com o enxame
-musica = subterraneo
+musica = formigueiro
 
 [mapa]
 ##################################################
