@@ -5,7 +5,7 @@
 const COR = {
   fora: '#120C0A', chao: '#B8A886', parede: '#4A3A2E', agua: '#3F7FC0', buraco: '#1A1210', grade: '#8A8494', cerca: '#4F8A4A',
   porta: '#B07A44', saida: '#6FD87A', heroi: '#FFE08A', amigo: '#6FB0FF', santuario: '#6FE0FF', bau: '#E8B84A', aberto: '#6A5E50',
-  segredo: '#C48CFF', guardiao: '#E8533A', morador: '#F3E3BF',
+  segredo: '#C48CFF', guardiao: '#E8533A', morador: '#F3E3BF', pergaminho: '#FFF0C0', alavanca: '#C9CED6', brinquedo: '#F28CA6',
 };
 const PAREDE = '#WVBPtELFThwdCS';
 const VIZ = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -52,7 +52,23 @@ export function criarMapa(ala, mundo, chave) {
     const k = 8; // desenha nítido e a tela estica (pixelated) até caber
     canvas.width = L * k; canvas.height = A * k;
     canvas.style.width = `min(88vw, ${(66 * L / A).toFixed(1)}vh)`;
-    pintar(canvas.getContext('2d'), estado, 0, 0, L, A, k);
+    const c = canvas.getContext('2d');
+    pintar(c, estado, 0, 0, L, A, k);
+    // os marcos: o nome de cada sala já vista, no meio dela (as salas que cobrem a ala quase toda ficam sem nome)
+    c.font = `bold ${k * 1.7}px 'Trebuchet MS', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = '#120C0A'; c.fillStyle = '#FFF4DC';
+    const nomes = new Set();
+    for (const s of ala.salas) {
+      const nome = s.props?.nome;
+      if (!nome || nomes.has(nome) || s.l * s.a > L * A * 0.4) continue;
+      let viu = false;
+      for (let y = s.y; y < s.y + s.a && !viu; y++) for (let x = s.x; x < s.x + s.l; x++) if (visto[y * L + x]) { viu = true; break; }
+      if (!viu) continue;
+      nomes.add(nome);
+      const meia = c.measureText(nome).width / 2 + 3; // perto da borda, o nome se encaixa dentro do mapa
+      const cx = Math.min(L * k - meia, Math.max(meia, (s.x + s.l / 2) * k)), cy = Math.min(A * k - k, Math.max(k, (s.y + s.a / 2) * k));
+      c.strokeText(nome, cx, cy); c.fillText(nome, cx, cy);
+    }
   }
   /** O minimapa (M): as casas vistas num quadrado de 2 × raio + 1 casas em volta do herói, com o norte para cima. */
   function desenharMini(canvas, estado, raio = 10) {
@@ -61,7 +77,7 @@ export function criarMapa(ala, mundo, chave) {
     pintar(canvas.getContext('2d'), estado, Math.floor(estado.heroi.x) - raio, Math.floor(estado.heroi.z) - raio, n, n, k);
   }
   /** Pinta o pedaço da ala que começa na casa (x0, y0), com w × hh casas de k pixels: casas vistas, objetos, amigos e o herói. */
-  function pintar(c, { heroi, amigos, grupo, guardiaoVencido }, x0, y0, w, hh, k) {
+  function pintar(c, { heroi, amigos, grupo, guardiaoVencido, ficha }, x0, y0, w, hh, k) {
     c.save();
     c.fillStyle = COR.fora; c.fillRect(0, 0, w * k, hh * k);
     c.translate(-x0 * k, -y0 * k);
@@ -84,6 +100,11 @@ export function criarMapa(ala, mundo, chave) {
         c.fillRect((x + 0.2) * k, (y + 0.25) * k, k * 0.6, k * 0.5);
       } else if (o.tipo === 'guardiao' && !guardiaoVencido) ponto(x + 0.5, y + 0.5, COR.guardiao, 0.6);
       else if (o.tipo === 'npc') ponto(x + 0.5, y + 0.5, COR.morador, 0.28);
+      else if (o.tipo === 'pergaminho') { // o já lido fica apagado
+        c.fillStyle = ficha?.lidos?.includes(`${ala.numero}:${x},${y}`) ? COR.aberto : COR.pergaminho;
+        c.fillRect((x + 0.25) * k, (y + 0.15) * k, k * 0.5, k * 0.7);
+      } else if (o.tipo === 'alavanca') ponto(x + 0.5, y + 0.5, grupo.abertas.includes(`${ala.numero}:${x},${y}`) ? COR.aberto : COR.alavanca, 0.3);
+      else if (o.tipo === 'brinquedo' && !ficha?.achados?.includes(`${ala.numero}:${x},${y}`)) ponto(x + 0.5, y + 0.5, COR.brinquedo, 0.35);
     }
     for (const a of amigos) ponto(a.x, a.z, COR.amigo, 0.4);
     const s = Math.sin(heroi.angulo), co = Math.cos(heroi.angulo), r = k * 1.8; // grande: é o que se procura primeiro

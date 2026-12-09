@@ -73,7 +73,7 @@ const mostrarMenu = () => {
   menu.querySelector('.simples').textContent = `Monstros: ${modo.simples ? '2D (modo simples, mais leve)' : '3D'}`;
   menu.querySelector('.vila').disabled = alaAtual?.numero === 0;
   menu.querySelector('.minimapa').textContent = `Minimapa: ${localStorage.getItem('lume.minimapa') !== '0' ? 'ligado' : 'desligado'}`;
-  menu.querySelector('.dica').textContent = controles.temControle ? AJUDA_CONTROLE : controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M o minimapa, N o mapa, K liga e desliga o som.';
+  menu.querySelector('.dica').textContent = controles.temControle ? AJUDA_CONTROLE : controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M abre o mapa, K liga e desliga o som. O minimapa liga e desliga aqui no menu.';
 };
 const mostrarSom = () => mostrarMenu();
 const alternarSom = () => { sons.alternar(); mostrarMenu(); };
@@ -97,7 +97,7 @@ function abrirMapa(abrir = mapa.hidden) {
   document.exitPointerLock?.();
   const g = alaAtual.objetos.find((o) => o.tipo === 'guardiao');
   mapa.querySelector('h2').textContent = alaAtual.nome;
-  mapaAla.desenhar(mapa.querySelector('canvas'), { heroi: jogo.heroi, amigos: [...jogo.amigos.values()], grupo: jogo.grupo, guardiaoVencido: !!g && jogo.grupo.guardioes.includes(g.nome) });
+  mapaAla.desenhar(mapa.querySelector('canvas'), { heroi: jogo.heroi, amigos: [...jogo.amigos.values()], grupo: jogo.grupo, ficha: jogo.ficha, guardiaoVencido: !!g && jogo.grupo.guardioes.includes(g.nome) });
   mapa.querySelector('.contagem').textContent = textoContagem(mapaAla.contagem(jogo.grupo));
 }
 mapa.querySelector('.fechar').addEventListener('click', () => abrirMapa(false));
@@ -120,7 +120,7 @@ function desenharMinimapa() {
   minimapa.hidden = !miniLigado || !jogo || !mapaAla;
   if (minimapa.hidden) return;
   const g = alaAtual.objetos.find((o) => o.tipo === 'guardiao');
-  mapaAla.desenharMini(minimapa, { heroi: jogo.heroi, amigos: [...jogo.amigos.values()], grupo: jogo.grupo, guardiaoVencido: !!g && jogo.grupo.guardioes.includes(g.nome) });
+  mapaAla.desenharMini(minimapa, { heroi: jogo.heroi, amigos: [...jogo.amigos.values()], grupo: jogo.grupo, ficha: jogo.ficha, guardiaoVencido: !!g && jogo.grupo.guardioes.includes(g.nome) });
 }
 menu.querySelector('.continuar').addEventListener('click', () => { abrirMenu(false); if (controles.modo !== 'toque') controles.travarMouse(); });
 menu.querySelector('.camera').addEventListener('click', trocarCamera);
@@ -220,7 +220,7 @@ async function iniciar(tk, alaN = null) {
   $('#hab').textContent = jogo.classe.habilidades[0].nome.toUpperCase();
   document.querySelectorAll('#habs button[data-acao^="hab"]:not(#hab)').forEach((b, i) => { b.textContent = jogo.classe.habilidades[i + 1]?.nome.toUpperCase() ?? ''; });
   $('#esquiva').textContent = heroi.classe === 'guardiao' ? 'ESCUDO' : 'ESQUIVA';
-  $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1-${jogo.classe.habilidades.length} habilidades · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · H pedir ajuda · N mapa · M minimapa · K som · Espaço pular`;
+  $('#teclas').textContent = `WASD andar · mouse olhar · clique ou J atacar · 1-${jogo.classe.habilidades.length} habilidades · Shift correr · C ${heroi.classe === 'guardiao' ? 'escudo (segurar)' : 'esquiva'} · F usar · R poção · I ficha · H pedir ajuda · M mapa · K som · Espaço pular`;
   $('#campanha').textContent = heroi.chave ? `Chave ${heroi.chave}` : 'Campanha aberta';
   telas.hidden = true;
   toast(`${ala.nome}. ${jogo.painel().objetivo}`, 4);
@@ -532,7 +532,6 @@ function quadro(agora) {
   if (c.camera) trocarCamera();
   if (c.menu) abrirMenu();
   if (c.mapa) abrirMapa();
-  if (c.minimapa) trocarMinimapa();
   if (!aberta && ficha.hidden && balcao.hidden && menu.hidden && mapa.hidden) jogo.passo(dt, c);
   vendo += dt; if (vendo > 0.3) { vendo = 0; mapaAla?.ver(jogo.heroi.x, jogo.heroi.z); } // o mapa marca o que o herói viu
   miniT += dt; if (miniT > 0.1) { miniT = 0; desenharMinimapa(); } // fechar com B não vira esquiva

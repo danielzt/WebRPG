@@ -7,7 +7,7 @@
 const TECLAS = {
   KeyW: 'frente', ArrowUp: 'frente', KeyS: 'tras', ArrowDown: 'tras', KeyA: 'esq', KeyD: 'dir',
   ArrowLeft: 'girarEsq', KeyQ: 'girarEsq', ArrowRight: 'girarDir', KeyE: 'girarDir',
-  Space: 'pular', KeyJ: 'atacar', KeyF: 'usar', Digit1: 'hab1', Digit2: 'hab2', Digit3: 'hab3', Digit4: 'hab4', Digit5: 'hab5', Digit6: 'hab6', Digit7: 'hab7', KeyR: 'pocao', KeyI: 'ficha', KeyH: 'ajuda', KeyM: 'minimapa', KeyK: 'mudo', KeyN: 'mapa', KeyV: 'camera', Tab: 'menu', ShiftLeft: 'correr', ShiftRight: 'correr', KeyC: 'esquiva',
+  Space: 'pular', KeyJ: 'atacar', KeyF: 'usar', Digit1: 'hab1', Digit2: 'hab2', Digit3: 'hab3', Digit4: 'hab4', Digit5: 'hab5', Digit6: 'hab6', Digit7: 'hab7', KeyR: 'pocao', KeyI: 'ficha', KeyH: 'ajuda', KeyM: 'mapa', KeyK: 'mudo', KeyN: 'mapa', KeyV: 'camera', Tab: 'menu', ShiftLeft: 'correr', ShiftRight: 'correr', KeyC: 'esquiva',
 };
 const UM_TOQUE = ['atacar', 'usar', 'esquiva', 'pular', 'hab1', 'hab2', 'hab3', 'hab4', 'hab5', 'hab6', 'hab7', 'pocao', 'ficha', 'ajuda', 'mudo', 'camera', 'menu', 'mapa', 'minimapa']; // valem uma vez por aperto
 const RAIO_JOYSTICK = 46;      // px: arrastar isso é andar na velocidade máxima
