@@ -119,12 +119,16 @@ test('encantos: nome, custo, só na arma e com Guardiões vencidos', () => {
 });
 
 test('pets: a loja diz o que já é seu e o que ainda falta', () => {
-  const l = I.lojaPets(T, ['vagalume'], 1);
+  const l = I.lojaPets(T, ['vagalume'], 5);
   assert.equal(l.length, Object.keys(T.pets).length);
   assert.ok(l.find((p) => p.id === 'vagalume').tem);
-  assert.equal(l.find((p) => p.id === 'raposa').falta, '');
-  assert.ok(l.find((p) => p.id === 'dragao').falta.includes('3'));
-  for (const p of Object.values(T.pets)) assert.ok(p.cada > 0 && (p.dano || p.cura || p.mana || p.ouro), `${p.nome} ajuda em alguma coisa`);
+  assert.equal(l.find((p) => p.id === 'raposa').falta, '', 'nível 5 leva a raposa');
+  assert.ok(l.find((p) => p.id === 'dragao').falta.includes(String(T.pets.dragao.nivel)), 'o dragão pede um nível maior');
+  // nos níveis 1 e 2 só há pets de enfeite (pedido do usuário); os outros ajudam em alguma coisa
+  for (const p of Object.values(T.pets)) {
+    if (p.nivel <= 2) assert.ok(p.enfeite, `${p.nome}: até o nível 2, só enfeite`);
+    else assert.ok(p.cada > 0 && (p.dano || p.cura || p.mana || p.ouro || p.defesa), `${p.nome} ajuda em alguma coisa`);
+  }
 });
 
 test('peças do marco 17: bônus de cada espaço, teto e relíquia somada', () => {

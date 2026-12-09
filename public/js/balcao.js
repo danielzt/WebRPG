@@ -74,7 +74,7 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
       }
     }
     if (quem === 'tratadora') {
-      l.push(h('p', {}, 'Os bichinhos não se machucam: os monstros nem olham para eles. Só um vai com você por vez.'));
+      l.push(h('p', {}, 'Os bichinhos não se machucam: os monstros nem olham para eles. Só um vai com você por vez. Os de nível baixo são só enfeite; os que ajudam pedem um herói mais forte.'));
       for (const p of v.pets()) {
         const ativo = v.petAtivo() === p.id;
         const idade = p.tem ? (p.adulto ? ' · Adulto!' : ` · ${p.vitorias}/${T.petAdulto.vitorias} vitórias para crescer`) : '';

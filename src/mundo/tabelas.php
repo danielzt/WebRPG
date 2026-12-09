@@ -285,13 +285,21 @@ return [
     ],
     // pets da Tratadora Lia, na Vila (marco 14): seguem o herói, não morrem e os monstros não os atacam. Um ativo por vez.
     // cada: segundos entre uma ajuda e outra. cura e mana: fração do máximo; dano: fração do dano do ataque do herói,
-    // no monstro acordado mais perto a até 'alcance' casas do herói. voa: altura do chão (o olho fica a 0,7). guardioes: o que o grupo precisa ter vencido.
+    // no monstro acordado mais perto a até 'alcance' casas do herói. voa: altura do chão (o olho fica a 0,7).
+    // nivel: o nível do herói que o pet pede (pedido do usuário em 2026-12-09: caros, pelo nível, e nos níveis 1 e 2 só enfeite).
+    // enfeite: só segue o herói. defesa: fração a menos no dano que o herói leva. ouro: fração a mais no ouro dos monstros.
     'pets' => [
-        'vagalume' => ['nome' => 'Vaga-lume', 'texto' => 'Cura 5% da sua vida a cada 6 s.', 'cada' => 6, 'cura' => 0.05, 'preco' => 60, 'guardioes' => 0, 'voa' => 0.5],
-        'raposa' => ['nome' => 'Raposinha', 'texto' => 'Morde o monstro acordado mais perto.', 'cada' => 1.4, 'dano' => 0.35, 'alcance' => 3, 'preco' => 120, 'guardioes' => 1, 'voa' => 0],
-        'coruja' => ['nome' => 'Coruja Sábia', 'texto' => 'Devolve 12% da mana e cura 3% da vida a cada 5 s.', 'cada' => 5, 'mana' => 0.12, 'cura' => 0.03, 'preco' => 200, 'guardioes' => 2, 'voa' => 0.45],
-        'esquilo' => ['nome' => 'Esquilo Ligeiro', 'texto' => 'Acha moedas: +30% no ouro dos monstros que você vence.', 'cada' => 99, 'ouro' => 0.3, 'preco' => 500, 'guardioes' => 7, 'voa' => 0], // depois do Carvalho Ancião
-        'dragao' => ['nome' => 'Dragãozinho', 'texto' => 'Cospe fogo de longe no monstro mais perto.', 'cada' => 2.4, 'dano' => 0.8, 'alcance' => 7, 'preco' => 350, 'guardioes' => 3, 'voa' => 0.4],
+        'pintinho' => ['nome' => 'Pintinho', 'texto' => 'Só enfeite: pia e segue você por aí.', 'enfeite' => true, 'cada' => 99, 'preco' => 150, 'nivel' => 1, 'voa' => 0],
+        'gatinho' => ['nome' => 'Gatinho', 'texto' => 'Só enfeite: ronrona e segue você por aí.', 'enfeite' => true, 'cada' => 99, 'preco' => 250, 'nivel' => 1, 'voa' => 0],
+        'coelho' => ['nome' => 'Coelho Saltitante', 'texto' => 'Só enfeite: pula atrás de você.', 'enfeite' => true, 'cada' => 99, 'preco' => 300, 'nivel' => 2, 'voa' => 0],
+        'vagalume' => ['nome' => 'Vaga-lume', 'texto' => 'Cura 5% da sua vida a cada 6 s.', 'cada' => 6, 'cura' => 0.05, 'preco' => 600, 'nivel' => 3, 'voa' => 0.5],
+        'raposa' => ['nome' => 'Raposinha', 'texto' => 'Morde o monstro acordado mais perto.', 'cada' => 1.4, 'dano' => 0.35, 'alcance' => 3, 'preco' => 1200, 'nivel' => 5, 'voa' => 0],
+        'coruja' => ['nome' => 'Coruja Sábia', 'texto' => 'Devolve 12% da mana e cura 3% da vida a cada 5 s.', 'cada' => 5, 'mana' => 0.12, 'cura' => 0.03, 'preco' => 2200, 'nivel' => 8, 'voa' => 0.45],
+        'tartaruga' => ['nome' => 'Tartaruguinha', 'texto' => 'Segura 12% do dano que você leva.', 'cada' => 99, 'defesa' => 0.12, 'preco' => 3500, 'nivel' => 11, 'voa' => 0],
+        'esquilo' => ['nome' => 'Esquilo Ligeiro', 'texto' => 'Acha moedas: +30% no ouro dos monstros que você vence.', 'cada' => 99, 'ouro' => 0.3, 'preco' => 5000, 'nivel' => 14, 'voa' => 0],
+        'lobinho' => ['nome' => 'Lobinho de Folha', 'texto' => 'Morde forte o monstro acordado mais perto.', 'cada' => 1.2, 'dano' => 0.6, 'alcance' => 3.5, 'preco' => 8000, 'nivel' => 17, 'voa' => 0],
+        'dragao' => ['nome' => 'Dragãozinho', 'texto' => 'Cospe fogo de longe no monstro mais perto.', 'cada' => 2.4, 'dano' => 0.8, 'alcance' => 7, 'preco' => 12000, 'nivel' => 20, 'voa' => 0.4],
+        'fenix' => ['nome' => 'Fênix', 'texto' => 'Cospe fogo forte e de bem longe.', 'cada' => 2.0, 'dano' => 1.2, 'alcance' => 8, 'preco' => 20000, 'nivel' => 25, 'voa' => 0.5],
     ],
     'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001, 1002],
     'alasAto2' => ['1001' => 'Mata Profunda', '1002' => 'Lago Espelhado', '1003' => 'Formigueiro Real', '1004' => 'Picos Gelados', '1005' => 'Torre dos Espelhos'], // as portas para alas que ainda não existem avisam "em breve"

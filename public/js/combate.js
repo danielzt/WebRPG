@@ -212,6 +212,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       toast('Bloqueio Perfeito!', 0.6); som('bloqueio'); return;
     }
     if (h.muralha > 0) d *= 1 - hab('muralha').protege;
+    d *= 1 - (T.pets[f.pet]?.defesa || 0); // a Tartaruguinha segura parte
     if (h.escudoArcano > 0) { const a = Math.min(h.escudoArcano, d); h.escudoArcano -= a; d -= a; if (d <= 0.01) { som('bloqueio'); return; } }
     const bloqueou = h.escudo && de && Math.abs(angDif(Math.atan2(de.x - h.x, -(de.z - h.z)) - h.angulo)) < 1.2;
     if (bloqueou) { d *= 1 - classe.escudo; toast('Bloqueou!', 0.6); }
@@ -1999,12 +2000,12 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       return Array.from({ length: T.noturna.itens }, (_, i) => ({ ...I.itemQueCai(T, dados.classe, nv, [i ? 0.9 : 0, (hash(`n${noite}`) + i / T.noturna.itens) % 1, 0], 0, `noite-${i}`), r: T.noturna.raridade }));
     },
     precoNoturna: (item) => Math.round(I.preco(T, item) * T.noturna.preco),
-    pets: () => I.lojaPets(T, f.pets, G.guardioes.length, f.petVitorias),
+    pets: () => I.lojaPets(T, f.pets, f.nivel, f.petVitorias),
     petAtivo: () => f.pet,
     comprarPet(id) {
       const p = T.pets[id];
       if (!p || f.pets.includes(id)) return '';
-      if (G.guardioes.length < p.guardioes) return 'Ainda não: ele tem medo do castelo.';
+      if (f.nivel < p.nivel) return `${p.nome} só vai com heróis do nível ${p.nivel} para cima.`;
       if (!gastar(p.preco)) return semOuro(p.preco);
       f.pets.push(id); f.pet = id; trocarPet(); salvar(true);
       return `${p.nome} agora é seu e vai com você para todo lado!`;

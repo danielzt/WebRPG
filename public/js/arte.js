@@ -354,6 +354,12 @@ export const SPRITES = {
   jato: { altura: .9, brilha: true, pal: { w: '#E8FFFF', b: '#8FD8E8', B: '#4A9AB8' }, rows: ['..w..', '.wbw.', '.bwb.', 'wbBbw', 'bBwBb', 'BbbbB', 'bBBBb'] },
   raiz: { altura: .7, pal: { B: '#7A5232', b: '#4A3020', l: '#5FA35A' }, rows: ['...l..', '..Bl..', '..BB..', '.bBB..', '.BBb.l', '.BBBBl', 'bBBBB.', 'BBbBBb'] },
   castanha: { altura: .22, brilha: true, pal: { B: '#7A4A22', b: '#4A2A12', y: '#C9A060' }, rows: ['..yy..', '.yyyy.', 'BBBBBB', 'BbBBBB', 'BBBBbB', '.BBBB.'] },
+  // pets novos (2026-12-09): os de enfeite e os que ajudam
+  pintinho: { altura: .22, pal: { Y: '#FFE08A', y: '#F2C14E', o: '#E8823A', k: '#1B1830' }, rows: ['..YYY...', '.YkYY...', 'oYYYY...', '.YYYYYY.', '.YyYYYYY', '..YYYYY.', '...o.o..'] },
+  gatinho: { altura: .3, pal: { C: '#9A9AA8', c: '#6A6A78', p: '#F28CA6', k: '#1B1830', w: '#FFFFFF' }, rows: ['C.C.......', 'CCC.......', 'kCk.....C.', 'CpC....C..', '.CCCCCCC..', '.CwCCCwC..', '.C.C.C.C..'] },
+  coelho: { altura: .32, pal: { W: '#F3F3F3', w: '#D8D8E0', p: '#F28CA6', k: '#1B1830' }, rows: ['.W.W....', '.W.W....', '.WpW....', 'WkWkW...', 'WWpWWWW.', '.WWWWWWW', '.WWWWWWw', '..w..w..'] },
+  tartaruga: { altura: .28, pal: { G: '#5FA35A', g: '#3E7A3A', B: '#8A6A44', b: '#5A4A34', k: '#1B1830' }, rows: ['....BBBB....', '..BBbBBbBB..', '.BBBBBBBBBB.', 'GBbBBBBBBbBG', 'kGBBBBBBBBG.', '.G.G....G.G.'] },
+  fenix: { altura: .45, brilha: true, pal: { R: '#E8533A', O: '#F2A03A', Y: '#FFE08A', k: '#1B1830' }, rows: ['...YY.....', '..YRRY....', '..RkRR....', '.ORRRR..OO', 'OORRRRRROO', '.OORRRROO.', '..YRRRRY..', '...Y..Y...'] },
   esquilo: { altura: .3, pal: { O: '#C9783A', o: '#8A4A22', w: '#F3E3BF', k: '#1B1830' }, rows: ['.OO.......OO', 'OkO......OOO', 'OOOw....OOOo', '.OO.....OOo.', '.OOOOOOOOO..', 'OwwOOOOOO...', '.O..O.O.O...'] },
   // marco 22: o Capitão Brás, que aluga os mercenários
   capitao: { altura: 1.0, pal: { h: '#3A2A1A', s: '#E8B48A', k: '#1B1830', c: '#7A2A1E', C: '#3A2A1A', a: '#C9CED6', Y: '#E8B84A', b: '#2A1A10' }, rows: ['...hhhh...', '..hhhhhh..', '..hskskh..', '..shhhhs..', '...ssss...', '.aaaaaaaa.', 'saacYcaaas', 'saacccaaas', '.cccccccc.', '.cccccccc.', '.CCCCCCCC.', '.CCCCCCCC.', '..CC..CC..', '..CC..CC..', '..bb..bb..', '.bbb..bbb.'] },
