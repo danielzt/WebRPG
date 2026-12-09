@@ -195,6 +195,8 @@ let rodando = false;
 async function iniciar(tk, alaN = null) {
   token = tk;
   const { heroi } = await api('eu', { token });
+  // o endereço leva o número do herói (nunca o token): recarregar a página volta para ele (o token vem da lista do jogador)
+  if (!q.has('token')) { const u = new URL(location.href); u.searchParams.set('heroi', heroi.id); history.replaceState(null, '', u); }
   // primeiro o mundo (diz o tamanho do grupo nesta ala), depois a ala com o bando desse tamanho
   const n = Number(alaN ?? q.get('ala') ?? heroi.ficha.ala ?? 1);
   const estado = await api('mundo', { token, ala: n });
@@ -251,7 +253,18 @@ const jogar = async (tk, antes = null) => {
   } else controles.travarMouse();
   try { await antes?.(); await iniciar(tk); } catch (e) { telas.hidden = false; document.exitPointerLock?.(); toast(errorText(e), 4); }
 };
+/** Recarregou com ?heroi=: acha o token dele na lista deste jogador e entra direto; senão, as telas de entrada. */
+async function voltarAoHeroi(id) {
+  try {
+    const eu = JSON.parse(localStorage.getItem('lume.jogador'));
+    const x = eu && (await api('meus', { jogador: eu.jogador })).herois.find((h) => h.id === id);
+    if (x && x.mundos[0]?.atual) { await iniciar(x.token); return; }
+  } catch {}
+  history.replaceState(null, '', location.pathname); // não achou: volta à lista de heróis
+  telas.hidden = false; abrirTelas(telas, tabelas, jogar);
+}
 if (q.get('token')) iniciar(q.get('token'));
+else if (Number(q.get('heroi')) > 0) voltarAoHeroi(Number(q.get('heroi')));
 else abrirTelas(telas, tabelas, jogar);
 
 // ---------- a arma na mão ----------
