@@ -2,6 +2,9 @@
 // A luz é pintada nos vértices (luz de fundo da sala + tochas e velas), sem luz de verdade do three.js.
 import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
 import * as arte from './arte.js';
+import { modo, criarMonstro3d } from './monstros3d.js';
+import { criarObjeto3d, GENTE_NOMES } from './objetos3d.js';
+import { criarMagias } from './magias.js';
 
 // K (portão com chave) e S (passagem secreta) são chão no desenho, mas começam fechados: cada um vira
 // uma peça separada (grade ou "tampão" de parede) que some quando abre (abrir(x, y)).
@@ -345,7 +348,28 @@ export function montarAla(ala) {
     if (def.brilha) mat.color.setRGB(1.1, 1.1, 1.1); else mat.color.setRGB(...luzEm(x, z));
     if (VENTO[nome] && !tetoDe(cx, cz)) comVento(mat, VENTO[nome], def.pendurado);
     cena.add(s);
+    s.trocar = (n, c = null) => { s.material.map = spriteTex(n, false, c); };
     return s;
+  };
+  /** Morador, baú ou coisa do cenário: o modelo 3D (objetos3d.js) ou, no modo simples e no que não tem 3D, o desenho. */
+  const criarObjeto = (nome, x, z, cor = null) => {
+    let m = !modo.simples && criarObjeto3d(nome, cor);
+    // enfeite que também é bicho (armadura, os pets da loja): o mesmo modelo dos monstros, parado
+    const bicho = !m && !modo.simples && criarMonstro3d(nome, cor);
+    if (bicho) {
+      const s = criarSprite(nome, x, z, cor);
+      bicho.scale.setScalar(s.scale.y); bicho.position.copy(s.position); bicho.tingir(...luzEm(x, z)); s.removeFromParent(); cena.add(bicho);
+      return bicho;
+    }
+    if (!m) return criarSprite(nome, x, z, cor);
+    const def = arte.SPRITES[nome], cx = Math.floor(x), cz = Math.floor(z), alto = m.scale.y;
+    m.position.set(x, def.pendurado ? (tetoDe(cx, cz)?.altura ?? 2.4) - 0.2 - alto / 2 : alturaChao(cx, cz) + alto / 2 + (def.voa || 0), z);
+    m.material.color.setRGB(...(def.brilha ? [1.1, 1.1, 1.1] : luzEm(x, z)));
+    // as costas para a parede; solto no meio, a frente para o sul
+    const costas = [[0, -1, 0], [0, 1, Math.PI], [-1, 0, Math.PI / 2], [1, 0, -Math.PI / 2]].find(([dx, dz]) => !aberto(cx + dx, cz + dz));
+    m.rotation.y = costas?.[2] ?? 0;
+    cena.add(m);
+    return m;
   };
   /**
    * Flecha em 3D (haste, ponta e penas), apontada para (dx, dy, dz). Um sprite chapado aparecia de lado ao voar para longe.
@@ -390,16 +414,27 @@ export function montarAla(ala) {
       ocupadas.add(k); alturaMovel.set(k, Math.max(alturaMovel.get(k) ?? 0, arte.SPRITES[nome]?.altura ?? 9));
     }
     if (o.tipo === 'monstro' || o.tipo === 'guardiao' || !arte.SPRITES[nome]) continue;
-    const s = criarSprite(nome, x, z, o.props.cor);
     // o que fica num pedestal (a chave do labirinto) aparece em cima dele
-    if (ala.objetos.some((p) => p.nome === 'pedestal' && Math.floor(p.x) === Math.floor(o.x) && Math.floor(p.y) === Math.floor(o.y)) && nome !== 'pedestal') s.position.y += arte.SPRITES.pedestal.altura;
-    objetos.push({ o, x, z, sprite: s });
-    if (LUZ_DE_DECOR[nome]) chamas.push(s);
+    const sobe = nome !== 'pedestal' && ala.objetos.some((p) => p.nome === 'pedestal' && Math.floor(p.x) === Math.floor(o.x) && Math.floor(p.y) === Math.floor(o.y)) ? arte.SPRITES.pedestal.altura : 0;
+    const s = criarObjeto(nome, x, z, o.props.cor);
+    s.position.y += sobe;
+    objetos.push({ o, x, z, sprite: s, nome, sobe });
     if (nome === 'braseiro' || nome === 'forno') fogos.push({ x, y: s.position.y + s.scale.y * 0.35, z, sobe: 1 });
   }
-  for (const s of chamas) s.userData.base = [s.scale.y, s.position.y, s.material.color.clone()];
-  const moradores = objetos.filter((v) => v.o.tipo === 'npc').map((v) => v.sprite);
-  for (const s of moradores) s.userData.base = [s.scale.y, s.position.y];
+  /** Guarda o tamanho, o lugar e a luz de quem se mexe sozinho (animar). */
+  const anotar = (s) => { s.userData.base = [s.scale.y, s.position.y, s.material?.color.clone()]; };
+  chamas.forEach(anotar);
+  const decorados = () => objetos.filter((v) => v.o.tipo === 'npc' || LUZ_DE_DECOR[v.nome] || VENTO[v.nome]);
+  decorados().forEach((v) => anotar(v.sprite));
+  /** O modo simples ligou ou desligou: troca o corpo de moradores, baús e cenário, mantendo o que estava escondido ou trocado. */
+  const refazerObjetos = () => {
+    for (const v of objetos) {
+      const antes = v.sprite, s = criarObjeto(v.nome, v.x, v.z, v.cor ?? v.o.props.cor);
+      s.position.y += v.sobe; s.visible = antes.visible; antes.removeFromParent(); v.sprite = s; anotar(s);
+    }
+  };
+  /** Muda o desenho de um objeto (baú que abre, estátua que volta a ser gente). */
+  const trocar = (v, nome, cor = null) => { v.nome = nome; v.cor = cor; v.sprite.trocar(nome, cor); anotar(v.sprite); };
 
   // ---------- névoa e onde se pode andar ----------
   const [cx, cy] = String(ala.info.chegada || '1,1').split(',').map(Number);
@@ -491,13 +526,30 @@ export function montarAla(ala) {
   let bando = null, proximoBando = null;
 
   /** A cada quadro (t em segundos, cam = posição da câmera): o que faz o mundo parecer vivo, sem luz nova. */
+  const magias = criarMagias(cena);
+  let tAntes = null;
   const animar = (t, cam) => {
+    magias.passo(Math.min(0.05, t - (tAntes ?? t))); tAntes = t;
     chamas.forEach((s, i) => {
       const [h, y, cor] = s.userData.base, f = Math.sin(t * 11 + i * 2.3) * 0.5 + Math.sin(t * 17.3 + i) * 0.5; // de -1 a 1, cada chama no seu tempo
       s.scale.y = h * (1 + f * 0.06); s.position.y = y + h * f * 0.03; // cresce para cima, o pé fica no lugar
       s.material.color.copy(cor).multiplyScalar(1 + f * 0.1);
     });
-    moradores.forEach((s, i) => { const [h, y] = s.userData.base, k = Math.sin(t * 2.4 + i * 1.7) * 0.02; s.scale.y = h * (1 + k); s.position.y = y + h * k / 2; });
+    objetos.forEach((v, i) => {
+      const s = v.sprite;
+      s.mexer?.(0, t); // as asas dos enfeites que são bichos
+      if (v.o.tipo === 'chave' && !s.isSprite) s.rotation.y = t * 1.5; // o que se pega gira, para se ver de todo lado
+      if (v.o.tipo === 'npc') {
+        const [h, y] = s.userData.base, k = Math.sin(t * 2.4 + i * 1.7) * 0.02; s.scale.y = h * (1 + k); s.position.y = y + h * k / 2;
+        // morador em 3D se vira para o herói quando ele chega perto (placa não)
+        if (!s.isSprite && GENTE_NOMES[v.nome] && Math.hypot(cam.x - v.x, cam.z - v.z) < 5) s.rotation.y = Math.atan2(cam.x - v.x, cam.z - v.z);
+      } else if (LUZ_DE_DECOR[v.nome]) {
+        const [h, y, cor] = s.userData.base, f = Math.sin(t * 11 + i * 2.3);
+        s.material.color.copy(cor).multiplyScalar(1 + f * 0.08);
+        if (s.isSprite) { s.scale.y = h * (1 + f * 0.06); s.position.y = y + h * f * 0.03; } // no 2D a chama também cresce
+      }
+      else if (!s.isSprite && VENTO[v.nome] && !tetoDe(Math.floor(v.x), Math.floor(v.z))) s.rotation.z = Math.sin(t * 1.7 + v.x * 0.9 + v.z * 0.6) * VENTO[v.nome] * 0.3;
+    });
     const agua = texturas.get('agua'); if (agua) agua.offset.set(t * 0.04, Math.sin(t * 0.7) * 0.05);
     vento.value = t;
     for (let i = 0; i < N; i++) {
@@ -567,7 +619,7 @@ export function montarAla(ala) {
   const olhar = { norte: 0, leste: Math.PI / 2, sul: Math.PI, oeste: -Math.PI / 2 }[ala.info.olhar] ?? 0;
 
   return {
-    cena, ceu, objetos, nevoa, animar, luzEm, andavelMonstro, parede, abrir, fechar, casa, props, salaDe, largura: L, altura: A, podeEstar, apoioEm,criarSprite, criarFlecha, spriteTex, ocupar, ocupa: (x, y) => ocupadas.has(`${x},${y}`),
+    cena, ceu, objetos, nevoa, magias, animar, luzEm, andavelMonstro, parede, abrir, fechar, casa, props, salaDe, largura: L, altura: A, podeEstar, apoioEm,criarSprite, criarObjeto, refazerObjetos, trocar, criarFlecha, spriteTex, ocupar, ocupa: (x, y) => ocupadas.has(`${x},${y}`),
     alturaEm: (x, z) => alturaChao(Math.floor(x), Math.floor(z)),
     inicio: { x: cx + 0.5, z: cy + 0.5, angulo: olhar },
   };

@@ -8,6 +8,7 @@ import { criarBoneco } from './bonecos.js';
 import { NPCS } from './balcao.js';
 import { criarMonstro3d, modo } from './monstros3d.js';
 import * as GP from './golpes.js';
+import { CORES_MAGIA } from './magias.js';
 import { criarChefe2 } from './chefes2.js';
 /** Número de ala que é um andar das Catacumbas (7 a 999); de 1001 em diante é o Ato 2. */
 const catacumba = (n) => n >= 7 && n <= 999;
@@ -152,6 +153,10 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   };
   /** O modo simples ligou ou desligou: troca o corpo de todos os monstros. */
   const refazerCorpos = () => {
+    mundo.refazerObjetos(); // moradores, baús e cenário
+    mostrarSaco();
+    for (const v of quebraveis) if (v.resto) { const visto = v.resto.visible; v.resto.removeFromParent(); v.resto = mundo.criarObjeto(T.quebraveis[v.o.nome].resto, v.x, v.z); v.resto.visible = visto; }
+    for (const e of espinhos) { e.y = e.v.sprite.position.y; e.alto = e.v.sprite.scale.y; }
     for (const m of monstros) {
       const visto = m.sprite.visible;
       m.sprite.removeFromParent();
@@ -315,7 +320,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       sombra.rotation.x = -Math.PI / 2;
       sombra.position.set(para[0], mundo.alturaEm(...para) + 0.03, para[1]);
       mundo.cena.add(sombra);
-      paes.push({ s: mundo.criarSprite('pao', m.x, m.z), sombra, de: [m.x, m.z], para, t: 0 });
+      paes.push({ s: mundo.criarObjeto('pao', m.x, m.z), sombra, de: [m.x, m.z], para, t: 0 });
       som('pao', m);
     };
     const soltarGosmas = () => {
@@ -693,7 +698,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       }
       for (const q of [...quedas]) {
         q.t -= dt;
-        if (q.t <= 0 && !q.caiu) { q.caiu = true; q.t = 0.5; q.s.removeFromParent(); q.s = mundo.criarSprite('coroa-caida', q.x, q.z); som('maca', q);
+        if (q.t <= 0 && !q.caiu) { q.caiu = true; q.t = 0.5; q.s.removeFromParent(); q.s = mundo.criarObjeto('coroa-caida', q.x, q.z); som('maca', q);
           if (Math.hypot(h.x - q.x, h.z - q.z) < g.coroas.raio) ferirHeroi(comNivel(g.coroas.dano, g.nivel, f.nivel), m); }
         else if (q.t <= 0) { q.s.removeFromParent(); quedas.splice(quedas.indexOf(q), 1); }
       }
@@ -784,7 +789,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if ((c.minha -= dt) <= 0) {
         c.minha = g.minhaCoroa.cada; c.estado = 'coroa'; m.voo = 0;
         let x = 16, z = 20; for (let i = 0; i < 10; i++) { x = 4 + Math.random() * 24; z = 8 + Math.random() * 30; if (mundo.andavelMonstro(...casaDe(x, z))) break; }
-        c.coroaS = mundo.criarSprite('coroa-caida', x, z); c.t = g.minhaCoroa.parado;
+        c.coroaS = mundo.criarObjeto('coroa-caida', x, z); c.t = g.minhaCoroa.parado;
         toast('Malvar: "Minha coroa!" Ele vai buscar, de costas.', 2);
       }
     };
@@ -1004,8 +1009,10 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const atirar = (desenho, angulo, dano, extra = {}) => {
     const a = classe.ataque, cp = Math.cos(h.olhar), dx = Math.sin(angulo) * cp, dz = -Math.cos(angulo) * cp, dy = Math.sin(h.olhar);
     const x = h.x + dx * 0.5, y = h.y + olho + dy * 0.5, z = h.z + dz * 0.5; // nasce à frente, não na câmera
-    const s = desenho === 'flecha' ? mundo.criarFlecha(x, y, z, dx, dy, dz) : mundo.criarSprite(desenho, x, z);
+    const s = desenho === 'flecha' ? mundo.criarFlecha(x, y, z, dx, dy, dz)
+      : mundo.magias.projetil(extra.explode ? 'bolaFogo' : extra.veneno ? 'dardoVeneno' : 'dardo', x, y, z);
     s.position.y = y;
+    if (extra.explode) s.userData.raio = extra.explode;
     projeteis.push({ s, x, y, z, dx, dy, dz, v: a.velocidade, resta: a.alcance, dano, ...extra });
   };
   /** O que o golpe do combo faz além do dano: deixa tonto, empurra para trás e levanta poeira (c: ataque.combo[n] das tabelas). */
@@ -1112,7 +1119,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         if (s.alcance < 3) { ferirMonstro(alvo, s.dano); som(m.d.classe === 'guardiao' ? 'maca' : 'espada', m, 0.5); }
         else { // flecha ou dardo, como os do herói
           const y = mundo.alturaEm(m.x, m.z) + 0.6, ux = (alvo.x - m.x) / dAlvo, uz = (alvo.z - m.z) / dAlvo, dy = (alvo.sprite.position.y - y) / dAlvo;
-          const x0 = m.x + ux * 0.4, z0 = m.z + uz * 0.4, sp = m.d.classe === 'arqueiro' ? mundo.criarFlecha(x0, y, z0, ux, dy, uz) : mundo.criarSprite('dardo', x0, z0);
+          const x0 = m.x + ux * 0.4, z0 = m.z + uz * 0.4, sp = m.d.classe === 'arqueiro' ? mundo.criarFlecha(x0, y, z0, ux, dy, uz) : mundo.magias.projetil('dardo', x0, y, z0);
           sp.position.y = y;
           projeteis.push({ s: sp, x: x0, y, z: z0, dx: ux, dy, dz: uz, v: 11, resta: s.alcance + 2, dano: s.dano });
           som(m.d.classe === 'arqueiro' ? 'flecha' : 'dardo', m, 0.5);
@@ -1244,7 +1251,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     },
     tiroDuplo: (hb) => { som('flecha'); const a = h.angulo; atirar('flecha', a - hb.abertura, danoBase()); atirar('flecha', a + hb.abertura, danoBase()); h.golpe = 0; h.combo = 0; },
     armadilha: (hb) => {
-      armadilhas.push({ x: h.x, z: h.z, t: hb.dura, hb, s: mundo.criarSprite('armadilha', h.x, h.z) });
+      armadilhas.push({ x: h.x, z: h.z, t: hb.dura, hb, s: mundo.criarObjeto('armadilha', h.x, h.z) });
       som('grade'); toast('Armadilha no chão.', 1);
     },
     veneno: (hb) => { som('flecha'); atirar('flecha', h.angulo, danoBase(), { veneno: hb }); h.golpe = 0; h.combo = 0; h.golpes++; },
@@ -1262,38 +1269,46 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       setTimeout(() => ferirEm(x, z, hb.raio, danoBase() * hb.multiplica), 350);
       som('flecha'); h.golpe = 0; h.combo = 0; h.golpes++; toast('Chuva de Flechas!', 0.8);
     },
-    cura: (hb) => { const c = Math.round(porNivel(hb.cura, at().int)); h.vida = Math.min(vidaMax(), h.vida + c); toast(`Cura: +${c} de vida`, 1); som('santuario'); },
+    cura: (hb) => { const c = Math.round(porNivel(hb.cura, at().int)); h.vida = Math.min(vidaMax(), h.vida + c); toast(`Cura: +${c} de vida`, 1); som('santuario'); mundo.magias.curar(h.x, h.y, h.z); },
     curaGrupo: (hb) => { // a vida de cada amigo está no aparelho dele: a cura vai pelo servidor
       const c = Math.round(porNivel(hb.cura, at().int)), perto = [...amigos.values()].filter((a) => a.vida > 0 && Math.hypot(a.x - h.x, a.z - h.z) <= hb.raio);
       h.vida = Math.min(vidaMax(), h.vida + c);
-      for (const a of perto) eventos.push({ curar: a.id, valor: c });
+      for (const a of perto) { eventos.push({ curar: a.id, valor: c }); mundo.magias.curar(a.x, mundo.alturaEm(a.x, a.z), a.z, CORES_MAGIA.curaGrupo); }
+      mundo.magias.curar(h.x, h.y, h.z, CORES_MAGIA.curaGrupo); mundo.magias.anel(h.x, h.y, h.z, CORES_MAGIA.curaGrupo, hb.raio, 0.7);
       if (perto.length) sincronizar();
       toast(perto.length ? `Cura em Grupo: +${c} de vida em você e em ${perto.length} amigo(s).` : `Cura em Grupo: +${c} de vida (nenhum amigo perto).`, 1.5); som('santuario');
     },
     dardoVeneno: (hb) => { som('dardo'); atirar('dardo', h.angulo, danoBase(), { veneno: hb }); h.golpe = 0; h.combo = 0; h.golpes++; },
     lentidao: (hb) => {
       const alvos = aFrente(hb.alcance, hb.abertura);
-      for (const v of alvos) { v.m.lento = hb.duracao; acordar(v.m); }
+      for (const v of alvos) { v.m.lento = hb.duracao; acordar(v.m); mundo.magias.anel(v.m.x, mundo.alturaEm(v.m.x, v.m.z), v.m.z, CORES_MAGIA.lentidao, 0.8); }
+      for (let i = 0; i < 70; i++) { // a onda de frio, no leque da magia
+        const a = h.angulo + (Math.random() - 0.5) * 2 * hb.abertura, vel = hb.alcance * (1.4 + Math.random());
+        mundo.magias.faisca(h.x + Math.sin(a) * 0.5, h.y + 0.2 + Math.random() * 0.5, h.z - Math.cos(a) * 0.5, Math.sin(a) * vel, 0, -Math.cos(a) * vel, CORES_MAGIA.lentidao[i % 2], 0.07, 0.7, 0, 2);
+      }
       som('dardo'); toast(alvos.length ? `Lentidão em ${alvos.length} monstro(s).` : 'A Lentidão não pegou ninguém.', 1);
     },
     bolaFogo: (hb) => { som('dardo'); atirar('bola-fogo', h.angulo, danoBase() * hb.multiplica, { explode: hb.raio, fogo: true }); h.golpe = 0; h.combo = 0; h.golpes++; },
-    escudoArcano: (hb) => { h.escudoArcano = Math.round(porNivel(hb.absorve, at().int)); h.escudoArcanoT = hb.duracao; som('santuario'); toast(`Escudo Arcano: segura ${h.escudoArcano} de dano.`, 1.5); },
+    escudoArcano: (hb) => { h.escudoArcano = Math.round(porNivel(hb.absorve, at().int)); h.escudoArcanoT = hb.duracao; som('santuario'); toast(`Escudo Arcano: segura ${h.escudoArcano} de dano.`, 1.5);
+      mundo.magias.anel(h.x, h.y, h.z, CORES_MAGIA.escudoArcano, 1.3); mundo.magias.orbitar(() => [h.x, h.y, h.z], CORES_MAGIA.escudoArcano, () => h.escudoArcano > 0 && !(h.morto > 0)); },
     luzCaminho: (hb) => { // o globo de luz: segue o Mago, cega os monstros perto e deixa a Rainha Aranha tonta
       luzOrbe?.s.removeFromParent();
       luzOrbe = { t: hb.duracao, raio: hb.raio, x: h.x, z: h.z, s: mundo.criarSprite('luz-orbe', h.x, h.z) };
+      mundo.magias.rastro(luzOrbe.s, CORES_MAGIA.luzCaminho); mundo.magias.anel(h.x, h.y, h.z, CORES_MAGIA.luzCaminho, 2.5);
       som('santuario'); toast('Luz do Caminho!', 1.2);
     },
     relampago: (hb) => {
       let m = aFrente(hb.alcance, 0.5)[0]?.m;
       if (!m) { recHab[hb.id] = 0; h.mana += hb.mana; toast('Nenhum monstro à frente.', 1); return; }
-      const pegos = new Set();
+      const pegos = new Set(), caminho = [[h.x + Math.sin(h.angulo) * 0.6 + Math.cos(h.angulo) * 0.25, h.y + olho - 0.15, h.z - Math.cos(h.angulo) * 0.6 + Math.sin(h.angulo) * 0.25]];
       let dano = danoBase() * hb.multiplica;
       for (let i = 0; m && i <= hb.saltos; i++) {
-        pegos.add(m); ferirMonstro(m, dano); fumaca(m.x, m.z, m.sprite.position.y);
+        pegos.add(m); caminho.push([m.x, m.sprite.position.y, m.z]); ferirMonstro(m, dano);
         dano *= hb.cai;
         const de = m;
         m = monstros.filter((o) => o.vida > 0 && !pegos.has(o) && Math.hypot(o.x - de.x, o.z - de.z) < hb.salto).sort((a, b) => Math.hypot(a.x - de.x, a.z - de.z) - Math.hypot(b.x - de.x, b.z - de.z))[0];
       }
+      mundo.magias.raio(caminho);
       som('dardo'); h.golpe = 0; h.combo = 0; h.golpes++; toast(`Relâmpago! Pegou ${pegos.size}.`, 1);
     },
   };
@@ -1319,6 +1334,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (h.mana < hb.mana) { toast('Sem mana.', 1); return; }
     h.mana -= hb.mana; recHab[hb.id] = hb.recarga;
     HAB[hb.id]?.(hb);
+    if (recHab[hb.id] > 0) h.lancou = { id: hb.id, n: (h.lancou?.n ?? 0) + 1 }; // sem alvo, a habilidade zera a recarga e não sai
   };
 
   // ---------- objetos da ala: baús, chaves, portas, passagens, santuários, pergaminhos ----------
@@ -1364,13 +1380,13 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const virarGente = (v) => {
     if (v.o.props.vira) { v.sprite.visible = false; return; }
     const n = [...v.o.nome].reduce((t, c) => t + c.charCodeAt(0), 0);
-    v.sprite.material.map = mundo.spriteTex('morador', false, CORES_MORADOR[n % CORES_MORADOR.length]);
+    mundo.trocar(v, 'morador', CORES_MORADOR[n % CORES_MORADOR.length]);
   };
   const tem = (k) => (/^frag\d$/.test(k) ? f.fragmentos.includes(+k.slice(4)) : f.chaves.includes(k)); // fragN: o fragmento N da Pedra
   const abrirDoGrupo = () => { for (const k of G.abertas) { const [n, xy] = k.split(':'); if (+n === ala.numero) mundo.abrir(...xy.split(',').map(Number)); } casaHeroi = ''; };
   abrirDoGrupo();
   for (const v of objetos) {
-    if (v.o.tipo === 'bau' && G.baus.includes(chaveAla(v.o))) v.sprite.material.map = mundo.spriteTex('bau-aberto');
+    if (v.o.tipo === 'bau' && G.baus.includes(chaveAla(v.o))) mundo.trocar(v, 'bau-aberto');
     if (v.o.tipo === 'chave' && f.chaves.includes(v.o.nome)) v.sprite.visible = false;
     // depois=<guardião>: o morador só aparece quando o grupo vence aquele Guardião (o avô do Pipo, na Vila)
     if (v.o.props.depois && !G.guardioes.includes(v.o.props.depois)) v.sprite.visible = false;
@@ -1382,7 +1398,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   let sacoSprite = null;
   const mostrarSaco = () => {
     sacoSprite?.removeFromParent(); sacoSprite = null;
-    if (f.saco && f.saco.ala === ala.numero) sacoSprite = mundo.criarSprite('saco', f.saco.x, f.saco.z);
+    if (f.saco && f.saco.ala === ala.numero) sacoSprite = mundo.criarObjeto('saco', f.saco.x, f.saco.z);
   };
   mostrarSaco();
 
@@ -1395,7 +1411,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     v.quebrado = quebrado;
     const resto = T.quebraveis[v.o.nome].resto;
     v.sprite.visible = !quebrado;
-    if (resto && !v.resto) v.resto = mundo.criarSprite(resto, v.x, v.z);
+    if (resto && !v.resto) v.resto = mundo.criarObjeto(resto, v.x, v.z);
     if (v.resto) v.resto.visible = quebrado;
     if (!quebrado) v.vida = T.quebraveis[v.o.nome].vida;
     if (OCUPA_QUEBRAVEL.has(v.o.nome)) mundo.ocupar(Math.floor(v.x), Math.floor(v.z), !quebrado);
@@ -1465,7 +1481,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         if (pocao) f.pocoes++;
         const tipoBau = o.flags[0] || 'comum';
         if (Math.random() < (T.itens.chanceBau[tipoBau] ?? 0.5)) ganharItem(I.itemQueCai(T, dados.classe, nivelAla + (T.itens.bauMelhor[tipoBau] ?? 0), sorteios(), T.itens.bauMelhor[tipoBau] ?? 0));
-        melhor.sprite.material.map = mundo.spriteTex('bau-aberto');
+        mundo.trocar(melhor, 'bau-aberto');
         toast(`Baú: +${ouroBau} ouro para todos${pocao ? ' e uma poção' : ''}${o.props.chave ? ` e ${aChave(o.props.chave)}` : ''}`, 2);
         if (tipoBau === 'segredo') { // marco 16: quantos segredos da ala o grupo já achou
           const todos = ala.objetos.filter((b) => b.tipo === 'bau' && b.flags[0] === 'segredo');
@@ -1490,7 +1506,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (o.nome === 'tochao') { // as tochas da Toca: acesas, deixam a Rainha tonta (a luz é de cada aparelho, como a luta)
         const t = tochas.find((t) => Math.floor(t.x) === Math.floor(o.x) && Math.floor(t.z) === Math.floor(o.y));
         if (t.acesa) { toast('Já está acesa.', 1); return; }
-        t.acesa = true; melhor.sprite.material.map = mundo.spriteTex('braseiro'); som('forno', t);
+        t.acesa = true; mundo.trocar(melhor, 'braseiro'); som('forno', t);
         toast('Tocha acesa! Atraia a Rainha para perto dela.', 2.5);
       }
       if (o.tipo === 'alavanca') {
@@ -1498,7 +1514,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         const [ax, ay] = String(o.props.abre).split(',').map(Number), k = nomeAbertura(o.x, o.y);
         if (G.abertas.includes(k) || G.abertas.includes(nomeAbertura(ax, ay))) { toast(o.props.desenho ? 'Já está acesa.' : 'A alavanca já foi puxada.', 1.5); return; }
         doGrupo('abertas', k, { abrir: k }); som('passagem');
-        if (o.props.desenho) melhor.sprite.material.map = mundo.spriteTex('braseiro');
+        if (o.props.desenho) mundo.trocar(melhor, 'braseiro');
         const faltam = ala.objetos.filter((a) => a.tipo === 'alavanca' && a.props.abre === o.props.abre && !G.abertas.includes(nomeAbertura(a.x, a.y))).length;
         if (!faltam) { abrirPorta(ax, ay); toast(o.props.texto || 'Algo se abriu longe daqui…', 3); }
         else toast(`Uma alavanca puxada. Falta${faltam > 1 ? 'm' : ''} ${faltam}.`, 2.5);
@@ -1679,7 +1695,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       const coisa = !alvo && !p.visual && quebraveis.find((v) => !v.quebrado && Math.hypot(v.x - p.x, v.z - p.z) < 0.35 && p.y < v.sprite.position.y + v.sprite.scale.y / 2);
       if (coisa && !p.explode) ferirObjeto(coisa, p.dano);
       const acabou = alvo || coisa || p.resta <= 0 || mundo.parede(p.x, p.z) || p.y < mundo.alturaEm(p.x, p.z);
-      if (acabou && p.explode) { fumaca(p.x, p.z, p.y); som('quebrar', p); ferirEm(p.x, p.z, p.explode, p.dano, p.fogo); }
+      if (acabou && p.explode) { som('quebrar', p); ferirEm(p.x, p.z, p.explode, p.dano, p.fogo); }
       if (alvo || coisa || p.resta <= 0 || mundo.parede(p.x, p.z) || p.y < mundo.alturaEm(p.x, p.z)) { p.s.removeFromParent(); projeteis.splice(i, 1); }
     }
 
@@ -1940,7 +1956,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       toast('Um amigo te levantou!', 2.5); som('santuario'); salvar(true);
     }
     if (r.cura > 0 && !h.morto) { const c = Math.min(r.cura, vidaMax() - h.vida); h.vida += c; if (c > 0) { toast(`Um amigo te curou: +${Math.round(c)} de vida`, 1.5); som('santuario'); } }
-    for (const v of objetos) if (v.o.tipo === 'bau' && G.baus.includes(chaveAla(v.o))) v.sprite.material.map = mundo.spriteTex('bau-aberto');
+    for (const v of objetos) if (v.o.tipo === 'bau' && G.baus.includes(chaveAla(v.o))) mundo.trocar(v, 'bau-aberto');
     // o grupo venceu o Guardião (num aparelho): todos na ala ganham a vitória
     if (chefe && G.guardioes.includes(guardiaoObj.nome) && monstros.some((m) => m.chefe && m.vida > 0)) vencerGuardiao();
     herdar();
@@ -1980,7 +1996,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         const at2 = T.classes[a.classe]?.ataque;
         if (at2 && (at2.tipo === 'flecha' || at2.tipo === 'dardo')) {
           const dx = Math.sin(a.a), dz = -Math.cos(a.a), y = mundo.alturaEm(a.x, a.z) + 0.6;
-          const sp = at2.tipo === 'flecha' ? mundo.criarFlecha(a.x + dx * 0.4, y, a.z + dz * 0.4, dx, 0, dz) : mundo.criarSprite(at2.tipo, a.x + dx * 0.4, a.z + dz * 0.4);
+          const sp = at2.tipo === 'flecha' ? mundo.criarFlecha(a.x + dx * 0.4, y, a.z + dz * 0.4, dx, 0, dz) : mundo.magias.projetil(at2.tipo, a.x + dx * 0.4, y, a.z + dz * 0.4);
           sp.position.y = y;
           projeteis.push({ s: sp, x: a.x + dx * 0.4, y, z: a.z + dz * 0.4, dx, dy: 0, dz, v: at2.velocidade, resta: at2.alcance, dano: 0, visual: true });
         }

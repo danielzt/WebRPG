@@ -54,10 +54,33 @@ Os 9 desenhos de monstro (Gosma, Rato Gigante, Morcego, Goblin, Aranha, Golem, A
 Decisão do usuário (2026-12-08): **todo monstro tem que existir em 2D e em 3D.**
 
 - **3D** (`public/js/monstros3d.js`, `MODELOS`): blocos com pixel art, como os bonecos dos heróis. O modelo usa só as letras da paleta do desenho 2D de mesmo nome, e por isso a cor da ala pinta os dois. A frente olha para onde o monstro anda ou, acordado, para o herói. O jogo ajusta o modelo para a **altura do desenho 2D**, e assim o acerto, o nome em cima e a fumaça são os mesmos nos dois.
-- **2D** (`public/js/arte.js`, `SPRITES`): é o **modo simples**. No menu, "Monstros: 3D / 2D". Sem escolha no menu, o jogo mede os fps jogando e, se ficar abaixo de 40 em 6 s, passa sozinho para o 2D e avisa. A escolha fica no aparelho (`lume.simples`) e não muda nada para os amigos.
+- **2D** (`public/js/arte.js`, `SPRITES`): é o **modo simples**. No menu, "Desenho: 3D / 2D" (vale também para moradores e objetos). Sem escolha no menu, o jogo mede os fps jogando e, se ficar abaixo de 40 em 6 s, passa sozinho para o 2D e avisa. A escolha fica no aparelho (`lume.simples`) e não muda nada para os amigos.
 - O combate só fala com o corpo do monstro pela interface `tingir`, `piscar`, `trocar`, `opacidade` e `mexer` (`criarCorpo` em `combate.js`). Nunca mexa direto no material.
 - `tests/js/monstros3d.test.mjs` confere que todo monstro e Guardião de `tabelas.php` tem as duas versões. Para ver os modelos lado a lado: `/webrpg/previa-monstros.html` (`?parado` de frente, `?cor=%23B07CFF` numa cor de ala).
 - Os Guardiões também têm as duas versões: o Rei é a gosma de coroa, a Rainha a aranha de coroa, o Cavaleiro uma armadura escura, o Grimório um livro grande, e o Cozinheiro, o Malvar (que fica de costas no "Minha coroa!") e os espelhos têm modelo próprio. Projéteis, coroas caindo, orbes e outros efeitos continuam em 2D.
+
+## Moradores e objetos em 3D
+
+Decisão do usuário (2026-12-09): moradores, baús e demais objetos também são 3D.
+
+- `public/js/objetos3d.js` (`OBJETOS`): voxels, 1 por pixel do desenho 2D, com as mesmas cores. Cada objeto é uma malha só. Gente e coisas finas engrossam o desenho, as redondas giram o desenho e os móveis são caixas.
+- Decoração ou morador novo ganha modelo ali, senão `tests/js/objetos3d.test.mjs` falha. Teia, poça, borboleta, tocha de parede e efeitos continuam 2D.
+- Para ver todos: `/webrpg/previa-objetos.html`.
+
+## A mão, as armas e as magias
+
+Decisão do usuário (2026-12-09): na 1ª pessoa, a mão e a arma são 3D, com um movimento bonito para cada arma, e os feitiços do Mago têm que ser bonitos.
+
+- `public/js/mao3d.js`: peças com contorno escuro, desenhadas por cima do mundo. Cada golpe é uma lista de quadros-chave (`ANIMA`); os tempos continuam em `golpes.js`. No modo simples continua o desenho 2D.
+- `public/js/magias.js`: faíscas em quadradinhos, brilhos, raios e os projéteis do Mago com rastro e explosão (`CORES_MAGIA`, uma cor por habilidade). Valem também no modo simples.
+- Para ver os golpes quadro a quadro: `/webrpg/previa-mao.html`; em movimento: `?vivo=mago` (ou `guerreiro`, `guardiao`, `arqueiro`).
+
+## Os heróis em 3D
+
+Piloto de mais detalhe (2026-12-09), só nos 4 heróis; os moradores ficam como estão até o usuário aprovar.
+
+- `public/js/bonecos.js`: peças em relevo com contorno escuro (`pecas.js`, as mesmas armas da mão). Cada parte que se mexe é assada numa malha só: no máximo 9 desenhos por herói (`tests/js/bonecos.test.mjs`).
+- Para ver: `/webrpg/previa-herois.html` (`?vivo` em movimento, `?h=150` na resolução do jogo).
 
 ## Painel (HUD), deitado
 

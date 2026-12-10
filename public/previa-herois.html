@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Prévia dos heróis</title>
+<style>body{margin:0;background:#6A5A68;font:12px sans-serif;color:#FFF4DC}canvas{width:100%;display:block}p{margin:6px;text-align:center}</style></head>
+<body>
+<script type="module">
+// Prévia dos heróis. Sem nada: cada um de frente, de 3/4, de lado e de costas, e no meio de um golpe.
+// ?vivo: os quatro girando, andando e golpeando. ?h=150 mostra na resolução do jogo.
+import * as THREE from './vendor/three-0.187.0/three.module.min.js';
+import { criarBoneco } from './js/bonecos.js';
+import * as GP from './js/golpes.js';
+THREE.ColorManagement.enabled = false;
+const q = new URLSearchParams(location.search), CLASSES = { guerreiro: 'espada', guardiao: 'maca', arqueiro: 'arco', mago: 'cajado' };
+const A = +q.get('h') || 340, L = Math.round(A * 0.72);
+const r = new THREE.WebGLRenderer({ antialias: false, alpha: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setSize(L, A, false);
+const cam = new THREE.PerspectiveCamera(30, L / A, 0.1, 20); cam.position.set(0, 1.05, 3); cam.lookAt(0, 0.65, 0);
+const cenaDe = (classe) => { const cena = new THREE.Scene(), b = criarBoneco(classe); cena.add(b); return { cena, b }; };
+const tela = (pai) => { const c = document.createElement('canvas'); c.width = L; c.height = A; c.style.imageRendering = 'pixelated'; pai.append(c); return c.getContext('2d'); };
+const foto = (ctx, cena) => { r.render(cena, cam); ctx.clearRect(0, 0, L, A); ctx.drawImage(r.domElement, 0, 0); };
+const grade = document.createElement('div'); grade.style.display = 'grid'; document.body.append(grade);
+if (q.has('vivo')) {
+  grade.style.gridTemplateColumns = 'repeat(4, 1fr)';
+  const herois = Object.entries(CLASSES).map(([classe, arma]) => ({ ...cenaDe(classe), ctx: tela(grade), arma }));
+  r.setAnimationLoop((ms) => {
+    const t = ms / 1000, anda = (t % 8) < 4 ? 0 : 1, ciclo = t % 1.4, combo = 1 + Math.floor(t / 1.4) % 3;
+    for (const h of herois) { h.b.rotation.y = t * 0.5; h.b.anda(t, anda); h.b.golpe(ciclo, combo); foto(h.ctx, h.cena); }
+  });
+} else {
+  grade.style.gridTemplateColumns = 'repeat(5, 1fr)';
+  for (const [classe, arma] of Object.entries(CLASSES)) {
+    const { cena, b } = cenaDe(classe);
+    for (const giro of [0, 0.7, -Math.PI / 2, Math.PI - 0.5]) { b.anda(0, 0); b.rotation.y = giro; foto(tela(grade), cena); }
+    b.anda(0, 0); b.rotation.y = 0.7; b.golpe(GP.passo(arma, 1).dura * 0.35, 1); foto(tela(grade), cena);
+  }
+}
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@ import { pix } from './bonecos.js';
 export const modo = { simples: !!globalThis.document && localStorage.getItem('lume.simples') === '1' };
 
 /** A paleta do desenho 2D, com a cor da ala na cor-base (a mesma conta de spriteTex em mundo3d.js). */
-function paleta(nome, cor) {
+export function paleta(nome, cor) {
   const def = SPRITES[nome];
   if (!cor || !def.cor) return def.pal;
   const tom = (alvo) => '#' + new THREE.Color(cor).lerp(new THREE.Color(alvo), 0.35).getHexString();

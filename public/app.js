@@ -13,6 +13,7 @@ import { criarBoneco } from './js/bonecos.js';
 import { modo } from './js/monstros3d.js';
 import { criarMapa, textoContagem } from './js/mapa.js';
 import * as golpes from './js/golpes.js';
+import { criarMao } from './js/mao3d.js';
 
 THREE.ColorManagement.enabled = false; // contas de cor direto no sRGB, como na cena de referência
 
@@ -70,7 +71,7 @@ const mostrarMenu = () => {
   menu.querySelector('.camera').textContent = `Câmera: ${terceira ? '3ª pessoa (vê o herói)' : '1ª pessoa'}`;
   menu.querySelector('.som').textContent = `Som: ${sons.ligado() ? 'ligado' : 'desligado'}`;
   menu.querySelector('.musica').textContent = `Música: ${sons.musicaLigada() ? 'ligada' : 'desligada'}`;
-  menu.querySelector('.simples').textContent = `Monstros: ${modo.simples ? '2D (modo simples, mais leve)' : '3D'}`;
+  menu.querySelector('.simples').textContent = `Desenho: ${modo.simples ? '2D (modo simples, mais leve)' : '3D'}`;
   menu.querySelector('.vila').disabled = alaAtual?.numero === 0;
   menu.querySelector('.minimapa').textContent = `Minimapa: ${localStorage.getItem('lume.minimapa') !== '0' ? 'ligado' : 'desligado'}`;
   menu.querySelector('.dica').textContent = controles.temControle ? AJUDA_CONTROLE : controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M abre o mapa, K liga e desliga o som. O minimapa liga e desliga aqui no menu.';
@@ -267,7 +268,18 @@ if (q.get('token')) iniciar(q.get('token'));
 else if (Number(q.get('heroi')) > 0) voltarAoHeroi(Number(q.get('heroi')));
 else abrirTelas(telas, tabelas, jogar);
 
-// ---------- a arma na mão ----------
+// ---------- a arma na mão: em 3D (mao3d.js); o desenho 2D abaixo é o do modo simples ----------
+let mao = null, maoDe = null;
+function mostrarArma(h, dt) {
+  const ctx = armaCv.getContext('2d');
+  if (terceira) { ctx.clearRect(0, 0, W, H); return; }
+  if (modo.simples) { desenharArma(h); return; }
+  ctx.clearRect(0, 0, W, H);
+  if (maoDe !== jogo) { mao?.liberar(); maoDe = jogo; mao = criarMao(jogo.classeId, jogo.classe.arma); }
+  if (h.morto > 0) return;
+  mao.passo(dt, h, mundo.luzEm(h.x, h.z));
+  mao.desenhar(renderer, camera.aspect);
+}
 let armaImg = null;
 const escudoImg = arte.sprite(arte.ARMAS.escudo);
 // Cada golpe é uma lista de poses da mão: t (fração do golpe), x e y (fração da tela; null = a pose de descanso),
@@ -564,7 +576,7 @@ function quadro(agora) {
   mundo.animar(agora / 1000, camera.position);
   sons.ouvir(h.x, h.z, h.angulo);
   renderer.render(cena, camera);
-  if (terceira) armaCv.getContext('2d').clearRect(0, 0, armaCv.width, armaCv.height); else desenharArma(h);
+  mostrarArma(h, dt);
   atualizarPainel(jogo.painel());
 
   const j = controles.joystick;
