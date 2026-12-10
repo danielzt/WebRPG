@@ -192,7 +192,7 @@ export function montarAla(ala) {
   const naBorda = (x, y) => x <= 0 || y <= 0 || x >= L - 1 || y >= A - 1;
   /** Altura de uma parede vista a céu aberto: muralha da borda 3, muralha baixa de dentro 1,6, casa 2,5 (ou o teto de dentro). */
   // Vila: debaixo de telhado todo bloco tem 3 de altura (o beiral assenta certo); as torres do portão, 4
-  const telhados = retangulos(ala.info.telhados), torres = retangulos(ala.info.torres);
+  const telhados = retangulos(ala.info.telhados), torres = retangulos(ala.info.torres), telheiros = retangulos(ala.info.telheiros);
   const alturaCeu = (x, y) => {
     if (dentroDe(torres, x, y)) return 4;
     if (dentroDe(telhados, x, y)) return 3;
@@ -295,10 +295,10 @@ export function montarAla(ala) {
       const nx = x + dx, ny = y + dy;
       if (ehAlto(nx, ny)) {
         // parede vista desta casa: até o teto daqui, ou até a altura dela a céu aberto
-        const y1 = teto ? teto.altura : alturaCeu(nx, ny), [k, f] = teto && (deCasa(nx, ny) || (ala.numero === 0 && 'BPW'.includes(casa(nx, ny))) || (p.lambri && casa(nx, ny) === 'T')) ? texParede(x, y) : texDe(nx, ny);
+        const y1 = teto ? teto.altura : alturaCeu(nx, ny), [k, f] = teto && (deCasa(nx, ny) || (ala.numero === 0 && 'BPWT'.includes(casa(nx, ny)))) ? texParede(x, y) : texDe(nx, ny);
         if (y1 > h) face(lote(k, f), x, y, dx, dy, h, y1);
         if (teto && p.lambri && !'FL'.includes(casa(nx, ny))) face(lote('lambri', () => arte.lambri()), x, y, dx, dy, h, h + 0.55, { v0: 0, v1: 1, recuo: 0.005 });
-        const enfeite = aberto(x, y) && ENFEITES[casa(nx, ny)];
+        const enfeite = (aberto(x, y) || vazada(x, y)) && ENFEITES[casa(nx, ny)];
         if (enfeite) {
           const [e0, e1, qual] = enfeite, [ke, fe, luz] = qual(nx, ny, !teto);
           face(lote(ke, fe, true), x, y, dx, dy, h + e0, h + e1, { v0: 0, v1: 1, recuo: 0.01, passos: 9, luz });
@@ -725,6 +725,7 @@ export function montarAla(ala) {
   return {
     cena, ceu, objetos, nevoa, magias, animar, luzEm, andavelMonstro, parede, abrir, fechar, casa, props, salaDe, largura: L, altura: A, podeEstar, apoioEm,criarSprite, criarObjeto, refazerObjetos, trocar, criarFlecha, spriteTex, ocupar, ocupa: (x, y) => ocupadas.has(`${x},${y}`),
     alturaEm: (x, z) => alturaChao(Math.floor(x), Math.floor(z)),
+    coberto: (x, y, z) => y > 2.05 && dentroDe(telheiros, x, z),
     inicio: { x: cx + 0.5, z: cy + 0.5, angulo: olhar },
   };
 }

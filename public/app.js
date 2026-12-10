@@ -622,7 +622,7 @@ function quadro(agora) {
     while (d < 4.5) {
       const p = camera.position.clone().addScaledVector(atras, d + 0.1);
       // só parede (e chão alto) param a câmera: baús, mesas e estátuas ficam na frente sem empurrá-la
-      if ([[-.15, -.15], [.15, -.15], [.15, .15], [-.15, .15]].some(([ox, oz]) => mundo.parede(p.x + ox, p.z + oz) || mundo.alturaEm(p.x + ox, p.z + oz) > p.y - 0.3)) break;
+      if ([[-.15, -.15], [.15, -.15], [.15, .15], [-.15, .15]].some(([ox, oz]) => mundo.parede(p.x + ox, p.z + oz) || mundo.alturaEm(p.x + ox, p.z + oz) > p.y - 0.3) || mundo.coberto(p.x, p.y, p.z)) break;
       d += 0.1;
     }
     camera.position.addScaledVector(atras, d);

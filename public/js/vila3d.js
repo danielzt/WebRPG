@@ -27,8 +27,8 @@ export function montarVila(ala, { cena, textura, luzEm, ceuLuz, janelas }) {
   const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
   const tingir = (c, luz) => hex(c).map((v, i) => v * Math.min(1.15, luz[i]));
   const caixa = (l, a, f, x, y, z, cor, luz = luzEm(x, z)) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(l, a, f), new THREE.MeshBasicMaterial({ color: new THREE.Color(...tingir(cor, luz)) }));
-    m.position.set(x, y, z); cena.add(m);
+    const p = new THREE.BoxGeometry(l, a, f).toNonIndexed().translate(x, y, z).attributes.position, c = tingir(cor, luz);
+    for (let i = 0; i < p.count; i += 3) poli('liso', null, [0, 1, 2].map((j) => [p.getX(i + j), p.getY(i + j), p.getZ(i + j)]), null, c);
   };
 
   // ---------- telhados de duas águas, com beiral; a cumeeira acompanha o lado maior ----------
