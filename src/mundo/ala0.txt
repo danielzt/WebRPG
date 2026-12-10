@@ -18,17 +18,17 @@ T~~~~~~~~~~................................T
 T~~~~~~~~~~..~~~~~~~....~~~~~~~~~~~~~~~~~~~T
 T..........................................T
 T..........................................T
-T..........................................T
+T..........................................P
 T.........................................TT
 T.........................................KX
 T.........................................TT
 ThhhhWhhhh........................hhhhwhhhhT
-Th.......h........................hhhhhhhhhT
+Th.......h........................hhLhhhLhhT
 Th.......W........................w.......hT
 Th.......h........................h.......hT
-Th.......h........................w.......hT
-ThhhhDhhhh.........,,,,,,.........D.......hT
-Th.......h.........,....,.........h.......hT
+Th.......h........................w..rrr..PT
+ThhhhDhhhh.........,,,,,,.........D..rrr..LT
+Th.......h.........,....,.........h..rrr..hT
 TF.......D.........,....,.........h.......hT
 Th.......hHH.HHH...,....,.........hhhwhhhwhT
 Th.......W.....H...,,,,,,.........whhhhhhhhT
@@ -37,16 +37,16 @@ Th.......D.....H..................dhhhhhhhhT
 Th.......h.....H..................hhhhhhhhhT
 Th.......h.....H..................whhhhhhhhT
 Th.......h.....H..................hhwhdhwhhT
-ThhhhDhhhhhhhhhH.................HHHHHHHHHhT
+ThhPhDhPhhhhhhhH.................HHHHHHHHHhT
 Th............h..................H.......HhT
 Th............w..........................HhT
-Th............h..................H.......HhT
+TB............h..................H.......HhT
 Th............h..................HHHHHHHHHhT
 Th............h..........hhwhhDhhhwhhhhhhhhT
-Th............whhhh......h..........hhhhhhhT
+TB............whhhh......h..........PhhhhhhT
 Th............hhhhw......w..........FhhhhhhT
-Th............hhhhh......h..........hhhhhhhT
-TTTTTTTTTTTTTTTTTTTTTXXTTTTTTTTTTTTTTTTTTTTT
+Th............hhhhh......h..........PhhhhhhT
+TTTBTTTPTTTBTTTTTTTTTXXTTTTTTTTTTTTTTTTTTTTT
 
 [salas]
 A  0,0    44x36  nome="Vila de Lume" piso=pedra:#9A8E7A piso2=pedra:#B8AA90 parede=pedra:#A8A090 teto=ceu ceu=dia luz=neutra:1 nevoa=#D6ECF7:.02 segura
@@ -56,15 +56,18 @@ D  1,5    10x6   nome="Forja da Ruta" piso=terra luz=quente:1 segura
 E  33,5   10x6   nome="Mural de Pedidos" segura
 F  10,11  24x15  nome="Praça" piso2=mosaico:#C9B890 segura
 O  10,19  6x7    nome="Quintal" piso=grama cerca=madeira casa quintal segura
-G  35,13  7x6    nome="Casa da Curandeira" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.8 segura
-H  26,32  10x3   nome="Taverna O Caneco Torto" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.7 segura
+G  35,13  7x6    nome="Casa da Curandeira" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.8 tapete=#2F7A55:#E8B84A lambri quadros=paisagem segura
+H  26,32  10x3   nome="Taverna O Caneco Torto" piso=tabua parede=madeira teto=vigas:3 luz=quente:.7 segura
 I  33,26  9x5    nome="Horta" piso=terra cerca=madeira segura
 J  19,31  6x4    nome="Estrada de Chegada" piso=terra segura
 K  1,1    13x4   nome="Lago da Vila" piso=tabua pesca segura
-L  1,11   9x15   nome="Casa dos Heróis" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.5 casa segura
+L  1,11   9x15   nome="Casa dos Heróis" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.6 lambri casa segura
 M  2,12   7x4    nome="Quarto" segura
-N  1,26   14x9   nome="Sala dos Troféus" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.55 casa segura
+N  1,26   14x9   nome="Sala dos Troféus" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.6 lambri estandarte=#A8243A quadros=gosma,malvar,castelo casa segura
 P  15,26  1x1    nome="Quintal" piso=grama cerca=madeira segura
+; faixas de parede, só para escolher o tema dos quadros pendurados nelas
+R  36,32  1x3    nome="Taverna O Caneco Torto" quadros=natureza-morta
+S  43,6   1x3    nome="Mural de Pedidos" quadros=mapa
 
 [objetos]
 ; ---- portão do castelo, ao norte: a ponte sobre o fosso e o portão para o Pátio ----
@@ -94,6 +97,8 @@ decor bigorna 4,7
 decor barril 2,9
 decor barril 2,8
 decor caixa 8,6
+decor forno 1,6
+decor braseiro 7,9
 luz 4,8 raio=4 forca=1.2 cor=#FF9A40
 
 ; ---- mural de pedidos, a nordeste ----
@@ -144,6 +149,10 @@ decor vaso-flor 36,13
 decor vaso-flor 41,13
 decor flores 36,18 cor=#6FD87A
 decor flores 41,18 cor=#6FD87A
+decor vaso 35,18
+decor jarro 35,13
+decor vela 39,13
+luz 37,14 raio=3 forca=0.9 cor=#6FD87A   ; o brilho do caldeirão
 
 ; ---- a casa do grupo, a oeste da praça (marcos 31 e 32): quarto ao norte, sala no meio (porta para a praça) ----
 ; cada `movel` é um canto que se mobilia com Usar (as opções e os preços ficam em tabelas.php, casa)
@@ -202,6 +211,14 @@ decor barril 35,32
 decor barril 35,34
 decor lampiao 26,32
 decor vela 29,32
+decor cadeira 28,33
+decor cadeira 30,33
+decor cadeira 32,32
+decor cadeira 34,32
+decor jarro 29,33
+decor queijos 33,32
+decor pao 31,32
+decor pilha-pratos 26,33
 npc capitao 34,33 fala="Precisa de braços fortes? Ou de flechas certeiras? Tenho gente boa, e barata. Quase."   ; marco 22: mercenários
 npc placar 27,33 fala="Os heróis que salvaram o castelo, do mais rápido ao mais lento."
 npc carcereiro 16,29 depois=rainha-aranha fala="Fiquei preso do lado de fora da minha própria cela! Quer uma armadura de verdade?"   ; quando a ala 4 é liberada

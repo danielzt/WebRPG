@@ -69,6 +69,12 @@ export function enxaimel(reboco = PAREDES.reboco, viga = '#6B4A30') {
   return cv;
 }
 
+/** Lambri: a meia parede de madeira dentro das casas, com um friso em cima. */
+export function lambri() {
+  const w = hex('#7A5232'), W = hex('#4A3020'), c = hex('#9A6A3E'), rnd = semente(17);
+  return tex((x, y) => (y < 3 ? (y === 2 ? W : c) : y > 28 || x % 8 === 7 ? W : mul(w, .94 + rnd() * .1)));
+}
+
 /** Porta de madeira fechada, em arco: o enfeite das casas em que não se entra (casa d). */
 export function portaFechada() {
   const w = hex('#7A5232'), W = hex('#4A3020'), ouro = hex('#E8B84A');
@@ -244,6 +250,20 @@ const QUADROS = {
       return x < 8 && y < 10 ? [232, 255, 242] : [88, 201, 139];
     }
     return mix([242, 193, 78], [168, 36, 58], y / 20);
+  },
+  'natureza-morta': (x, y) => { // uma jarra, um queijo e uma maçã na mesa
+    if (y > 15) return y === 16 ? [154, 106, 62] : [122, 82, 50];
+    if (Math.hypot(x - 15, y - 13) < 2.6) return y < 12 && x < 15 ? [255, 140, 120] : [192, 57, 43];
+    if (x >= 3 && x <= 8 && y >= 6) return x === 3 || x === 8 ? [58, 78, 122] : [107, 127, 158];
+    if (y >= 11 && x >= 9 && x - 9 >= 14 - y && x <= 12) return [242, 193, 78];
+    return [74, 48, 32];
+  },
+  mapa: (x, y) => { // o mapa do reino: pergaminho, o rio, o caminho pontilhado e o X
+    if ((x === 14 || x === 16) && (y === 4 || y === 6) || (x === 15 && y === 5)) return [192, 57, 43];
+    if (Math.abs(y - (14 - 3 * Math.sin(x * .45))) < 1) return [111, 176, 232];
+    if (x % 3 !== 0 && Math.abs(y - (11 - x * .4)) < .6) return [122, 82, 50];
+    if ((x - 5) ** 2 + (y - 5) ** 2 < 7) return [95, 163, 90];
+    return (x * 7 + y * 5) % 11 === 0 ? [216, 196, 150] : [236, 218, 172];
   },
   mar: (x, y) => { if (y > 15) return mix([47, 95, 168], [27, 50, 100], (y - 15) / 6); if (x > 6 && x < 13 && y > 5 - (x === 9 || x === 10 ? 3 : 0)) return [216, 196, 162]; return mix([242, 160, 120], [255, 224, 150], y / 15); },
 };

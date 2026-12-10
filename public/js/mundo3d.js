@@ -118,15 +118,18 @@ export function montarAla(ala) {
   for (const o of ala.objetos) {
     if (o.tipo === 'decor' && LUZ_DE_DECOR[o.nome]) luzes.push([o.x + (o.x % 1 ? 0 : 0.5), o.y + (o.y % 1 ? 0 : 0.5), ...LUZ_DE_DECOR[o.nome]]);
     if (o.tipo === 'santuario') luzes.push([o.x + 0.5, o.y + 0.5, 3, 0.9]);
-    if (o.tipo === 'luz') luzes.push([o.x + 0.5, o.y + 0.5, numero(o.props.raio, 3), numero(o.props.forca, 1)]);
+    if (o.tipo === 'luz') {
+      const cor = ala.numero === 0 && o.props.cor ? [1, 3, 5].map((i) => parseInt(o.props.cor.slice(i, i + 2), 16) / 255 * 1.2) : undefined;
+      luzes.push([o.x + 0.5, o.y + 0.5, numero(o.props.raio, 3), numero(o.props.forca, 1), cor]);
+    }
   }
   /** Multiplicador de cor num ponto do chão: luz de fundo da sala + fogo das luzes próximas. */
   const luzEm = (x, z) => {
     const { amb, tinta } = ambDe(x, z);
-    let soma = 0;
-    for (const [lx, lz, r, f] of luzes) { const d = Math.hypot(x - lx, z - lz); if (d < r) { const k = 1 - d / r; soma += f * k * k; } }
-    if (amb >= 1) soma *= 0.25; // de dia, a céu aberto, o fogo quase não aparece
-    return [amb * tinta[0] + soma * FOGO[0], amb * tinta[1] + soma * FOGO[1], amb * tinta[2] + soma * FOGO[2]];
+    const soma = [0, 0, 0];
+    for (const [lx, lz, r, f, cor = FOGO] of luzes) { const d = Math.hypot(x - lx, z - lz); if (d < r) { const k = 1 - d / r; for (let i = 0; i < 3; i++) soma[i] += f * k * k * cor[i]; } }
+    const dia = amb >= 1 ? 0.25 : 1; // de dia, a céu aberto, o fogo quase não aparece
+    return soma.map((s, i) => amb * tinta[i] + s * dia);
   };
 
   // ---------- lotes: uma malha por textura ----------
@@ -287,8 +290,9 @@ export function montarAla(ala) {
       const nx = x + dx, ny = y + dy;
       if (ehAlto(nx, ny)) {
         // parede vista desta casa: até o teto daqui, ou até a altura dela a céu aberto
-        const y1 = teto ? teto.altura : alturaCeu(nx, ny), [k, f] = teto && deCasa(nx, ny) ? texParede(x, y) : texDe(nx, ny);
+        const y1 = teto ? teto.altura : alturaCeu(nx, ny), [k, f] = teto && (deCasa(nx, ny) || (ala.numero === 0 && 'BPW'.includes(casa(nx, ny))) || (p.lambri && casa(nx, ny) === 'T')) ? texParede(x, y) : texDe(nx, ny);
         if (y1 > h) face(lote(k, f), x, y, dx, dy, h, y1);
+        if (teto && p.lambri && !'FL'.includes(casa(nx, ny))) face(lote('lambri', () => arte.lambri()), x, y, dx, dy, h, h + 0.55, { v0: 0, v1: 1, recuo: 0.005 });
         const enfeite = aberto(x, y) && ENFEITES[casa(nx, ny)];
         if (enfeite) {
           const [e0, e1, qual] = enfeite, [ke, fe, luz] = qual(nx, ny, !teto);
@@ -492,7 +496,8 @@ export function montarAla(ala) {
     }
     if (o.tipo === 'monstro' || o.tipo === 'guardiao' || !arte.SPRITES[nome]) continue;
     // o que fica num pedestal (a chave do labirinto) aparece em cima dele
-    const sobe = nome !== 'pedestal' && ala.objetos.some((p) => p.nome === 'pedestal' && Math.floor(p.x) === Math.floor(o.x) && Math.floor(p.y) === Math.floor(o.y)) ? arte.SPRITES.pedestal.altura : 0;
+    const embaixo = ala.objetos.find((p) => p !== o && (p.nome === 'pedestal' || (p.nome === 'mesa' && ala.numero === 0)) && Math.floor(p.x) === Math.floor(o.x) && Math.floor(p.y) === Math.floor(o.y));
+    const sobe = embaixo && nome !== embaixo.nome ? arte.SPRITES[embaixo.nome].altura : 0;
     const s = criarObjeto(nome, x, z, o.props.cor);
     s.position.y += sobe;
     objetos.push({ o, x, z, sprite: s, nome, sobe });
