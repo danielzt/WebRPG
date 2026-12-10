@@ -7,7 +7,7 @@ import { criarObjeto3d, GENTE_NOMES } from './objetos3d.js';
 import { criarGente3d } from './gente3d.js';
 import { criarObjetoDetalhado3d } from './objetos-detalhados3d.js';
 import { criarMagias } from './magias.js';
-import { montarVila, retangulos, dentroDe } from './vila3d.js';
+import { montarVila, retangulos, dentroDe, retanguloEm } from './vila3d.js';
 
 // K (portão com chave) e S (passagem secreta) são chão no desenho, mas começam fechados: cada um vira
 // uma peça separada (grade ou "tampão" de parede) que some quando abre (abrir(x, y)).
@@ -191,11 +191,12 @@ export function montarAla(ala) {
   const ehAlto = (x, y) => !aberto(x, y) && !(casa(x, y) in BAIXO) && casa(x, y) !== 'G';
   const naBorda = (x, y) => x <= 0 || y <= 0 || x >= L - 1 || y >= A - 1;
   /** Altura de uma parede vista a céu aberto: muralha da borda 3, muralha baixa de dentro 1,6, casa 2,5 (ou o teto de dentro). */
-  // Vila: debaixo de telhado todo bloco tem 3 de altura (o beiral assenta certo); as torres do portão, 4
+  // debaixo de telhado todo bloco tem a mesma altura (3, ou a do retângulo), para o beiral assentar certo; torres, 4
   const telhados = retangulos(ala.info.telhados), torres = retangulos(ala.info.torres), telheiros = retangulos(ala.info.telheiros);
   const alturaCeu = (x, y) => {
-    if (dentroDe(torres, x, y)) return 4;
-    if (dentroDe(telhados, x, y)) return 3;
+    const torre = retanguloEm(torres, x, y), telhado = retanguloEm(telhados, x, y);
+    if (torre) return torre.h ?? 4;
+    if (telhado) return telhado.h ?? 3;
     const c = casa(x, y);
     const muralha = c === 'T' || ('BtPWVES'.includes(c) && VIZ.some(([dx, dy]) => casa(x + dx, y + dy) === 'T'));
     if (naBorda(x, y) || x < 0 || y < 0 || x >= L || y >= A) return muralha || x < 0 || y < 0 || x >= L || y >= A ? 3 : 2.5;
@@ -271,7 +272,7 @@ export function montarAla(ala) {
       const t = texDe(x, y);
       // cerca vazada (madeira, ferro) tem chão embaixo e não tem tampa; a cerca viva é um bloco de folhas
       if (c === 'H' && t[2]) { const [tipo, a, b] = partes(p.piso, 'lajota'); tampa(x, y, 0, ['piso:' + tipo + (a || '') + (b || ''), () => arte.piso(tipo, a, b), false], 1); }
-      else tampa(x, y, h, t, c === 'o' ? 0.3 : 0.9);
+      else tampa(x, y, h, c === 'H' ? ['cerca:topo', () => arte.cerca('topo'), false] : t, c === 'o' ? 0.3 : 0.9);
     }
     if (c === 'G' || c === 'K') grades.push([x, y, h, teto ? teto.altura : 1.8]);
 
@@ -314,7 +315,7 @@ export function montarAla(ala) {
       // teto que muda de altura, e a verga de uma porta que dá para o céu
       const tv = tetoDe(nx, ny);
       if (teto && tv && tv.altura > teto.altura) { const [k, f] = texParede(x, y); face(lote(k, f), x, y, dx, dy, teto.altura, tv.altura); }
-      if (teto && !tv && teto.altura < 2.5) { const [k, f] = texParede(x, y); face(lote(k, f), nx, ny, -dx, -dy, teto.altura, 2.5); }
+      if (teto && !tv && teto.altura < 2.5 && !dentroDe(telhados, x, y)) { const [k, f] = texParede(x, y); face(lote(k, f), nx, ny, -dx, -dy, teto.altura, 2.5); }
     }
     if (vazada(x, y)) { // do meio da casa até a borda de cada lado onde a cerca continua (outra cerca, uma parede ou o vão)
       const [k, f] = texDe(x, y), cx = x + 0.5, cz = y + 0.5, luz = () => luzEm(cx, cz);
@@ -342,7 +343,7 @@ export function montarAla(ala) {
         if (!aberto(x + dx, y + dy)) continue;
         const nx = x + dx, ny = y + dy, tn = tetoDe(nx, ny);
         const verga = ([k, f], alto, ...onde) => { if (alto > h + 1.6) face(lote(k, f), ...onde.slice(0, 4), h + 1.6, alto, onde[4]); };
-        if (ala.numero !== 0) verga(texParede(x, y), teto ? teto.altura : 2.5, x, y, dx, dy);
+        if (ala.numero !== 0 && !dentroDe(telhados, x, y)) verga(texParede(x, y), teto ? teto.altura : 2.5, x, y, dx, dy);
         else if (tn) verga(texParede(nx, ny), tn.altura, nx, ny, -dx, -dy); // de dentro: a parede, o teto e a luz do cômodo
         else { // da rua: até o topo das paredes, medindo a luz do lado de fora
           verga(deCasa(x, y) ? ENXAIMEL : texParede(x, y), cima, nx, ny, -dx, -dy);
@@ -386,14 +387,14 @@ export function montarAla(ala) {
     for (const d of [0.2, 0.45, 0.7, 0.85]) peca(0.06, 0.8, 0.09, x + 0.1, 0.48, z + para * d, madeira);
   }
   let fumaca = null;
-  if (ala.numero === 0) {
+  if (ala.numero === 0 || ['telhados', 'torres', 'varais', 'mureta'].some((k) => ala.info[k])) {
     const janelas = [];
-    for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) {
+    for (let y = 0; y < A && ala.numero === 0; y++) for (let x = 0; x < L; x++) { // toldos, só na Vila
       if (!'wW'.includes(casa(x, y))) continue;
       for (const [dx, dy] of VIZ) if (aberto(x + dx, y + dy) && !tetoDe(x + dx, y + dy)) janelas.push([x, y, dx, dy]);
     }
     const [cx0, cy0] = String(ala.info.chegada).split(',').map(Number), { amb, tinta } = ambDe(cx0, cy0);
-    fumaca = montarVila(ala, { cena, textura, luzEm, ceuLuz: tinta.map((v) => v * amb), janelas });
+    fumaca = montarVila(ala, { cena, textura, luzEm, ceuLuz: tinta.map((v) => v * Math.min(1.1, amb)), janelas, oitaoDe: texDe });
   }
   const pecas = new Map(); // "x,y" => malha do portão ou do tampão, para esconder quando abrir
   for (const [chave, l] of lotes.entries()) {
@@ -521,7 +522,8 @@ export function montarAla(ala) {
     if (o.tipo === 'monstro' || o.tipo === 'guardiao' || !arte.SPRITES[nome]) continue;
     // o que fica num pedestal (a chave do labirinto) aparece em cima dele
     const embaixo = ala.objetos.find((p) => p !== o && (p.nome === 'pedestal' || (p.nome === 'mesa' && ala.numero === 0)) && Math.floor(p.x) === Math.floor(o.x) && Math.floor(p.y) === Math.floor(o.y));
-    const sobe = embaixo && nome !== embaixo.nome ? arte.SPRITES[embaixo.nome].altura : 0;
+    const base = [...String(ala.info.base || '').matchAll(/([\d.]+),([\d.]+),([\d.]+)/g)].find((b) => +b[1] === x && +b[2] === z);
+    const sobe = base ? +base[3] : embaixo && nome !== embaixo.nome ? arte.SPRITES[embaixo.nome].altura : 0;
     const s = criarObjeto(nome, x, z, o.props.cor);
     s.position.y += sobe;
     objetos.push({ o, x, z, sprite: s, nome, sobe });

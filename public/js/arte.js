@@ -34,7 +34,7 @@ export const PAREDES = {
 };
 export const PISOS = {
   lajota: ['#A0563F', '#CDA77E'], xadrez: ['#E8DFF0', '#8C6F9A'], marmore: ['#F4F0E8', '#8FB3D6'], tabua: ['#6A5040', '#7E5E48'],
-  pedra: ['#9A8E7A', '#B8AA90'], grama: ['#5FA35A', '#FFE08A'], terra: ['#7A5A3A', '#8E6A44'], palha: ['#D8B860', '#B89A50'], mosaico: ['#D2C29C', '#B7A67E'],
+  pedra: ['#9A8E7A', '#B8AA90'], grama: ['#5FA35A', '#FFE08A'], terra: ['#7A5A3A', '#8E6A44'], palha: ['#D8B860', '#B89A50'], canteiro: ['#7A5A3A', '#5FA35A'], mosaico: ['#D2C29C', '#B7A67E'], ladrilho: ['#D8CCAC', '#8FA8B8'],
 };
 export const TETOS = { vigas: ['#6B4A30', '#3E2A1C'], pedra: ['#5A5560', '#2E2A34'], abobada: ['#5A5560', '#2E2A34'] };
 
@@ -129,6 +129,17 @@ export function piso(tipo, corA, corB) {
         return mul(a, k * (.94 + rnd() * .1));
       });
     }
+    case 'ladrilho': return tex((x, y) => { // pastilhas com um losango no meio de cada casa
+      if ((x & 3) === 3 || (y & 3) === 3) return mul(a, .72);
+      const d = Math.abs((x >> 2) - 3.5) + Math.abs((y >> 2) - 3.5);
+      return mul(d === 3 || d === 1 ? b : a, .94 + rnd() * .1);
+    });
+    case 'canteiro': return tex((x, y) => {
+      const d = Math.hypot((x & 15) - 7.5, (y & 15) - 7.5);
+      if (d < 3) return mul(b, d < 1.5 ? 1.3 : 1);
+      if (d < 5.5) return mul(b, (x + y) & 1 ? .8 : .62);
+      return mul(a, .9 + rnd() * .15);
+    });
     case 'marmore': return tex((x, y) => {
       let c = (((x >> 4) + (y >> 4)) & 1) ? a : b;
       if (Math.abs(Math.sin((x + y * .6) * .35 + Math.sin(y * .3) * 2)) < .08) c = mul(c, .86);
@@ -163,9 +174,10 @@ export function cerca(tipo = 'viva') {
     for (const [fx, fy] of flores) { const m = Math.abs(x - fx) + Math.abs(y - fy); if (m === 0) return y0; if (m === 1) return F; }
     let melhor = 9;
     for (const [tx, ty, r] of tufos) for (const ox of [-32, 0, 32]) for (const oy of [-32, 0, 32]) melhor = Math.min(melhor, Math.hypot(x - tx - ox, y - ty - oy) / r);
-    const r = rnd();
-    if (melhor > 1) return mul(d, .8 + r * .3);
-    return melhor < .45 ? mul(g, .9 + r * .2) : melhor < .85 ? mul(G, .95 + r * .2) : mul(d, 1.1);
+    // o pé da cerca fica na sombra (a tampa, 'topo', não)
+    const r = rnd(), pe = tipo === 'viva' && y > 24 ? .66 : 1;
+    if (melhor > 1) return mul(d, (.8 + r * .3) * pe);
+    return mul(melhor < .45 ? mul(g, .9 + r * .2) : melhor < .85 ? mul(G, .95 + r * .2) : mul(d, 1.1), pe);
   });
 }
 
