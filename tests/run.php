@@ -35,6 +35,7 @@ require __DIR__ . '/alas.php';
 require __DIR__ . '/campanhas.php';
 require __DIR__ . '/mundo.php';
 require __DIR__ . '/jogadores.php';
+require __DIR__ . '/casa.php';
 
 echo $failed ? "$failed teste(s) falharam\n" : "ok\n";
 exit($failed ? 1 : 0);

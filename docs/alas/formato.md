@@ -101,6 +101,8 @@ Cada linha é um retângulo com uma letra (`A`–`Z` e depois `a`–`z`). Uma ca
 | `quadros` | `paisagem`, `retrato`, `nobre`, `malvar`, `mapa`, `caca`, `natureza-morta` (pode mais de um) | `quadros=retrato,paisagem` |
 | `segura` | A sala é santuário: sem combate, e os monstros não entram | `segura` |
 | `cerca` | Textura das casas `H`: `viva` (padrão), `madeira`, `ferro` | `cerca=madeira` |
+| `pesca` | A água `~` desta sala é de pescar: de frente para ela, Usar lança a linha (marco 30, só na Vila) | `pesca` |
+| `casa` | A sala é a casa do grupo: o que fica dentro (móveis, troféus, aquário) só aparece com o herói nela ou perto da porta (marco 31) | `casa` |
 
 Cores vêm em hexadecimal, e sem cor o motor usa a paleta da ala (`docs/visual.md`). Paleta e valores de luz e névoa por ala estão nos documentos de cada ala.
 
@@ -125,6 +127,7 @@ Uma linha por objeto: o tipo, a posição e as propriedades. Sprites ficam no ce
 | `decor` | `decor <tipo> x,y [olha=...] [cor=...]` | Os sprites de enfeite listados abaixo. |
 | `luz` | `luz x,y raio=N forca=N [cor=#...]` | Luz extra, sem objeto visível (um raio de sol, um brilho de cristal). Tochas, lareiras, velas e braseiros já trazem a própria luz. |
 | `alavanca` | `alavanca <id> x,y abre=x,y` | Abre uma grade `G` ou uma passagem. Várias alavancas com o mesmo `abre=` precisam ser todas puxadas (o jogo diz quantas faltam). `desenho=` troca o sprite (ex.: `tochao`, uma tocha apagada que acende ao usar). Para o teste, uma alavanca conta como uma chave. A porta `X` da ala fica na altura do chão vizinho, então uma escadaria pode começar no alto. |
+| `movel` | `movel <canto> x,y [olha=...]` | Um canto da casa do grupo (marco 31): `<canto>` é uma chave de `casa.moveis` em `tabelas.php` (as opções e os preços). Sem nada comprado, mostra uma caixa de mudança. O `quadro` vai na parede de `olha=`. |
 | `fragmento` | `fragmento N x,y` | O pedaço da Pedra da Aurora (só cai do Guardião, a posição é onde ele aparece). |
 
 ### Decoração (`decor`)
@@ -135,7 +138,7 @@ Sprites virados para a câmera, como os monstros. A IA deve usar à vontade: é 
 - **Móveis:** `mesa`, `mesa-longa`, `cadeira`, `banco`, `cama`, `armario`, `bau-decor`, `trono`, `atril` (livro aberto), `globo`, `piano`, `harpa`, `bigorna`, `forno`, `caldeirao`, `balcao`, `barraca` (com toldo listrado, `cor=`)
 - **Coisas:** `barril`, `caixa`, `saco`, `pilha-livros`, `panelas`, `queijos`, `jarro`, `vaso`, `vaso-flor`, `feno`, `carrinho`, `bonecotreino`, `armadura-decor`, `espada-parede`, `escudo-parede`, `teia`, `ossos-de-peixe` (nada de ossos humanos), `ovos-aranha`
 - **Natureza:** `arvore`, `pinheiro`, `arbusto`, `flores` (`cor=`), `cogumelos`, `pedras`, `poca`, `estrela-cadente` (só no céu)
-- **Água e pedra:** `fonte`, `poco`, `estatua-rei`, `estatua-leao`, `pedestal` (para os fragmentos)
+- **Água e pedra:** `fonte`, `poco`, `estatua-rei`, `estatua-leao`, `pedestal` (para os fragmentos; com `trofeu=<guardião>`, na casa do grupo, a miniatura dele quando o grupo o vence), `aquario` (na casa do grupo: os peixes recordes nadando), `placa` (`texto=` e `olha=`: a placa em cima de uma porta, na casa `D`)
 - **Específicos de uma ala:** `lencol` (varal que tapa a visão), `balde`, `telescopio`, `escada-biblioteca`, `partitura`, `borboleta` (animado), `picareta`, `trilho-fim`, `espelho-grande` (com `vida=N`, pode quebrar)
 
 Monstros também aceitam `cor=`: a gosma de sabão e o golem de gelo da ala 2 são os mesmos desenhos pintados (`cor` no desenho, em `arte.js`, diz quais letras da paleta mudam).

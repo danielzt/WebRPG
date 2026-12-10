@@ -52,6 +52,74 @@ final class Mundo
             'fundo' => array_map(fn($r) => ['andar' => (int) $r['andar'], 'herois' => json_decode($r['herois'], true), 'quando' => (int) $r['quando']], $f)];
     }
 
+    /** A hora da Vila no instante t (a mesma conta de horaDe em mundo3d.js): 'dia', 'entardecer' ou 'noite'. */
+    public static function hora(int $t): string
+    {
+        $d = Campanhas::tabelas()['dia'];
+        $k = fmod($t, $d['ciclo']) / $d['ciclo'];
+        return $k < $d['entardecer'] ? 'dia' : ($k < $d['noite'] ? 'entardecer' : 'noite');
+    }
+
+    /** Mexe no estado da campanha do herói numa transação: $fn recebe o estado por referência e o que ela devolve sai. */
+    private static function comEstado(PDO $db, array $h, callable $fn): array
+    {
+        if ($h['campaign_id'] === null) throw new ApiError('Escolha um mundo para este herói.', 409);
+        return Db::tx($db, function () use ($db, $h, $fn) {
+            $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
+            $q->execute([$h['campaign_id']]);
+            $s = json_decode($q->fetchColumn() ?: '{}', true) ?: [];
+            $r = $fn($s);
+            $db->prepare('UPDATE campaigns SET state = ? WHERE id = ?')->execute([json_encode($s), $h['campaign_id']]);
+            return $r;
+        });
+    }
+
+    /** Marco 31: comprar um móvel da casa do grupo. Quem compra paga com o próprio ouro; o móvel fica para todos. */
+    public static function movel(PDO $db, array $in): array
+    {
+        $h = Campanhas::pelaChave($db, $in);
+        $m = Campanhas::tabelas()['casa']['moveis'];
+        $id = $in['movel'] ?? null; $op = $in['opcao'] ?? null;
+        if (!is_string($id) || !isset($m[$id]) || !is_string($op) || !isset($m[$id]['opcoes'][$op])) throw new ApiError('Esse móvel não existe.');
+        $preco = $m[$id]['opcoes'][$op]['preco'];
+        return self::comEstado($db, $h, function (array &$s) use ($h, $id, $op, $preco) {
+            $eu = (string) $h['id'];
+            $ouro = (int) ($s['ouro'][$eu] ?? 0);
+            if (($s['casa'][$id] ?? null) === $op) throw new ApiError('Esse já está na casa.');
+            if ($ouro < $preco) throw new ApiError("Falta ouro: custa $preco e você tem $ouro.");
+            $s['ouro'][$eu] = $ouro - $preco;
+            $s['casa'][$id] = $op;
+            return ['ouro' => $s['ouro'][$eu], 'casa' => $s['casa']];
+        });
+    }
+
+    /**
+     * Marco 30: um peixe (ou uma tralha) pescado no lago da Vila. Vira ouro na hora para quem pescou, e o maior de cada
+     * espécie fica no recorde do grupo (nome do herói e tamanho). Os peixes da noite só valem à noite (com 2 min de folga:
+     * a briga pode virar o relógio), e o mesmo herói não pesca dois em menos de 'intervalo' s.
+     */
+    public static function peixe(PDO $db, array $in): array
+    {
+        $h = Campanhas::pelaChave($db, $in);
+        $p = Campanhas::tabelas()['pesca'];
+        $id = $in['peixe'] ?? null; $cm = $in['tamanho'] ?? null;
+        $tralha = is_string($id) ? $p['tralhas'][$id] ?? null : null;
+        $peixe = is_string($id) ? $p['peixes'][$id] ?? null : null;
+        if (!$tralha && !($peixe && is_int($cm) && $cm >= $peixe['tamanho'][0] && $cm <= $peixe['tamanho'][1])) throw new ApiError('Esse peixe não existe.');
+        if (!empty($peixe['noite']) && self::hora(time()) !== 'noite' && self::hora(time() - 120) !== 'noite') throw new ApiError('Esse peixe só morde à noite.');
+        $preco = $tralha ? $tralha['ouro'] : (int) round($peixe['ouro'][0] + $peixe['ouro'][1] * $cm);
+        return self::comEstado($db, $h, function (array &$s) use ($h, $id, $cm, $peixe, $preco, $p) {
+            $eu = (string) $h['id'];
+            if (($s['pos'][$eu]['ala'] ?? null) !== 0) throw new ApiError('Só dá para pescar no lago da Vila.');
+            if (($s['pescou'][$eu] ?? 0) > microtime(true) - $p['intervalo']) throw new ApiError('Calma: um peixe de cada vez.');
+            $s['pescou'][$eu] = microtime(true);
+            $s['ouro'][$eu] = (int) ($s['ouro'][$eu] ?? 0) + $preco;
+            $recorde = $peixe && $cm > ($s['recordes'][$id]['tamanho'] ?? 0);
+            if ($recorde) $s['recordes'][$id] = ['nome' => $h['nome'], 'tamanho' => $cm];
+            return ['ouro' => $s['ouro'][$eu], 'preco' => $preco, 'recorde' => $recorde, 'recordes' => $s['recordes'] ?? (object) []];
+        });
+    }
+
     /** Os heróis da campanha para o placar: nome, classe e nível. */
     private static function heroisDoPlacar(PDO $db, int $campanha): array
     {
@@ -331,7 +399,8 @@ final class Mundo
             return [
                 'monstros' => array_values(array_map(fn($l) => ['id' => $l['id'], 'x' => (float) $l['x'], 'z' => (float) $l['z'], 'vida' => (int) $l['vida']], $linhas)),
                 'grupo' => ['abertas' => $s['abertas'], 'acesos' => $s['acesos'], 'guardioes' => $s['guardioes'], 'baus' => $s['baus'],
-                    'quebrados' => array_values(array_filter(array_keys($s['quebrados']), fn($q) => str_starts_with($q, "$n:")))],
+                    'quebrados' => array_values(array_filter(array_keys($s['quebrados']), fn($q) => str_starts_with($q, "$n:"))),
+                    'casa' => (object) ($s['casa'] ?? []), 'recordes' => (object) ($s['recordes'] ?? [])], // marcos 30 e 31: os móveis e os recordes do lago
                 'ouro' => $s['ouro'][$eu] ?? 0,
                 'cura' => $cura, 'revivido' => $revivido,
                 'presentes' => $presentes,

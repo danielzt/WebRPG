@@ -41,6 +41,10 @@ body[data-modo="toque"] #campanha { top: calc(40px + env(safe-area-inset-top)); 
 #chefe[hidden] { display: none; }
 #chefe .barra { height: 10px; margin-top: 2px; }
 #chefe i { background: #B5402F; }
+/* a pescaria (marco 30): o que fazer agora */
+#pesca { position: absolute; top: 58%; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; font: 700 13px 'Trebuchet MS', sans-serif; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+#pesca[hidden] { display: none; }
+#pesca.fisgou { color: #FFE08A; font-size: 22px; }
 #aviso { position: absolute; top: 30%; left: 50%; transform: translateX(-50%); max-width: 70%; padding: 6px 14px; text-align: center;
   background: rgba(42, 26, 16, .85); border: 2px solid #E8B84A; font-size: 15px; pointer-events: none; }
 #aviso[hidden] { display: none; }

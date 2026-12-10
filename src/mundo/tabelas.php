@@ -354,6 +354,73 @@ return [
         'malvarzinho' => ['nome' => 'Malvarzinho', 'texto' => 'Prêmio do fim do Ato 2: segue você fazendo pose. Só enfeite.', 'enfeite' => true, 'premio' => 'malvar-magnifico', 'cada' => 99, 'preco' => 0, 'nivel' => 1, 'voa' => 0],
         'fenix' => ['nome' => 'Fênix', 'texto' => 'Cospe fogo forte e de bem longe.', 'cada' => 2.0, 'dano' => 1.2, 'alcance' => 8, 'preco' => 20000, 'nivel' => 25, 'voa' => 0.5],
     ],
+    // pescaria no lago da Vila (marco 30, public/js/pesca.js). Usar perto da água do lago (sala com `pesca`) lança a linha;
+    // depois de 'espera' s (sorteados) a boia afunda e há 'fisgar' s para apertar Atacar ou Usar. 'tralha': chance de vir uma tralha.
+    // Peixe pescado vira ouro na hora: ouro [base, por cm]. tamanho em cm [mín, máx] (os grandes são raros); chance: peso no
+    // sorteio; noite: só morde à noite. 'intervalo': o servidor não aceita dois peixes do mesmo herói em menos que isso (s).
+    'pesca' => ['espera' => [3, 9], 'fisgar' => 1.2, 'tralha' => 0.1, 'intervalo' => 3,
+        'peixes' => [
+            'lambari' => ['nome' => 'Lambari', 'tamanho' => [6, 14], 'ouro' => [2, 0.3], 'chance' => 22],
+            'tilapia' => ['nome' => 'Tilápia', 'artigo' => 'a', 'tamanho' => [15, 35], 'ouro' => [4, 0.3], 'chance' => 18],
+            'baiacu' => ['nome' => 'Baiacu Bochechudo', 'tamanho' => [10, 25], 'ouro' => [5, 0.4], 'chance' => 12],
+            'truta' => ['nome' => 'Truta Arco-íris', 'artigo' => 'a', 'tamanho' => [18, 45], 'ouro' => [6, 0.4], 'chance' => 12],
+            'pacu' => ['nome' => 'Pacu', 'tamanho' => [20, 50], 'ouro' => [6, 0.4], 'chance' => 10],
+            'carpa' => ['nome' => 'Carpa Dourada', 'artigo' => 'a', 'tamanho' => [20, 60], 'ouro' => [8, 0.5], 'chance' => 8],
+            'traira' => ['nome' => 'Traíra', 'artigo' => 'a', 'tamanho' => [20, 55], 'ouro' => [8, 0.5], 'chance' => 7],
+            'bagre' => ['nome' => 'Bagre Bigodudo', 'tamanho' => [20, 70], 'ouro' => [8, 0.5], 'chance' => 9, 'noite' => true],
+            'enguia' => ['nome' => 'Enguia Lunar', 'artigo' => 'a', 'tamanho' => [30, 90], 'ouro' => [12, 0.6], 'chance' => 6, 'noite' => true],
+            'peixe-lua' => ['nome' => 'Peixe-Lua', 'tamanho' => [25, 60], 'ouro' => [15, 0.7], 'chance' => 4, 'noite' => true],
+            'dourado' => ['nome' => 'Dourado', 'tamanho' => [40, 100], 'ouro' => [15, 0.8], 'chance' => 3],
+            'carpa-coroada' => ['nome' => 'Carpa Coroada', 'artigo' => 'a', 'tamanho' => [50, 120], 'ouro' => [30, 1], 'chance' => 1],
+        ],
+        'tralhas' => [
+            'bota' => ['nome' => 'Bota Velha', 'artigo' => 'a', 'texto' => 'Uma bota velha. Pelo menos não tem pé dentro.', 'ouro' => 1],
+            'chapeu-malvar' => ['nome' => 'Chapéu do Malvar', 'texto' => 'O chapéu de dormir do Malvar, com as iniciais bordadas: "M. O Lindo".', 'ouro' => 2],
+            'chaleira' => ['nome' => 'Chaleira Furada', 'artigo' => 'a', 'texto' => 'Uma chaleira furada. Faz chá e rega as plantas ao mesmo tempo.', 'ouro' => 1],
+        ],
+    ],
+    // a casa do grupo (marco 31), dentro da Vila: cada canto marcado na ala (objeto `movel`) tem opções; quem compra paga com o
+    // próprio ouro e o móvel é do grupo (campaigns.state['casa']). desenho: o sprite (cor= troca a cor-base); tapete: cor e franja;
+    // quadro: o tema. A cama comprada cura (dormir, de graça).
+    'casa' => ['moveis' => [
+        'cama' => ['nome' => 'Cama', 'opcoes' => [
+            'palha' => ['nome' => 'Cama de Palha', 'preco' => 100, 'desenho' => 'cama', 'cor' => '#C9A040'],
+            'pinho' => ['nome' => 'Cama de Pinho', 'preco' => 600, 'desenho' => 'cama', 'cor' => '#2F7A55'],
+            'real' => ['nome' => 'Cama do Rei', 'preco' => 6000, 'desenho' => 'cama', 'cor' => '#7E3A8E'],
+        ]],
+        'tapete' => ['nome' => 'Tapete do Quarto', 'opcoes' => [
+            'retalhos' => ['nome' => 'Tapete de Retalhos', 'preco' => 150, 'tapete' => '#A55D45:#E8B84A'],
+            'verde' => ['nome' => 'Tapete Verde da Horta', 'preco' => 900, 'tapete' => '#2F7A55:#F3E3BF'],
+            'real' => ['nome' => 'Tapete Real', 'preco' => 4000, 'tapete' => '#7E3A8E:#F2C14E'],
+        ]],
+        'armario' => ['nome' => 'Canto do Quarto', 'opcoes' => [
+            'bau' => ['nome' => 'Baú de Roupas', 'preco' => 200, 'desenho' => 'bau'],
+            'armario' => ['nome' => 'Armário de Louça', 'preco' => 1200, 'desenho' => 'armario'],
+            'penteadeira' => ['nome' => 'Penteadeira com Espelho', 'preco' => 3000, 'desenho' => 'penteadeira'],
+        ]],
+        'quadro' => ['nome' => 'Parede da Sala', 'opcoes' => [
+            'paisagem' => ['nome' => 'Quadro de Paisagem', 'preco' => 150, 'quadro' => 'paisagem'],
+            'mar' => ['nome' => 'Quadro do Mar', 'preco' => 700, 'quadro' => 'mar'],
+            'retrato' => ['nome' => 'Retrato de Família', 'preco' => 2500, 'quadro' => 'retrato'],
+            'malvar' => ['nome' => 'Retrato do Malvar (de castigo na parede)', 'preco' => 9000, 'quadro' => 'malvar'],
+        ]],
+        'mesa' => ['nome' => 'Mesa da Sala', 'opcoes' => [
+            'mesa' => ['nome' => 'Mesa de Pinho', 'preco' => 200, 'desenho' => 'mesa'],
+            'banquete' => ['nome' => 'Mesa de Banquete', 'preco' => 1500, 'desenho' => 'mesa-longa'],
+            'globo' => ['nome' => 'Globo do Explorador', 'preco' => 3500, 'desenho' => 'globo'],
+        ]],
+        'planta' => ['nome' => 'Vaso da Sala', 'opcoes' => [
+            'flores' => ['nome' => 'Vaso de Flores', 'preco' => 100, 'desenho' => 'vaso-flor'],
+            'vaso' => ['nome' => 'Vaso Azul de Porcelana', 'preco' => 500, 'desenho' => 'vaso'],
+            'arbusto' => ['nome' => 'Arbusto Florido', 'preco' => 1000, 'desenho' => 'arbusto'],
+        ]],
+        'canto' => ['nome' => 'Canto Chique da Sala', 'opcoes' => [
+            'armadura' => ['nome' => 'Armadura de Enfeite', 'preco' => 2000, 'desenho' => 'armadura'],
+            'harpa' => ['nome' => 'Harpa Dourada', 'preco' => 5000, 'desenho' => 'harpa'],
+            'piano' => ['nome' => 'Piano de Cauda', 'preco' => 12000, 'desenho' => 'piano'],
+            'estatua' => ['nome' => 'Estátua do Rei (em tamanho natural)', 'preco' => 20000, 'desenho' => 'estatua-rei'],
+        ]],
+    ]],
     'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001, 1002, 1003, 1004, 1005],
     'alasAto2' => ['1001' => 'Mata Profunda', '1002' => 'Lago Espelhado', '1003' => 'Formigueiro Real', '1004' => 'Picos Gelados', '1005' => 'Torre dos Espelhos'], // as portas para alas que ainda não existem avisam "em breve"
     'vila' => ['pergaminho' => 7, 'sopa' => 6, 'pocao' => 8, 'cura' => 10, 'nivelLoja' => [4, 3]], // a loja vende até o nível 4 + 3 por Guardião vencido

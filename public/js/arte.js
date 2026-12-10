@@ -205,6 +205,17 @@ const QUADROS = {
   },
   mar: (x, y) => { if (y > 15) return mix([47, 95, 168], [27, 50, 100], (y - 15) / 6); if (x > 6 && x < 13 && y > 5 - (x === 9 || x === 10 ? 3 : 0)) return [216, 196, 162]; return mix([242, 160, 120], [255, 224, 150], y / 15); },
 };
+/** A placa de madeira em cima da porta de uma casa. */
+export function placa(texto) {
+  const c = document.createElement('canvas'); c.width = 112; c.height = 28;
+  const x = c.getContext('2d');
+  x.fillStyle = '#2A1A10'; x.fillRect(0, 0, 112, 28);
+  x.fillStyle = '#8A5A32'; x.fillRect(2, 2, 108, 24);
+  x.fillStyle = '#FFE8B0'; x.font = "bold 14px 'Trebuchet MS', sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(texto, 56, 15, 102);
+  return c;
+}
+
 export const TEMAS_QUADRO = Object.keys(QUADROS);
 
 /** Estante (casa L): moldura de madeira, três prateleiras e lombadas de cores e alturas variadas. */
@@ -315,7 +326,7 @@ export const SPRITES = {
   jarro: { altura: .28, pal: { k: '#4A3020', W: '#9A6A3E', w: '#7A5232' }, rows: ['.k....k.', '..kkkk..', 'WWWWWWWW', 'wWWWWWWw', '.wWWWWw.', '.wwwwww.'] },
   caixa: { altura: .45, pal: { W: '#5A3A22', w: '#B08050', r: '#C0392B' }, rows: ['.r.r..r.r.', 'WWWWWWWWWW', 'WwwwwwwwwW', 'WwWwwwwWwW', 'WwwWwwWwwW', 'WwwwWWwwwW', 'WwwwWWwwwW', 'WwwWwwWwwW', 'WwWwwwwWwW', 'WWWWWWWWWW'] },
   mesa: { altura: .45, pal: { w: '#B08050', W: '#6A4A2E', c: '#F3E3BF', r: '#C0392B' }, rows: ['...c..rc..c.....', 'wwwwwwwwwwwwwwww', 'WWWWWWWWWWWWWWWW', '.W............W.', '.W............W.', '.W............W.', '.W............W.'] },
-  cama: { altura: .4, pal: { W: '#6A4A2E', w: '#9A6A3E', l: '#F3E3BF', R: '#2F5FA8' }, rows: ['W..............W', 'WwwwwwwwwwwwwwwW', 'WllRRRRRRRRRRRRW', 'WllRRRRRRRRRRRRW', 'WWWWWWWWWWWWWWWW', 'W..............W'] },
+  cama: { altura: .4, cor: 'R', pal: { W: '#6A4A2E', w: '#9A6A3E', l: '#F3E3BF', R: '#2F5FA8' }, rows: ['W..............W', 'WwwwwwwwwwwwwwwW', 'WllRRRRRRRRRRRRW', 'WllRRRRRRRRRRRRW', 'WWWWWWWWWWWWWWWW', 'W..............W'] },
   banco: { altura: .3, pal: { w: '#9A6A3E', W: '#5A3A22' }, rows: ['wwwwwwwwwwwwww', 'WWWWWWWWWWWWWW', '.W..........W.', '.W..........W.'] },
   lampiao: { altura: .6, brilha: true, pal: { k: '#3A2C2A', y: '#FFF0A0', Y: '#FFB347' }, rows: ['..kk..', '.kkkk.', 'kyYYyk', 'kYyyYk', 'kyYYyk', '.kkkk.', '..k...', '..k...', '..k...', '..k...', '.kkk..'] },
   carrinho: { altura: .55, pal: { W: '#5A3A22', w: '#9A6A3E', y: '#D8B860', k: '#3A2C2A', K: '#7A7484' }, rows: ['W............', '.W...........', '..WyyyywyyyyW', '..WWWWWWWWWWW', '..WwwwwwwwwwW', '..WWWWWWWWWWW', '....kk...kk..', '...kKKk.kKKk.', '....kk...kk..'] },
@@ -471,6 +482,26 @@ export const SPRITES = {
   'passaro-a': { altura: .3, pal: { k: '#2A2A3A' }, rows: ['k.....k', '.k...k.', '..kkk..'] },
   'passaro-b': { altura: .3, pal: { k: '#2A2A3A' }, rows: ['..kkk..', '.k...k.', 'k.....k'] },
   pergaminho: { altura: .18, pal: { w: '#F3E3BF', W: '#C9A870', k: '#8A6A44' }, rows: ['.wwwwwwww.', 'WkkkkkkkkW', 'Wwwwwwwwww', 'WkkkkkkwwW', '.wwwwwwww.'] },
+  // ---- o lago da Vila (marco 30): os peixes (tabelas.pesca.peixes), as tralhas, a boia e o Tião, o pescador do píer ----
+  lambari: { altura: .14, pal: { B: '#B8C8D4', b: '#E8F0F4', F: '#E05050', k: '#1B1830', w: '#FFFFFF' }, rows: ['...FF.......', '.BBBBBBBB.FF', 'BkwBBBBBBBFF', '.bbbbbbbb.FF', '...F........'] },
+  tilapia: { altura: .2, pal: { B: '#6A7A8A', b: '#A8B4BC', F: '#4A5A6A', k: '#1B1830' }, rows: ['....FFFFF....', '..BBBBBBBBB.F', '.BkBBbBBbBBFF', 'BBBBBbBBbBBFF', '.bbbbbbbbbbFF', '..bbbbbbbb..F', '....F..F.....'] },
+  baiacu: { altura: .2, pal: { B: '#E8C860', b: '#FFF2C8', F: '#C8A040', y: '#8A6A2A', p: '#F28CA6', k: '#1B1830' }, rows: ['..y.y.y...', '.BBBBBBB..', 'BBkBBBBBBF', 'BpBBBBBBFF', 'bbbbbbbbFF', 'bbbbbbbbbF', '.bbbbbbb..', '..y.y.y...'] },
+  truta: { altura: .18, pal: { B: '#6F9A5A', b: '#E8E0C0', r: '#F28CA6', F: '#5A7A4A', k: '#1B1830' }, rows: ['.....FFF......', '..BBBBBBBBBB.F', '.BkBBBBBBBBBFF', 'BrrrrrrrrrrrFF', '.bbbbbbbbbbb.F', '....F...F.....'] },
+  pacu: { altura: .2, pal: { B: '#5A6A80', r: '#D86A4A', F: '#3A4A60', k: '#1B1830' }, rows: ['....FFF....', '..BBBBBBB..', '.BkBBBBBBBF', 'BBBBBBBBBFF', 'BBBBBBBBBFF', '.rrrrrrrrrF', '..rrrrrr...', '...F..F....'] },
+  carpa: { altura: .2, pal: { B: '#E8902A', b: '#F2C14E', F: '#C05A1A', k: '#1B1830' }, rows: ['.....FFFF.....', '..BBBBBBBBB..F', '.BkBBBBBBBBBFF', 'BBBBBBBBBBBBFF', '.bbbbbbbbbbbFF', '..bbbbbbbbb..F', '....F...F.....'] },
+  traira: { altura: .18, pal: { B: '#6A5A3A', b: '#A89060', F: '#4A3A2A', k: '#1B1830' }, rows: ['......FFF......', '.BBBBBBBBBBBB.F', 'BkBBBBBBBBBBBFF', 'BBbBBbBBbBBBBFF', '.bbbbbbbbbbbb.F', '.....F...F.....'] },
+  bagre: { altura: .18, pal: { B: '#5A5048', b: '#A8988A', F: '#3A3028', w: '#C8B8A8', k: '#1B1830' }, rows: ['....FFFF........', '.BBBBBBBBBBBBB.F', 'BkBBBBBBBBBBBBFF', 'BBBBBBBBBBBBBBFF', 'wbbbbbbbbbbbbb.F', 'w.w.............'] },
+  enguia: { altura: .12, pal: { B: '#3A4E7A', b: '#9AB8E8', F: '#6FE0FF', k: '#1B1830' }, rows: ['..FFFFFFFFFFFFFF..', 'BkBBBBBBBBBBBBBBBF', 'BBBBBBBBBBBBBBBBFF', '.bbbbbbbbbbbbbbb.F'] },
+  'peixe-lua': { altura: .24, pal: { B: '#C8D0F0', b: '#E8ECFF', w: '#FFF0A0', F: '#8C9AD8', k: '#1B1830' }, rows: ['....F.....', '...FFF....', '.BBBBBBB..', 'BkBBBBBBF.', 'BBBwwBBBFF', 'BBBwwBBBF.', '.bbbbbbb..', '...FFF....', '....F.....'] },
+  dourado: { altura: .2, pal: { B: '#F2C14E', b: '#FFE8A0', F: '#E08A1A', k: '#1B1830' }, rows: ['......FFFFF.....', '...BBBBBBBBBB..F', '.BBkBBBBBBBBBBFF', 'BBBBBBBBBBBBBBFF', '.bbbbbbbbbbbbbFF', '...bbbbbbbbbb..F', '.....F....F.....'] },
+  'carpa-coroada': { altura: .26, pal: { B: '#D84A3A', b: '#F2E0C0', F: '#A8243A', Y: '#F2C14E', k: '#1B1830' }, rows: ['...Y.Y.Y......', '...YYYYY......', '..BBBBBBBBB..F', '.BkBBBBBBBBBFF', 'BBBBBBBBBBBBFF', '.bbbbbbbbbbbFF', '..bbbbbbbbb..F', '....F...F.....'] },
+  bota: { altura: .3, pal: { W: '#4A3020', w: '#7A5232' }, rows: ['..WWWWW..', '..WwwwW..', '..WwwwW..', '..WwwwW..', '..WwwwWW.', '.WwwwwwWW', 'WwwwwwwwW', 'WWWWWWWWW'] },
+  'chapeu-malvar': { altura: .26, pal: { P: '#7E3A8E', Y: '#F2C14E' }, rows: ['.......Y.', '......PP.', '....PPPP.', '...PPPPP.', '..PPPPPP.', '.YYYYYYYY', 'PPPPPPPPP'] },
+  chaleira: { altura: .26, pal: { S: '#9FA8B8', s: '#6B6F7A', k: '#6FB0FF' }, rows: ['...ss....', '..SSSS...', '.SSSSSS.s', 'SSSSSSSSs', 'SSSSSSSs.', '.SSSSSS..', '..k.k....'] },
+  boia: { altura: .2, pal: { r: '#E04040', w: '#F4F0E8', k: '#2A1A14' }, rows: ['..k..', '.rrr.', 'rrrrr', 'wwwww', '.www.'] },
+  pescador: { altura: .9, pal: { y: '#E8C860', r: '#8A6A44', s: '#F1C9A0', k: '#2A1A10', h: '#C9CED6', C: '#2F5FA8', c: '#5A4A3A', w: '#F3E3BF', b: '#5A3A22' }, rows: [
+    '...yyyy....r', '.yyyyyyyy.r.', '...hsssh..r.', '..skssks..r.', '..ssssss..r.', '...ssss...r.', '..CCwwCC..r.', '.CCCwwCCCsr.', 'sCCCCCCCC.r.', 's.CCCCCC..r.',
+    '..CCCCCC....', '..cccccc....', '..cc..cc....', '..cc..cc....', '..bb..bb....', '.bbb..bbb...'] },
 };
 
 export const ESPADA = { pal: { w: '#E8ECF2', W: '#9FA8B8', Y: '#E8B84A', h: '#F1C9A0', b: '#7A5232' }, rows: [
@@ -499,6 +530,9 @@ export const ARMAS = {
     '....bb.....', '...b..s....', '..b...s....', '.b....s....', '.b....s....', 'b.....s....', 'b....hhh...', 'b...hhhhh..', 'b....hhh...', '.b....s....', '.b....s....', '..b...s....', '...b..s....', '....bb.....'] },
   cajado: { pal: { c: '#6FE0FF', C: '#3AA8E0', w: '#FFFFFF', b: '#7A5232', h: '#F1C9A0' }, rows: [
     '.....ccc', '....cCwC', '....cCCc', '.....cc.', '....b...', '...b....', '...b....', '..b.....', '..b.....', '.hhb....', 'hhhhb...', 'hhhhh...', 'hhhhh...'] },
+  // a vara de pescar, no lugar da arma enquanto pesca (marco 30)
+  vara: { pal: { b: '#9A6A3E', R: '#6B6F7A', h: '#F1C9A0', w: '#E8ECF2' }, rows: [
+    '...........w', '..........b.', '.........b..', '........b...', '.......b....', '......b.....', '.....b......', '....b.......', '...Rb.......', '..hhb.......', '.hhhhb......', 'hhhhhh......', 'hhhhhh......'] },
   escudo: { pal: { Y: '#E8B84A', B: '#2F5FA8' }, rows: ['.YYYYYYYY.', 'YBBBBBBBBY', 'YBBBYYBBBY', 'YBBYYYYBBY', 'YBBBYYBBBY', 'YBBBBBBBBY', '.YBBBBBBY.', '..YBBBBY..', '...YBBY...', '....YY....'] },
 };
 

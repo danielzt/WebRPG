@@ -403,6 +403,10 @@ final class Campanhas
         $petVitorias = $f['petVitorias'] ?? [];
         if (!is_array($petVitorias) || (array_is_list($petVitorias) && $petVitorias) || array_filter($petVitorias, fn($n, $p) => !isset($tabelas['pets'][$p]) || !is_int($n) || $n < 0 || $n > 1_000_000, ARRAY_FILTER_USE_BOTH)) throw $erro('vitórias do pet');
         if ($reliquia !== null && !in_array($reliquia, $reliquias, true)) throw $erro('relíquia');
+        // o caderno de pesca (marco 30): o maior peixe de cada espécie que o herói já pescou, em cm. Objeto {peixe: cm}
+        $peixes = $f['peixes'] ?? [];
+        $tp = $tabelas['pesca']['peixes'];
+        if (!is_array($peixes) || (array_is_list($peixes) && $peixes) || array_filter($peixes, fn($cm, $p) => !isset($tp[$p]) || !$int($cm, $tp[$p]['tamanho'][0], $tp[$p]['tamanho'][1]), ARRAY_FILTER_USE_BOTH)) throw $erro('peixes');
         $pecas = []; // as peças novas: cada uma só no seu espaço
         foreach (array_keys($tabelas['itens']['pecas']) as $k) {
             $pecas[$k] = ($f[$k] ?? null) === null ? null : $item($f[$k]);
@@ -420,7 +424,7 @@ final class Campanhas
             'armadura' => ($f['armadura'] ?? null) === null ? null : $item($f['armadura']),
             'pets' => array_values(array_unique($pets)), 'pet' => $pet,
             'reliquias' => array_values(array_unique($reliquias)), 'reliquia' => $reliquia,
-            'petVitorias' => (object) $petVitorias,
+            'petVitorias' => (object) $petVitorias, 'peixes' => (object) $peixes,
             'missoes' => (object) ($f['missoes'] ?? []), 'contas' => (object) ($f['contas'] ?? []),
             'lidos' => array_values(array_unique($f['lidos'] ?? [])), 'achados' => array_values(array_unique($f['achados'] ?? [])),
             'mercenarios' => array_map(fn($m) => array_intersect_key($m, ['id' => 1, 'classe' => 1, 'nivel' => 1, 'nome' => 1, 'vida' => 1]), $mercs),

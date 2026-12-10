@@ -27,6 +27,12 @@ const faixas = (g, de, n, passo, r) => { for (let i = 0; i < n; i++) caixa(g, i 
 
 // Cada arma monta no grupo com o cabo no eixo y e a mão na origem; devolve o pé e a ponta (o rastro e o cristal).
 export const ARMAS = {
+  vara(g) { // a pescaria na Vila
+    faixas(g, -0.07, 5, 0.028, 0.036);
+    cilindro(g, MADEIRA_CLARA, 0.008, 0.018, 0.74, [0, 0.43, 0]);
+    caixa(g, OURO, [0.05, 0.05, 0.03], [0.026, 0.12, 0]); // o molinete
+    return { pe: [0, 0.3, 0], ponta: [0, 0.8, 0] };
+  },
   espada(g) {
     faixas(g, -0.07, 6, 0.028, 0.034);
     caixa(g, OURO, [0.055, 0.045, 0.055], [0, -0.108, 0]);

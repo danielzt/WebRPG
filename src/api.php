@@ -50,6 +50,8 @@ try {
         'POST salvar' => Campanhas::salvar($db, $in),
         'POST mundo' => Mundo::consultar($db, $in),
         'POST placar' => Mundo::placar($db, $in),
+        'POST movel' => Mundo::movel($db, $in),
+        'POST peixe' => Mundo::peixe($db, $in),
         default => throw new ApiError('Rota desconhecida.', 404),
     });
 } catch (ApiError $e) {

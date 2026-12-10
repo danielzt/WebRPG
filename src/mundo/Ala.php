@@ -9,7 +9,7 @@ final class Ala
     const CHAO = '.r,12345678DKSX';
     /** Objetos que ocupam a casa: dois deles não podem ficar na mesma. */
     const OCUPA = ['bau', 'mesa', 'mesa-longa', 'barril', 'caixa', 'armario', 'cama', 'bigorna', 'forno', 'caldeirao', 'balcao',
-        'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho', 'globo', 'atril', 'telescopio', 'braseiro'];
+        'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho', 'globo', 'atril', 'telescopio', 'braseiro', 'aquario'];
     const PROPS_SALA = ['piso', 'parede', 'teto'];
 
     /** Chaves que o herói traz de outras alas: os 5 fragmentos dos Guardiões (o portão do trono pede todos). */

@@ -57,6 +57,8 @@ Chega pela estrada ao sul. A praça fica no meio, com o chafariz e a chama do sa
 | **Ponte e portão** | 6×4 | O fosso `~` com a ponte de tábua por cima e o portão `X` na muralha `T`. | Duas `estatua-leao`, `B` estandartes azuis nas torres, duas tochas `t`. |
 | **Horta** | 6×5 | Canteiros de terra com `H` baixa. Também é onde a Tratadora Lia cuida dos pets. | `cogumelos`, `flores`, `bonecotreino` vestido de espantalho, uma `raposa` e um `vagalume` de enfeite. |
 | **Porta das Catacumbas** | 1 casa | Porta `K` velha no muro leste, trancada até derrotar Malvar. | `teia`, uma `vela` apagada. |
+| **Lago da Vila** (marco 30) | 10×3, a noroeste | Água `~` ligada ao fosso, com um **píer** de tábua (linha 2, x 5–10). A sala `K` tem `pesca`: de frente para essa água, Usar lança a linha. As árvores que ficavam ali foram para 12,1 e 13,2. | O pescador **Seu Tião** na margem (11,1), a `caixa` de iscas. |
+| **Casa dos Heróis** (marcos 31 e 32) | 9×15 a oeste da praça (x 1–9, linhas 11–25) mais a sala dos troféus, 14×9 ao sul (x 1–14, linhas 26–34) | Era o bloco de fachada. Por fora continua igual (janelas `W` a leste e ao norte); a porta `D` (9,18) dá para a praça. Por dentro: **Quarto** (`M`, linhas 12–15), **Sala** (linhas 17–25, lareira `F` acesa) e **Sala dos Troféus** (`N`, 12×8 por dentro, só dos troféus), ligados por portas `D`. Piso de tábua, teto de vigas, luz quente, `casa` e `segura`. Uma por grupo. | Cantos `movel` (cama, tapete, armário, quadro, mesa, vaso, canto chique) que o grupo mobilia; 11 `pedestal` com `trofeu=` (um por Guardião); o `aquario` com os peixes recordes; `candelabro` e `lustre`. |
 
 ## Moradores
 
@@ -70,6 +72,17 @@ Chega pela estrada ao sul. A praça fica no meio, com o chafariz e a chama do sa
 | Tratadora Lia | horta | "Todo herói precisa de um amigo de pelo. Ou de pena. Ou de escama!" Vende os pets (marco 14). |
 | Menino Pipo | praça, correndo | "Meu avô virou estátua na cozinha do castelo! Ele estava provando a sopa." |
 | Velha Dora | banco da praça | Conta a história da Pedra da Aurora em 3 falas, uma por visita. |
+| Seu Tião, o pescador | margem do lago | "O lago tem peixe de dia e outros só de noite. E de vez em quando uma bota." Mostra os 12 peixes, o recorde do grupo de cada um (quem e quantos cm) e o maior de cada herói (marco 30). |
+
+## A pescaria (marco 30)
+
+Placas em cima das portas (`decor placa x,y texto="…" olha=…`): Casa dos Heróis, Taverna e Curandeira. A **Taverna O Caneco Torto** mudou para o sul, a leste da estrada (x 26–35, linhas 32–34, porta em 30,31), para dar lugar à casa.
+
+De frente para a água do Lago, **Usar** lança a linha (a vara toma o lugar da arma e a boia cai na água). Depois de uns segundos a boia afunda e aparece "! ATACAR !": há pouco mais de um segundo para apertar **Atacar** ou **Usar** (antes da hora com Atacar, o peixe se assusta e a espera recomeça). Acertou o momento, o peixe pula para fora da água; sem briga. Andar, pular, esquivar ou Usar de novo recolhem a linha. Os 12 peixes, os tamanhos, o ouro e as chances ficam em `tabelas.php` (`pesca`); três só mordem à noite, e de vez em quando vem uma tralha (bota velha, chapéu do Malvar, chaleira). O peixe vira ouro na hora (o servidor confere), o maior de cada espécie fica no caderno da ficha do herói, e o maior do grupo vira o **recorde**, que nada no aquário da casa.
+
+## A casa do grupo (marcos 31 e 32)
+
+Cada canto `movel` mostra uma caixa de mudança até o grupo comprar algo. Usar perto abre as opções (3 ou 4, de 100 a 20000 de ouro, em `tabelas.php`, `casa`): quem compra paga do próprio ouro e o móvel fica para o grupo todo (o servidor confere o preço e o ouro). Com cama, Usar nela deixa **dormir** (vida, mana e mercenários cheios). Na Sala dos Troféus, cada Guardião vencido pelo grupo aparece em miniatura no seu pedestal (o modelo 3D, ou o desenho no modo simples). O que fica dentro só é mostrado com o herói na casa ou perto da porta; de longe, a porta aparece fechada.
 
 ## Objetos de jogo
 

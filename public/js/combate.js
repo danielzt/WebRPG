@@ -10,6 +10,9 @@ import { criarMonstro3d, modo } from './monstros3d.js';
 import * as GP from './golpes.js';
 import { CORES_MAGIA } from './magias.js';
 import { criarChefe2 } from './chefes2.js';
+import { criarCasa } from './casa.js';
+import { criarPesca, precoPeixe } from './pesca.js';
+import { horaDe } from './mundo3d.js';
 /** Número de ala que é um andar das Catacumbas (7 a 999); de 1001 em diante é o Ato 2. */
 const catacumba = (n) => n >= 7 && n <= 999;
 
@@ -86,7 +89,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const manaMax = () => TH.mana[0] + TH.mana[1] * at().int + TH.mana[2] * f.nivel + eq().mana;
   const [cx, cy] = String(ala.info.chegada).split(',').map(Number);
   const olharAla = { norte: 0, leste: Math.PI / 2, sul: Math.PI, oeste: -Math.PI / 2 }[ala.info.olhar] ?? 0;
-  const p0 = f.ala === ala.numero && f.pos ? f.pos : { x: cx + 0.5, z: cy + 0.5, a: olharAla };
+  // a Vila já mudou de planta: quem ficou salvo onde agora há parede volta para a chegada
+  const p0 = f.ala === ala.numero && f.pos && !(ala.numero === 0 && !mundo.podeEstar(f.pos.x, f.pos.z, mundo.alturaEm(f.pos.x, f.pos.z))) ? f.pos : { x: cx + 0.5, z: cy + 0.5, a: olharAla };
   const h = {
     x: p0.x, z: p0.z, angulo: p0.a ?? olharAla, olhar: 0, y: 0, vy: 0, noAr: false, passo: 0, andando: false,
     vida: f.vida > 0 ? f.vida : f.vida === 0 ? Math.ceil(vidaMax() / 2) : vidaMax(), mana: f.mana ?? manaMax(), // 0: fechou o jogo caído
@@ -166,6 +170,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     }
     trocarPet(); // os pets também
     for (const a of amigos.values()) if (a.pet) { a.pet.corpo.removeFromParent(); a.pet = novoPet(a.pet.id, a.x, a.z, a.pet.adulto); }
+    casa?.atualizar(); // e os troféus da casa do grupo
   };
   // grupo grande (estado.herois, decidido pelo servidor ao entrar na ala): mais vida e mais dano, a mesma conta de Mundo.php
   const grupo = Math.max(1, Math.min(T.grupo.max, estado.herois || 1));
@@ -1455,6 +1460,78 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     for (const v of objetos) { const d = Math.hypot(v.x - h.x, v.z - h.z); if (d < dMelhor && v.sprite.visible && (ACAO_USAR[v.o.tipo] || v.o.nome === 'tochao')) { melhor = v; dMelhor = d; } }
     return melhor;
   };
+  // ---------- a casa do grupo (marcos 31 e 32) e a pescaria no lago da Vila (marco 30) ----------
+  if (!f.peixes || Array.isArray(f.peixes)) f.peixes = {}; // o caderno de pesca: o maior de cada espécie, em cm (o PHP devolve [] vazio)
+  G.casa ||= {}; G.recordes ||= {};
+  const casa = criarCasa({ mundo, ala, T, G });
+  let cantoAberto = null; // o canto de móvel da conversa aberta (vila.movel)
+  let pesca = null, boia = null, linha = null;
+  const pontaVara = Object.assign(new THREE.Vector3(), { ok: false }); // a ponta da vara desenhada na tela, posta por app.js (em 1ª pessoa)
+  /** A água do lago logo à frente do herói (casa '~' numa sala com `pesca`), ou null. */
+  const aguaAFrente = () => {
+    for (const d of [0.9, 1.6]) {
+      const [x, z] = casaDe(h.x + Math.sin(h.angulo) * d, h.z - Math.cos(h.angulo) * d);
+      if (mundo.casa(x, z) === '~' && mundo.props(x, z).pesca) return [x, z];
+    }
+    return null;
+  };
+  /** Lança a linha: a boia cai a ~3 casas, se lá for água do lago (senão, na água achada), e a linha vai da vara até ela. */
+  const lancar = ([x, z]) => {
+    const longe = [2.8, 2.2].map((d) => [h.x + Math.sin(h.angulo) * d, h.z - Math.cos(h.angulo) * d]).find(([bx, bz]) => { const [cx2, cz] = casaDe(bx, bz); return mundo.casa(cx2, cz) === '~' && mundo.props(cx2, cz).pesca; });
+    const [px, pz] = longe || [x + 0.5, z + 0.5];
+    h.olhar = Math.min(h.olhar, -0.3); // olha para a boia
+    pesca = criarPesca(T.pesca, horaDe(T.dia) === 'noite');
+    boia = mundo.criarObjeto('boia', px, pz);
+    boia.userData.y = boia.position.y = -0.1; // meio dentro d'água (a água fica a -0,15)
+    linha = new THREE.Line(new THREE.BufferGeometry().setFromPoints([boia.position, boia.position]), new THREE.LineBasicMaterial({ color: '#E8ECF2' }));
+    mundo.cena.add(linha);
+    som('esquiva'); toast('Linha na água! Quando a boia afundar, aperte ATACAR.', 2.5);
+  };
+  const recolher = (texto) => {
+    boia?.removeFromParent(); linha?.removeFromParent(); pesca = boia = linha = null;
+    if (texto) toast(texto, 3);
+  };
+  /** O peixe pula da água até o herói. */
+  let voo = null;
+  const fisgado = () => {
+    const vem = pesca.vem, de = boia.position.clone();
+    voo?.s.removeFromParent();
+    voo = { s: mundo.criarObjeto(vem.peixe || vem.tralha, de.x, de.z), de, t: 0 };
+    pegou(vem);
+  };
+  const passoVoo = (dt) => {
+    voo.t += dt / 0.7;
+    if (voo.t >= 1) { voo.s.removeFromParent(); voo = null; return; }
+    const k = voo.t;
+    voo.s.position.set(voo.de.x + (h.x - voo.de.x) * k * 0.8, voo.de.y + (h.y + 0.4 - voo.de.y) * k + Math.sin(k * Math.PI) * 0.9, voo.de.z + (h.z - voo.de.z) * k * 0.8);
+  };
+  /** O que veio no anzol: a tralha é só a piada; o peixe vira ouro no servidor (Mundo::peixe), que guarda o recorde do grupo. */
+  const pegou = (vem) => {
+    recolher();
+    const d = vem.tralha ? T.pesca.tralhas[vem.tralha] : T.pesca.peixes[vem.peixe], um = d.artigo === 'a' ? 'uma' : 'um';
+    if (vem.tralha) { toast(`Pescou ${um} ${d.nome}! ${d.texto}`, 4); som('bau'); }
+    else {
+      const maior = vem.tamanho > (f.peixes[vem.peixe] || 0);
+      if (maior) { f.peixes[vem.peixe] = vem.tamanho; salvar(true); }
+      toast(`Pescou ${um} ${d.nome} de ${vem.tamanho} cm! Vendido por ${precoPeixe(T.pesca, vem.peixe, vem.tamanho)} ouro.${maior ? ' O seu maior!' : ''}`, 3.5); som('ouro');
+    }
+    efeitos.servidor?.('peixe', { peixe: vem.peixe || vem.tralha, tamanho: vem.tamanho })
+      .then((r) => { ouro = r.ouro; G.recordes = r.recordes; casa?.atualizar(); if (r.recorde) setTimeout(() => { toast(`Recorde do grupo: ${d.nome} de ${vem.tamanho} cm! Vai para o aquário da casa.`, 3); som('nivel'); }, 2500); })
+      .catch((e) => toast(`Não deu para guardar o peixe: ${e.message || 'sem conexão'}`, 3));
+  };
+  /** Um quadro da pescada: andar recolhe a linha; a boia balança e afunda quando morde; a linha vai da ponta da vara até a boia. */
+  const passoPesca = (dt, c) => {
+    if (Math.hypot(c.frente, c.lado) > 0.05 || c.esquiva || c.pular) { recolher('Você recolheu a linha.'); return; }
+    const fim = pesca.passo(dt, c.atacar), e = pesca.estado, t = performance.now() / 1000;
+    if (e === 'fisgou' && !pesca.avisou) { pesca.avisou = true; som('aviso-gosma'); navigator.vibrate?.(80); }
+    if (!boia) return;
+    boia.position.y = boia.userData.y + (e === 'fisgou' ? -0.1 : Math.sin(t * 3) * 0.015);
+    const s = Math.sin(h.angulo), co = Math.cos(h.angulo);
+    linha.geometry.setFromPoints([pontaVara.ok ? pontaVara : new THREE.Vector3(h.x + s * 0.4 + co * 0.25, h.y + 0.6, h.z - co * 0.4 + s * 0.25), boia.position]);
+    if (fim === 'escapou') recolher('O peixe escapou! Aperte ATACAR logo depois do "!".');
+    else if (fim === 'pegou') fisgado();
+  };
+
   // ---------- levantar o amigo caído (marco 20): Usar perto dele e ficar junto uns segundos ----------
   let levantando = null;
   const caidoPerto = () => [...amigos.values()].find((a) => a.vida <= 0 && Math.hypot(a.x - h.x, a.z - h.z) < T.reviver.perto);
@@ -1469,6 +1546,11 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     const caido = caidoPerto();
     if (caido && !levantando) { levantando = { id: caido.id, t: T.reviver.tempo }; toast(`Levantando ${caido.nome}… fique perto.`, T.reviver.tempo); return; }
     if (mercPerto() && !objetoPerto()) { efeitos.balcao?.('mercenario', 'Às ordens, chefe!'); return; } // conversar com o mercenário
+    if (pesca) { if (pesca.fisgar()) fisgado(); else recolher('Você recolheu a linha.'); return; } // Usar também puxa na hora certa
+    const canto = casa?.cantoPerto(h);
+    if (canto) { cantoAberto = canto; efeitos.balcao?.('movel'); return; }
+    const agua = aguaAFrente();
+    if (agua) { lancar(agua); return; }
     const melhor = objetoPerto();
     if (melhor) {
       const o = melhor.o;
@@ -1655,7 +1737,10 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (h.pendente && h.golpe >= h.pendente.t) { const p = h.pendente; h.pendente = null; if (!(h.morto > 0)) p.fn(); }
       if (h.golpe > GP.passo(classe.arma, h.combo).dura + 0.05) h.golpe = -1;
     }
-    if (c.atacar && h.recAtaque <= 0 && !h.escudo) atacar();
+    if (voo) passoVoo(dt);
+    if (pesca) passoPesca(dt, c); // pescando, Atacar fisga
+    else if (c.atacar && h.recAtaque <= 0 && !h.escudo) atacar();
+    casa?.passo(h, performance.now() / 1000);
     if (c.hab >= 0) usarHabilidade(c.hab);
     // armadilhas: o primeiro monstro que pisa leva o golpe e fica tonto
     for (let i = armadilhas.length - 1; i >= 0; i--) {
@@ -1876,7 +1961,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     return {
       vida: h.vida, vidaMax: vidaMax(), mana: h.mana, manaMax: manaMax(), xp: f.xp, xpProximo: TH.xpPorNivel * f.nivel ** 2,
       nivel: f.nivel, pontos: f.pontos, ouro: ouroAgora(), pocoes: f.pocoes, objetivo: objetivo(), morto: h.morto > 0, levantavel: h.morto > 0 && amigos.size > 0, casa: casaDe(h.x, h.z), // casa da ala, como em alaN.txt
-      usar: caidoPerto() ? 'levantar' : mercPerto() && !objetoPerto() ? 'conversar' : ((v) => v && (v.o.nome === 'tochao' ? 'acender' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
+      pesca: pesca && { estado: pesca.estado, cedo: pesca.cedo > 0 },
+      usar: caidoPerto() ? 'levantar' : mercPerto() && !objetoPerto() ? 'conversar' : pesca ? 'recolher' : casa?.cantoPerto(h) ? 'mobiliar' : aguaAFrente() ? 'pescar' : ((v) => v && (v.o.nome === 'tochao' ? 'acender' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
       habilidades: habs.map((hb) => ({ nome: forte(hb).nome, nivel: hb.nivel, liberada: liberada(hb), pronta: liberada(hb) && !(recHab[hb.id] > 0) && h.mana >= hb.mana })),
       efeitos: [h.furia > 0 && 'Fúria', h.bloqueio > 0 && 'Bloqueio', h.muralha > 0 && 'Muralha', h.segunda > 0 && 'Segunda Chance', h.invisivel > 0 && 'Passo Leve', h.escudoArcano > 0 && `Escudo ${Math.ceil(h.escudoArcano)}`].filter(Boolean).join(' · '),
       chefe: coroa && (coroa.estado !== 'dorme') ? { nome: gDef.nome, vida: coroa.chefe === 'rei' ? (coroa.vida - coroa.vidaMax / 2) / (coroa.vidaMax / 2) : coroa.vida / coroa.vidaMax, fase: chefe.fase,
@@ -1941,6 +2027,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (r.mural) mural = r.mural.map((p) => ({ ...p, feito: p.feito + eventos.filter((e) => e.contar && I.pedidoDef(T, p)?.alvo === e.contar).length })); // mais o que ainda não foi
     G.quebrados = r.grupo.quebrados || []; // voltam a ficar inteiras pelo relógio: a lista do servidor vale inteira
     aplicarQuebrados();
+    if (r.grupo.casa) { G.casa = r.grupo.casa; G.recordes = r.grupo.recordes || {}; casa?.atualizar(); } // os móveis e os recordes que os amigos compraram e pescaram
     abrirDoGrupo();
     ouro = r.ouro;
     for (const p of r.presentes || []) { // de um amigo (marco 20): o ouro já veio em r.ouro; o item entra na mochila
@@ -2104,6 +2191,27 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       return `${I.nomeItem(T, f.arma)}: o encanto pegou!`;
     },
     guardioes: () => G.guardioes.length,
+    /** A casa do grupo (marco 31): o canto aberto (as opções de tabelas.casa e a que está lá), comprar (o servidor confere o ouro) e dormir. */
+    movel: () => cantoAberto && { slot: cantoAberto.nome, ...T.casa.moveis[cantoAberto.nome], atual: G.casa[cantoAberto.nome] || null },
+    async comprarMovel(op) {
+      const slot = cantoAberto?.nome, d = slot && T.casa.moveis[slot].opcoes[op];
+      if (!d) return '';
+      if (G.casa[slot] === op) return 'Esse já está na casa.';
+      if (ouroAgora() < d.preco) return semOuro(d.preco);
+      try {
+        const r = await efeitos.servidor('movel', { movel: slot, opcao: op });
+        ouro = r.ouro; G.casa = r.casa; casa?.atualizar(); som('bau');
+        return `${d.nome} na casa! É do grupo todo.`;
+      } catch (e) { return e.message || 'Sem conexão. Tente de novo.'; }
+    },
+    dormir() {
+      h.vida = vidaMax(); h.mana = manaMax();
+      for (const m of mercs) m.d.vida = m.s.vidaMax;
+      som('santuario'); salvar(true);
+      return 'Que soneca boa! Vida e mana cheias.';
+    },
+    /** O caderno do pescador (marco 30): cada peixe, o recorde do grupo e o meu maior. */
+    peixes: () => Object.entries(T.pesca.peixes).map(([id, d]) => ({ id, nome: d.nome, noite: !!d.noite, recorde: G.recordes[id] || null, meu: f.peixes[id] || 0 })),
     /** Mercenários (marco 22): os contratados, os candidatos (um de cada classe, nível perto do herói), contratar e dispensar. */
     mercenarios: () => mercs.map((m) => ({ id: m.d.id, nome: m.d.nome, classe: m.d.classe, nivel: m.d.nivel, vida: Math.round(m.d.vida), vidaMax: m.s.vidaMax, dano: m.s.dano, alcance: m.s.alcance, cura: m.s.cura })),
     candidatos: () => Object.keys(TM.classes).map((classe, i) => {
@@ -2205,5 +2313,5 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   /** A ficha como fica ao chegar em outra ala (pos null: na chegada dela). */
   const fichaParaViajar = (n, x, z, a = 0) => ({ ...fichaParaSalvar(), ala: n, pos: x === null ? null : { x, z, a } });
 
-  return { heroi: h, grupo: G, classe, ficha: f, monstros, refazerCorpos, projeteis, chefeAgora: () => chefe, amigos, passo, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, fichaParaViajar, vidaMax, manaMax, vila, classeId: dados.classe };
+  return { heroi: h, grupo: G, classe, ficha: f, pontaVara, monstros, refazerCorpos, projeteis, chefeAgora: () => chefe, amigos, passo, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, fichaParaViajar, vidaMax, manaMax, vila, classeId: dados.classe };
 }

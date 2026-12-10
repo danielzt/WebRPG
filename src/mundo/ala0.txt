@@ -12,9 +12,9 @@ musica = vila
 
 [mapa]
 TTTTTTTTTTTTTTTTTTTTTXXTTTTTTTTTTTTTTTTTTTTT
-T.............TTT..........TTT.............T
-T.............TTT..........TTT.............T
-T..........................................T
+T~~~~~~~~~~...TTT..........TTT.............T
+T~~~~.........TTT..........TTT.............T
+T~~~~~~~~~~................................T
 T~~~~~~~~~~~~~~~~~~~....~~~~~~~~~~~~~~~~~~~T
 T..........................................T
 T..........................................T
@@ -22,30 +22,30 @@ T..........................................T
 T.........................................TT
 T.........................................KX
 T.........................................TT
-Thhhhwhhhh........................hhhhwhhhhT
-Thhwhhhwhh........................hhhhhhhhhT
-Thhhhhhhhh........................h.......hT
-Thhwhhhwhh........................h.......hT
-Thhhhhhhhh........................w.......hT
-Thhwhhhwhh.........,,,,,,.........D.......hT
-Thhhhhhhhh.........,....,.........h.......hT
-Thhwhhhwhh.........,....,.........h.......hT
-Thhhhhhhhh.........,....,.........hhhwhhhwhT
-Thhwhhhwhh.........,,,,,,.........hhwhhhwhhT
-Thhhhhhhhh........................hhhhhhhhhT
-Thhwhhhwhh........................hhwhhhwhhT
-Thhhhhhhhh........................hhhhhhhhhT
-Thhwhhhwhh........................hhwhhhwhhT
-Thhhhhhhhh........................hhhhhhhhhT
-Thhhhhhhhhh......................HHHHHHHHHhT
-Th........h......................H.......HhT
-TF........D..............................HhT
-Th........h......................H.......HhT
-Th........h......................HHHHHHHHHhT
-Thhhhwhhhhh......................hhhhhhhhhhT
-Thhhhhhhhhhhhhhhhhh......hhhhhhhhhhhhhhhhhhT
-Thhhhhhhhhhhhhhhhhh......hhhhhhhhhhhhhhhhhhT
-Thhhhhhhhhhhhhhhhhh......hhhhhhhhhhhhhhhhhhT
+ThhhhWhhhh........................hhhhwhhhhT
+Th.......h........................hhhhhhhhhT
+Th.......W........................h.......hT
+Th.......h........................h.......hT
+Th.......h........................w.......hT
+ThhhhDhhhh.........,,,,,,.........D.......hT
+Th.......h.........,....,.........h.......hT
+TF.......D.........,....,.........h.......hT
+Th.......h.........,....,.........hhhwhhhwhT
+Th.......W.........,,,,,,.........hhwhhhwhhT
+Th.......h........................hhhhhhhhhT
+Th.......h........................hhwhhhwhhT
+Th.......h........................hhhhhhhhhT
+Th.......h........................hhwhhhwhhT
+Th.......h........................hhhhhhhhhT
+ThhhhDhhhhhhhhh..................HHHHHHHHHhT
+Th............h..................H.......HhT
+Th............w..........................HhT
+Th............h..................H.......HhT
+Th............h..................HHHHHHHHHhT
+Th............h..........hhwhhDhhhwhhhhhhhhT
+Th............whhhh......h..........hhhhhhhT
+Th............hhhhh......F..........hhhhhhhT
+Th............hhhhh......h..........hhhhhhhT
 TTTTTTTTTTTTTTTTTTTTTXXTTTTTTTTTTTTTTTTTTTTT
 
 [salas]
@@ -56,9 +56,13 @@ D  1,5    10x6   nome="Forja da Ruta" piso=terra luz=quente:1 segura
 E  33,5   10x6   nome="Mural de Pedidos" segura
 F  10,11  24x15  nome="Praça" piso2=mosaico:#C9B890 segura
 G  35,13  7x6    nome="Casa da Curandeira" piso=tabua teto=vigas:3 luz=quente:.8 segura
-H  2,27   8x4    nome="Taverna O Caneco Torto" piso=tabua teto=vigas:3 luz=quente:.7 segura
+H  26,32  10x3   nome="Taverna O Caneco Torto" piso=tabua teto=vigas:3 luz=quente:.7 segura
 I  33,26  9x5    nome="Horta" piso=terra cerca=madeira segura
 J  19,31  6x4    nome="Estrada de Chegada" piso=terra segura
+K  1,1    10x3   nome="Lago da Vila" piso=tabua pesca segura
+L  1,11   9x15   nome="Casa dos Heróis" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.5 casa segura
+M  2,12   7x4    nome="Quarto" segura
+N  1,26   14x9   nome="Sala dos Troféus" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.55 casa segura
 
 [objetos]
 ; ---- portão do castelo, ao norte: a ponte sobre o fosso e o portão para o Pátio ----
@@ -66,12 +70,16 @@ saida 21,0 ala=1 chegada=36,61 olha=norte
 saida 22,0 ala=1 chegada=36,61 olha=norte
 decor estatua-leao 19,3
 decor estatua-leao 24,3
-decor arvore 3,2
-decor arvore 8,1
+decor arvore 12,1
+decor arvore 13,2
 decor arvore 35,1
 decor arvore 40,2
 decor flores 11,3 cor=#F28CA6
 decor flores 31,3 cor=#FFE08A
+
+; ---- o lago a noroeste, ligado ao fosso, com o píer de tábua (marco 30): Usar de frente para a água pesca ----
+npc pescador 11,1 fala="O lago tem peixe de dia e outros só de noite. E de vez em quando uma bota."
+decor caixa 13,1   ; a caixa de iscas do Tião
 
 ; ---- forja da Ferreira Ruta, a noroeste ----
 npc ferreira 5,8 fala="Traz a espada que eu deixo ela mais teimosa que você."
@@ -121,18 +129,51 @@ decor vaso-flor 41,13
 decor flores 36,18 cor=#6FD87A
 decor flores 41,18 cor=#6FD87A
 
-; ---- taverna "O Caneco Torto", a sudoeste ----
-decor mesa 5,29
-decor mesa 7,28
-decor barril 9,27
-decor barril 9,30
-decor lampiao 3,27
-decor vela 5,28
-npc capitao 8,29 fala="Precisa de braços fortes? Ou de flechas certeiras? Tenho gente boa, e barata. Quase."   ; marco 22: mercenários
-npc placar 3,29 fala="Os heróis que salvaram o castelo, do mais rápido ao mais lento."
-npc carcereiro 14,29 depois=rainha-aranha fala="Fiquei preso do lado de fora da minha própria cela! Quer uma armadura de verdade?"   ; quando a ala 4 é liberada
+; ---- a casa do grupo, a oeste da praça (marcos 31 e 32): quarto ao norte, sala no meio (porta para a praça) ----
+; cada `movel` é um canto que se mobilia com Usar (as opções e os preços ficam em tabelas.php, casa)
+movel armario 2,12
+movel tapete 4,14
+movel cama 7,13
+movel quadro 4,17 olha=norte
+movel canto 8,17
+movel mesa 5,19
+movel planta 2,20
+decor candelabro 2,15
+decor aquario 8,20      ; os peixes recordes do grupo nadando (marco 32)
+decor lustre 5,23
+
+; a sala só dos troféus, ao sul: um pedestal para cada Guardião, e a miniatura aparece quando o grupo o vence
+decor pedestal 8,27 trofeu=rei-gosmas
+decor pedestal 10,27 trofeu=cozinheiro-pedra
+decor pedestal 12,27 trofeu=grimorio
+decor pedestal 2,30 trofeu=rainha-aranha
+decor pedestal 13,30 trofeu=cavaleiro-onix
+decor pedestal 2,34 trofeu=malvar
+decor pedestal 4,34 trofeu=carvalho-anciao
+decor pedestal 6,34 trofeu=kraken-cristal
+decor pedestal 8,34 trofeu=imperatriz-formigas
+decor pedestal 10,34 trofeu=dragao-inverno
+decor pedestal 12,34 trofeu=malvar-magnifico
+decor lustre 7,30
+decor candelabro 2,27
+
+; ---- placas em cima das portas (olha= para onde a placa está virada) ----
+decor placa 9,18 texto="Casa dos Heróis" olha=leste
+decor placa 30,31 texto="Taverna" olha=norte
+decor placa 34,16 texto="Curandeira" olha=oeste
+
+; ---- taverna "O Caneco Torto", ao sul, a leste da estrada ----
+decor mesa 29,33
+decor mesa 33,32
+decor barril 35,32
+decor barril 35,34
+decor lampiao 26,32
+decor vela 29,32
+npc capitao 34,33 fala="Precisa de braços fortes? Ou de flechas certeiras? Tenho gente boa, e barata. Quase."   ; marco 22: mercenários
+npc placar 27,33 fala="Os heróis que salvaram o castelo, do mais rápido ao mais lento."
+npc carcereiro 16,29 depois=rainha-aranha fala="Fiquei preso do lado de fora da minha própria cela! Quer uma armadura de verdade?"   ; quando a ala 4 é liberada
 npc bibliotecario 28,29 depois=grimorio fala="Silêncio, por favor. Bom, agora pode falar: aquele livro roxo não grita mais. Um pergaminho?"   ; quando a ala 3 é liberada
-npc cozinheiro 7,30 depois=cozinheiro-pedra fala="Ninguém elogiava a minha comida, e eu virei pedra de tanto esperar! Uma sopinha?"   ; o avô do Pipo, quando a ala 2 é liberada
+npc cozinheiro 31,34 depois=cozinheiro-pedra fala="Ninguém elogiava a minha comida, e eu virei pedra de tanto esperar! Uma sopinha?"   ; o avô do Pipo, quando a ala 2 é liberada
 
 ; ---- horta, a sudeste ----
 decor cogumelos 35,28

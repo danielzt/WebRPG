@@ -5,6 +5,7 @@ import * as I from './itens.js';
 const QUEM = {
   mercenario: 'Seu mercenário', capitao: 'Capitão Brás, dos mercenários', final2: 'Fim do Ato 2! Malvar foi vencido de novo', noturna: 'Zélia, a mercadora da noite', mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
   dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', rei: 'O rei', placar: 'Placar da Taverna', final: 'Fim! O Castelo Lume está livre', santuario: 'Santuário', mochila: 'Mochila',
+  pescador: 'Seu Tião, o pescador',
 };
 
 /** O que aparece em cima de cada morador: [nome, função]. O mural e o placar são coisas: só o nome. */
@@ -42,10 +43,10 @@ function h(tag, props = {}, ...filhos) {
 export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar }) {
   const v = jogo.vila, f = jogo.ficha;
   let para = null; // o amigo escolhido para receber, na mochila
-  if (!v.missaoDe(quem) && !['mercenario', 'capitao', 'noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final', 'final2'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (!v.missaoDe(quem) && !['mercenario', 'capitao', 'noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final', 'final2', 'movel', 'pescador'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
-  const fazer = (fn) => () => { msg.textContent = fn() || ''; desenhar(); };
+  const fazer = (fn) => async () => { msg.textContent = '…'; msg.textContent = (await fn()) || ''; desenhar(); }; // comprar móvel espera o servidor
   const nomeCor = (item) => h('b', { style: `color:${I.raridade(T, item).cor}` }, I.nomeItem(T, item));
   const descreve = (item) => {
     const b = I.bonus(T, item), p = I.podeUsar(T, item, jogo.classeId, f.atributos);
@@ -111,6 +112,19 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
     if (quem === 'noturna') { // marco 21: só à noite, na praça
       l.push(h('p', {}, 'Coisas raras, de lugares estranhos. Amanhã já são outras.'));
       for (const item of v.noturna()) l.push(linha(descreve(item), botao(`${v.precoNoturna(item)} ouro`, () => v.comprar(item, v.precoNoturna(item)))));
+    }
+    if (quem === 'movel') { // marco 31: um canto da casa do grupo. Quem compra paga; o móvel fica para o grupo todo
+      const m = v.movel();
+      if (m) {
+        l.push(h('p', {}, 'Quem compra paga do próprio ouro; o móvel fica na casa para o grupo todo. Trocar por outro não devolve o ouro.'));
+        for (const [op, d] of Object.entries(m.opcoes)) l.push(linha(h('span', {}, h('b', {}, d.nome)), botao(m.atual === op ? 'Na casa' : `${d.preco} ouro`, () => v.comprarMovel(op), m.atual === op)));
+        if (m.slot === 'cama' && m.atual) l.push(linha(h('span', {}, 'Uma soneca enche a vida e a mana (e cura os mercenários).'), botao('Dormir', () => v.dormir())));
+      }
+    }
+    if (quem === 'pescador') { // marco 30: os peixes do lago e os recordes do grupo
+      l.push(h('p', {}, 'De frente para a água, Usar lança a linha. Quando a boia afundar ("!"), aperte Atacar. Depois segure Atacar para puxar e solte quando o peixe brigar, senão a linha arrebenta.'));
+      for (const p of v.peixes()) l.push(linha(h('span', {}, h('b', {}, p.nome), p.noite ? h('small', {}, ' · só à noite') : '',
+        ` · recorde do grupo: ${p.recorde ? `${p.recorde.tamanho} cm (${p.recorde.nome})` : '—'}`, p.meu ? h('small', {}, ` · o seu maior: ${p.meu} cm`) : '')));
     }
     const ms = v.missaoDe(quem); // marco 21: a missão do morador
     if (ms) {
@@ -189,7 +203,7 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
       .catch(() => tabelaPlacar.replaceChildren(h('p', {}, 'Sem conexão para ver o placar.')));
   }
   const fechar = () => { raiz.hidden = true; raiz.replaceChildren(); };
-  raiz.replaceChildren(h('h2', {}, QUEM[quem] || quem), fala ? h('p', { class: 'fala' }, `"${fala}"`) : '', ouro, corpo, msg,
+  raiz.replaceChildren(h('h2', {}, quem === 'movel' ? v.movel()?.nome : QUEM[quem] || quem), fala ? h('p', { class: 'fala' }, `"${fala}"`) : '', ouro, corpo, msg,
     h('button', { type: 'button', class: 'fechar', onclick: fechar }, 'Fechar'));
   raiz.hidden = false;
   document.exitPointerLock?.();

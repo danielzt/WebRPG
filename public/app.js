@@ -131,7 +131,7 @@ menu.querySelector('.musica').addEventListener('click', () => { sons.alternarMus
 const trocarSimples = (porFps = false) => {
   modo.simples = !modo.simples; localStorage.setItem('lume.simples', modo.simples ? '1' : '0');
   jogo?.refazerCorpos(); mostrarMenu();
-  if (porFps) toast('O jogo estava lento: monstros em 2D (modo simples). Dá para voltar ao 3D no menu.', 5);
+  if (porFps) toast('O jogo estava lento: modelos em 2D (modo simples). Dá para voltar ao 3D no menu.', 5);
 };
 menu.querySelector('.simples').addEventListener('click', () => trocarSimples());
 menu.querySelector('.sair').addEventListener('click', async () => {
@@ -209,7 +209,7 @@ async function iniciar(tk, alaN = null) {
   cena.background = mundo.nevoa.color;
   musicaAla = ala.info.musica || null;
   sons.musica(musicaAla);
-  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som, viajar, balcao: (quem, fala) => abrirBalcao(balcao, jogo, tabelas, quem, fala, { toast, aoViajar: (d) => viajar(d.ala, d.x, d.z), placar: () => api('placar', { token }) }) } });
+  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som, viajar, servidor: (rota, dados) => api(rota, { token, ...dados }), balcao: (quem, fala) => abrirBalcao(balcao, jogo, tabelas, quem, fala, { toast, aoViajar: (d) => viajar(d.ala, d.x, d.z), placar: () => api('placar', { token }) }) } });
   mapaAla?.gravar(); mapaAla = criarMapa(ala, mundo, token.slice(0, 8)); alaAtual = ala;
   if (q.has('teste')) Object.assign(window, { jogo, sons, mundo, renderer, camera, mapaAla }); // para os testes automáticos
   if (q.get('pos')) {
@@ -269,16 +269,23 @@ else if (Number(q.get('heroi')) > 0) voltarAoHeroi(Number(q.get('heroi')));
 else abrirTelas(telas, tabelas, jogar);
 
 // ---------- a arma na mão: em 3D (mao3d.js); o desenho 2D abaixo é o do modo simples ----------
-let mao = null, maoDe = null;
+let mao = null, maoVara = null, maoDe = null;
 function mostrarArma(h, dt) {
   const ctx = armaCv.getContext('2d');
-  if (terceira) { ctx.clearRect(0, 0, W, H); return; }
+  if (terceira) { ctx.clearRect(0, 0, W, H); jogo.pontaVara.ok = false; return; }
   if (modo.simples) { desenharArma(h); return; }
   ctx.clearRect(0, 0, W, H);
-  if (maoDe !== jogo) { mao?.liberar(); maoDe = jogo; mao = criarMao(jogo.classeId, jogo.classe.arma); }
+  if (maoDe !== jogo) { mao?.liberar(); maoVara?.liberar(); maoVara = null; maoDe = jogo; mao = criarMao(jogo.classeId, jogo.classe.arma); }
+  jogo.pontaVara.ok = false;
   if (h.morto > 0) return;
-  mao.passo(dt, h, mundo.luzEm(h.x, h.z));
-  mao.desenhar(renderer, camera.aspect);
+  const m = pescando ? (maoVara ||= criarMao(jogo.classeId, 'vara')) : mao; // pescando, a vara toma o lugar da arma
+  m.passo(dt, h, mundo.luzEm(h.x, h.z));
+  m.desenhar(renderer, camera.aspect);
+  if (pescando) { // a linha sai da ponta da vara: o ponto da tela levado para logo à frente da câmera do mundo
+    const p = m.ponta();
+    jogo.pontaVara.set(p.x, p.y, 0.5).unproject(camera).sub(camera.position).setLength(0.4).add(camera.position);
+    jogo.pontaVara.ok = true;
+  }
 }
 let armaImg = null;
 const escudoImg = arte.sprite(arte.ARMAS.escudo);
@@ -308,7 +315,9 @@ const POSES = {
   ],
 };
 // onde fica a mão (o pivô do giro) e a ponta (o rastro) em cada desenho, em pixels do desenho
-const MAO = { espada: [3, 15, 15, 0], maca: [3, 13, 11, 2], arco: [6, 7, 0, 0], cajado: [2, 11, 6, 1] };
+const MAO = { espada: [3, 15, 15, 0], maca: [3, 13, 11, 2], arco: [6, 7, 0, 0], cajado: [2, 11, 6, 1], vara: [2, 11, 11, 0] };
+const varaImg = arte.sprite(arte.ARMAS.vara);
+let pescando = false; // pescando (marco 30), a vara toma o lugar da arma
 const suave = (k) => k * k * (3 - 2 * k);
 let rastro = [];
 // Gira o desenho na grade dele (64 ângulos, guardados) e só depois amplia: os pixels ficam todos do mesmo tamanho,
@@ -342,9 +351,9 @@ function desenharArma(h) {
   if (h.morto > 0) return;
   const P = Math.max(2, Math.round(H / 32));
   const balanco = h.andando ? Math.round(Math.abs(Math.sin(h.passo)) * P * 1.5) : 0;
-  const arma = jogo.classe.arma, [mx, my, px, py] = MAO[arma] || MAO.espada;
+  const arma = pescando ? 'vara' : jogo.classe.arma, [mx, my, px, py] = MAO[arma] || MAO.espada, img = pescando ? varaImg : armaImg;
   // a pose de descanso: a mão no mesmo lugar de antes (canto de baixo, à direita)
-  const descanso = { x: (W * 0.62 + (mx + 1) * P) / W, y: (H - armaImg.height * P + P * 2 + balanco + (my + 1) * P) / H };
+  const descanso = { x: (W * 0.62 + (mx + 1) * P) / W, y: (H - img.height * P + P * 2 + balanco + (my + 1) * P) / H };
   let pose = { x: descanso.x, y: descanso.y, a: 0, s: 1 }, g = null, k = 0;
   if (h.golpe >= 0) {
     const lista = POSES[arma] || POSES.espada;
@@ -371,8 +380,11 @@ function desenharArma(h) {
     ctx.beginPath(); ctx.moveTo(a.mx, a.my); ctx.lineTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(b.mx, b.my); ctx.fill();
   }
   antebraco(ctx, cx, cy, P, arte.HEROIS[jogo.classeId]?.pal.T || '#B5402F');
-  const gi = girado(armaImg, mx, my, pose.a);
+  const gi = girado(img, mx, my, pose.a);
   ctx.drawImage(gi, Math.round(cx - gi.width / 2 * S), Math.round(cy - gi.height / 2 * S), gi.width * S, gi.height * S);
+  // pescando: a linha 3D sai da ponta da vara desenhada (o ponto da tela levado para logo à frente da câmera)
+  jogo.pontaVara.ok = pescando;
+  if (pescando) jogo.pontaVara.set((cx + (px - mx) * S) / W * 2 - 1, 1 - (cy + (py - my) * S) / H * 2, 0.5).unproject(camera).sub(camera.position).setLength(0.4).add(camera.position);
   // o arqueiro: a flecha encaixada, da corda puxada (atrás da mão) até perto da mira, até sair no corte
   if (arma === 'arco' && g && k > 0.08 && k < g.p[2].t) {
     const tx = W / 2 + (cx - W / 2) * 0.3, ty = H / 2 + (cy - H / 2) * 0.3, rx = cx + 8 * S, ry = cy + 10 * S;
@@ -488,6 +500,13 @@ function atualizarPainel(p) {
   ch.hidden = !p.chefe;
   sons.musica(p.chefe ? 'chefe' : musicaAla); // a barra do Guardião na tela: música de luta
   if (p.chefe) { escrever(ch.querySelector('span'), p.chefe.fase2 ? `${p.chefe.nome} · ${p.chefe.fase2}` : p.chefe.nome); barra(ch.querySelector('i'), p.chefe.vida); }
+  // a pescaria: o que fazer agora
+  const pe = $('#pesca'), ps = p.pesca;
+  pescando = !!ps; pe.hidden = !ps;
+  if (ps) {
+    pe.classList.toggle('fisgou', ps.estado === 'fisgou');
+    escrever(pe, ps.estado === 'fisgou' ? '! ATACAR !' : ps.cedo ? 'Cedo demais! O peixe se assustou.' : 'Esperando a boia afundar…');
+  }
   $('#morte').hidden = !p.morto;
   escrever($('#morte p'), p.levantavel ? 'Um amigo pode te levantar: ele aperta USAR perto de você. Se ninguém vier, você volta ao santuário.' : 'Suas poções ficaram num saco onde você caiu. Volte para buscá-lo.');
   // nome sobre monstros, moradores, amigos, mercenários e, na 3ª pessoa, o próprio herói

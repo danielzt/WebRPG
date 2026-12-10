@@ -60,7 +60,7 @@ const pernas = (v, letra, x, z, a, g = 1) => { for (const sx of [-x, x]) for (co
 /** Quem é gente (a letra do cabelo): vira para o herói. */
 export const GENTE_NOMES = {
   tratadora: 'h', capitao: 'h', noturna: 'H', mercador: 'h', ferreira: 'h', curandeira: 'h', dora: 'h', pipo: 'h',
-  cozinheiro: 'h', bibliotecario: 'g', carcereiro: 'b', princesa: 'h', rei: 'w', mago: 'P', morador: 'h',
+  cozinheiro: 'h', bibliotecario: 'g', carcereiro: 'b', princesa: 'h', rei: 'w', mago: 'P', morador: 'h', pescador: 'h',
 };
 
 export const OBJETOS = {
@@ -129,7 +129,7 @@ export const OBJETOS = {
 
   // ---------- redondos: o desenho girado ----------
   ...Object.fromEntries(['barril', 'vaso', 'jarro', 'vaso-flor', 'arbusto', 'arvore', 'pedestal', 'saco', 'saco-farinha', 'pao', 'caldeirao',
-    'braseiro', 'tochao', 'vela', 'globo', 'pilha-pratos', 'fonte', 'santuario', 'toco', 'piao', 'lustre'].map((n) => [n, redondo(n)])),
+    'braseiro', 'tochao', 'vela', 'globo', 'pilha-pratos', 'fonte', 'santuario', 'toco', 'piao', 'lustre', 'boia', 'chaleira'].map((n) => [n, redondo(n)])),
 
   // ---------- o resto: o desenho com espessura ----------
   ...Object.fromEntries(Object.entries({
@@ -137,6 +137,9 @@ export const OBJETOS = {
     mural: 1, placar: 1, lampiao: 3, raiz: 3, bigorna: 4, alavanca: 2, candelabro: 1, panelas: 2, queijos: 4, lencol: 1, cristal: 3, selo: 1, atril: 3,
     'pilha-livros': 5, 'escada-biblioteca': 1, telescopio: 2, 'ovos-aranha': 3, pedras: 4, 'ossos-de-peixe': 1, picareta: 1, harpa: 2, penteadeira: 3,
     'espelho-grande': 1, 'coroa-caida': 4, destrocos: 5, cacos: 5, escombros: 5,
+    // a pescaria: peixes e tralhas
+    lambari: 2, tilapia: 3, baiacu: 6, truta: 3, pacu: 3, carpa: 3, traira: 3, bagre: 3, enguia: 2, 'peixe-lua': 2, dourado: 3, 'carpa-coroada': 3,
+    bota: 4, 'chapeu-malvar': 4,
   }).map(([n, fundo]) => [n, solido(n, fundo)])),
 };
 

@@ -10,7 +10,7 @@ import { criarMagias } from './magias.js';
 // uma peça separada (grade ou "tampão" de parede) que some quando abre (abrir(x, y)).
 const CHAO = '.r,12345678DKSX';
 const OCUPA = ['bau', 'mesa', 'mesa-longa', 'barril', 'caixa', 'armario', 'cama', 'bigorna', 'forno', 'caldeirao', 'balcao',
-  'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho', 'globo', 'atril', 'telescopio', 'braseiro'];
+  'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho', 'globo', 'atril', 'telescopio', 'braseiro', 'aquario'];
 const FOGO = [1.2, 0.95, 0.65];
 const TINTAS = { quente: [1.15, 1, 0.85], fria: [0.85, 0.95, 1.15], neutra: [1, 1, 1] };
 // decorações sem desenho em arte.SPRITES simplesmente não aparecem (o teste das alas não depende disso)
@@ -45,13 +45,15 @@ export function textura(canvas, mipmap = true) {
 
 const numero = (s, padrao) => { const n = parseFloat(String(s ?? '').replace(',', '.')); return Number.isFinite(n) ? n : padrao; };
 
+/** A hora da Vila agora: 'dia', 'entardecer' ou 'noite' (a mesma conta de Mundo::hora no servidor). */
+export const horaDe = (dia, agora = Date.now()) => { const k = (agora / 1000 % dia.ciclo) / dia.ciclo; return k < dia.entardecer ? 'dia' : k < dia.noite ? 'entardecer' : 'noite'; };
 /**
  * Dia e noite na Vila (marco 21): pela hora do relógio (tabelas.dia, igual para todos), troca o céu e a luz das salas a céu aberto
  * da Vila antes de montar, e anota a hora em ala.info.hora ('dia', 'entardecer' ou 'noite'). As outras alas ficam como estão.
  */
 export function naHora(ala, dia, agora = Date.now()) {
   if (ala.numero !== 0 || !dia) return ala;
-  const k = (agora / 1000 % dia.ciclo) / dia.ciclo, hora = k < dia.entardecer ? 'dia' : k < dia.noite ? 'entardecer' : 'noite';
+  const hora = horaDe(dia, agora);
   ala.info.hora = hora;
   if (hora === 'dia') return ala;
   for (const s of ala.salas) {
@@ -290,6 +292,19 @@ export function montarAla(ala) {
   }
 
   const cena = new THREE.Group();
+  // placas em cima das portas das casas (decor placa, na casa da porta), um pouco à frente da verga
+  const PLACA = { sul: [0, 1], norte: [0, -1], leste: [1, 0], oeste: [-1, 0] };
+  for (const o of ala.objetos) {
+    if (o.tipo !== 'decor' || o.nome !== 'placa') continue;
+    const [dx, dy] = PLACA[o.props.olha] ?? PLACA.sul;
+    const luz = new THREE.Color(...luzEm(o.x + 0.5 + dx, o.y + 0.5 + dy).map((v) => Math.min(1, v)));
+    const lado = new THREE.MeshBasicMaterial({ color: new THREE.Color('#5A3A22').multiply(luz) });
+    const frente = new THREE.MeshBasicMaterial({ map: textura(arte.placa(o.props.texto), false), color: luz });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.375, 0.1), [lado, lado, lado, lado, frente, lado]);
+    m.position.set(o.x + 0.5 + dx * 0.56, alturaChao(o.x, o.y) + 1.85, o.y + 0.5 + dy * 0.53);
+    m.rotation.y = Math.atan2(dx, dy);
+    cena.add(m);
+  }
   const pecas = new Map(); // "x,y" => malha do portão ou do tampão, para esconder quando abrir
   for (const [chave, l] of lotes.entries()) {
     const g = new THREE.BufferGeometry();
