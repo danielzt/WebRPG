@@ -5,13 +5,12 @@
  *   então renascer é apagar a linha. O id é a casa de origem ("x,y") na ala.
  * - o que é do grupo, em campaigns.state: portas abertas, santuários acesos, Guardiões vencidos e baús abertos.
  * - o ouro de cada herói (ouro[id]): todo ouro encontrado vai inteiro para cada herói da campanha, sem dividir.
- * - o relógio de cada ala, que só anda enquanto há herói nela (a ala vazia fica congelada).
+ * - o que morreu ou quebrou volta pelo tempo real, mas só em ala sem Guardião vivo.
  * - cooperativo (plano §9): onde cada herói está, para os amigos o verem, e os pedidos de ajuda.
  *   A vida do monstro é uma só: cada aparelho manda o dano que deu e o servidor soma.
  */
 final class Mundo
 {
-    const PASSO_MAX = 10;   // s contados por consulta: um aparelho que sumiu não faz o relógio pular
     const VISTO_HA = 60;    // s: herói que consultou há menos que isso ainda está na ala (para renascer)
     const ATIVO_HA = 600;   // s: herói que jogou há menos que isso conta no tamanho do grupo
     const AMIGO_HA = 10;    // s: amigo que consultou há menos que isso aparece na tela
@@ -188,7 +187,7 @@ final class Mundo
             }
             $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
             $q->execute([$h['campaign_id']]);
-            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'relogio' => [], 'tick' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => [], 'mural' => ['pedidos' => [], 'n' => 0], 'curas' => [], 'presentes' => [], 'revividos' => []];
+            $s = (json_decode($q->fetchColumn() ?: '{}', true) ?: []) + ['abertas' => [], 'acesos' => [], 'guardioes' => [], 'pos' => [], 'ajudas' => [], 'ajudaN' => 0, 'ouro' => [], 'baus' => [], 'quebrados' => [], 'mural' => ['pedidos' => [], 'n' => 0], 'curas' => [], 'presentes' => [], 'revividos' => []];
             $s['mural']['pedidos'] = self::completarPedidos($t['pedidos'], $s['mural']['pedidos'], $s['mural']['n']);
             if (!is_array($s['ouro'])) $s['ouro'] = []; // por herói
             if ($n === Catacumbas::DESAFIO && ($s['desafio']['semana'] ?? null) !== Catacumbas::semana()) {
@@ -213,12 +212,8 @@ final class Mundo
                 $db->prepare('UPDATE heroes SET ficha = ? WHERE id = ?')->execute([json_encode($ficha), $h['id']]);
             }
 
-            // relógio da ala: soma o tempo desde a última consulta de qualquer herói nela
             $k = (string) $n;
-            $agora = microtime(true);
-            $s['relogio'][$k] = ($s['relogio'][$k] ?? 0) + min(self::PASSO_MAX, max(0, $agora - ($s['tick'][$k] ?? $agora)));
-            $s['tick'][$k] = $agora;
-            $relogio = $s['relogio'][$k];
+            $agora = time();
 
             $eu = (string) $h['id'];
             // o tamanho do grupo nesta ala (mais monstros e mais fortes): decidido quando alguém entra com a ala vazia,
@@ -293,7 +288,7 @@ final class Mundo
                 // quebrou uma decoração: fica quebrada para o grupo (até renascer) e o ouro que caiu vai para todos
                 if (($xy = $casa('quebrar')) && !isset($s['quebrados'][$ev['quebrar']])
                     && array_filter($ala->objetos, fn($o) => $o['tipo'] === 'decor' && isset($t['quebraveis'][$o['nome']]) && !in_array('unico', $o['flags'], true) && [(int) $o['x'], (int) $o['y']] === $xy)) {
-                    $s['quebrados'][$ev['quebrar']] = $relogio;
+                    $s['quebrados'][$ev['quebrar']] = $agora;
                     if (is_int($ev['ouro'] ?? null) && $ev['ouro'] > 0) $darOuro(min($t['quebrar']['ouro'][1], $ev['ouro']));
                 }
                 // mural do grupo: matar ou quebrar conta para todos; entregar dá o ouro a todos (o XP fica com quem entrega, no cliente)
@@ -338,7 +333,7 @@ final class Mundo
                 if ($r !== null && $r !== $eu && ($s['pos'][$r]['ala'] ?? null) === $n && $s['pos'][$r]['t'] > time() - self::AMIGO_HA) $s['revividos'][$r] = time();
             }
 
-            // monstros: o dano de todos soma na mesma vida; a posição vem do herói mais perto (o morto só volta pelo relógio)
+            // monstros: o dano de todos soma na mesma vida; a posição vem do herói mais perto (o morto só volta pelo tempo)
             $q = $db->prepare('SELECT id, x, z, vida, morreu FROM castle_monsters WHERE campaign_id = ? AND ala = ?');
             $q->execute([$h['campaign_id'], $n]);
             $linhas = [];
@@ -361,7 +356,7 @@ final class Mundo
             foreach ($lista('danos') as $d) {
                 if (!($l = $vivo($d)) || !is_int($d['valor'] ?? null) || $d['valor'] < 1 || $d['valor'] > 500) continue;
                 $l['vida'] = max(0, $l['vida'] - $d['valor']);
-                $l['morreu'] = $l['vida'] <= 0 ? $relogio : null;
+                $l['morreu'] = $l['vida'] <= 0 ? $agora : null;
                 $linhas[$l['id']] = $l;
             }
             foreach ($lista('monstros') as $m) {
@@ -374,19 +369,21 @@ final class Mundo
                 if (is_string($id) && isset($linhas[$id])) { $l = $linhas[$id]; $grava->execute([$h['campaign_id'], $n, $id, $l['x'], $l['z'], $l['vida'], $l['morreu']]); }
             }
 
-            // renascer: morto há tempo bastante de jogo nesta ala, e nenhum herói perto da casa de origem
+            // renascer: morto há tempo bastante e nenhum herói perto da casa de origem. Com o Guardião da ala vivo, nada volta.
+            $guardiaoVivo = (bool) array_filter($ala->objetos, fn($o) => $o['tipo'] === 'guardiao' && !in_array($o['nome'], $s['guardioes'], true));
+            $venceu = fn($quando) => !$guardiaoVivo && $agora - $quando >= $t['renascer'];
             $perto = array_filter($s['pos'], fn($p) => $p['ala'] === $n && $p['t'] > time() - self::VISTO_HA);
             $apaga = $db->prepare('DELETE FROM castle_monsters WHERE campaign_id = ? AND ala = ? AND id = ?');
             foreach ($linhas as $id => $l) {
-                if ($l['vida'] > 0 || $relogio - $l['morreu'] < $t['renascer']) continue;
+                if ($l['vida'] > 0 || !$venceu($l['morreu'])) continue;
                 $o = $def[$id] ?? null;
                 if ($o && array_filter($perto, fn($p) => hypot($p['x'] - $o['x'], $p['z'] - $o['z']) < $t['renascerLonge'])) continue;
                 $apaga->execute([$h['campaign_id'], $n, $id]);
                 unset($linhas[$id]);
             }
 
-            // decorações quebradas desta ala voltam pelo mesmo relógio dos monstros
-            foreach ($s['quebrados'] as $q => $quando) if (str_starts_with($q, "$n:") && $relogio - $quando >= $t['renascer']) unset($s['quebrados'][$q]);
+            // decorações quebradas desta ala voltam pela mesma regra dos monstros
+            foreach ($s['quebrados'] as $q => $quando) if (str_starts_with($q, "$n:") && $venceu($quando)) unset($s['quebrados'][$q]);
 
             $cura = $s['curas'][$eu] ?? 0; // entregue uma vez só
             unset($s['curas'][$eu]);

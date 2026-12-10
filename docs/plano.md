@@ -149,8 +149,7 @@ Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você d
 ## 7. Monstros persistentes, por cor e por nível
 
 - **Gravados no servidor:** cada monstro tem tipo, nível, posição, vida, se está vivo e qual é a sua área de origem. Quem volta encontra o mesmo monstro, inclusive ferido.
-- **Renascer:** um monstro morto renasce na área de origem depois de **30 minutos de jogo naquela ala**, contados só enquanto há herói dentro dela, e nunca com um herói à vista. Os Guardiões não voltam.
-- **A ala sem ninguém fica congelada.**
+- **Renascer** (decisão do usuário em 2026-12-10): um monstro morto renasce na área de origem **30 minutos depois, no tempo real**, haja ou não alguém na ala, e nunca com um herói à vista. **Enquanto o Guardião da ala estiver vivo, nada nela renasce** (decorações quebradas seguem a mesma regra). Os Guardiões não voltam.
 - **Cor e nível:** são cerca de 9 desenhos de monstro (Gosma, Rato Gigante, Morcego, Goblin, Aranha, Golem, Armadura Viva, Livro Voador, Sombra), cada um **pintado na cor da ala** e com o nível dela. A gosma verde do Pátio é fraca, e a vermelha do Subterrâneo é forte.
 - **O nível faz diferença:** cada nível de diferença muda o dano em 10%, para os dois lados. O nome sobre o monstro tem cor:
   - **cinza:** fácil
@@ -220,7 +219,7 @@ Os atributos começam em 3. A classe dá +2 no seu atributo principal, e você d
 - **Nome do jogador:** o Family Games roda no mesmo domínio (`verticegames.com`), então o jogo pode ler o nome salvo por ele no aparelho e já preencher a tela.
 - **Senha:** `zana`, a proteção contra as crianças, conferida no servidor no lobby, ao criar campanha, ao abrir uma e ao criar herói. O aparelho guarda a senha depois do primeiro acerto.
 - **Apagar:** uma campanha some depois de **90 dias** sem ninguém entrar.
-- **Relógio do mundo:** cada consulta roda o `tick` da ala do herói, que renasce monstros e só conta tempo nas alas que têm alguém.
+- **Renascimento:** a consulta da ala renasce o que morreu há mais de 30 minutos (tempo real), se o Guardião dela já caiu.
 - **Placar próprio:** o tempo da campanha até derrotar Malvar e o andar mais fundo nas Catacumbas.
 - **Intervalo da consulta:** 500 ms enquanto o jogo está aberto, e 200 ms com amigo na mesma ala (`tabelas.php`, `consulta`). Decidido em 08/12/2026 para os amigos andarem quase em tempo real.
 

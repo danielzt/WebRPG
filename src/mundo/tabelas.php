@@ -529,6 +529,6 @@ return [
     'consulta' => ['sozinho' => 500, 'comAmigos' => 200], // ms entre consultas ao servidor (api/mundo)
     'monstroAcorda' => 9,   // casas de caminho até o herói para o grupo acordar
     'monstroDesiste' => 16, // longe assim, ele volta para casa
-    'renascer' => 1800,     // s de jogo na ala (só conta com herói nela) até o monstro morto voltar
+    'renascer' => 1800,     // s de tempo real até o monstro morto voltar (só em ala sem Guardião vivo)
     'renascerLonge' => 10,  // casas: nunca renasce com herói mais perto que isso da origem
 ];

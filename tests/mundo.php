@@ -1,5 +1,5 @@
 <?php
-// incluído por tests/run.php: o mundo da campanha (monstros, relógio da ala, progresso do grupo)
+// incluído por tests/run.php: o mundo da campanha (monstros, renascimento, progresso do grupo)
 $db = Db::open(':memory:');
 $c = Campanhas::criar($db, ['senha' => 'zana']);
 $base = ['senha' => 'zana', 'codigo' => $c['codigo']];
@@ -9,10 +9,11 @@ $t2 = heroiEm($db, $base + ['nome' => 'Bia', 'classe' => 'mago', 'atributos' => 
 $longe = ['x' => 36.5, 'z' => 61.5];  // chegada da ala 1, longe da gosma de 29,52
 $mundo = fn(string $tk, array $mais = []) => Mundo::consultar($db, $mais + ['token' => $tk, 'ala' => 1, 'pos' => $longe]);
 $achar = fn(array $r, string $id) => array_values(array_filter($r['monstros'], fn($m) => $m['id'] === $id))[0] ?? null;
-/** Faz o relógio da ala 1 andar sem esperar: volta o último tick no tempo. */
-$andar = function (float $s) use ($db) {
+/** Passa o tempo sem esperar: joga as mortes e as quebras para o passado. */
+$passar = function (int $s) use ($db) {
+    $db->exec("UPDATE castle_monsters SET morreu = morreu - $s");
     $st = json_decode($db->query('SELECT state FROM campaigns')->fetchColumn(), true);
-    $st['relogio']['1'] += $s;
+    $st['quebrados'] = array_map(fn($q) => $q - $s, $st['quebrados'] ?? []);
     $db->prepare('UPDATE campaigns SET state = ?')->execute([json_encode($st)]);
 };
 
@@ -30,22 +31,16 @@ $mundo($t, ['danos' => [['id' => '29,52', 'valor' => 5]]]);
 $r = $mundo($t, ['monstros' => [['id' => '29,52', 'x' => 31, 'z' => 53]], 'danos' => [['id' => '29,52', 'valor' => 1]]]);
 check('morto não anda nem morre de novo', $achar($r, '29,52')['vida'] === 0 && $achar($r, '29,52')['x'] === 30.2);
 
-$andar(1700);
-check('ainda não renasce antes de 30 min de jogo', $achar($mundo($t), '29,52')['vida'] === 0);
-$andar(200);
-check('com herói perto da origem, não renasce', $achar($mundo($t, ['pos' => ['x' => 29.5, 'z' => 55.5]]), '29,52')['vida'] === 0);
+$passar(1700);
+check('ainda não renasce antes de 30 min', $achar($mundo($t), '29,52')['vida'] === 0);
+$passar(200);
+check('com o Guardião da ala vivo, não renasce', $achar($mundo($t), '29,52')['vida'] === 0);
+$perto = ['x' => 29.5, 'z' => 55.5];
+check('com herói perto da origem, não renasce', $achar($mundo($t, ['pos' => $perto, 'eventos' => [['guardiao' => 'rei-gosmas']]]), '29,52')['vida'] === 0);
 $mundo($t2); // a Bia está longe; a Ana continua perto (consultou há pouco)
 check('nem quando outro herói consulta', $achar($mundo($t2), '29,52')['vida'] === 0);
 $mundo($t);  // a Ana se afastou
-check('renasce cheio na origem depois de 30 min de jogo', $achar($mundo($t), '29,52') === null);
-
-$st = json_decode($db->query('SELECT state FROM campaigns')->fetchColumn(), true);
-$st['tick']['1'] -= 3600; // uma hora sem ninguém na ala
-$db->prepare('UPDATE campaigns SET state = ?')->execute([json_encode($st)]);
-$antes = $st['relogio']['1'];
-$mundo($t);
-$depois = json_decode($db->query('SELECT state FROM campaigns')->fetchColumn(), true)['relogio']['1'];
-check('ala vazia fica congelada (conta no máximo 10 s)', $depois - $antes <= 10.01);
+check('Guardião vencido: renasce cheio na origem depois de 30 min', $achar($mundo($t), '29,52') === null);
 
 $r = $mundo($t, ['eventos' => [['abrir' => '1:35,16'], ['abrir' => '1:20,20'], ['abrir' => '2:35,16'], ['acender' => '1:61,53'], ['acender' => '1:5,5'], ['guardiao' => 'rei-gosmas'], ['guardiao' => 'dragao']]]);
 check('grade aberta vale para o grupo', $r['grupo']['abertas'] === ['1:35,16']);
@@ -128,7 +123,7 @@ check('entregar dá o ouro aos dois', $ouro($r) === $b0 + 25 && $ouro($mundo($t)
 check('o pedido entregue sai e entra outro', count($r['mural']) === 3 && !in_array('gosmas', array_column($r['mural'], 'id'), true));
 check('entregar de novo ou o que não está pronto não dá ouro', $ouro($mundo($t, ['eventos' => [['entregar' => 'gosmas'], ['entregar' => 'ratos']]])) === $a0 + 25);
 
-// decorações quebradas: do grupo, com o ouro de dentro para todos, e voltam pelo relógio
+// decorações quebradas: do grupo, com o ouro de dentro para todos, e voltam depois de 30 min
 $a0 = $ouro($mundo($t)); $b0 = $ouro($mundo($t2));
 $r = $mundo($t, ['eventos' => [['quebrar' => '1:44,61', 'ouro' => 2]]]);
 check('barril quebrado fica quebrado para o grupo', in_array('1:44,61', $r['grupo']['quebrados'], true) && in_array('1:44,61', $mundo($t2)['grupo']['quebrados'], true));
@@ -138,10 +133,8 @@ check('o ouro de dentro tem limite', $ouro($mundo($t, ['eventos' => [['quebrar' 
 $r = $mundo($t, ['eventos' => [['quebrar' => '1:3,3'], ['quebrar' => '1:1,1']]]);
 check('item único (poço, pedestal, o feno da pista) não quebra', !array_filter($mundo($t, ['eventos' => [['quebrar' => '1:60,32'], ['quebrar' => '1:35,28'], ['quebrar' => '1:65,9']]])['grupo']['quebrados'], fn($q) => in_array($q, ['1:60,32', '1:35,28', '1:65,9'], true)));
 check('não quebra o que não existe', !array_filter($r['grupo']['quebrados'], fn($q) => in_array($q, ['1:3,3', '1:1,1'], true)));
-$estado = fn() => json_decode($db->query("SELECT state FROM campaigns WHERE id = (SELECT campaign_id FROM heroes WHERE token = '$t')")->fetchColumn(), true);
-$e = $estado(); $e['relogio']['1'] += 2000;
-$db->prepare("UPDATE campaigns SET state = ? WHERE id = (SELECT campaign_id FROM heroes WHERE token = ?)")->execute([json_encode($e), $t]);
-check('o barril volta pelo relógio', !in_array('1:44,61', $mundo($t)['grupo']['quebrados'], true));
+$passar(2000);
+check('o barril volta depois de 30 min', !in_array('1:44,61', $mundo($t)['grupo']['quebrados'], true));
 
 // ficha do marco 4, com o progresso do grupo dentro do herói
 $antes = $ouro($mundo($t2)); $daAna = $ouro($mundo($t));
