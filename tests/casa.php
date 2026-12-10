@@ -56,3 +56,11 @@ Campanhas::salvar($db, ['token' => $t, 'ficha' => ['peixes' => ['lambari' => 10]
 check('a ficha guarda o maior de cada peixe', (array) Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['peixes'] === ['lambari' => 10]);
 check('peixe inventado na ficha dá erro', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['peixes' => ['tubarao' => 10]] + $ficha])) !== '');
 check('tamanho impossível na ficha dá erro', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['peixes' => ['lambari' => 500]] + $ficha])) !== '');
+
+// uma lareira numa parede com chão dos dois lados aparece também na rua, parecendo uma porta
+$v = Ala::numero(0);
+for ($y = 0; $y < 36; $y++) for ($x = 0; $x < 44; $x++) {
+    if ($v->casa($x, $y) !== 'F') continue;
+    $lados = array_filter([[1, 0], [-1, 0], [0, 1], [0, -1]], fn($d) => str_contains(Ala::CHAO, $v->casa($x + $d[0], $y + $d[1])));
+    check("Vila: a lareira em $x,$y só aparece de um lado", count($lados) === 1);
+}
