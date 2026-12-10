@@ -19,9 +19,9 @@ chegada = 3,52           ; casa onde o herói aparece ao entrar pela porta da al
 dica = com o goblin ladrão, nas adegas   ; onde está a chave da arena (aparece no objetivo)
 olhar = norte            ; para onde ele olha ao chegar
 musica = cozinhas
-; a silhueta, a céu aberto (public/js/vila3d.js): retângulos x,z,LxA em casas e varais de um ponto a outro
-; em telhados e torres, opcionais: xAltura e #cor do telhado (torre com cor ganha chapéu) — 3,25,9x11x3.2#4A6A9E
-; varais com @altura ganham um mastro em cada ponta; sino = x,z,altura#cor; mureta = 1 (borda em toda a água ~);
+; a silhueta, a céu aberto (public/js/vila3d.js): retângulos x,z,LxA em casas e varais de um ponto a outro
+; em telhados e torres, opcionais: xAltura e #cor do telhado (torre com cor ganha chapéu) — 3,25,9x11x3.2#4A6A9E
+; varais com @altura ganham um mastro em cada ponta; sino = x,z,altura#cor; mureta = 1 (borda em toda a água ~);
 ; base = x,z,altura (pedra que levanta o objeto daquela posição); jatos = x1,z1>x2,z2 (arco de água)
 ; telhados = 34,11,9x15    torres = 14,1,3x2    telheiros = 1,5,5x5    varais = 10,13>34,13
 
