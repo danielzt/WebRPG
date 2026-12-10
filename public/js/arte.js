@@ -69,6 +69,16 @@ export function enxaimel(reboco = PAREDES.reboco, viga = '#6B4A30') {
   return cv;
 }
 
+/** Telhado: fileiras de telha redonda, desencontradas. */
+export function telha(cor = '#B5553A') {
+  const c = hex(cor), rnd = semente(19);
+  return tex((x, y) => {
+    const fila = y >> 3, lx = (x + (fila & 1 ? 4 : 0)) & 7, ly = y & 7;
+    if (lx === 0 || (ly === 7 - (lx === 1 || lx === 7 ? 1 : 0))) return mul(c, .6);
+    return mul(c, (lx < 4 ? 1.08 : .92) * (.95 + rnd() * .1));
+  });
+}
+
 /** Lambri: a meia parede de madeira dentro das casas, com um friso em cima. */
 export function lambri() {
   const w = hex('#7A5232'), W = hex('#4A3020'), c = hex('#9A6A3E'), rnd = semente(17);

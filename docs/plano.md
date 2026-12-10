@@ -37,6 +37,7 @@ Plano para implementar em outras sessões. O nome do jogo é **Castelo Lume** (c
 | Livros e casa à venda | Decisão de 2026-12-10: na casa, **tudo é comprado** e cada canto vazio mostra uma **plaquinha de venda**; um **Livro dos Monstros** e um **Livro dos Pets** mostram em silhueta o que falta e em 3D, girando, o que já foi descoberto (marcos 33 a 35). |
 | Quintal dos pets | Decisão de 2026-12-10: o pet comprado é do herói **para sempre**; um anda com ele e os outros ficam no **quintal da casa**, onde dá para ver o que cada um faz e escolher outro (marco 36). |
 | Quem anda | Decisão de 2026-12-10: o pet segue o herói **como o mercenário** (mantém distância, não fica na frente, passeia sem sair de perto); os moradores **passeiam perto do lugar deles** e param quando o herói chega. Números em `petAnda` e `moradorAnda` (`tabelas.php`). |
+| Cara da Vila | Decisão de 2026-12-10: as casas são de **enxaimel com telhado**, as janelas acendem à noite, há toldos, bandeirinhas e interiores decorados. Telhado, toldo, varal, chaminé e telheiro são **cenário montado em código** (`vila3d.js`), como as paredes: iguais nos três desenhos. |
 | Um herói, um lugar | Decisão de 2026-12-10: se o mesmo herói entrar de novo (outra aba ou aparelho), a página anterior é desconectada e não salva mais nada. |
 
 ## 2. O que torna o jogo legal
@@ -244,6 +245,7 @@ WebRPG/
 │     ├─ telas.js          ← entrar, criar herói, loja, mapa, nível, mochila, mural
 │     ├─ controles.js      ← toque (joystick, botões) e teclado, numa interface só
 │     ├─ mundo3d.js        ← montar a ala em 3D a partir do texto, câmera
+│     ├─ vila3d.js         ← telhados, toldos, varais e chaminés da Vila
 │     ├─ combate.js        ← projéteis, monstros, dano
 │     └─ arte.js           ← texturas e sprites em código (vindos de docs/referencias)
 ├─ src/

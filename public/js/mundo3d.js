@@ -7,6 +7,7 @@ import { criarObjeto3d, GENTE_NOMES } from './objetos3d.js';
 import { criarGente3d } from './gente3d.js';
 import { criarObjetoDetalhado3d } from './objetos-detalhados3d.js';
 import { criarMagias } from './magias.js';
+import { montarVila, retangulos, dentroDe } from './vila3d.js';
 
 // K (portão com chave) e S (passagem secreta) são chão no desenho, mas começam fechados: cada um vira
 // uma peça separada (grade ou "tampão" de parede) que some quando abre (abrir(x, y)).
@@ -190,7 +191,11 @@ export function montarAla(ala) {
   const ehAlto = (x, y) => !aberto(x, y) && !(casa(x, y) in BAIXO) && casa(x, y) !== 'G';
   const naBorda = (x, y) => x <= 0 || y <= 0 || x >= L - 1 || y >= A - 1;
   /** Altura de uma parede vista a céu aberto: muralha da borda 3, muralha baixa de dentro 1,6, casa 2,5 (ou o teto de dentro). */
+  // Vila: debaixo de telhado todo bloco tem 3 de altura (o beiral assenta certo); as torres do portão, 4
+  const telhados = retangulos(ala.info.telhados), torres = retangulos(ala.info.torres);
   const alturaCeu = (x, y) => {
+    if (dentroDe(torres, x, y)) return 4;
+    if (dentroDe(telhados, x, y)) return 3;
     const c = casa(x, y);
     const muralha = c === 'T' || ('BtPWVE'.includes(c) && VIZ.some(([dx, dy]) => casa(x + dx, y + dy) === 'T'));
     if (naBorda(x, y) || x < 0 || y < 0 || x >= L || y >= A) return muralha || x < 0 || y < 0 || x >= L || y >= A ? 3 : 2.5;
@@ -370,6 +375,16 @@ export function montarAla(ala) {
     for (const px of [x + 0.07, x + 0.93]) { peca(0.16, 1.2, 0.16, px, 0.6, z, madeira); peca(0.2, 0.14, 0.2, px, 1.27, z, ouro); }
     for (const py of [0.28, 0.7]) peca(0.07, 0.12, 0.8, x + 0.1, py, z + para * 0.45, madeira);
     for (const d of [0.2, 0.45, 0.7, 0.85]) peca(0.06, 0.8, 0.09, x + 0.1, 0.48, z + para * d, madeira);
+  }
+  let fumaca = null;
+  if (ala.numero === 0) {
+    const janelas = [];
+    for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) {
+      if (!'wW'.includes(casa(x, y))) continue;
+      for (const [dx, dy] of VIZ) if (aberto(x + dx, y + dy) && !tetoDe(x + dx, y + dy)) janelas.push([x, y, dx, dy]);
+    }
+    const [cx0, cy0] = String(ala.info.chegada).split(',').map(Number), { amb, tinta } = ambDe(cx0, cy0);
+    fumaca = montarVila(ala, { cena, textura, luzEm, ceuLuz: tinta.map((v) => v * amb), janelas });
   }
   const pecas = new Map(); // "x,y" => malha do portão ou do tampão, para esconder quando abrir
   for (const [chave, l] of lotes.entries()) {
@@ -618,6 +633,7 @@ export function montarAla(ala) {
   let tAntes = null;
   const animar = (t, cam) => {
     magias.passo(Math.min(0.05, t - (tAntes ?? t))); tAntes = t;
+    fumaca?.(t);
     chamas.forEach((s, i) => {
       const [h, y, cor] = s.userData.base, f = Math.sin(t * 11 + i * 2.3) * 0.5 + Math.sin(t * 17.3 + i) * 0.5; // de -1 a 1, cada chama no seu tempo
       s.scale.y = h * (1 + f * 0.06); s.position.y = y + h * f * 0.03; // cresce para cima, o pé fica no lugar

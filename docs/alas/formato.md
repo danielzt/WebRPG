@@ -19,6 +19,8 @@ chegada = 3,52           ; casa onde o herói aparece ao entrar pela porta da al
 dica = com o goblin ladrão, nas adegas   ; onde está a chave da arena (aparece no objetivo)
 olhar = norte            ; para onde ele olha ao chegar
 musica = cozinhas
+; só na Vila, a silhueta (public/js/vila3d.js): retângulos x,z,LxA em casas e varais de um ponto a outro
+; telhados = 34,11,9x15    torres = 14,1,3x2    telheiros = 1,5,5x5    varais = 10,13>34,13
 
 [mapa]
 ################ ...   ; exatamente "altura" linhas com "largura" caracteres cada
@@ -98,6 +100,7 @@ Cada linha é um retângulo com uma letra (`A`–`Z` e depois `a`–`z`). Uma ca
 | `nevoa` | cor e força | `nevoa=#140C0A:.14` |
 | `tapete` | cor do tapete `r`, mais a cor da franja | `tapete=#A8243A:#F2C14E` |
 | `estandarte` | cor dos estandartes `B` | `estandarte=#2F5FA8` |
+| `lambri` | Meia parede de madeira por dentro da sala (usada na Vila) | `lambri` |
 | `quadros` | `paisagem`, `retrato`, `nobre`, `malvar`, `mapa`, `caca`, `natureza-morta` (pode mais de um) | `quadros=retrato,paisagem` |
 | `segura` | A sala é santuário: sem combate, e os monstros não entram | `segura` |
 | `cerca` | Textura das casas `H`: `viva` (padrão), `madeira`, `ferro` | `cerca=madeira` |
