@@ -1774,6 +1774,10 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       const k = Math.min(1, dt * 6);
       Object.assign(h, { x: a.x, z: a.z, y: mundo.alturaEm(a.x, a.z) });
       h.angulo += angDif((a.ta ?? 0) - h.angulo) * k;
+      // o que a arma na mão (1ª pessoa) olha
+      Object.assign(h, { golpes: a.golpes, combo: a.combo, golpe: a.golpeT >= 0 && a.golpeT <= GP.passo(classe.arma, a.combo).dura ? a.golpeT : -1,
+        andando: Math.hypot(a.vx || 0, a.vz || 0) > 0.3 });
+      if (h.andando) h.passo += dt * 9;
     }
     for (const m of monstros) { if (m.vida <= 0) continue; if (m.servidor) irAoServidor(m, dt); posicionar(m); }
   }

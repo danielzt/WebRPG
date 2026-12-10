@@ -1,7 +1,8 @@
-// Gestão, "Assistir": a ala do herói em 3D com a câmera atrás dele. Só lê o servidor (op 'assistir'): nada é enviado nem salvo.
+// Gestão, "Assistir": a ala do herói em 3D, com a câmera atrás dele (3ª pessoa) ou nos olhos dele (1ª). Só lê o servidor (op 'assistir'): nada é enviado nem salvo.
 import { api, errorText } from '../api.js';
 import { montarAla, naHora } from './mundo3d.js';
 import { criarJogo } from './combate.js';
+import { criarMao } from './mao3d.js';
 import * as sons from './sons.js';
 
 const nada = () => {};
@@ -9,7 +10,7 @@ const nada = () => {};
 /** Começa a assistir. O primeiro erro (não está jogando) sobe para a Gestão mostrar. */
 export async function assistir({ pedir, id, tabelas, renderer, cena, camera, olho, atras, telas }) {
   let estado = await pedir('assistir', { id });
-  let jogo = null, mundo = null, alaN = null, fim = false, antes = performance.now();
+  let jogo = null, mundo = null, alaN = null, fim = false, antes = performance.now(), primeira = false, mao = null;
 
   const montar = async () => {
     const ala = naHora(await api(`ala?n=${estado.ala}&herois=${estado.herois}`), tabelas.dia);
@@ -29,16 +30,18 @@ export async function assistir({ pedir, id, tabelas, renderer, cena, camera, olh
   };
   const desmontar = () => { if (mundo) { cena.remove(mundo.cena); if (mundo.ceu) cena.remove(mundo.ceu); } };
 
-  const painel = document.createElement('div'), texto = document.createElement('span'), parar = document.createElement('button');
+  const painel = document.createElement('div'), texto = document.createElement('span'), parar = document.createElement('button'), trocar = document.createElement('button');
   painel.style.cssText = 'position:fixed;top:8px;left:8px;z-index:20;display:flex;gap:12px;align-items:center;padding:8px 12px;background:#2A1A10E6;color:#FFF4DC;border-radius:8px';
   parar.type = 'button'; parar.textContent = 'Parar de assistir';
-  parar.style.cssText = 'background:#FFE08A;color:#2A1A10;border:0;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer';
+  trocar.type = 'button'; trocar.textContent = 'Câmera: 3ª pessoa';
+  trocar.addEventListener('click', () => { primeira = !primeira; trocar.textContent = `Câmera: ${primeira ? '1ª' : '3ª'} pessoa`; });
+  for (const b of [trocar, parar]) b.style.cssText = 'background:#FFE08A;color:#2A1A10;border:0;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer';
   texto.setAttribute('role', 'status');
-  painel.append(texto, parar);
+  painel.append(texto, trocar, parar);
 
   const hud = document.querySelector('#hud'), arma = document.querySelector('#espada');
   parar.addEventListener('click', () => {
-    fim = true; desmontar(); painel.remove(); sons.musica(null);
+    fim = true; desmontar(); mao?.liberar(); painel.remove(); sons.musica(null);
     hud.style.display = arma.style.display = ''; telas.hidden = false;
   });
   await montar();
@@ -65,11 +68,18 @@ export async function assistir({ pedir, id, tabelas, renderer, cena, camera, olh
     jogo.assistir(dt);
     const h = jogo.heroi;
     camera.rotation.set(0, -h.angulo, 0, 'YXZ');
-    atras(h, mundo);
+    const a = jogo.amigos.get(id);
+    if (a) a.sprite.visible = !primeira; // nos olhos dele, o boneco taparia a vista
+    if (primeira) camera.position.set(h.x, h.y + olho, h.z); else atras(h, mundo);
     mundo.ceu?.position.copy(camera.position);
     mundo.animar(agora / 1000, camera.position);
     sons.ouvir(h.x, h.z, h.angulo);
     renderer.render(cena, camera);
+    if (primeira && a && a.vida > 0) {
+      mao ||= criarMao(estado.heroi.classe, jogo.classe.arma);
+      mao.passo(dt, h, mundo.luzEm(h.x, h.z));
+      mao.desenhar(renderer, camera.aspect);
+    }
     requestAnimationFrame(quadro);
   };
   requestAnimationFrame(quadro);
