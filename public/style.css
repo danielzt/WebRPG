@@ -57,6 +57,7 @@ body[data-modo="toque"] #campanha { top: calc(40px + env(safe-area-inset-top)); 
 .nome[hidden] { display: none; }
 .nome i { display: block; height: 3px; margin: 1px auto 0; width: 40px; background: #C0392B; max-width: 40px; }
 .nome.amigo { color: #8FE0FF; } .nome.amigo i { background: #3AA86A; }
+.nome small { display: block; font-size: 9px; color: #F3E3BF; } .nome i[hidden] { display: none; } .nome.npc { color: #FFE08A; }
 .nome.facil { color: #B8B4AC; } .nome.igual { color: #FFF; } .nome.forte { color: #FFB347; } .nome.perigo { color: #FF5A4A; }
 
 #mira { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -3px 0 0 -3px; background: #FFF4DC; border: 1px solid #2A1A10; pointer-events: none; }

@@ -5,6 +5,7 @@
 import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
 import * as I from './itens.js';
 import { criarBoneco } from './bonecos.js';
+import { NPCS } from './balcao.js';
 import { criarMonstro3d, modo } from './monstros3d.js';
 import * as GP from './golpes.js';
 import { criarChefe2 } from './chefes2.js';
@@ -1867,9 +1868,12 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       nomes: [
         ...monstros.filter((m) => m.vida > 0 && Math.hypot(m.x - h.x, m.z - h.z) < 7).map((m) => ({ m, texto: `${m.nome} · nv ${m.nivel}`, cor: corNivel(m.nivel), vida: m.vida / m.vidaMax })),
         ...[...amigos.values()].map((a) => ({ m: a, texto: `${a.nome} · nv ${a.nivel}`, cor: 'amigo', vida: a.vidaMax ? a.vida / a.vidaMax : 1 })),
-        ...mercs.map((m) => ({ m, texto: `${m.d.nome} · nv ${m.d.nivel}`, cor: 'amigo', vida: m.d.vida / m.s.vidaMax })), // marco 22
-        ...[...amigos.values()].flatMap((a) => (a.mercs || []).map((mm) => ({ m: mm, texto: `${mm.nome} · nv ${mm.nivel}`, cor: 'amigo', vida: mm.vida / mm.vidaMax }))),
+        ...mercs.map((m) => ({ m, texto: `${m.d.nome} · nv ${m.d.nivel}`, funcao: `Mercenário · ${T.classes[m.d.classe].nome}`, cor: 'amigo', vida: m.d.vida / m.s.vidaMax })), // marco 22
+        ...[...amigos.values()].flatMap((a) => (a.mercs || []).map((mm) => ({ m: mm, texto: `${mm.nome} · nv ${mm.nivel}`, funcao: `Mercenário · ${T.classes[mm.classe].nome}`, cor: 'amigo', vida: mm.vida / mm.vidaMax }))),
+        ...objetos.filter((v) => v.o.tipo === 'npc' && v.sprite.visible && Math.hypot(v.x - h.x, v.z - h.z) < 7)
+          .map((v) => { const [texto, funcao] = NPCS[v.o.nome] || [v.o.nome]; return { m: v, texto, funcao, cor: 'npc' }; }),
       ],
+      eu: `${dados.nome} · nv ${f.nivel}`, // em cima do próprio herói, na 3ª pessoa
       bussola: {
         angulo: h.angulo,
         marcas: [

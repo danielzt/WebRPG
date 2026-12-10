@@ -7,6 +7,14 @@ const QUEM = {
   dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', rei: 'O rei', placar: 'Placar da Taverna', final: 'Fim! O Castelo Lume está livre', santuario: 'Santuário', mochila: 'Mochila',
 };
 
+/** O que aparece em cima de cada morador: [nome, função]. O mural e o placar são coisas: só o nome. */
+export const NPCS = {
+  mercador: ['Teobaldo', 'Mercador'], noturna: ['Zélia', 'Mercadora da noite'], ferreira: ['Ruta', 'Ferreira'], tratadora: ['Lia', 'Tratadora de bichinhos'],
+  curandeira: ['Ilma', 'Curandeira'], capitao: ['Brás', 'Capitão dos mercenários'], dora: ['Dora', 'Contadora de histórias'], pipo: ['Pipo', 'Menino da Vila'],
+  cozinheiro: ['Vô Bento', 'Cozinheiro'], bibliotecario: ['Mestre Anselmo', 'Bibliotecário'], carcereiro: ['Bruno', 'Carcereiro'],
+  princesa: ['A princesa', 'Realeza'], rei: ['O rei', 'Realeza'], mural: ['Mural de Pedidos'], placar: ['Placar da Taverna'],
+};
+
 /** Tempo da campanha, da criação até vencer Malvar: dias, horas e minutos. */
 export function tempo(s) {
   const d = Math.floor(s / 86400), hs = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);

@@ -478,17 +478,20 @@ function atualizarPainel(p) {
   if (p.chefe) { escrever(ch.querySelector('span'), p.chefe.fase2 ? `${p.chefe.nome} · ${p.chefe.fase2}` : p.chefe.nome); barra(ch.querySelector('i'), p.chefe.vida); }
   $('#morte').hidden = !p.morto;
   escrever($('#morte p'), p.levantavel ? 'Um amigo pode te levantar: ele aperta USAR perto de você. Se ninguém vier, você volta ao santuário.' : 'Suas poções ficaram num saco onde você caiu. Volte para buscá-lo.');
-  // nome e nível sobre os monstros perto
-  while (nomes.length < p.nomes.length) { const d = document.createElement('div'); d.className = 'nome'; d.innerHTML = '<span></span><i></i>'; $('#nomes').append(d); nomes.push(d); }
+  // nome sobre monstros, moradores, amigos, mercenários e, na 3ª pessoa, o próprio herói
+  const lista = boneco?.visible ? [...p.nomes, { m: { x: boneco.position.x, z: boneco.position.z, sprite: boneco }, texto: p.eu, cor: 'amigo' }] : p.nomes;
+  while (nomes.length < lista.length) { const d = document.createElement('div'); d.className = 'nome'; d.innerHTML = '<span></span><small></small><i></i>'; $('#nomes').append(d); nomes.push(d); }
   nomes.forEach((d, i) => {
-    const n = p.nomes[i];
+    const n = lista[i];
     if (!n) { d.hidden = true; return; }
     const [l, t, naFrente] = projetar(n.m.x, n.m.sprite.position.y + (n.m.sprite.altura ?? n.m.sprite.scale.y / 2) + 0.12, n.m.z);
     d.hidden = !naFrente;
     d.style.left = l + '%'; d.style.top = t + '%';
     d.className = 'nome ' + n.cor;
     escrever(d.firstChild, n.texto);
-    barra(d.lastChild, n.vida);
+    escrever(d.children[1], n.funcao || '');
+    d.lastChild.hidden = n.vida == null; // morador e o próprio herói não têm barra
+    if (n.vida != null) barra(d.lastChild, n.vida);
   });
   const seta = $('#seta');
   seta.hidden = !p.ajuda;
