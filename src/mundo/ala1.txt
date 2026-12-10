@@ -141,7 +141,7 @@ monstro rato 63,23 grupo=r1
 luz 60,11 raio=3 forca=.8 cor=#FFF0C0   ; o sol entrando pela porta
 decor feno 63,8
 decor feno 65,7
-decor feno 65,9 cor=#E8D080 unico   ; a pista: um feno de cor diferente (unico: não quebra)
+decor feno 65,9 cor=#8FBF4A unico   ; a pista: um feno de cor diferente (unico: não quebra)
 bau 57,3 comum
 bau 68,8 segredo
 monstro morcego 58,8 grupo=m3

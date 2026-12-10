@@ -147,7 +147,7 @@ export function montarAla(ala) {
     for (const i of [0, 1, 2, 0, 2, 3]) { l.pos.push(...pts[i]); l.uv.push(...uvs[i]); l.cor.push(...cores[i]); }
   };
 
-  const texParede = (x, y) => { const [tipo, cor] = partes(props(x, y).parede, 'tijolo'); return ['parede:' + tipo + (cor || ''), () => arte.parede(tipo, cor)]; };
+  const texParede = (x, y) => { const [tipo, cor] = partes(props(Math.max(0, Math.min(ala.largura - 1, x)), Math.max(0, Math.min(ala.altura - 1, y))).parede, 'tijolo'); return ['parede:' + tipo + (cor || ''), () => arte.parede(tipo, cor)]; };
 
   /**
    * Face vertical na borda entre a casa aberta (fx, fy) e a vizinha na direção (dx, dy), de y0 a y1.
@@ -197,7 +197,7 @@ export function montarAla(ala) {
     if (dentroDe(torres, x, y)) return 4;
     if (dentroDe(telhados, x, y)) return 3;
     const c = casa(x, y);
-    const muralha = c === 'T' || ('BtPWVE'.includes(c) && VIZ.some(([dx, dy]) => casa(x + dx, y + dy) === 'T'));
+    const muralha = c === 'T' || ('BtPWVES'.includes(c) && VIZ.some(([dx, dy]) => casa(x + dx, y + dy) === 'T'));
     if (naBorda(x, y) || x < 0 || y < 0 || x >= L || y >= A) return muralha || x < 0 || y < 0 || x >= L || y >= A ? 3 : 2.5;
     if (muralha) return 1.6;
     let h = 2.5;
@@ -229,13 +229,13 @@ export function montarAla(ala) {
     const c = casa(x, y);
     if (ehAlto(x, y)) {
       // por cima de uma parede só se vê a céu aberto: tampa, e ameias na muralha
-      // na Vila, todo bloco tem tampa: um bloco alto aparece por trás de um mais baixo
-      const aoCeu = ala.numero === 0 || VIZ.some(([dx, dy]) => !ehAlto(x + dx, y + dy) && !tetoDe(x + dx, y + dy));
+      // na Vila, todo bloco tem tampa (e a muralha em toda ala): um bloco alto aparece por trás de um mais baixo
+      const aoCeu = ala.numero === 0 || ehMuralha(x, y) || VIZ.some(([dx, dy]) => !ehAlto(x + dx, y + dy) && !tetoDe(x + dx, y + dy));
       if (!aoCeu) continue;
       const h = alturaCeu(x, y), t = texDe(x, y);
       tampa(x, y, h, t);
       // o degrau entre duas paredes de alturas diferentes (fora do mapa não conta)
-      if (ala.numero === 0) for (const [dx, dy] of VIZ) {
+      for (const [dx, dy] of VIZ) {
         const nx = x + dx, ny = y + dy;
         if (nx >= 0 && ny >= 0 && nx < L && ny < A && ehAlto(nx, ny) && alturaCeu(nx, ny) < h) face(lote(t[0], t[1]), nx, ny, -dx, -dy, alturaCeu(nx, ny), h);
       }
@@ -326,6 +326,15 @@ export function montarAla(ala) {
       }
     }
     if (c === 'C') colunas.push([x, y, h, teto ? teto.altura : 2.4]);
+    // o portão da ala cortado na muralha: fecha em cima, até a altura das paredes dos lados
+    if (c === 'X' && !teto && naBorda(x, y)) {
+      const cima = Math.max(0, ...VIZ.map(([dx, dy]) => [x + dx, y + dy]).filter(([nx, ny]) => nx >= 0 && ny >= 0 && nx < L && ny < A && ehAlto(nx, ny)).map(([nx, ny]) => alturaCeu(nx, ny)));
+      if (cima > h + 1.6) {
+        const [k, f] = texParede(x, y);
+        for (const [dx, dy] of VIZ) { const nx = x + dx, ny = y + dy; if (aberto(nx, ny) && casa(nx, ny) !== 'X') face(lote(k, f), nx, ny, -dx, -dy, h + 1.6, cima); }
+        tampa(x, y, cima, [k, f, false]);
+      }
+    }
     // porta: verga de parede acima de 1,6, dos dois lados da passagem
     if (c === 'D') {
       const cima = Math.max(teto ? teto.altura : 0, alturaCeu(x, y));
