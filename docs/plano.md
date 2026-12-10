@@ -36,6 +36,7 @@ Plano para implementar em outras sessões. O nome do jogo é **Castelo Lume** (c
 | Casa e pescaria | Decisão de 2026-12-09: a **casa do grupo fica no próprio mapa da Vila** (não é uma ala nova), **uma por grupo**, mobiliada com o ouro de quem compra e mostrada a todos. A **pescaria é num lago da Vila**, ligado ao fosso (marcos 30 a 32). |
 | Livros e casa à venda | Decisão de 2026-12-10: na casa, **tudo é comprado** e cada canto vazio mostra uma **plaquinha de venda**; um **Livro dos Monstros** e um **Livro dos Pets** mostram em silhueta o que falta e em 3D, girando, o que já foi descoberto (marcos 33 a 35). |
 | Quintal dos pets | Decisão de 2026-12-10: o pet comprado é do herói **para sempre**; um anda com ele e os outros ficam no **quintal da casa**, onde dá para ver o que cada um faz e escolher outro (marco 36). |
+| Quem anda | Decisão de 2026-12-10: o pet segue o herói **como o mercenário** (mantém distância, não fica na frente, passeia sem sair de perto); os moradores **passeiam perto do lugar deles** e param quando o herói chega. Números em `petAnda` e `moradorAnda` (`tabelas.php`). |
 | Um herói, um lugar | Decisão de 2026-12-10: se o mesmo herói entrar de novo (outra aba ou aparelho), a página anterior é desconectada e não salva mais nada. |
 
 ## 2. O que torna o jogo legal

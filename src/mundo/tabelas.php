@@ -339,6 +339,11 @@ return [
     // no monstro acordado mais perto a até 'alcance' casas do herói. voa: altura do chão (o olho fica a 0,7).
     // nivel: o nível do herói que o pet pede (pedido do usuário em 2026-12-09: caros, pelo nível, e nos níveis 1 e 2 só enfeite).
     // enfeite: só segue o herói. defesa: fração a menos no dano que o herói leva. ouro: fração a mais no ouro dos monstros.
+    // como o pet anda (como o mercenário): até 'folga' casas do herói passeia 'passo' casas a cada 'toa' s; mais longe, vem até
+    // ficar a 'perto'; preso a mais de 'longe', aparece atrás dele
+    'petAnda' => ['folga' => 3.5, 'perto' => 2, 'longe' => 9, 'velocidade' => 3.6, 'toa' => [1.5, 4], 'passo' => 1],
+    // os moradores (gente) passeiam até 'raio' casas do lugar deles e param com o herói a menos de 'parar' casas
+    'moradorAnda' => ['raio' => 1.2, 'velocidade' => 0.8, 'toa' => [3, 8], 'parar' => 2.5],
     'pets' => [
         'pintinho' => ['nome' => 'Pintinho', 'texto' => 'Só enfeite: pia e segue você por aí.', 'enfeite' => true, 'cada' => 99, 'preco' => 150, 'nivel' => 1, 'voa' => 0],
         'gatinho' => ['nome' => 'Gatinho', 'texto' => 'Só enfeite: ronrona e segue você por aí.', 'enfeite' => true, 'cada' => 99, 'preco' => 250, 'nivel' => 1, 'voa' => 0],

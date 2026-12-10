@@ -12,6 +12,8 @@ import { CORES_MAGIA } from './magias.js';
 import { criarChefe2 } from './chefes2.js';
 import { criarCasa } from './casa.js';
 import { criarPesca, precoPeixe } from './pesca.js';
+import { passoPet, passoMorador } from './passeio.js';
+import { GENTE_NOMES } from './objetos3d.js';
 import { horaDe } from './mundo3d.js';
 /** Número de ala que é um andar das Catacumbas (7 a 999); de 1001 em diante é o Ato 2. */
 const catacumba = (n) => n >= 7 && n <= 999;
@@ -1038,23 +1040,25 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     return { id, d: T.pets[id], corpo, x, z, fase: 0, t: T.pets[id].cada, adulto, k: adulto ? T.petAdulto.mais : 1 };
   };
   const petAdulto = (id) => (f.petVitorias[id] || 0) >= T.petAdulto.vitorias;
-  /** Anda até um pouco à frente e à direita do dono (dá para ver em 1ª pessoa), sem entrar em parede, e olha para onde ele olha. */
+  /** A vaga atrás de quem está em (x, z) olhando para `angulo`; na parede, o próprio lugar dele. */
+  const atrasDe = (x, z, angulo) => { const ax = x - Math.sin(angulo) * T.petAnda.perto, az = z + Math.cos(angulo) * T.petAnda.perto; return mundo.parede(ax, az) ? [x, z] : [ax, az]; };
+  /** Segue o dono como o mercenário (passeio.js); parado, olha para ele. */
   const seguir = (p, x, z, angulo, dt) => {
-    const s = Math.sin(angulo), c = Math.cos(angulo), tx = x + s * 2.2 + c * 0.8, tz = z - c * 2.2 + s * 0.8;
-    const [ax, az] = mundo.parede(tx, tz) ? [x, z] : [tx, tz];
-    const k = Math.min(1, dt * 4), dx = (ax - p.x) * k, dz = (az - p.z) * k;
-    if (p.pulo > 0) p.pulo -= dt; else { p.x += dx; p.z += dz; } // a raposa, pulando num monstro, fica lá um instante
-    p.fase += Math.hypot(dx, dz) * 8;
+    const x0 = p.x, z0 = p.z;
+    let andou = 0;
+    if (p.pulo > 0) p.pulo -= dt; // a raposa, pulando num monstro, fica lá um instante
+    else andou = passoPet(p, { x, z }, atrasDe(x, z, angulo), T.petAnda, dt, (px, pz) => !mundo.parede(px, pz));
+    p.fase += andou * 8;
     const voa = p.d.voa ? p.d.voa + Math.sin(performance.now() / 300 + p.x) * 0.06 : Math.abs(Math.sin(p.fase)) * 0.05;
     p.corpo.position.set(p.x, mundo.alturaEm(p.x, p.z) + p.corpo.scale.y / 2 + voa, p.z);
     p.corpo.tingir(...mundo.luzEm(p.x, p.z));
-    if (p.corpo.isGroup) p.corpo.rotation.y = Math.atan2(s, -c);
+    if (p.corpo.isGroup) p.corpo.rotation.y = andou ? Math.atan2(p.x - x0, p.z - z0) : Math.atan2(x - p.x, z - p.z);
     p.corpo.mexer(p.fase, performance.now() / 1000);
   };
   let pet = null;
   const trocarPet = () => {
     pet?.corpo.removeFromParent();
-    pet = f.pet && T.pets[f.pet] ? novoPet(f.pet, h.x, h.z, petAdulto(f.pet)) : null;
+    pet = f.pet && T.pets[f.pet] ? novoPet(f.pet, ...atrasDe(h.x, h.z, h.angulo), petAdulto(f.pet)) : null;
   };
   trocarPet();
   // ---------- mercenários (marco 22): contratados na Vila, seguem o herói em fila atrás dele e lutam; caído, o mercenário vai embora ----------
@@ -1828,6 +1832,14 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     }
     if (pet) { seguir(pet, h.x, h.z, h.angulo, dt); ajudaPet(dt); }
     if (mercs.length) passoMercs(dt);
+    for (const v of mundo.objetos) { // os moradores passeiam perto do lugar deles
+      if (v.o.tipo !== 'npc' || !GENTE_NOMES[v.nome] || !v.sprite.visible) continue;
+      const x0 = v.x, z0 = v.z, chao = mundo.alturaEm(...(v.lar || [v.x, v.z]));
+      v.andando = passoMorador(v, h, T.moradorAnda, dt, (x, z) => mundo.alturaEm(x, z) === chao && mundo.podeEstar(x, z, chao)) > 0;
+      if (!v.andando) continue;
+      v.sprite.position.x = v.x; v.sprite.position.z = v.z;
+      if (!v.sprite.isSprite) v.sprite.rotation.y = Math.atan2(v.x - x0, v.z - z0);
+    }
     if (luzOrbe) passoLuz(dt);
     for (const m of monstros) {
       if (m.vida <= 0) continue;

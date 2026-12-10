@@ -590,7 +590,7 @@ export function montarAla(ala) {
       if (v.o.tipo === 'npc') {
         const [h, y] = s.userData.base, k = Math.sin(t * 2.4 + i * 1.7) * 0.02; s.scale.y = h * (1 + k); s.position.y = y + h * k / 2;
         // morador em 3D se vira para o herói quando ele chega perto (placa não)
-        if (!s.isSprite && GENTE_NOMES[v.nome] && Math.hypot(cam.x - v.x, cam.z - v.z) < 5) s.rotation.y = Math.atan2(cam.x - v.x, cam.z - v.z);
+        if (!s.isSprite && !v.andando && GENTE_NOMES[v.nome] && Math.hypot(cam.x - v.x, cam.z - v.z) < 5) s.rotation.y = Math.atan2(cam.x - v.x, cam.z - v.z);
       } else if (LUZ_DE_DECOR[v.nome]) {
         const [h, y, cor] = s.userData.base, f = Math.sin(t * 11 + i * 2.3);
         s.material.color.copy(cor).multiplyScalar(1 + f * 0.08);
