@@ -75,14 +75,19 @@ Decisão do usuário (2026-12-09): na 1ª pessoa, a mão e a arma são 3D, com u
 - `public/js/magias.js`: faíscas em quadradinhos, brilhos, raios e os projéteis do Mago com rastro e explosão (`CORES_MAGIA`, uma cor por habilidade). Valem também no modo simples.
 - Para ver os golpes quadro a quadro: `/webrpg/previa-mao.html`; em movimento: `?vivo=mago` (ou `guerreiro`, `guardiao`, `arqueiro`).
 
+## Nitidez
+
+Decisão do usuário (2026-12-10): o menu tem "Nitidez" com **pixelado** (150 linhas, o padrão e o estilo do jogo), **médio** (360) e **liso** (a resolução da tela). As texturas continuam de 32×32 nos três. Fica guardado no aparelho (`lume.nitidez`).
+
 ## 3D detalhado
 
-Decisão do usuário (2026-12-10): o menu "Desenho" tem três jeitos: **3D detalhado**, **3D** e **2D**. O detalhado vale hoje para os moradores; os inimigos entram depois.
+Decisão do usuário (2026-12-10): o menu "Desenho" tem três jeitos: **3D detalhado**, **3D** e **2D**. O detalhado vale para os moradores, os inimigos, os Guardiões e os pets.
 
 - `public/js/gente3d.js`: cada morador com relevo, contorno, os apetrechos dele e um gesto (a Ferreira martela, o Rei coça a cabeça). 4 desenhos por morador. Morador novo sem o detalhado não passa em `tests/js/gente3d.test.mjs`.
+- `public/js/inimigos3d.js`: cada inimigo, Guardião e pet com olhos e dentes em relevo, contorno e um movimento dele, nas cores do desenho 2D (a cor da ala pinta junto). Monstro ou pet novo sem o detalhado não passa em `tests/js/inimigos3d.test.mjs`.
 - Sem escolha no menu, começa no detalhado e, abaixo de 40 fps, desce um degrau por vez.
 - Os heróis são sempre os detalhados, nos três modos.
-- Para ver: `/webrpg/previa-npcs.html` (`?vivo` em movimento).
+- Para ver: `/webrpg/previa-npcs.html` e `/webrpg/previa-inimigos.html` (`?vivo` em movimento).
 
 ## Os heróis em 3D
 

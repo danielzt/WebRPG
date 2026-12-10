@@ -511,6 +511,9 @@ export function montarAla(ala) {
   const geoCisco = new THREE.BufferGeometry(); geoCisco.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const ciscos = new THREE.Points(geoCisco, new THREE.PointsMaterial({ color: temCeu ? '#FFF2B8' : '#E8D8B0', size: 2, sizeAttenuation: false, transparent: true, opacity: 0.6, depthWrite: false, fog: true }));
   ciscos.frustumCulled = false; cena.add(ciscos);
+  // o tamanho dos pontos é em pixels: cresce com a nitidez para não sumirem
+  const buf = new THREE.Vector2(), crescer = (p) => { p.onBeforeRender = (r) => { p.material.size = Math.max(2, r.getDrawingBufferSize(buf).y / 75); }; };
+  crescer(ciscos);
   const volta = (v, n) => ((v % n) + n) % n;
   const tipoCeu = props(cx, cy).ceu || 'dia', noite = tipoCeu === 'noite';
 
@@ -519,7 +522,7 @@ export function montarAla(ala) {
     const pos = new Float32Array(n * 3), cor = new Float32Array(n * 3), geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
     const p = new THREE.Points(geo, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, fog: false }));
-    p.frustumCulled = false; cena.add(p);
+    p.frustumCulled = false; cena.add(p); crescer(p);
     return { pos, cor, geo };
   };
   const fagulhas = pontos(48), perto = []; // 8 fagulhas em cada um dos 6 fogos mais perto

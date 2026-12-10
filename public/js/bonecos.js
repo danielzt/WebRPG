@@ -209,7 +209,7 @@ function capa(g, classe, C) {
 // ---------- juntar as peças de uma parte numa malha só ----------
 const SOL = new THREE.Vector3(-0.45, 0.8, 0.5).normalize(), TRACO = 0.028;
 /** Troca as peças de dentro de `raiz` por uma malha só: cor e sombra nos vértices; o contorno são as faces viradas para dentro. */
-export function assar(raiz, material) {
+export function assar(raiz, material, traco = TRACO) {
   const pos = [], cores = [], v = new THREE.Vector3(), n = new THREE.Vector3(), tinta = new THREE.Color();
   const inverso = new THREE.Matrix4(), m = new THREE.Matrix4(), nm = new THREE.Matrix3(), casca = new THREE.Matrix4();
   raiz.updateMatrixWorld(true); inverso.copy(raiz.matrixWorld).invert();
@@ -226,9 +226,9 @@ export function assar(raiz, material) {
     if (o.userData.fino) return;
     g.computeBoundingBox();
     const tam = g.boundingBox.getSize(new THREE.Vector3()), centro = g.boundingBox.getCenter(new THREE.Vector3());
-    if (Math.min(tam.x, tam.y, tam.z) * o.getWorldScale(v).x < 0.03) return;
-    casca.makeScale((tam.x + TRACO) / tam.x, (tam.y + TRACO) / tam.y, (tam.z + TRACO) / tam.z)
-      .setPosition(-centro.x * TRACO / tam.x, -centro.y * TRACO / tam.y, -centro.z * TRACO / tam.z);
+    if (Math.min(tam.x, tam.y, tam.z) * o.getWorldScale(v).x < traco * 1.07) return;
+    casca.makeScale((tam.x + traco) / tam.x, (tam.y + traco) / tam.y, (tam.z + traco) / tam.z)
+      .setPosition(-centro.x * traco / tam.x, -centro.y * traco / tam.y, -centro.z * traco / tam.z);
     casca.premultiply(m);
     tinta.copy(CONTORNO.color);
     for (let i = 0; i < p.count; i += 3) for (const j of [0, 2, 1]) { // ao contrário: só se vê por trás da peça

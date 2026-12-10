@@ -4,11 +4,13 @@
 // com a mesma interface do sprite em combate.js: tingir, piscar, trocar, opacidade e mexer. Sem modelo, devolve null.
 import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
 import { SPRITES } from './arte.js';
-import { pix } from './bonecos.js';
+import { pix, assar } from './bonecos.js';
+import { CONTORNO } from './pecas.js';
+import { INIMIGOS, oficinaDetalhada } from './inimigos3d.js';
 
 /**
- * Os três jeitos de desenhar (menu "Desenho"): 2D (simples), 3D e 3D detalhado (por enquanto só os moradores; sem escolha,
- * é este). Em localStorage 'lume.simples' ('1' = 2D) e 'lume.detalhado' ('0' = 3D comum); sem nada, o jogo decide pelos fps.
+ * Os três jeitos de desenhar (menu "Desenho"): 2D (simples), 3D e 3D detalhado (moradores em gente3d.js, inimigos e
+ * pets em inimigos3d.js; sem escolha, é este). Em localStorage 'lume.simples' ('1' = 2D) e 'lume.detalhado' ('0' = 3D comum); sem nada, o jogo decide pelos fps.
  */
 export const modo = {
   simples: !!globalThis.document && localStorage.getItem('lume.simples') === '1',
@@ -371,21 +373,49 @@ export const MODELOS = {
 MODELOS['malvar-magnifico'] = MODELOS.malvar;
 MODELOS.malvarzinho = MODELOS.malvar; // o mesmo Malvar: o combate o faz gigante (Ato 2)
 
+// as malhas detalhadas de cada monstro (por cor) são fundidas uma vez e repartidas
+const fundidas = new Map();
+/** Cada junta do modelo detalhado vira uma malha só, com o contorno (traco) e a sombra nos vértices. */
+function fundir(raiz, chave, traco, material) {
+  const juntas = [];
+  raiz.traverse((g) => { if (g.isGroup) juntas.push(g); });
+  if (!fundidas.has(chave)) fundidas.set(chave, juntas.map((g) => {
+    const solto = new THREE.Group(), pecas = g.children.filter((f) => f.isMesh);
+    if (!pecas.length) return null;
+    solto.add(...pecas); assar(solto, CONTORNO, traco);
+    return solto.children[0].geometry;
+  }));
+  fundidas.get(chave).forEach((geometria, i) => {
+    const g = juntas[i], filhas = g.children.filter((f) => f.isGroup);
+    g.clear(); if (filhas.length) g.add(...filhas);
+    if (geometria) g.add(new THREE.Mesh(geometria, material));
+  });
+}
+
 export function criarMonstro3d(nome, cor) {
   if (!MODELOS[nome] || !SPRITES[nome]) return null;
   const corpo = new THREE.Group();
   let parte = null, mats = [], anima = {}, branco = false, rgb = [1, 1, 1], opac = 1;
   const aplicar = () => {
     for (const m of mats) {
-      m.map = branco ? null : m.userData.map; m.color.setRGB(...(branco ? [1, 1, 1] : rgb));
+      if (m.userData.fundida) m.vertexColors = !branco; else m.map = branco ? null : m.userData.map;
+      m.color.setRGB(...(branco ? [1, 1, 1] : rgb));
       m.transparent = opac < 1; m.opacity = opac; m.needsUpdate = true;
     }
   };
   const montar = (n) => {
     parte?.removeFromParent();
-    const o = oficina(paleta(n, cor));
-    parte = new THREE.Group(); anima = MODELOS[n](o, parte) || {}; mats = [...o.mats.values()];
+    const detalhado = modo.detalhado && INIMIGOS[n];
+    const o = detalhado ? oficinaDetalhada(paleta(n, cor)) : oficina(paleta(n, cor));
+    const dentro = new THREE.Group(); // o modelo pode se mexer nele (flutuar, respirar) sem sair da escala
+    parte = new THREE.Group(); parte.add(dentro); anima = (detalhado || MODELOS[n])(o, dentro) || {};
     const caixa = new THREE.Box3().setFromObject(parte), alto = caixa.max.y - caixa.min.y;
+    if (detalhado) {
+      const material = new THREE.MeshBasicMaterial({ vertexColors: true });
+      material.userData.fundida = true; mats = [material];
+      // contorno de uns 0,018 no mundo (nos bichinhos, no máximo 3,5% da altura)
+      fundir(parte, n + (cor || ''), alto * Math.min(0.018 / SPRITES[n].altura, 0.035), material);
+    } else mats = [...o.mats.values()];
     parte.scale.setScalar(1 / alto); parte.position.y = -0.5 - caixa.min.y / alto; // altura 1, centro no meio
     corpo.add(parte); aplicar();
   };

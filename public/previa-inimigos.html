@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Prévia dos inimigos</title>
+<style>body{margin:0;background:#6A5A68;font:12px sans-serif;color:#FFF4DC}#g{display:grid;grid-template-columns:repeat(8,1fr)}figure{margin:0;text-align:center}canvas{width:100%;display:block;image-rendering:pixelated}</style></head>
+<body><div id="g"></div>
+<script type="module">
+// Prévia dos inimigos: o "3D" ao lado do "3D detalhado". ?vivo: só os detalhados, girando e andando.
+// ?nomes=goblin,sapo escolhe quem; ?h=150 mostra na resolução do jogo.
+import * as THREE from './vendor/three-0.187.0/three.module.min.js';
+import { criarMonstro3d, modo } from './js/monstros3d.js';
+import { INIMIGOS } from './js/inimigos3d.js';
+THREE.ColorManagement.enabled = false;
+const q = new URLSearchParams(location.search), nomes = q.get('nomes')?.split(',') || Object.keys(INIMIGOS).filter((n) => !/^malvar./.test(n));
+const A = +q.get('h') || 260, L = Math.round(A * 1.15);
+const r = new THREE.WebGLRenderer({ alpha: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setSize(L, A, false);
+const cam = new THREE.PerspectiveCamera(30, L / A, 0.1, 30);
+const grade = document.getElementById('g'), vivos = [];
+const quadro = (nome, detalhado) => {
+  modo.detalhado = detalhado;
+  const m = criarMonstro3d(nome), cena = new THREE.Scene(); cena.add(m); m.rotation.y = 0.55; m.mexer(0.6, 0.4);
+  const caixa = new THREE.Box3().setFromObject(m), tam = caixa.getSize(new THREE.Vector3()), c0 = caixa.getCenter(new THREE.Vector3());
+  const longe = Math.max(tam.y, tam.x / (L / A)) * 2.2 + tam.z / 2;
+  const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = L; c.height = A; f.append(c, `${nome}${detalhado ? ' · detalhado' : ' · 3D'}`); grade.append(f);
+  const ctx = c.getContext('2d'), foto = () => { cam.position.set(c0.x, c0.y + longe * 0.18, c0.z + longe); cam.lookAt(c0); r.render(cena, cam); ctx.clearRect(0, 0, L, A); ctx.drawImage(r.domElement, 0, 0); };
+  foto(); return { m, foto };
+};
+for (const n of nomes) {
+  if (!q.has('vivo')) quadro(n, false);
+  vivos.push(quadro(n, true));
+}
+if (q.has('vivo')) r.setAnimationLoop((ms) => { const t = ms / 1000; for (const v of vivos) { v.m.rotation.y = Math.sin(t * 0.5) * 1.1; v.m.mexer(t * 7, t); v.foto(); } });
+</script>
+</body>
+</html>

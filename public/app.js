@@ -32,10 +32,18 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.setPixelRatio(1);
 const cena = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 2, 0.05, 60);
+// menu "Nitidez": as linhas da imagem. Liso é a resolução da própria tela.
+const NITIDEZ = {
+  pixelado: () => ALTURA,
+  médio: () => 360,
+  liso: () => Math.min(1440, Math.round(innerHeight * devicePixelRatio)),
+};
+let nitidez = localStorage.getItem('lume.nitidez');
+if (!NITIDEZ[nitidez]) nitidez = 'pixelado';
 let W = 0, H = 0;
 function ajustar() {
   const aspecto = innerWidth / innerHeight;
-  H = ALTURA; W = Math.round(ALTURA * aspecto);
+  H = NITIDEZ[nitidez](); W = Math.round(H * aspecto);
   renderer.setSize(W, H, false);
   armaCv.width = W; armaCv.height = H;
   camera.aspect = aspecto;
@@ -72,6 +80,7 @@ const mostrarMenu = () => {
   menu.querySelector('.som').textContent = `Som: ${sons.ligado() ? 'ligado' : 'desligado'}`;
   menu.querySelector('.musica').textContent = `Música: ${sons.musicaLigada() ? 'ligada' : 'desligada'}`;
   menu.querySelector('.simples').textContent = `Desenho: ${NOME_DESENHO[desenho()]}`;
+  menu.querySelector('.nitidez').textContent = `Nitidez: ${nitidez}`;
   menu.querySelector('.vila').disabled = alaAtual?.numero === 0;
   menu.querySelector('.minimapa').textContent = `Minimapa: ${localStorage.getItem('lume.minimapa') !== '0' ? 'ligado' : 'desligado'}`;
   menu.querySelector('.dica').textContent = controles.temControle ? AJUDA_CONTROLE : controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M abre o mapa, K liga e desliga o som. O minimapa liga e desliga aqui no menu.';
@@ -142,6 +151,12 @@ const trocarDesenho = (porFps = false) => {
   if (porFps) toast(`O jogo estava lento: desenho em ${NOME_DESENHO[novo]}. Dá para voltar no menu.`, 5);
 };
 menu.querySelector('.simples').addEventListener('click', () => trocarDesenho());
+menu.querySelector('.nitidez').addEventListener('click', () => {
+  const niveis = Object.keys(NITIDEZ);
+  nitidez = niveis[(niveis.indexOf(nitidez) + 1) % niveis.length];
+  localStorage.setItem('lume.nitidez', nitidez);
+  ajustar(); mostrarMenu();
+});
 menu.querySelector('.sair').addEventListener('click', async () => {
   // salva a ficha e o que falta do mundo, e volta para a lista (recarregar limpa a cena, a música e a tela cheia)
   const j = jogo; jogo = null;
@@ -577,7 +592,8 @@ function quadro(agora) {
   if (!aberta && ficha.hidden && balcao.hidden && menu.hidden && mapa.hidden) jogo.passo(dt, c);
   vendo += dt; if (vendo > 0.3) { vendo = 0; mapaAla?.ver(jogo.heroi.x, jogo.heroi.z); } // o mapa marca o que o herói viu
   miniT += dt; if (miniT > 0.1) { miniT = 0; desenharMinimapa(); } // fechar com B não vira esquiva
-  if (!modo.simples && localStorage.getItem('lume.simples') === null && menu.hidden && real < 0.25) {
+  // com a nitidez aumentada a lentidão vem dela: não mexe no desenho
+  if (!modo.simples && nitidez === 'pixelado' && localStorage.getItem('lume.simples') === null && menu.hidden && real < 0.25) {
     lento.n++; lento.t += real;
     if (lento.t >= 6) { if (lento.n / lento.t < 40) trocarDesenho(true); lento.n = 0; lento.t = 0; }
   }
