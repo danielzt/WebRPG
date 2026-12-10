@@ -30,14 +30,14 @@ Th.......h........................w.......hT
 ThhhhDhhhh.........,,,,,,.........D.......hT
 Th.......h.........,....,.........h.......hT
 TF.......D.........,....,.........h.......hT
-Th.......h.........,....,.........hhhwhhhwhT
-Th.......W.........,,,,,,.........hhwhhhwhhT
-Th.......h........................hhhhhhhhhT
-Th.......h........................hhwhhhwhhT
-Th.......h........................hhhhhhhhhT
-Th.......h........................hhwhhhwhhT
-Th.......h........................hhhhhhhhhT
-ThhhhDhhhhhhhhh..................HHHHHHHHHhT
+Th.......hHH.HHH...,....,.........hhhwhhhwhT
+Th.......W.....H...,,,,,,.........hhwhhhwhhT
+Th.......h.....H..................hhhhhhhhhT
+Th.......D.....H..................hhwhhhwhhT
+Th.......h.....H..................hhhhhhhhhT
+Th.......h.....H..................hhwhhhwhhT
+Th.......h.....H..................hhhhhhhhhT
+ThhhhDhhhhhhhhhH.................HHHHHHHHHhT
 Th............h..................H.......HhT
 Th............w..........................HhT
 Th............h..................H.......HhT
@@ -55,6 +55,7 @@ C  20,4   4x1    nome="Ponte" piso=tabua segura
 D  1,5    10x6   nome="Forja da Ruta" piso=terra luz=quente:1 segura
 E  33,5   10x6   nome="Mural de Pedidos" segura
 F  10,11  24x15  nome="Praça" piso2=mosaico:#C9B890 segura
+O  10,19  6x7    nome="Quintal" piso=grama cerca=madeira casa quintal segura
 G  35,13  7x6    nome="Casa da Curandeira" piso=tabua teto=vigas:3 luz=quente:.8 segura
 H  26,32  10x3   nome="Taverna O Caneco Torto" piso=tabua teto=vigas:3 luz=quente:.7 segura
 I  33,26  9x5    nome="Horta" piso=terra cerca=madeira segura
@@ -63,6 +64,7 @@ K  1,1    13x4   nome="Lago da Vila" piso=tabua pesca segura
 L  1,11   9x15   nome="Casa dos Heróis" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.5 casa segura
 M  2,12   7x4    nome="Quarto" segura
 N  1,26   14x9   nome="Sala dos Troféus" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.55 casa segura
+P  15,26  1x1    nome="Quintal" piso=grama cerca=madeira segura
 
 [objetos]
 ; ---- portão do castelo, ao norte: a ponte sobre o fosso e o portão para o Pátio ----
@@ -224,3 +226,10 @@ decor vela 41,10
 saida 21,35 ala=1001 chegada=24,2 olha=sul chave=coroa
 saida 22,35 ala=1001 chegada=24,2 olha=sul chave=coroa
 pergaminho 22,33 depois=malvar texto="Carta pregada na placa: Vocês acharam que tinham ganhado? Vou voltar MAIOR e mais BONITO. Os quatro Espelhos da Vaidade me esperam, começando pela Floresta. Ass.: Malvar (ainda lindo)"
+
+; ---- o quintal da casa (marco 36): os pets do herói que não estão com ele passeiam aqui; Usar perto de um leva ele ----
+decor placa 9,22 texto="Quintal" olha=oeste
+decor flores 12,20 cor=#6FD87A
+decor flores 14,20 cor=#FFE08A
+decor flores 10,25 cor=#F28CA6
+decor arbusto 14,25

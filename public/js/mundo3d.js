@@ -189,6 +189,10 @@ export function montarAla(ala) {
     if (casa(x, y) === 'H') { const tipo = props(x, y).cerca || 'viva'; return ['cerca:' + tipo, () => arte.cerca(tipo), tipo !== 'viva']; }
     return [...texParede(x, y), false];
   };
+  // cerca vazada (madeira, ferro): uma fileira só, no meio da casa
+  const vazada = (x, y) => casa(x, y) === 'H' && texDe(x, y)[2];
+  /** Um vão de uma casa na cerca: cerca vazada dos dois lados, na horizontal (dx) ou na vertical (dy). */
+  const vao = (x, y, dx, dy) => aberto(x, y) && vazada(x - dx, y - dy) && vazada(x + dx, y + dy);
   const tampa = (x, y, h, [k, f, transp], escuro = 0.8) => quad(lote(k, f, transp), [[x, h, y], [x + 1, h, y], [x + 1, h, y + 1], [x, h, y + 1]],
     [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], ([vx, , vz]) => luzEm(vx * 0.98 + (x + 0.5) * 0.02, vz * 0.98 + (y + 0.5) * 0.02).map((k2) => k2 * escuro));
   let temCeu = false;
@@ -271,12 +275,21 @@ export function montarAla(ala) {
       }
       // vizinha mais alta que não é parede: degrau, cerca, borda da fonte
       const hv = topoSolido(nx, ny);
-      if (hv > h) { const [k, f, transp] = aberto(nx, ny) ? [...texParede(nx, ny), false] : texDe(nx, ny); face(lote(k, f, transp), x, y, dx, dy, h, hv); }
+      if (hv > h && !vazada(nx, ny)) { const [k, f, transp] = aberto(nx, ny) ? [...texParede(nx, ny), false] : texDe(nx, ny); face(lote(k, f, transp), x, y, dx, dy, h, hv); }
       if (!aberto(x, y) || !aberto(nx, ny)) continue;
       // teto que muda de altura, e a verga de uma porta que dá para o céu
       const tv = tetoDe(nx, ny);
       if (teto && tv && tv.altura > teto.altura) { const [k, f] = texParede(x, y); face(lote(k, f), x, y, dx, dy, teto.altura, tv.altura); }
       if (teto && !tv && teto.altura < 2.5) { const [k, f] = texParede(x, y); face(lote(k, f), nx, ny, -dx, -dy, teto.altura, 2.5); }
+    }
+    if (vazada(x, y)) { // do meio da casa até a borda de cada lado onde a cerca continua (outra cerca, uma parede ou o vão)
+      const [k, f] = texDe(x, y), cx = x + 0.5, cz = y + 0.5, luz = () => luzEm(cx, cz);
+      for (const [dx, dy] of VIZ) {
+        const nx = x + dx, ny = y + dy;
+        if (!(casa(nx, ny) === 'H' || ehAlto(nx, ny) || vao(nx, ny, Math.abs(dx), Math.abs(dy)))) continue;
+        const bx = cx + dx * 0.5, bz = cz + dy * 0.5, u0 = dx ? cx : cz, u1 = dx ? bx : bz;
+        quad(lote(k, f, true), [[cx, 0, cz], [bx, 0, bz], [bx, BAIXO.H, bz], [cx, BAIXO.H, cz]], [[u0, 0], [u1, 0], [u1, 1], [u0, 1]], luz);
+      }
     }
     if (c === 'C') colunas.push([x, y, h, teto ? teto.altura : 2.4]);
     // porta: verga de parede acima de 1,6, dos dois lados da passagem
@@ -306,6 +319,18 @@ export function montarAla(ala) {
     m.position.set(o.x + 0.5 + dx * 0.56, alturaChao(o.x, o.y) + 1.85, o.y + 0.5 + dy * 0.53);
     m.rotation.y = Math.atan2(dx, dy);
     cena.add(m);
+  }
+  // o portãozinho do quintal: dois mourões com ponteira e a portinha aberta para dentro
+  for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) {
+    if (!props(x, y).quintal || !vao(x, y, 1, 0)) continue;
+    const z = y + 0.5, para = aberto(x, y + 1) && props(x, y + 1).quintal ? 1 : -1;
+    const luz = new THREE.Color(...luzEm(x + 0.5, z).map((v) => Math.min(1, v)));
+    const cor = (c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiply(luz) });
+    const madeira = cor('#7A5232'), ouro = cor('#E8B84A');
+    const peca = (l, a, f, px, py, pz, material) => { const m = new THREE.Mesh(new THREE.BoxGeometry(l, a, f), material); m.position.set(px, py, pz); cena.add(m); };
+    for (const px of [x + 0.07, x + 0.93]) { peca(0.16, 1.2, 0.16, px, 0.6, z, madeira); peca(0.2, 0.14, 0.2, px, 1.27, z, ouro); }
+    for (const py of [0.28, 0.7]) peca(0.07, 0.12, 0.8, x + 0.1, py, z + para * 0.45, madeira);
+    for (const d of [0.2, 0.45, 0.7, 0.85]) peca(0.06, 0.8, 0.09, x + 0.1, 0.48, z + para * d, madeira);
   }
   const pecas = new Map(); // "x,y" => malha do portão ou do tampão, para esconder quando abrir
   for (const [chave, l] of lotes.entries()) {

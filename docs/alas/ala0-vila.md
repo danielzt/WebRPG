@@ -59,6 +59,7 @@ Chega pela estrada ao sul. A praça fica no meio, com o chafariz e a chama do sa
 | **Porta das Catacumbas** | 1 casa | Porta `K` velha no muro leste, trancada até derrotar Malvar. | `teia`, uma `vela` apagada. |
 | **Lago da Vila** (marco 30) | 13×4, a noroeste | Água `~` ligada ao fosso, com um **píer** de tábua (linha 2, x 5–13) e, desde o marco 33, uma **ponte** sobre o fosso (x 11–12, linha 4) que sai direto da rua, entre dois lampiões, com banco e flores. A sala `K` tem `pesca`: de frente para essa água, Usar lança a linha. As árvores que ficavam ali foram para 12,1 e 13,2. | O pescador **Seu Tião** na margem (11,1), a `caixa` de iscas. |
 | **Casa dos Heróis** (marcos 31 e 32) | 9×15 a oeste da praça (x 1–9, linhas 11–25) mais a sala dos troféus, 14×9 ao sul (x 1–14, linhas 26–34) | Era o bloco de fachada. Por fora continua igual (janelas `W` a leste e ao norte); a porta `D` (9,18) dá para a praça. Por dentro: **Quarto** (`M`, linhas 12–15), **Sala** (linhas 17–25, lareira `F` acesa) e **Sala dos Troféus** (`N`, 12×8 por dentro, só dos troféus), ligados por portas `D`. Piso de tábua, teto de vigas, luz quente, `casa` e `segura`. Uma por grupo. | 20 cantos `movel` que o grupo mobilia (marco 34); o **Livro dos Monstros** (4,28) e o **Livro dos Pets** (6,28) na Sala dos Troféus (marco 35); 11 `pedestal` com `trofeu=` (um por Guardião); o `aquario` com os peixes recordes; `candelabro` e `lustre`. |
+| **Quintal** (marco 36) | 5×6 por dentro (x 10–14, linhas 20–25) | Cerca de madeira e grama, colado na Sala (porta `D` em 9,22, placa "Quintal"). Entra-se pela casa ou pelo **portãozinho** da cerca norte (12,19). | A árvore, flores, arbusto e os pets do herói. |
 
 ## Moradores
 
@@ -99,3 +100,7 @@ Uma barraca nova aparece na praça com o vendedor que voltou a ser gente daquela
 ## Os livros (marco 35)
 
 Dois atris na Sala dos Troféus, de graça. Usar (F) abre o livro: o que ainda não foi descoberto é só a silhueta; o resto aparece em 3D detalhado, girando (no modo 2D, o desenho), com o ataque, a vida, como se defender e onde mora. Cada Guardião tem uma folha dupla dourada. No Livro dos Pets, cada silhueta diz como conseguir o pet. Textos em `public/js/livros.js`.
+
+## O quintal (marco 36)
+
+O pet comprado é do herói para sempre. Um anda com ele; os outros passeiam no quintal, cada um no seu canto. Olhando para um pet aparecem o nome e o que ele faz (e se já é adulto); **Usar** leva ele, e o que estava com o herói fica no quintal. Cada pessoa vê os próprios pets.

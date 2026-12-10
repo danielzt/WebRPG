@@ -966,7 +966,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (ganharReliquia(nome, gravar)) mudou = true;
       for (const [id, p] of Object.entries(T.pets)) if (p.premio === nome && !f.pets.includes(id)) { // o pet de prêmio (o Malvarzinho)
         f.pets.push(id); mudou = true;
-        if (gravar) setTimeout(() => toast(`Prêmio: o pet ${p.nome}! Leve-o pela Tratadora ou pela mochila.`, 4), 12000);
+        if (gravar) setTimeout(() => toast(`Prêmio: o pet ${p.nome}! Ele está no quintal da Casa dos Heróis.`, 4), 12000);
       }
     }
     if (mudou && gravar) salvar(true);
@@ -1463,7 +1463,14 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   // ---------- a casa do grupo (marcos 31 e 32) e a pescaria no lago da Vila (marco 30) ----------
   if (!f.peixes || Array.isArray(f.peixes)) f.peixes = {}; // o caderno de pesca: o maior de cada espécie, em cm (o PHP devolve [] vazio)
   G.casa ||= {}; G.recordes ||= {};
-  const casa = criarCasa({ mundo, ala, T, G });
+  const casa = criarCasa({ mundo, ala, T, G, f, novoPet });
+  /** Troca o pet que anda com o herói (null: nenhum). Quem estava vai para o quintal da casa. */
+  const levarPet = (id) => {
+    const antes = f.pet;
+    f.pet = id; trocarPet(); casa?.atualizar(); salvar(true);
+    const foi = antes && antes !== id ? ` ${T.pets[antes].nome} foi para o quintal.` : '';
+    return id ? `${T.pets[id].nome} vai com você.${foi}` : 'O pet foi para o quintal da Casa dos Heróis.';
+  };
   let cantoAberto = null; // o canto de móvel da conversa aberta (vila.movel)
   let pesca = null, boia = null, linha = null;
   const pontaVara = Object.assign(new THREE.Vector3(), { ok: false }); // a ponta da vara desenhada na tela, posta por app.js (em 1ª pessoa)
@@ -1545,6 +1552,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const usar = () => {
     const caido = caidoPerto();
     if (caido && !levantando) { levantando = { id: caido.id, t: T.reviver.tempo }; toast(`Levantando ${caido.nome}… fique perto.`, T.reviver.tempo); return; }
+    const solto = casa?.petOlhado(h); // antes do mercenário, que segue colado no herói
+    if (solto) { toast(levarPet(solto.id), 2.5); return; }
     if (mercPerto() && !objetoPerto()) { efeitos.balcao?.('mercenario', 'Às ordens, chefe!'); return; } // conversar com o mercenário
     if (pesca) { if (pesca.fisgar()) fisgado(); else recolher('Você recolheu a linha.'); return; } // Usar também puxa na hora certa
     const canto = casa?.cantoPerto(h);
@@ -1962,7 +1971,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       vida: h.vida, vidaMax: vidaMax(), mana: h.mana, manaMax: manaMax(), xp: f.xp, xpProximo: TH.xpPorNivel * f.nivel ** 2,
       nivel: f.nivel, pontos: f.pontos, ouro: ouroAgora(), pocoes: f.pocoes, objetivo: objetivo(), morto: h.morto > 0, levantavel: h.morto > 0 && amigos.size > 0, casa: casaDe(h.x, h.z), // casa da ala, como em alaN.txt
       pesca: pesca && { estado: pesca.estado, cedo: pesca.cedo > 0 },
-      usar: caidoPerto() ? 'levantar' : mercPerto() && !objetoPerto() ? 'conversar' : pesca ? 'recolher' : casa?.cantoPerto(h) ? (G.casa?.[casa.cantoPerto(h).nome] ? 'trocar' : 'comprar') : aguaAFrente() ? 'pescar' : ((v) => v && (v.o.nome === 'tochao' ? 'acender' : v.o.nome.startsWith('livro-') && v.o.tipo === 'npc' ? 'ler' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
+      usar: caidoPerto() ? 'levantar' : casa?.petOlhado(h) ? 'levar' : mercPerto() && !objetoPerto() ? 'conversar' : pesca ? 'recolher' : casa?.cantoPerto(h) ? (G.casa?.[casa.cantoPerto(h).nome] ? 'trocar' : 'comprar') : aguaAFrente() ? 'pescar' : ((v) => v && (v.o.nome === 'tochao' ? 'acender' : v.o.nome.startsWith('livro-') && v.o.tipo === 'npc' ? 'ler' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
       habilidades: habs.map((hb) => ({ nome: forte(hb).nome, nivel: hb.nivel, liberada: liberada(hb), pronta: liberada(hb) && !(recHab[hb.id] > 0) && h.mana >= hb.mana })),
       efeitos: [h.furia > 0 && 'Fúria', h.bloqueio > 0 && 'Bloqueio', h.muralha > 0 && 'Muralha', h.segunda > 0 && 'Segunda Chance', h.invisivel > 0 && 'Passo Leve', h.escudoArcano > 0 && `Escudo ${Math.ceil(h.escudoArcano)}`].filter(Boolean).join(' · '),
       chefe: coroa && (coroa.estado !== 'dorme') ? { nome: gDef.nome, vida: coroa.chefe === 'rei' ? (coroa.vida - coroa.vidaMax / 2) / (coroa.vidaMax / 2) : coroa.vida / coroa.vidaMax, fase: chefe.fase,
@@ -1975,6 +1984,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         ...objetos.filter((v) => v.o.tipo === 'npc' && v.sprite.visible && Math.hypot(v.x - h.x, v.z - h.z) < 7)
           .map((v) => { const [texto, funcao] = NPCS[v.o.nome] || [v.o.nome]; return { m: v, texto, funcao, cor: 'npc' }; }),
         ...(casa?.placas(h) || []),
+        ...(casa?.nomePet(h) || []),
       ],
       eu: `${dados.nome} · nv ${f.nivel}`, // em cima do próprio herói, na 3ª pessoa
       bussola: {
@@ -2269,13 +2279,14 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       if (p.premio) return 'Este não se compra: é o prêmio do fim do Ato 2.';
       if (f.nivel < p.nivel) return `${p.nome} só vai com heróis do nível ${p.nivel} para cima.`;
       if (!gastar(p.preco)) return semOuro(p.preco);
-      f.pets.push(id); f.pet = id; trocarPet(); salvar(true);
-      return `${p.nome} agora é seu e vai com você para todo lado!`;
+      f.pets.push(id);
+      const antes = f.pet;
+      levarPet(id);
+      return `${p.nome} agora é seu e vai com você para todo lado!${antes ? ` ${T.pets[antes].nome} foi para o quintal da Casa dos Heróis.` : ''}`;
     },
     escolherPet(id) {
       if (id !== null && !f.pets.includes(id)) return '';
-      f.pet = id; trocarPet(); salvar(true);
-      return id ? `${T.pets[id].nome} vai com você.` : 'O pet ficou descansando na Vila.';
+      return levarPet(id);
     },
     pergaminho() {
       if (h.mana >= manaMax()) return 'Sua mana já está cheia.';

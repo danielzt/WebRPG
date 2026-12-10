@@ -1,7 +1,7 @@
 // Castelo Lume: telas de entrada, depois a ala em 3D com o herói (combate.js). Endereço: /webrpg/?fps&h=150
 // Para testes: ?token=… entra direto com o herói, ?pos=x,z,graus muda onde ele começa, ?ala=N troca a ala.
 import * as THREE from './vendor/three-0.187.0/three.module.min.js';
-import { api, errorText } from './api.js';
+import { api, errorText, SESSAO } from './api.js';
 import { montarAla, naHora } from './js/mundo3d.js';
 import { criarControles } from './js/controles.js';
 import { abrirTelas } from './js/telas.js';
@@ -182,6 +182,18 @@ const numero = (m, valor) => {
 const flash = $('#ferido');
 const ferido = () => { flash.classList.remove('pisca'); void flash.offsetWidth; flash.classList.add('pisca'); navigator.vibrate?.(60); };
 
+// ---------- o herói entrou em outro lugar: o jogo para aqui, sem salvar mais nada ----------
+function desconectar(motivo) {
+  if (!jogo) return;
+  jogo = null;
+  document.exitPointerLock?.();
+  for (const id of ['#balcao', '#menu', '#ficha', '#morte', '#mapa']) { const el = document.querySelector(id); if (el) el.hidden = true; }
+  const caixa = document.querySelector('#telas'), cartao = document.createElement('div'), p = document.createElement('p'), botao = document.createElement('button');
+  cartao.className = 'cartao'; p.textContent = motivo; botao.className = 'principal'; botao.textContent = 'Jogar aqui';
+  botao.addEventListener('click', () => location.reload()); // recarregar entra de novo, e aí é o outro lugar que sai
+  cartao.append(p, botao); caixa.replaceChildren(cartao); caixa.hidden = false; botao.focus();
+}
+
 // ---------- salvar a ficha no servidor ----------
 let jogo = null, token = null, salvando = false, deNovo = false;
 async function salvar() {
@@ -189,7 +201,7 @@ async function salvar() {
   if (salvando) { deNovo = true; return; }
   salvando = true;
   try { await api('salvar', { token, ficha: jogo.fichaParaSalvar() }); }
-  catch (e) { toast(e.status === 401 ? 'Este herói entrou em outro aparelho. Recarregue a página.' : `Não salvou: ${errorText(e)}`, 3); }
+  catch (e) { if (e.status === 401) desconectar(e.message); else toast(`Não salvou: ${errorText(e)}`, 3); }
   salvando = false;
   if (deNovo) { deNovo = false; salvar(); }
 }
@@ -201,14 +213,14 @@ async function sincronizar() {
   consultando = true;
   const envio = jogo.paraEnviar();
   try { const r = await api('mundo', { token, ...envio.dados, presentes: true }); envio.ok(); jogo.receber(r); } // só esta lê a resposta
-  catch (e) { if (e.status === 401) toast('Este herói entrou em outro aparelho. Recarregue a página.', 3); } // o resto vai de novo na próxima
+  catch (e) { if (e.status === 401) desconectar(e.message); } // o resto vai de novo na próxima
   consultando = false;
   if (consultarDeNovo) { consultarDeNovo = false; sincronizar(); }
 }
 // com amigo na ala consulta mais vezes, para ele andar perto do tempo real
 const ciclo = () => { sincronizar(); setTimeout(ciclo, jogo?.amigos.size ? tabelas.consulta.comAmigos : tabelas.consulta.sozinho); };
 ciclo();
-const beacon = (rota, dados) => navigator.sendBeacon?.(rota, new Blob([JSON.stringify(dados)], { type: 'application/json' }));
+const beacon = (rota, dados) => navigator.sendBeacon?.(rota, new Blob([JSON.stringify({ ...dados, sessao: SESSAO })], { type: 'application/json' }));
 // no celular, trocar de app nem sempre dispara pagehide: salva também quando a página some da tela
 addEventListener('visibilitychange', () => { if (document.hidden && jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });
 addEventListener('pagehide', () => { mapaAla?.gravar(); if (jogo) { beacon('api/salvar', { token, ficha: jogo.fichaParaSalvar() }); beacon('api/mundo', { token, ...jogo.paraEnviar().dados }); } });

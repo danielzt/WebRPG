@@ -76,7 +76,7 @@ $nomes = array_keys($cantos); sort($nomes); $catalogo = array_keys($T['casa']['m
 check('todo canto da Vila tem catálogo e todo catálogo tem canto', $nomes === $catalogo);
 check('os dois livros estão na casa', count($livros) === 2);
 foreach ($T['casa']['moveis'] as $k => $m) if (str_starts_with($k, 'tapete') || str_starts_with($k, 'quadro')) unset($bloqueado[implode(',', $cantos[$k])]);
-$passos = function (array $de) use ($v, $bloqueado): array {
+$passos = function (array $de) use ($v, &$bloqueado): array {
     $d = ["$de[0],$de[1]" => 0]; $fila = [$de];
     for ($i = 0; $i < count($fila); $i++) {
         [$x, $y] = $fila[$i];
@@ -99,3 +99,27 @@ $moradas = Campanhas::moradas();
 $sem = array_diff(array_keys($T['monstros']), array_keys($moradas['monstros']), ['tentaculo']);
 check('todo monstro mora em alguma ala: ' . implode(' ', $sem), !$sem);
 check('todo Guardião tem a ala dele', !array_diff(array_keys($T['guardioes']), array_keys($moradas['guardioes'])));
+
+// ---- marco 36: o quintal dos pets, atrás da casa ----
+$quintal = array_values(array_filter($v->salas, fn($s) => in_array('quintal', $s['props'], true) || isset($s['props']['quintal'])))[0] ?? null;
+check('a Vila tem o quintal', $quintal !== null);
+$canteiros = [];
+if ($quintal) for ($y = $quintal['y']; $y < $quintal['y'] + 7; $y++) for ($x = $quintal['x']; $x < $quintal['x'] + 6; $x++) {
+    $ocupado = array_filter($v->objetos, fn($o) => $o['x'] === $x && $o['y'] === $y && $o['nome'] === 'arvore');
+    if ($v->casa($x, $y) === '.' && !$ocupado && "$x,$y" !== '12,19') $canteiros[] = "$x,$y"; // 12,19 é o portão
+}
+check('cabem todos os pets no quintal', count($canteiros) >= count($T['pets']));
+check('dá para andar até todo o quintal', !array_diff($canteiros, array_keys($d)));
+$bloqueado['9,22'] = true;
+check('dá para entrar no quintal por fora, pelo portãozinho', isset($passos([11, 6])['12,19']) && !array_diff($canteiros, array_keys($passos([11, 6]))));
+$bloqueado['12,19'] = true;
+check('o quintal só abre pela casa e pelo portãozinho', !array_intersect($canteiros, array_keys($passos([11, 6]))) || $canteiros === ['12,19']);
+unset($bloqueado['9,22'], $bloqueado['12,19']);
+
+// pet comprado é para sempre, mesmo se chegar uma ficha atrasada
+$f0 = (array) Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['pets' => ['gatinho'], 'pet' => 'gatinho'] + $f0]);
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['pets' => ['coelho'], 'pet' => 'coelho'] + $f0]);
+Campanhas::salvar($db, ['token' => $t, 'ficha' => ['pets' => [], 'pet' => null] + $f0]);
+$f1 = (array) Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
+check('os pets do herói nunca somem', $f1['pets'] === ['gatinho', 'coelho'] && $f1['pet'] === null);

@@ -45,6 +45,8 @@ final class Campanhas
         // chave da campanha fechada (vazia = aberta); bancos de antes dela ganham a coluna aqui
         $colunas = array_column($db->query('PRAGMA table_info(campaigns)')->fetchAll(), 'name');
         if (!in_array('chave', $colunas, true)) $db->exec('ALTER TABLE campaigns ADD COLUMN chave TEXT');
+        // a página que está jogando com o herói (um lugar de cada vez)
+        if (!in_array('sessao', array_column($db->query('PRAGMA table_info(heroes)')->fetchAll(), 'name'), true)) $db->exec('ALTER TABLE heroes ADD COLUMN sessao TEXT');
         $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS campaigns_chave ON campaigns (chave) WHERE chave IS NOT NULL');
         Mundo::criarTabelas($db);
     }
@@ -329,12 +331,18 @@ final class Campanhas
     {
         $q = $db->prepare('SELECT * FROM heroes WHERE token = ?');
         $q->execute([is_string($in['token'] ?? null) ? $in['token'] : '']);
-        return $q->fetch() ?: throw new ApiError('Entre de novo na campanha.', 401);
+        $h = $q->fetch() ?: throw new ApiError('Entre de novo na campanha.', 401);
+        if (isset($in['sessao'], $h['sessao']) && $in['sessao'] !== $h['sessao']) throw new ApiError('Este herói entrou em outro lugar.', 401);
+        return $h;
     }
 
+    /** Entrar no jogo: quem chega por último fica com o herói, e a página de antes passa a receber 401. */
     public static function eu(PDO $db, array $in): array
     {
+        $sessao = is_string($in['sessao'] ?? null) ? substr($in['sessao'], 0, 40) : null;
+        unset($in['sessao']);
         $h = self::pelaChave($db, $in);
+        if ($sessao !== null) $db->prepare('UPDATE heroes SET sessao = ? WHERE id = ?')->execute([$sessao, $h['id']]);
         $db->prepare('UPDATE heroes SET acesso = ? WHERE id = ?')->execute([time(), $h['id']]);
         $db->prepare('UPDATE campaigns SET acesso = ? WHERE id = ?')->execute([time(), $h['campaign_id']]);
         return ['heroi' => self::publico($db, (int) $h['id'])];
@@ -398,6 +406,8 @@ final class Campanhas
         if (!is_array($mochila) || !array_is_list($mochila) || count($mochila) > $tabelas['itens']['mochila']) throw $erro('mochila');
         // pets (marco 14): os comprados e o que acompanha agora; fichas antigas não têm
         $pets = $f['pets'] ?? [];
+        // pet comprado é para sempre: uma ficha atrasada não apaga os que o herói já tinha
+        if (is_array($pets)) $pets = [...array_filter($antiga['pets'] ?? [], fn($p) => is_string($p) && isset($tabelas['pets'][$p])), ...$pets];
         if (!is_array($pets) || !array_is_list($pets) || array_filter($pets, fn($p) => !is_string($p) || !isset($tabelas['pets'][$p]))) throw $erro('pets');
         $pet = $f['pet'] ?? null;
         if ($pet !== null && !in_array($pet, $pets, true)) throw $erro('pet');

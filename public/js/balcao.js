@@ -96,7 +96,7 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
         const ativo = v.petAtivo() === p.id;
         const idade = p.tem ? (p.adulto ? ' · Adulto!' : ` · ${p.vitorias}/${T.petAdulto.vitorias} vitórias para crescer`) : '';
         l.push(linha(h('span', {}, h('b', {}, p.nome), ` · ${p.texto}`, p.falta ? h('small', { class: 'falta' }, ` ${p.falta}`) : '', idade ? h('small', {}, idade) : ''),
-          p.tem ? botao(ativo ? 'Deixar na Vila' : 'Levar', () => v.escolherPet(ativo ? null : p.id)) : botao(`${p.preco} ouro`, () => v.comprarPet(p.id), !!p.falta)));
+          p.tem ? botao(ativo ? 'Deixar no quintal' : 'Levar', () => v.escolherPet(ativo ? null : p.id)) : botao(`${p.preco} ouro`, () => v.comprarPet(p.id), !!p.falta)));
       }
     }
     if (quem === 'mercenario') { // conversar com o mercenário (USAR perto dele): os status e dispensar

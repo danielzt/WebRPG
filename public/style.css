@@ -63,6 +63,9 @@ body[data-modo="toque"] #campanha { top: calc(40px + env(safe-area-inset-top)); 
 .nome.amigo { color: #8FE0FF; } .nome.amigo i { background: #3AA86A; }
 .nome small { display: block; font-size: 9px; color: #F3E3BF; } .nome i[hidden] { display: none; } .nome.npc { color: #FFE08A; }
 .nome.facil { color: #B8B4AC; } .nome.igual { color: #FFF; } .nome.forte { color: #FFB347; } .nome.perigo { color: #FF5A4A; }
+/* o pet do quintal: o que ele faz tem que dar para ler */
+.nome.pet { font-size: 14px; background: rgba(42, 26, 16, .85); border: 2px solid #E8B84A; padding: 3px 8px; width: max-content; max-width: min(260px, 60vw); white-space: normal; z-index: 2; }
+.nome.pet small { font-size: 12px; }
 
 #mira { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -3px 0 0 -3px; background: #FFF4DC; border: 1px solid #2A1A10; pointer-events: none; }
 #mira[hidden] { display: none; }

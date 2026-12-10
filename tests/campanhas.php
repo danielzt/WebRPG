@@ -63,7 +63,7 @@ check('pet que não comprou não acompanha', $erro(fn() => Campanhas::salvar($db
 check('lista de pets com objeto não salva', $erro(fn() => Campanhas::salvar($db, ['token' => $t, 'ficha' => ['pets' => [['x' => 1]], 'pet' => null] + $com2])) !== null);
 Campanhas::salvar($db, ['token' => $t, 'ficha' => array_diff_key($com2, ['pets' => 1, 'pet' => 1])]);
 $sem = Campanhas::eu($db, ['token' => $t])['heroi']['ficha'];
-check('ficha antiga sem pets entra vazia', $sem['pets'] === [] && $sem['pet'] === null);
+check('ficha sem pets não apaga os que o herói tinha', $sem['pets'] === ['raposa', 'vagalume'] && $sem['pet'] === null);
 
 for ($i = 0; $i < 7; $i++) heroiEm($db, $base + ['nome' => "H$i", 'classe' => 'mago', 'atributos' => $pontos]);
 check('no máximo 8 heróis', $erro(fn() => heroiEm($db, $base + ['nome' => 'Nono', 'classe' => 'mago', 'atributos' => $pontos]))?->status === 409);
@@ -109,3 +109,16 @@ $merc = fn($i) => ['id' => "mer00$i", 'classe' => 'arqueiro', 'nivel' => 1, 'nom
 Campanhas::salvar($db, ['token' => $t, 'ficha' => ['mercenarios' => [$merc(1), $merc(2), $merc(3), $merc(4)]] + $fm]);
 $sm = Campanhas::eu($db, ['token' => $t])['heroi']['ficha']['mercenarios'];
 check('mercenários demais: salva só os primeiros', count($sm) === Campanhas::tabelas()['mercenarios']['max'] && $sm[0]['id'] === 'mer001');
+
+// ---- um lugar de cada vez: quem entra por último fica com o herói ----
+(function () {
+    $db = Db::open(':memory:');
+    $c = Campanhas::criar($db, ['senha' => 'zana']);
+    $t = heroiEm($db, ['senha' => 'zana', 'codigo' => $c['codigo'], 'nome' => 'Ana', 'classe' => 'guerreiro', 'atributos' => ['for' => 2, 'vig' => 2, 'int' => 0, 'agi' => 1]])['token'];
+    $ficha = Campanhas::eu($db, ['token' => $t, 'sessao' => 'celular'])['heroi']['ficha'];
+    Campanhas::eu($db, ['token' => $t, 'sessao' => 'pc']);
+    $cai = function (callable $fn): bool { try { $fn(); return false; } catch (ApiError $e) { return $e->getMessage() === 'Este herói entrou em outro lugar.'; } };
+    check('quem entrou antes não salva mais', $cai(fn() => Campanhas::salvar($db, ['token' => $t, 'sessao' => 'celular', 'ficha' => $ficha])));
+    check('quem entrou antes não vê mais o mundo', $cai(fn() => Mundo::consultar($db, ['token' => $t, 'sessao' => 'celular', 'ala' => 0])));
+    check('quem entrou por último joga', !$cai(fn() => Campanhas::salvar($db, ['token' => $t, 'sessao' => 'pc', 'ficha' => $ficha])));
+})();
