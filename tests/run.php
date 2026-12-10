@@ -3,6 +3,7 @@
 require __DIR__ . '/../src/Db.php';
 require __DIR__ . '/../src/Campanhas.php';
 require __DIR__ . '/../src/Mundo.php';
+require __DIR__ . '/../src/Gestao.php';
 
 $failed = 0;
 function check(string $what, bool $ok): void
@@ -36,6 +37,7 @@ require __DIR__ . '/campanhas.php';
 require __DIR__ . '/mundo.php';
 require __DIR__ . '/jogadores.php';
 require __DIR__ . '/casa.php';
+require __DIR__ . '/gestao.php';
 
 echo $failed ? "$failed teste(s) falharam\n" : "ok\n";
 exit($failed ? 1 : 0);

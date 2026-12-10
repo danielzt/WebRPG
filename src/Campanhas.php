@@ -266,7 +266,7 @@ final class Campanhas
     }
 
     /** O ouro do herói fica no estado da campanha (Mundo): null tira (sai do mundo, e some de "jogando agora"); um número soma. */
-    private static function mexerNoOuro(PDO $db, int $campanha, string $id, ?int $somar): int
+    public static function mexerNoOuro(PDO $db, int $campanha, string $id, ?int $somar): int
     {
         $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
         $q->execute([$campanha]);
@@ -278,7 +278,7 @@ final class Campanhas
         return $ouro;
     }
 
-    private static function conferirNome(array $in): string
+    public static function conferirNome(array $in): string
     {
         $nome = is_string($in['nome'] ?? null) ? trim(preg_replace('/\s+/u', ' ', $in['nome'])) : '';
         if (mb_strlen($nome) < 1 || mb_strlen($nome) > 16) throw new ApiError('O nome tem de 1 a 16 letras.');

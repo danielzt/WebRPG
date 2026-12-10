@@ -19,7 +19,7 @@ function h(tag, props = {}, ...filhos) {
     else if (k === 'class') el.className = v;
     else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
   }
-  el.append(...filhos.flat().filter((x) => x != null && x !== false));
+  el.append(...filhos.flat(2).filter((x) => x != null && x !== false));
   return el;
 }
 
@@ -145,11 +145,22 @@ export function abrirTelas(raiz, tabelas, aoJogar) {
     const eu = conta.ler();
     const campo = h('input', { maxlength: 6, placeholder: 'CÓDIGO', 'aria-label': 'Código do outro aparelho', autocapitalize: 'characters' });
     const entrar = h('button', { class: 'principal', type: 'submit' }, 'Entrar');
+    // 6 números abrem a gestão (plano §11.4), sozinhos; quem confere é o servidor, e nada na tela fala disso
+    const seisNumeros = () => /^\d{6}$/.test(campo.value);
+    const gestao = () => ocupado(entrar, async () => {
+      const codigo = campo.value, minha = tela;
+      const pedir = (op, dados = {}) => api('gestao', { senha: senha.get(), codigo, op, ...dados });
+      const [{ abrirGestao }, dados] = await Promise.all([import('./gestao.js'), pedir('lista')]);
+      if (tela !== minha) return;
+      tela++;
+      abrirGestao(raiz, tabelas, pedir, dados, { h, sair: telaHerois, jogar: aoJogar, jogador: eu.jogador });
+    });
+    campo.addEventListener('input', () => { if (seisNumeros() && !entrar.disabled) gestao(); });
     mostrar(h('h1', {}, 'Seus heróis em outro aparelho'), h('div', { class: 'colunas' },
       h('section', { class: 'campanha' }, h('h2', {}, 'Este é o seu código'), h('b', { class: 'grande' }, eu.codigo),
         h('p', {}, 'Digite no outro celular ou no PC para jogar com os mesmos heróis. Não mostre para quem não é da família.')),
       h('section', { class: 'campanha' }, h('h2', {}, 'Já joga em outro aparelho?'), h('p', {}, 'Digite o código que aparece lá:'),
-        h('form', { onsubmit: (e) => { e.preventDefault(); ocupado(entrar, async () => {
+        h('form', { onsubmit: (e) => { e.preventDefault(); if (seisNumeros()) return gestao(); ocupado(entrar, async () => {
           conta.gravar(await api('juntar', { senha: senha.get(), jogador: eu.jogador, codigo: campo.value })); telaHerois();
         }); } }, campo, entrar),
         h('small', {}, 'Se este aparelho já tiver heróis, eles se juntam aos de lá.'))),

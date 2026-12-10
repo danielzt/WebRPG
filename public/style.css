@@ -280,7 +280,39 @@ body[data-modo="teclado"] #minimapa { top: calc(92px + env(safe-area-inset-top))
   .cartao { gap: 6px; } .cartao h1 { font-size: 24px; } .cartao input { padding: 6px 10px; }
   .cartao .classes button { padding: 5px 8px; } .cartao button.principal { padding: 6px 24px; }
 }
-button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* gestão (public/js/gestao.js): listas e formulários, dentro de #telas */
+.gestao { width: min(900px, 100%); align-self: start; }
+.gestao h1 { margin: 0; font-size: 24px; color: #FFE08A; text-shadow: 3px 3px 0 #2A1A10; }
+.gestao h2 { margin: 0 0 6px; font-size: 15px; color: #FFE08A; }
+.gestao button, .gestao input, .gestao select { font: 14px 'Trebuchet MS', sans-serif; }
+.gestao button { background: #2A1A10; border: 2px solid #E8B84A; color: #FFE08A; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+.gestao button.fraco { border-color: #8A5A34; font-weight: 400; }
+.gestao button.ok { background: #2E6B3E; color: #FFF4DC; }
+.gestao button.perigo { background: #7A2A1E; color: #FFF4DC; }
+.gestao button:disabled { opacity: .5; cursor: default; }
+.gestao input, .gestao select { background: #FFF4DC; color: #2A1A10; border: 2px solid #8A5A34; padding: 5px 8px; max-width: 100%; box-sizing: border-box; }
+.gestao input[type=number] { width: 6.5em; }
+.gestao small { color: #C9B48F; }
+.gestao .erro { color: #FF8A7A; }
+.gestao .online { color: #6FD87A; }
+.gestao .barra-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.gestao .junto { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.gestao .barra-topo .junto, .gestao td .junto { margin: 0; }
+.gestao .caixa { background: rgba(42, 26, 16, .75); border: 2px solid #8A5A34; padding: 10px 12px; margin-bottom: 10px; }
+.gestao .duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 10px; align-items: start; }
+.gestao .abas { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
+.gestao .abas button.ativa { background: #5B3F98; color: #FFF4DC; }
+.gestao .rola { overflow-x: auto; }
+.gestao table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0; }
+.gestao th, .gestao td { text-align: left; padding: 5px 7px; border-bottom: 1px solid rgba(232, 184, 74, .25); white-space: nowrap; }
+.gestao th { color: #FFE08A; font-size: 12px; }
+.gestao .campos { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; }
+.gestao .campos .junto { margin: 0; }
+.gestao .marcas { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 10px; }
+.gestao .rodape-salvar { position: sticky; bottom: -12px; background: #2A1A10; border: 3px solid #E8B84A; padding: 8px 12px; display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+.gestao .rodape-salvar small { margin-right: auto; }
 
 #girar { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {

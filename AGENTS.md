@@ -46,6 +46,19 @@ RPG de ação cooperativo em 3D, com visual pixelado (estilo "Aventura 16-bit").
 - **Servidor:** toda gravação numa transação (`Db`). Erros de regra viram `ApiError` com mensagem em português.
 - **Tom:** monstros fofos, sem sangue, nada de conteúdo sexual, nada sombrio demais. Malvar é vaidoso e ridículo.
 
+## Gestão (área escondida): conferir a cada mudança no jogo
+
+**Decisão do usuário em 2026-12-10: se mudar algo no jogo, confira a Gestão.** Ela vê e edita todos os heróis e jogos (`docs/plano.md` §11.4). Arquivos: `src/Gestao.php`, `public/js/gestao.js` e `tests/gestao.php`.
+
+- **Aparece sozinho** (vem das tabelas): classe, item, raridade, encanto, pet, relíquia, missão, Guardião, ala pronta e chave escrita numa ala. Mesmo assim, abra a tela e confira que ficou certo.
+- **Precisa mexer à mão:**
+  - campo novo na ficha do herói: pôr na tela do herói (`Campanhas::conferirFicha` descarta o que não conhece, e a Gestão grava por ela)
+  - espaço de equipamento novo: `NOME_ESPACO` em `gestao.js`
+  - atributo novo: `ATRIBUTOS` em `gestao.js` e o piso em `Gestao::salvarHeroi`
+  - dado novo do jogo (`campaigns.state` ou tabela nova): decidir se entra na tela do jogo e no "Zerar" (`Gestao::mundo`)
+  - tabela nova ligada a um herói: apagar e duplicar herói (`Gestao`)
+- A Gestão não aparece em nenhum menu, botão ou aviso do jogo: só abre digitando o código no campo "código do outro aparelho". Mantenha assim.
+
 ## Testes
 
 - **No PC é Docker; em produção, PHP nativo** (`docs/deploy.md`). Suba com `docker compose up -d` e abra <http://localhost:8090/webrpg/>.

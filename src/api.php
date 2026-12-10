@@ -3,6 +3,7 @@ require __DIR__ . '/Db.php';
 require __DIR__ . '/mundo/Ala.php';
 require __DIR__ . '/Campanhas.php';
 require __DIR__ . '/Mundo.php';
+require __DIR__ . '/Gestao.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -52,6 +53,7 @@ try {
         'POST placar' => Mundo::placar($db, $in),
         'POST movel' => Mundo::movel($db, $in),
         'POST peixe' => Mundo::peixe($db, $in),
+        'POST gestao' => Gestao::pedido($db, $in),
         default => throw new ApiError('Rota desconhecida.', 404),
     });
 } catch (ApiError $e) {
