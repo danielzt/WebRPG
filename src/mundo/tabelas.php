@@ -420,6 +420,70 @@ return [
             'piano' => ['nome' => 'Piano de Cauda', 'preco' => 12000, 'desenho' => 'piano'],
             'estatua' => ['nome' => 'Estátua do Rei (em tamanho natural)', 'preco' => 20000, 'desenho' => 'estatua-rei'],
         ]],
+        'cabeceira' => ['nome' => 'Mesinha da Cama', 'opcoes' => [
+            'vela' => ['nome' => 'Vela de Cabeceira', 'preco' => 80, 'desenho' => 'vela'],
+            'lampiao' => ['nome' => 'Lampião de Leitura', 'preco' => 350, 'desenho' => 'lampiao'],
+            'candelabro' => ['nome' => 'Candelabro de Prata', 'preco' => 1500, 'desenho' => 'candelabro'],
+        ]],
+        'caminha' => ['nome' => 'Caminha do Pet', 'opcoes' => [
+            'cesta' => ['nome' => 'Cestinha de Vime', 'preco' => 300, 'desenho' => 'caminha', 'cor' => '#C9A040'],
+            'almofada' => ['nome' => 'Almofadão Azul', 'preco' => 1200, 'desenho' => 'caminha', 'cor' => '#2F5FA8'],
+            'real' => ['nome' => 'Caminha Real', 'preco' => 5000, 'desenho' => 'caminha', 'cor' => '#7E3A8E'],
+        ]],
+        'brinquedos' => ['nome' => 'Cantinho dos Brinquedos', 'opcoes' => [
+            'urso' => ['nome' => 'Ursinho de Pano', 'preco' => 250, 'desenho' => 'urso'],
+            'cavalinho' => ['nome' => 'Cavalinho de Pau', 'preco' => 800, 'desenho' => 'cavalinho'],
+            'boneca' => ['nome' => 'Boneca de Pano', 'preco' => 1200, 'desenho' => 'boneca'],
+        ]],
+        'poltrona' => ['nome' => 'Cantinho da Lareira', 'opcoes' => [
+            'cadeira' => ['nome' => 'Cadeira de Pinho', 'preco' => 120, 'desenho' => 'cadeira'],
+            'fofa' => ['nome' => 'Poltrona Fofa', 'preco' => 900, 'desenho' => 'poltrona', 'cor' => '#2F7A55'],
+            'rei' => ['nome' => 'Poltrona do Rei', 'preco' => 4500, 'desenho' => 'poltrona', 'cor' => '#A8243A'],
+        ]],
+        'cadeiras' => ['nome' => 'Cadeira da Mesa', 'opcoes' => [
+            'banco' => ['nome' => 'Banquinho', 'preco' => 100, 'desenho' => 'banco'],
+            'estofada' => ['nome' => 'Cadeira Estofada', 'preco' => 400, 'desenho' => 'cadeira'],
+        ]],
+        'tapete-sala' => ['nome' => 'Tapete da Sala', 'opcoes' => [
+            'listrado' => ['nome' => 'Tapete Listrado', 'preco' => 200, 'tapete' => '#2F5FA8:#F3E3BF'],
+            'vinho' => ['nome' => 'Tapete Vinho', 'preco' => 1100, 'tapete' => '#7A2A3A:#E8B84A'],
+            'dourado' => ['nome' => 'Tapete Dourado', 'preco' => 5000, 'tapete' => '#E8B84A:#A8243A'],
+        ]],
+        'quadro2' => ['nome' => 'Parede da Lareira', 'opcoes' => [
+            'castelo' => ['nome' => 'Quadro do Castelo Lume', 'preco' => 400, 'quadro' => 'castelo'],
+            'mar' => ['nome' => 'Quadro do Mar', 'preco' => 700, 'quadro' => 'mar'],
+            'gosma' => ['nome' => 'Retrato de uma Gosma Sorridente', 'preco' => 1500, 'quadro' => 'gosma'],
+        ]],
+        'estante' => ['nome' => 'Canto da Leitura', 'opcoes' => [
+            'pilha' => ['nome' => 'Pilha de Livros', 'preco' => 250, 'desenho' => 'pilha-livros'],
+            'atril' => ['nome' => 'Atril de Leitura', 'preco' => 900, 'desenho' => 'atril'],
+            'luneta' => ['nome' => 'Luneta do Explorador', 'preco' => 4000, 'desenho' => 'telescopio'],
+        ]],
+        'relogio' => ['nome' => 'Canto do Relógio', 'opcoes' => [
+            'barril' => ['nome' => 'Barril de Suco', 'preco' => 150, 'desenho' => 'barril'],
+            'pe' => ['nome' => 'Relógio de Pé', 'preco' => 2500, 'desenho' => 'relogio'],
+            'dourado' => ['nome' => 'Relógio Dourado', 'preco' => 9000, 'desenho' => 'relogio', 'cor' => '#E8B84A'],
+        ]],
+        'floreira' => ['nome' => 'Floreira da Janela', 'opcoes' => [
+            'flores' => ['nome' => 'Flores do Campo', 'preco' => 80, 'desenho' => 'flores'],
+            'vaso' => ['nome' => 'Vaso de Flores', 'preco' => 300, 'desenho' => 'vaso-flor'],
+            'arbusto' => ['nome' => 'Arbusto Florido', 'preco' => 1200, 'desenho' => 'arbusto'],
+        ]],
+        'centro' => ['nome' => 'Centro da Sala dos Troféus', 'opcoes' => [
+            'braseiro' => ['nome' => 'Braseiro de Ferro', 'preco' => 1500, 'desenho' => 'braseiro'],
+            'fonte' => ['nome' => 'Fonte de Pedra', 'preco' => 15000, 'desenho' => 'fonte'],
+            'trono' => ['nome' => 'Trono de Brincadeira', 'preco' => 30000, 'desenho' => 'trono'],
+        ]],
+        'tapete-trofeus' => ['nome' => 'Tapete dos Heróis', 'opcoes' => [
+            'azul' => ['nome' => 'Tapete Azul dos Heróis', 'preco' => 300, 'tapete' => '#2F5FA8:#E8B84A'],
+            'real' => ['nome' => 'Tapete Vermelho Real', 'preco' => 3000, 'tapete' => '#A8243A:#F2C14E'],
+            'lume' => ['nome' => 'Tapete da Aurora', 'preco' => 12000, 'tapete' => '#E8B84A:#7E3A8E'],
+        ]],
+        'vitrine' => ['nome' => 'Canto da Armadura', 'opcoes' => [
+            'boneco' => ['nome' => 'Boneco de Treino', 'preco' => 400, 'desenho' => 'bonecotreino'],
+            'armadura' => ['nome' => 'Armadura Polida', 'preco' => 3000, 'desenho' => 'armadura'],
+            'leao' => ['nome' => 'Leão de Pedra', 'preco' => 8000, 'desenho' => 'estatua-leao'],
+        ]],
     ]],
     'alasProntas' =>[0, 1, 2, 3, 4, 5, 6, 1001, 1002, 1003, 1004, 1005],
     'alasAto2' => ['1001' => 'Mata Profunda', '1002' => 'Lago Espelhado', '1003' => 'Formigueiro Real', '1004' => 'Picos Gelados', '1005' => 'Torre dos Espelhos'], // as portas para alas que ainda não existem avisam "em breve"

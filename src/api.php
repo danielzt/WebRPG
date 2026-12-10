@@ -35,7 +35,7 @@ try {
     respond(match ($route) {
         'GET ola' => ['ola' => 'Castelo Lume', 'sqlite' => $db->query('SELECT sqlite_version()')->fetchColumn()],
         'GET ala' => alaPedida()->comBando(Ala::bandoPara(Campanhas::tabelas()['bando'], max(1, min(8, (int) ($_GET['herois'] ?? 1)))), (int) Campanhas::tabelas()['elite']['cada'])->json(),
-        'GET tabelas' => Campanhas::tabelas(),
+        'GET tabelas' => Campanhas::tabelas() + ['moradas' => Campanhas::moradas()],
         'POST senha' => (Campanhas::conferirSenha($in) ?? ['ok' => true]),
         'POST campanha' => Campanhas::criar($db, $in),
         'POST herois' => Campanhas::herois($db, $in),

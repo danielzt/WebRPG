@@ -85,6 +85,7 @@ Decisão do usuário (2026-12-10): o menu "Desenho" tem três jeitos: **3D detal
 
 - `public/js/gente3d.js`: cada morador com relevo, contorno, os apetrechos dele e um gesto (a Ferreira martela, o Rei coça a cabeça). 4 desenhos por morador. Morador novo sem o detalhado não passa em `tests/js/gente3d.test.mjs`.
 - `public/js/inimigos3d.js`: cada inimigo, Guardião e pet com olhos e dentes em relevo, contorno e um movimento dele, nas cores do desenho 2D (a cor da ala pinta junto). Monstro ou pet novo sem o detalhado não passa em `tests/js/inimigos3d.test.mjs`.
+- `public/js/objetos-detalhados3d.js`: os móveis e objetos detalhados (tudo que a casa vende, as plaquinhas, os pedestais e os livros), uma malha por objeto, com a paleta do desenho 2D. O que não está ali usa o 3D de voxels.
 - Sem escolha no menu, começa no detalhado e, abaixo de 40 fps, desce um degrau por vez.
 - Os heróis são sempre os detalhados, nos três modos.
 - Para ver: `/webrpg/previa-npcs.html` e `/webrpg/previa-inimigos.html` (`?vivo` em movimento).

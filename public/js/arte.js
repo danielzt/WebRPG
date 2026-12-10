@@ -203,6 +203,23 @@ const QUADROS = {
     }
     return mix([168, 36, 58], [90, 20, 34], y / 20);
   },
+  castelo: (x, y) => { // o Castelo Lume, com a Pedra da Aurora brilhando
+    if (Math.hypot(x - 10, y - 4) < 1.6) return [255, 236, 170];
+    if (y > 16) return [95, 163, 90];
+    const torre = (x >= 3 && x <= 6 && y >= 7) || (x >= 14 && x <= 17 && y >= 7) || (x >= 7 && x <= 13 && y >= 10);
+    if (torre) return x >= 9 && x <= 11 && y >= 13 ? [90, 58, 34] : (y === 7 && x % 2) ? [111, 188, 235] : [184, 170, 144];
+    if (y >= 5 && y < 7 && (Math.abs(x - 4.5) <= y - 5 || Math.abs(x - 15.5) <= y - 5)) return [168, 36, 58];
+    return mix([111, 188, 235], [216, 242, 255], y / 16);
+  },
+  gosma: (x, y) => { // uma gosma sorridente posando
+    if (y > 17) return [122, 82, 50];
+    if (((x - 10) / 7) ** 2 + ((y - 13) / 6) ** 2 < 1) {
+      if ((y === 11 || y === 12) && (x === 7 || x === 8 || x === 12 || x === 13)) return [20, 54, 42];
+      if (y === 15 && x >= 9 && x <= 11) return [31, 107, 69];
+      return x < 8 && y < 10 ? [232, 255, 242] : [88, 201, 139];
+    }
+    return mix([242, 193, 78], [168, 36, 58], y / 20);
+  },
   mar: (x, y) => { if (y > 15) return mix([47, 95, 168], [27, 50, 100], (y - 15) / 6); if (x > 6 && x < 13 && y > 5 - (x === 9 || x === 10 ? 3 : 0)) return [216, 196, 162]; return mix([242, 160, 120], [255, 224, 150], y / 15); },
 };
 /** A placa de madeira em cima da porta de uma casa. */
@@ -455,6 +472,18 @@ export const SPRITES = {
   'espada-giro': { altura: .5, brilha: true, pal: { s: '#E8F0FF', S: '#9AA4B8', Y: '#E8B84A' }, rows: ['s.....s', '.s...s.', '..sYs..', '..YYY..', '..sYs..', '.s...s.', 's.....s'] },
   'brilho-casa': { altura: .12, brilha: true, pal: { v: '#C9A0FF', V: '#8E6BD0' }, rows: ['VvVvVvVvV', 'vVvVvVvVv'] },
   princesa: { altura: .9, pal: { s: '#F1C9A0', k: '#2A1A10', y: '#E8B84A', Y: '#FFE08A', p: '#C77DD0', P: '#8E4A9E', h: '#8A5A2A' }, rows: ['....y.y.y..', '....yyyyy..', '...hhhhhhh.', '...hsksksh.', '...hsssssh.', '....hsssh..', '.....ppp...', '....ppYpp..', '...sppppps.', '...ppppppp.', '..pppPpppP.', '..ppppppppp', 'pppPpppPppp', 'ppppppppppp'] },
+  // ---------- a casa dos heróis (marco 34) e os livros (marco 35) ----------
+  'placa-venda': { altura: .62, pal: { W: '#5A3A22', w: '#B08050', y: '#E8B84A', Y: '#FFE08A', k: '#3A2418' }, rows: [
+    'WWWWWWWWWW', 'WwwwyywwwW', 'WwwyYYywwW', 'WwwyYkywwW', 'WwwwyywwwW', 'WWWWWWWWWW', '....WW....', '....WW....', '....WW....', '..WWWWWW..'] },
+  'livro-monstros': { altura: .62, pal: { W: '#5A3A22', w: '#9A6A3E', r: '#A8243A', y: '#E8B84A', p: '#F3E3BF', g: '#58C98B', k: '#1B1830' }, rows: [
+    'yrrrrrrry', 'rrrgggrrr', 'rrgkgkgrr', 'rrgggggrr', 'yrrrrrrry', 'ppppppppp', 'WWWWWWWWW', '...www...', '...www...', '..wwwww..'] },
+  'livro-pets': { altura: .62, pal: { W: '#5A3A22', w: '#9A6A3E', c: '#2F7A55', y: '#E8B84A', Y: '#FFE08A', p: '#F3E3BF' }, rows: [
+    'ycccccccy', 'ccYcccYcc', 'YcccccccY', 'cccYYYccc', 'yccYYYccy', 'ppppppppp', 'WWWWWWWWW', '...www...', '...www...', '..wwwww..'] },
+  caminha: { altura: .25, cor: 'Clc', pal: { C: '#C9A040', l: '#E8C468', c: '#8A6A22', w: '#F3E3BF' }, rows: ['.ll......ll.', 'CCCwwwwwwCCC', 'CCCCCCCCCCCC', '.cccccccccc.'] },
+  poltrona: { altura: .7, cor: 'Clc', pal: { C: '#2F7A55', l: '#58A880', c: '#1F5A3E', W: '#5A3A22' }, rows: [
+    '..llllll..', '.CCCCCCCC.', '.CCccccCC.', '.CCccccCC.', 'llCCCCCCll', 'CcllllllcC', 'CcCCCCCCcC', 'cccccccccc', '.W......W.'] },
+  relogio: { altura: 1.15, cor: 'Wlw', pal: { W: '#7A5232', l: '#9A6A3E', w: '#5A3A22', p: '#F3E3BF', k: '#1B1830', y: '#E8B84A' }, rows: [
+    '..yyyy..', '.llllll.', '.WppppW.', '.WpkppW.', '.WpkkpW.', '.WppppW.', '.llllll.', '..WwwW..', '..WyyW..', '..WwyW..', '..WwwW..', '.WWWWWW.', '.wwwwww.'] },
   piano: { altura: .75, pal: { k: '#1B1830', K: '#3A3448', w: '#F4F0E8', Y: '#E8B84A' }, rows: ['KKKKKKKKKKKK.', 'KkkkkkkkkkkKK', 'KYYYYYYYYYYKK', 'wkwkwwkwkwkwK', 'wwwwwwwwwwwwK', 'KKKKKKKKKKKKK', '.K........K..', '.K........K..'] },
   harpa: { altura: .9, pal: { Y: '#E8B84A', y: '#B88A2A', w: '#F3E3BF' }, rows: ['YYYYY...', 'Y.w.yY..', 'Y.w.w.Y.', 'Y.w.w.wY', 'Y.w.w.wY', 'Y.w.w.Y.', 'Y.w.wY..', 'Y.wY....', 'YYY.....', 'yyyy....'] },
   arbusto: { altura: .5, pal: { L: '#2F6B2C', G: '#5FA35A', g: '#7BC86A', p: '#C77DD0' }, rows: ['...GGGG...', '.GGgGGpGG.', 'GGpGGGgGGG', 'GgGGLGGGpG', 'GGGLGGgGGG', '.LGGGLGGL.', '..LLLLLL..'] },

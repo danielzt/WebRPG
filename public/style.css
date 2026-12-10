@@ -167,6 +167,48 @@ body[data-modo="teclado"] #minimapa { top: calc(92px + env(safe-area-inset-top))
 #balcao button:disabled { opacity: .45; cursor: default; }
 #balcao .botoes { display: flex; gap: 6px; }
 #balcao .fechar { margin-top: 8px; }
+/* os livros da casa: página dupla de pergaminho, com a dobra no meio */
+#balcao.livro { width: min(920px, 97vw); max-height: 96vh; padding: 10px; background: #5A3A22; border-color: #E8B84A; color: #3A2418; }
+#balcao.livro .folha { display: grid; grid-template-columns: 1fr 1fr; background: #F3E3BF; border: 2px solid #8A5A34; min-height: min(420px, 74vh); }
+#balcao.livro .pagina { padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#balcao.livro .pagina + .pagina { border-left: 3px solid #C9A878; box-shadow: inset 14px 0 18px -14px rgba(90, 58, 34, .55); }
+#balcao.livro h3, #balcao.livro h4 { margin: 0 0 2px; color: #7A2A1E; }
+#balcao.livro h4 { font-size: 15px; }
+#balcao.livro p { margin: 1px 0; font-size: 12px; line-height: 1.3; }
+#balcao.livro .nota { font-style: italic; margin-bottom: 4px; }
+#balcao.livro .faixa { text-align: center; font-weight: 700; color: #8A5A34; border-bottom: 2px solid #C9A878; padding-bottom: 3px; }
+#balcao.livro .selo { align-self: flex-start; background: #7A2A1E; color: #FFE08A; padding: 1px 8px; font-weight: 700; margin-top: 3px; }
+#balcao.livro .bicho { display: flex; gap: 10px; align-items: flex-start; flex: 1; border-bottom: 1px dashed #C9A878; padding-bottom: 6px; }
+#balcao.livro .bicho.raro { border: 2px solid #E8B84A; background: #FBEFD0; padding: 4px; }
+#balcao.livro .figura { flex: none; background: radial-gradient(circle at 50% 60%, #FFF6DE 0%, #E4CB9A 75%); border: 2px solid #8A5A34; image-rendering: pixelated; }
+#balcao.livro .oculto h4 { color: #8A7660; }
+#balcao.livro .silhueta { filter: brightness(.25); }
+#balcao.livro .do-chefe { background: #FBEFD0; border: 4px double #E8B84A; box-shadow: inset 0 0 0 3px #7A2A1E; }
+#balcao.livro .pagina.chefe { align-items: center; }
+#balcao.livro .pagina.chefe + .pagina.chefe { align-items: flex-start; justify-content: center; }
+#balcao.livro .chefe .figura { border: 4px solid #E8B84A; box-shadow: 0 0 0 3px #7A2A1E; }
+#balcao.livro .chefe h3 { font-size: 18px; text-align: center; }
+#balcao.livro .chefe p { font-size: 13px; }
+#balcao.livro .chefe .faixa { align-self: stretch; color: #7A2A1E; }
+#balcao.livro .capa { align-items: center; justify-content: center; text-align: center; background: #7A2A1E; color: #F3E3BF; border: 4px double #E8B84A; }
+#balcao.livro .capa h3 { color: #FFE08A; font-size: 24px; }
+#balcao.livro .capa .selo { align-self: center; background: #F3E3BF; color: #7A2A1E; }
+#balcao.livro .indice { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 6px; }
+#balcao.livro .indice button { white-space: normal; text-align: left; }
+#balcao.livro .rodape { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; color: #FFE08A; }
+#balcao.livro .rodape button { min-width: 52px; min-height: 36px; }
+#balcao.livro .rodape .fechar { margin: 0; }
+@media (max-height: 520px) {
+  #balcao.livro { padding: 5px; }
+  #balcao.livro .folha { min-height: 78vh; }
+  #balcao.livro .pagina { padding: 5px 8px; gap: 4px; }
+  #balcao.livro p { font-size: 11px; }
+  #balcao.livro h4 { font-size: 13px; }
+  #balcao.livro .indice { gap: 3px; }
+  #balcao.livro .indice button { padding: 3px 5px; font-size: 11px; }
+  #balcao.livro .rodape { margin-top: 4px; }
+  #balcao.livro .rodape button { min-height: 30px; }
+}
 #morte h2, #ficha h2 { margin: 0 0 6px; color: #FFE08A; }
 #ficha .atributos { display: grid; gap: 6px; margin: 10px 0; }
 #ficha .linha { display: grid; grid-template-columns: 120px 40px 40px; align-items: center; gap: 6px; text-align: left; }

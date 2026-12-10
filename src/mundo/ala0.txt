@@ -15,7 +15,7 @@ TTTTTTTTTTTTTTTTTTTTTXXTTTTTTTTTTTTTTTTTTTTT
 T~~~~~~~~~~...TTT..........TTT.............T
 T~~~~.........TTT..........TTT.............T
 T~~~~~~~~~~................................T
-T~~~~~~~~~~~~~~~~~~~....~~~~~~~~~~~~~~~~~~~T
+T~~~~~~~~~~..~~~~~~~....~~~~~~~~~~~~~~~~~~~T
 T..........................................T
 T..........................................T
 T..........................................T
@@ -59,7 +59,7 @@ G  35,13  7x6    nome="Casa da Curandeira" piso=tabua teto=vigas:3 luz=quente:.8
 H  26,32  10x3   nome="Taverna O Caneco Torto" piso=tabua teto=vigas:3 luz=quente:.7 segura
 I  33,26  9x5    nome="Horta" piso=terra cerca=madeira segura
 J  19,31  6x4    nome="Estrada de Chegada" piso=terra segura
-K  1,1    10x3   nome="Lago da Vila" piso=tabua pesca segura
+K  1,1    13x4   nome="Lago da Vila" piso=tabua pesca segura
 L  1,11   9x15   nome="Casa dos Heróis" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.5 casa segura
 M  2,12   7x4    nome="Quarto" segura
 N  1,26   14x9   nome="Sala dos Troféus" piso=tabua parede=reboco:#EADFC4 teto=vigas:3 luz=quente:.55 casa segura
@@ -70,14 +70,19 @@ saida 21,0 ala=1 chegada=36,61 olha=norte
 saida 22,0 ala=1 chegada=36,61 olha=norte
 decor estatua-leao 19,3
 decor estatua-leao 24,3
-decor arvore 12,1
-decor arvore 13,2
+decor arvore 18,1
+decor arvore 17,2
 decor arvore 35,1
 decor arvore 40,2
 decor flores 11,3 cor=#F28CA6
 decor flores 31,3 cor=#FFE08A
 
 ; ---- o lago a noroeste, ligado ao fosso, com o píer de tábua (marco 30): Usar de frente para a água pesca ----
+; marco 33: a pontezinha sobre o fosso (11,4 e 12,4) leva da rua ao deck; os lampiões marcam a entrada
+decor lampiao 10,5
+decor lampiao 13,5
+decor banco 13,2
+decor flores 13,3 cor=#F28CA6
 npc pescador 11,1 fala="O lago tem peixe de dia e outros só de noite. E de vez em quando uma bota."
 decor caixa 13,1   ; a caixa de iscas do Tião
 
@@ -138,6 +143,23 @@ movel quadro 4,17 olha=norte
 movel canto 8,17
 movel mesa 5,19
 movel planta 2,20
+; marco 34: muito mais cantos para comprar (cada um começa só com a plaquinha de venda; olha= é a frente, e no quadro a parede)
+movel cabeceira 8,12 olha=sul
+movel caminha 4,12 olha=sul
+movel brinquedos 8,15 olha=oeste
+movel poltrona 2,17 olha=leste
+movel cadeiras 6,19 olha=oeste
+movel tapete-sala 5,21
+movel quadro2 2,22 olha=oeste
+movel estante 2,23 olha=leste
+movel relogio 8,24 olha=oeste
+movel floreira 13,28 olha=oeste
+movel centro 10,31 olha=sul
+movel tapete-trofeus 7,32
+movel vitrine 13,33 olha=oeste
+; marco 35: os dois livros, de graça e sempre ali (Usar abre)
+npc livro-monstros 4,28
+npc livro-pets 6,28
 decor candelabro 2,15
 decor aquario 8,20      ; os peixes recordes do grupo nadando (marco 32)
 decor lustre 5,23

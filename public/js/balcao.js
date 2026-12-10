@@ -1,6 +1,7 @@
 // A janela de conversa com os moradores da Vila e com o santuário (marco 7): loja, ferreiro, curandeira, mural,
 // viagem e a mochila (pela ficha). As contas ficam em combate.js (jogo.vila) e itens.js; aqui só a tela.
 import * as I from './itens.js';
+import { abrirLivro } from './livros.js';
 
 const QUEM = {
   mercenario: 'Seu mercenário', capitao: 'Capitão Brás, dos mercenários', final2: 'Fim do Ato 2! Malvar foi vencido de novo', noturna: 'Zélia, a mercadora da noite', mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
@@ -14,6 +15,7 @@ export const NPCS = {
   curandeira: ['Ilma', 'Curandeira'], capitao: ['Brás', 'Capitão dos mercenários'], dora: ['Dora', 'Contadora de histórias'], pipo: ['Pipo', 'Menino da Vila'],
   cozinheiro: ['Vô Bento', 'Cozinheiro'], bibliotecario: ['Mestre Anselmo', 'Bibliotecário'], carcereiro: ['Bruno', 'Carcereiro'],
   princesa: ['A princesa', 'Realeza'], rei: ['O rei', 'Realeza'], mural: ['Mural de Pedidos'], placar: ['Placar da Taverna'],
+  'livro-monstros': ['Livro dos Monstros', 'Usar para ler'], 'livro-pets': ['Livro dos Pets', 'Usar para ler'],
 };
 
 /** Tempo da campanha, da criação até vencer Malvar: dias, horas e minutos. */
@@ -42,6 +44,12 @@ function h(tag, props = {}, ...filhos) {
  */
 export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar }) {
   const v = jogo.vila, f = jogo.ficha;
+  raiz.classList.remove('livro');
+  if (quem.startsWith('livro-')) { // os livros da casa têm a tela deles (livros.js)
+    abrirLivro(raiz, quem, T, v.livro(), () => { raiz.hidden = true; raiz.replaceChildren(); });
+    document.exitPointerLock?.();
+    return true;
+  }
   let para = null; // o amigo escolhido para receber, na mochila
   if (!v.missaoDe(quem) && !['mercenario', 'capitao', 'noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final', 'final2', 'movel', 'pescador'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
   const msg = h('p', { class: 'msg', role: 'status' });

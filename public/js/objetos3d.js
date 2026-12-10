@@ -89,6 +89,8 @@ export const OBJETOS = {
   },
   banco: (v) => { cx(v, 'w', [14, 1, 4], [0, 3, 0]); cx(v, 'W', [14, 1, 4], [0, 2, 0]); pernas(v, 'W', 5.5, 1.5, 2); },
   cadeira: (v) => { pernas(v, 'W', 3, 3, 3); cx(v, 'w', [7, 1, 7], [0.5, 3, 0.5]); cx(v, 'r', [5, 1, 5], [0.5, 4, 0.5]); for (const x of [-2.5, 3.5]) cx(v, 'W', [1, 5, 1], [x, 4, -2.5]); cx(v, 'w', [5, 3, 1], [0.5, 5, -2.5]); },
+  poltrona: (v) => { pernas(v, 'W', 4, 3, 1); cx(v, 'c', [10, 2, 8], [0, 1, 0]); cx(v, 'C', [6, 1, 6], [0, 3, 1]); cx(v, 'C', [8, 6, 2], [0, 3, -3]); cx(v, 'l', [6, 1, 2], [0, 9, -3]); for (const x of [-4, 4]) { cx(v, 'C', [2, 3, 8], [x, 3, 0]); cx(v, 'l', [2, 1, 8], [x, 6, 0]); } },
+  caminha: (v) => redondo('caminha')(v),
   armario: (v) => { // o desenho na frente, o corpo de madeira atrás
     cx(v, 'w', [10, 9, 4], [0, 1, -1]); pernas(v, 'W', 4.5, 1.5, 1);
     desenho('armario').slice(0, 9).forEach((l, i) => [...l].forEach((c, j) => v.set(`${j - 5},${9 - i},1`, c)));
@@ -140,6 +142,7 @@ export const OBJETOS = {
     // a pescaria: peixes e tralhas
     lambari: 2, tilapia: 3, baiacu: 6, truta: 3, pacu: 3, carpa: 3, traira: 3, bagre: 3, enguia: 2, 'peixe-lua': 2, dourado: 3, 'carpa-coroada': 3,
     bota: 4, 'chapeu-malvar': 4,
+    'placa-venda': 2, 'livro-monstros': 3, 'livro-pets': 3, relogio: 4,
   }).map(([n, fundo]) => [n, solido(n, fundo)])),
 };
 

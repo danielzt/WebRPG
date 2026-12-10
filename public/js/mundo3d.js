@@ -5,13 +5,14 @@ import * as arte from './arte.js';
 import { modo, criarMonstro3d } from './monstros3d.js';
 import { criarObjeto3d, GENTE_NOMES } from './objetos3d.js';
 import { criarGente3d } from './gente3d.js';
+import { criarObjetoDetalhado3d } from './objetos-detalhados3d.js';
 import { criarMagias } from './magias.js';
 
 // K (portão com chave) e S (passagem secreta) são chão no desenho, mas começam fechados: cada um vira
 // uma peça separada (grade ou "tampão" de parede) que some quando abre (abrir(x, y)).
 const CHAO = '.r,12345678DKSX';
 const OCUPA = ['bau', 'mesa', 'mesa-longa', 'barril', 'caixa', 'armario', 'cama', 'bigorna', 'forno', 'caldeirao', 'balcao',
-  'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho', 'globo', 'atril', 'telescopio', 'braseiro', 'aquario'];
+  'barraca', 'piano', 'trono', 'fonte', 'poco', 'estatua-rei', 'estatua-leao', 'pedestal', 'arvore', 'feno', 'carrinho', 'globo', 'atril', 'telescopio', 'braseiro', 'aquario', 'livro-monstros', 'livro-pets'];
 const FOGO = [1.2, 0.95, 0.65];
 const TINTAS = { quente: [1.15, 1, 0.85], fria: [0.85, 0.95, 1.15], neutra: [1, 1, 1] };
 // decorações sem desenho em arte.SPRITES simplesmente não aparecem (o teste das alas não depende disso)
@@ -369,7 +370,7 @@ export function montarAla(ala) {
   };
   /** Morador, baú ou coisa do cenário: o modelo 3D (objetos3d.js) ou, no modo simples e no que não tem 3D, o desenho. */
   const criarObjeto = (nome, x, z, cor = null) => {
-    let m = !modo.simples && ((modo.detalhado && criarGente3d(nome, cor)) || criarObjeto3d(nome, cor));
+    let m = !modo.simples && ((modo.detalhado && (criarGente3d(nome, cor) || criarObjetoDetalhado3d(nome, cor))) || criarObjeto3d(nome, cor));
     // enfeite que também é bicho (armadura, os pets da loja): o mesmo modelo dos monstros, parado
     const bicho = !m && !modo.simples && criarMonstro3d(nome, cor);
     if (bicho) {
@@ -451,7 +452,7 @@ export function montarAla(ala) {
   /** Muda o desenho de um objeto (baú que abre, estátua que volta a ser gente). */
   const trocar = (v, nome, cor = null) => {
     v.nome = nome; v.cor = cor;
-    if (!modo.simples && modo.detalhado && GENTE_NOMES[nome] && !v.sprite.mexer) refazer(v); // a estátua em voxels vira gente detalhada
+    if (!modo.simples && modo.detalhado) refazer(v); // o detalhado é montado de novo (estátua que vira gente, baú que abre)
     else { v.sprite.trocar(nome, cor); anotar(v.sprite); }
   };
 

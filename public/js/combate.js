@@ -1962,7 +1962,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       vida: h.vida, vidaMax: vidaMax(), mana: h.mana, manaMax: manaMax(), xp: f.xp, xpProximo: TH.xpPorNivel * f.nivel ** 2,
       nivel: f.nivel, pontos: f.pontos, ouro: ouroAgora(), pocoes: f.pocoes, objetivo: objetivo(), morto: h.morto > 0, levantavel: h.morto > 0 && amigos.size > 0, casa: casaDe(h.x, h.z), // casa da ala, como em alaN.txt
       pesca: pesca && { estado: pesca.estado, cedo: pesca.cedo > 0 },
-      usar: caidoPerto() ? 'levantar' : mercPerto() && !objetoPerto() ? 'conversar' : pesca ? 'recolher' : casa?.cantoPerto(h) ? 'mobiliar' : aguaAFrente() ? 'pescar' : ((v) => v && (v.o.nome === 'tochao' ? 'acender' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
+      usar: caidoPerto() ? 'levantar' : mercPerto() && !objetoPerto() ? 'conversar' : pesca ? 'recolher' : casa?.cantoPerto(h) ? (G.casa?.[casa.cantoPerto(h).nome] ? 'trocar' : 'comprar') : aguaAFrente() ? 'pescar' : ((v) => v && (v.o.nome === 'tochao' ? 'acender' : v.o.nome.startsWith('livro-') && v.o.tipo === 'npc' ? 'ler' : ACAO_USAR[v.o.tipo]))(objetoPerto()), // só objetos: passagem secreta não se entrega
       habilidades: habs.map((hb) => ({ nome: forte(hb).nome, nivel: hb.nivel, liberada: liberada(hb), pronta: liberada(hb) && !(recHab[hb.id] > 0) && h.mana >= hb.mana })),
       efeitos: [h.furia > 0 && 'Fúria', h.bloqueio > 0 && 'Bloqueio', h.muralha > 0 && 'Muralha', h.segunda > 0 && 'Segunda Chance', h.invisivel > 0 && 'Passo Leve', h.escudoArcano > 0 && `Escudo ${Math.ceil(h.escudoArcano)}`].filter(Boolean).join(' · '),
       chefe: coroa && (coroa.estado !== 'dorme') ? { nome: gDef.nome, vida: coroa.chefe === 'rei' ? (coroa.vida - coroa.vidaMax / 2) / (coroa.vidaMax / 2) : coroa.vida / coroa.vidaMax, fase: chefe.fase,
@@ -1974,6 +1974,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         ...[...amigos.values()].flatMap((a) => (a.mercs || []).map((mm) => ({ m: mm, texto: `${mm.nome} · nv ${mm.nivel}`, funcao: `Mercenário · ${T.classes[mm.classe].nome}`, cor: 'amigo', vida: mm.vida / mm.vidaMax }))),
         ...objetos.filter((v) => v.o.tipo === 'npc' && v.sprite.visible && Math.hypot(v.x - h.x, v.z - h.z) < 7)
           .map((v) => { const [texto, funcao] = NPCS[v.o.nome] || [v.o.nome]; return { m: v, texto, funcao, cor: 'npc' }; }),
+        ...(casa?.placas(h) || []),
       ],
       eu: `${dados.nome} · nv ${f.nivel}`, // em cima do próprio herói, na 3ª pessoa
       bussola: {
@@ -2116,6 +2117,8 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   const gastar = (n) => { if (ouroAgora() < n) return false; eventos.push({ gastar: n }); sincronizar(); som('ouro'); return true; };
   const semOuro = (n) => `Falta ouro: custa ${n} e você tem ${ouroAgora()}.`;
   const vila = {
+    // o que o herói já descobriu (os livros da casa): monstros que venceu, Guardiões (do grupo e as relíquias dele) e pets
+    livro: () => ({ heroi: dados.nome, contas: f.contas || {}, pets: f.pets || [], petVitorias: f.petVitorias || {}, vencidos: [...new Set([...G.guardioes, ...(f.reliquias || [])])] }),
     ouro: ouroAgora,
     /** Os amigos nesta ala, para dar ouro ou item (marco 20). */
     amigos: () => [...amigos].map(([id, a]) => ({ id, nome: a.nome })),

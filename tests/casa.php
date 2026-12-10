@@ -64,3 +64,38 @@ for ($y = 0; $y < 36; $y++) for ($x = 0; $x < 44; $x++) {
     $lados = array_filter([[1, 0], [-1, 0], [0, 1], [0, -1]], fn($d) => str_contains(Ala::CHAO, $v->casa($x + $d[0], $y + $d[1])));
     check("Vila: a lareira em $x,$y só aparece de um lado", count($lados) === 1);
 }
+
+// ---- marco 34: os cantos de compra, a casa que não tranca e o píer perto da rua ----
+$cantos = []; $livros = []; $bloqueado = [];
+foreach ($v->objetos as $o) {
+    if ($o['tipo'] === 'movel') $cantos[$o['nome']] = [$o['x'], $o['y']];
+    if ($o['tipo'] === 'npc' && str_starts_with($o['nome'], 'livro-')) $livros[$o['nome']] = [$o['x'], $o['y']];
+    if (in_array($o['tipo'], ['npc', 'movel', 'trofeu'], true)) $bloqueado["{$o['x']},{$o['y']}"] = true; // casa toda comprada
+}
+$nomes = array_keys($cantos); sort($nomes); $catalogo = array_keys($T['casa']['moveis']); sort($catalogo);
+check('todo canto da Vila tem catálogo e todo catálogo tem canto', $nomes === $catalogo);
+check('os dois livros estão na casa', count($livros) === 2);
+foreach ($T['casa']['moveis'] as $k => $m) if (str_starts_with($k, 'tapete') || str_starts_with($k, 'quadro')) unset($bloqueado[implode(',', $cantos[$k])]);
+$passos = function (array $de) use ($v, $bloqueado): array {
+    $d = ["$de[0],$de[1]" => 0]; $fila = [$de];
+    for ($i = 0; $i < count($fila); $i++) {
+        [$x, $y] = $fila[$i];
+        foreach ([[1, 0], [-1, 0], [0, 1], [0, -1]] as [$dx, $dy]) {
+            $n = [$x + $dx, $y + $dy]; $k = "$n[0],$n[1]";
+            if (isset($d[$k]) || isset($bloqueado[$k]) || !str_contains(Ala::CHAO . '+', $v->casa($n[0], $n[1]))) continue;
+            $d[$k] = $d["$x,$y"] + 1; $fila[] = $n;
+        }
+    }
+    return $d;
+};
+$d = $passos([11, 6]);
+$presos = array_filter($cantos + $livros, fn($p) => !array_filter([[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]], fn($l) => isset($d[($p[0] + $l[0]) . ',' . ($p[1] + $l[1])])));
+check('com a casa toda mobiliada dá para chegar em cada canto: ' . implode(' ', array_keys($presos)), !$presos);
+check('o píer fica a poucos passos da rua', isset($d['10,2']) && $d['10,2'] <= 6);
+foreach ($livros as $n => [$x, $y]) check("o $n não fica colado num canto de compra", !array_filter($cantos, fn($p) => hypot($p[0] - $x, $p[1] - $y) <= 1.5));
+
+// ---- marco 35: o Livro dos Monstros sabe onde cada um mora ----
+$moradas = Campanhas::moradas();
+$sem = array_diff(array_keys($T['monstros']), array_keys($moradas['monstros']), ['tentaculo']);
+check('todo monstro mora em alguma ala: ' . implode(' ', $sem), !$sem);
+check('todo Guardião tem a ala dele', !array_diff(array_keys($T['guardioes']), array_keys($moradas['guardioes'])));

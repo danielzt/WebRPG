@@ -127,7 +127,7 @@ Uma linha por objeto: o tipo, a posição e as propriedades. Sprites ficam no ce
 | `decor` | `decor <tipo> x,y [olha=...] [cor=...]` | Os sprites de enfeite listados abaixo. |
 | `luz` | `luz x,y raio=N forca=N [cor=#...]` | Luz extra, sem objeto visível (um raio de sol, um brilho de cristal). Tochas, lareiras, velas e braseiros já trazem a própria luz. |
 | `alavanca` | `alavanca <id> x,y abre=x,y` | Abre uma grade `G` ou uma passagem. Várias alavancas com o mesmo `abre=` precisam ser todas puxadas (o jogo diz quantas faltam). `desenho=` troca o sprite (ex.: `tochao`, uma tocha apagada que acende ao usar). Para o teste, uma alavanca conta como uma chave. A porta `X` da ala fica na altura do chão vizinho, então uma escadaria pode começar no alto. |
-| `movel` | `movel <canto> x,y [olha=...]` | Um canto da casa do grupo (marco 31): `<canto>` é uma chave de `casa.moveis` em `tabelas.php` (as opções e os preços). Sem nada comprado, mostra uma caixa de mudança. O `quadro` vai na parede de `olha=`. |
+| `movel` | `movel <canto> x,y [olha=...]` | Um canto da casa do grupo (marco 31): `<canto>` é uma chave de `casa.moveis` em `tabelas.php` (as opções e os preços). Sem nada comprado, mostra uma plaquinha de venda que não bloqueia a passagem. `olha=` é para onde a frente do móvel aponta; no `quadro`, a parede onde ele vai. |
 | `fragmento` | `fragmento N x,y` | O pedaço da Pedra da Aurora (só cai do Guardião, a posição é onde ele aparece). |
 
 ### Decoração (`decor`)

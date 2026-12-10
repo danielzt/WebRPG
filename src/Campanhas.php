@@ -55,6 +55,24 @@ final class Campanhas
         return $t ??= require __DIR__ . '/mundo/tabelas.php';
     }
 
+    /** Onde mora cada monstro e cada Guardião, lido das alas prontas (o Livro dos Monstros). */
+    public static function moradas(): array
+    {
+        static $m = null;
+        if ($m !== null) return $m;
+        $m = ['alas' => [], 'monstros' => [], 'guardioes' => []];
+        foreach (self::tabelas()['alasProntas'] as $n) {
+            if ($n === 0) continue;
+            $a = Ala::numero($n);
+            $m['alas'][$n] = ['nome' => $a->info['nome'], 'nivel' => (int) ($a->info['nivel'] ?? 1)];
+            foreach ($a->objetos as $o) {
+                if ($o['tipo'] === 'monstro' && !in_array($n, $m['monstros'][$o['nome']] ?? [], true)) $m['monstros'][$o['nome']][] = $n;
+                if ($o['tipo'] === 'guardiao') $m['guardioes'][$o['nome']] = $n;
+            }
+        }
+        return $m;
+    }
+
     /**
      * A ficha de um Guardião: os das tabelas e as Sombras das Catacumbas ('sombrio-<andar>') e do Desafio da Semana
      * ('desafio-<semana>'), feitas de um chefe do Ato 2 (tabelas['sombrio']). A mesma conta de defGuardiao em combate.js. null: não existe.

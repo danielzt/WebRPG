@@ -35,7 +35,7 @@ RPG de ação cooperativo em 3D, com visual pixelado (estilo "Aventura 16-bit").
   - **PREMISSA (decisão do usuário em 2026-12-10): tudo que for criado de novo no mundo (monstro, Guardião, pet, morador, móvel, objeto, item que aparece na cena) é feito nos três desenhos: 2D, 3D simples e 3D detalhado** (menu "Desenho"). Não está pronto com um deles faltando. Onde fica cada um:
     - **2D** (modo simples): o desenho de mesmo nome em `arte.js` (`SPRITES`).
     - **3D simples:** monstros e pets em `monstros3d.js` (`MODELOS`); moradores, móveis e objetos em `objetos3d.js` (`OBJETOS`, criados por `mundo.criarObjeto`).
-    - **3D detalhado:** monstros e pets em `inimigos3d.js`; moradores em `gente3d.js`. Móveis e objetos ainda não têm um arquivo de detalhados: o primeiro objeto novo cria o `objetos-detalhados3d.js` (os antigos ficam no 3D simples até o usuário pedir).
+    - **3D detalhado:** monstros e pets em `inimigos3d.js`; moradores em `gente3d.js`. Móveis e objetos em `objetos-detalhados3d.js` (os antigos que não estão lá ficam no 3D simples até o usuário pedir).
     - Os modelos usam as letras da paleta do desenho 2D, para a cor da ala pintar os três. A mão e o que ela segura têm `mao3d.js` e o 2D.
     - Os testes cobram os três nos monstros, pets e moradores (`tests/js/monstros3d.test.mjs`, `inimigos3d.test.mjs`, `gente3d.test.mjs`); ver `docs/visual.md`.
 - **Alas:**

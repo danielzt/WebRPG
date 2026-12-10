@@ -8,6 +8,7 @@ import { textura } from './mundo3d.js';
 import { criarMonstro3d, modo } from './monstros3d.js';
 
 const VIZ = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const GIRO = { sul: 0, leste: Math.PI / 2, norte: Math.PI, oeste: -Math.PI / 2 }; // para onde a frente do móvel olha
 const PERTO_DA_PORTA = 2.5; // casas: daqui a porta abre e o que está dentro aparece
 const TROFEU = 0.45;        // altura da miniatura do Guardião
 const AQUARIO = { largo: 0.6, alto: 0.6, comprido: 1.1, pe: 0.4 }; // o vidro (x, y, z) em cima de um móvel de 'pe' de altura
@@ -41,7 +42,7 @@ export function criarCasa({ mundo, ala, T, G }) {
   let assinatura = '', trofeus = [], peixes = [];
   /** Monta de novo o que está dentro quando os móveis, os Guardiões vencidos ou os recordes mudam (ou o modo simples). */
   const atualizar = (forcar = false) => {
-    const nova = JSON.stringify([G.casa, G.guardioes, G.recordes, modo.simples]);
+    const nova = JSON.stringify([G.casa, G.guardioes, G.recordes, modo.simples, modo.detalhado]);
     if (nova === assinatura && !forcar) return;
     assinatura = nova;
     for (const c of [...dentro.children]) c.removeFromParent();
@@ -55,11 +56,13 @@ export function criarCasa({ mundo, ala, T, G }) {
       } else if (op?.quadro) {
         const giro = { norte: 0, sul: Math.PI, leste: -Math.PI / 2, oeste: Math.PI / 2 }[o.props.olha] ?? 0;
         dentro.add(plano(0.8, 0.8, textura(arte.quadro(op.quadro), false), x - Math.sin(giro) * 0.47, chao(x, z) + 1.3, z - Math.cos(giro) * 0.47, 0, giro));
-      } else { // sem móvel: a caixa da mudança marca o canto
-        const m = mundo.criarObjeto(op?.desenho || 'caixa', x, z, op?.cor);
+      } else { // sem móvel: a plaquinha de venda marca o canto
+        const m = mundo.criarObjeto(op?.desenho || 'placa-venda', x, z, op?.cor);
         dentro.add(m);
-        if (!m.isSprite) m.rotation.y = o.x < 4 ? Math.PI / 2 : o.x > 7 ? -Math.PI / 2 : 0; // a frente para o meio do cômodo
+        o.placa = op ? null : m;
+        if (!m.isSprite) m.rotation.y = GIRO[o.props.olha] ?? (o.x < 4 ? Math.PI / 2 : o.x > 7 ? -Math.PI / 2 : 0); // a frente para o meio do cômodo
       }
+      if (op) o.placa = null;
     }
     // troféus: a miniatura de cada Guardião vencido em cima do pedestal dele
     for (const o of ala.objetos) {
@@ -99,7 +102,7 @@ export function criarCasa({ mundo, ala, T, G }) {
     // móvel no chão bloqueia a passagem (tapete e quadro não), mas só depois que o herói sai de cima, para não prender
     for (const o of cantos) {
       const op = T.casa.moveis[o.nome]?.opcoes[(G.casa || {})[o.nome]];
-      const bloqueia = !op?.tapete && !op?.quadro;
+      const bloqueia = !!op && !op.tapete && !op.quadro; // a plaquinha não atrapalha a passagem
       if (!bloqueia || Math.abs(h.x - o.x - 0.5) > 0.75 || Math.abs(h.z - o.y - 0.5) > 0.75) mundo.ocupar(o.x, o.y, bloqueia);
     }
     const perto = daCasa(h.x, h.z) || portas.some((p) => Math.hypot(p.x - h.x, p.z - h.z) < PERTO_DA_PORTA);
@@ -122,6 +125,14 @@ export function criarCasa({ mundo, ala, T, G }) {
     return melhor;
   };
 
+  /** O nome em cima das plaquinhas mais perto (no máximo 3), para ficar claro o que dá para comprar ali. */
+  const placas = (h) => (!daCasa(h.x, h.z) ? [] : cantos.filter((o) => o.placa)
+    .map((o) => ({ o, d: Math.hypot(o.x + 0.5 - h.x, o.y + 0.5 - h.z) })).filter((p) => p.d < 3.2).sort((a, b) => a.d - b.d).slice(0, 3)
+    .map(({ o }) => {
+      const m = T.casa.moveis[o.nome], precos = Object.values(m.opcoes).map((op) => op.preco);
+      return { m: { x: o.x + 0.5, z: o.y + 0.5, sprite: o.placa }, texto: `${m.nome} à venda`, funcao: `de ${Math.min(...precos)} a ${Math.max(...precos)} ouro`, cor: 'npc' };
+    }));
+
   atualizar(true);
-  return { atualizar, passo, cantoPerto };
+  return { atualizar, passo, cantoPerto, placas };
 }
