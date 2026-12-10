@@ -6,8 +6,14 @@ import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
 import { SPRITES } from './arte.js';
 import { pix } from './bonecos.js';
 
-/** Modo simples: monstros em 2D. Em localStorage 'lume.simples': '1' ligado, '0' 3D escolhido no menu, nada: o jogo decide pelos fps. */
-export const modo = { simples: !!globalThis.document && localStorage.getItem('lume.simples') === '1' };
+/**
+ * Os três jeitos de desenhar (menu "Desenho"): 2D (simples), 3D e 3D detalhado (por enquanto só os moradores; sem escolha,
+ * é este). Em localStorage 'lume.simples' ('1' = 2D) e 'lume.detalhado' ('0' = 3D comum); sem nada, o jogo decide pelos fps.
+ */
+export const modo = {
+  simples: !!globalThis.document && localStorage.getItem('lume.simples') === '1',
+  detalhado: !globalThis.document || localStorage.getItem('lume.detalhado') !== '0',
+};
 
 /** A paleta do desenho 2D, com a cor da ala na cor-base (a mesma conta de spriteTex em mundo3d.js). */
 export function paleta(nome, cor) {

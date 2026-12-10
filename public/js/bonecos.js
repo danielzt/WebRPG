@@ -42,19 +42,19 @@ const CLASSES = {
   mago: { arma: 'cajado', T: '#7E5BC0', t: '#5B3F98', calca: '#5B3F98', cabelo: '#E8E8F0', luva: PELE, bota: '#3A2A5A', capa: '#4A3282' },
 };
 
-const fino = (m) => { m.userData.fino = true; return m; }; // detalhe pequeno: sem contorno, senão vira um borrão
-const detalhe = (pai, cor, tam, pos, rot) => fino(caixa(pai, cor, tam, pos, rot));
+export const fino = (m) => { m.userData.fino = true; return m; }; // detalhe pequeno: sem contorno, senão vira um borrão
+export const detalhe = (pai, cor, tam, pos, rot) => fino(caixa(pai, cor, tam, pos, rot));
 
 // ---------- cada parte do corpo, na origem do seu pivô ----------
-function rosto(g, C) {
-  caixa(g, PELE, [0.38, 0.38, 0.36], [0, 0, 0]);
+export function rosto(g, C) {
+  caixa(g, C.pele || PELE, [0.38, 0.38, 0.36], [0, 0, 0]);
   for (const s of [-1, 1]) {
     detalhe(g, BRANCO, [0.07, 0.055, 0.02], [s * 0.088, 0.005, 0.183]);
     detalhe(g, OLHO, [0.042, 0.055, 0.02], [s * 0.08, 0.005, 0.19]);
     detalhe(g, C.cabelo, [0.09, 0.025, 0.025], [s * 0.088, 0.062, 0.19], [0, 0, s * 0.12]);
     detalhe(g, '#E39A86', [0.055, 0.03, 0.015], [s * 0.125, -0.055, 0.18]);
   }
-  detalhe(g, '#DBA983', [0.05, 0.065, 0.045], [0, -0.04, 0.19]); // o nariz
+  detalhe(g, C.nariz || '#DBA983', [0.05, 0.065, 0.045], [0, -0.04, 0.19]); // o nariz
   detalhe(g, BOCA, [0.11, 0.025, 0.015], [0, -0.11, 0.182]);
 }
 
@@ -209,7 +209,7 @@ function capa(g, classe, C) {
 // ---------- juntar as peças de uma parte numa malha só ----------
 const SOL = new THREE.Vector3(-0.45, 0.8, 0.5).normalize(), TRACO = 0.028;
 /** Troca as peças de dentro de `raiz` por uma malha só: cor e sombra nos vértices; o contorno são as faces viradas para dentro. */
-function assar(raiz, material) {
+export function assar(raiz, material) {
   const pos = [], cores = [], v = new THREE.Vector3(), n = new THREE.Vector3(), tinta = new THREE.Color();
   const inverso = new THREE.Matrix4(), m = new THREE.Matrix4(), nm = new THREE.Matrix3(), casca = new THREE.Matrix4();
   raiz.updateMatrixWorld(true); inverso.copy(raiz.matrixWorld).invert();

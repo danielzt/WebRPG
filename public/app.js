@@ -71,7 +71,7 @@ const mostrarMenu = () => {
   menu.querySelector('.camera').textContent = `Câmera: ${terceira ? '3ª pessoa (vê o herói)' : '1ª pessoa'}`;
   menu.querySelector('.som').textContent = `Som: ${sons.ligado() ? 'ligado' : 'desligado'}`;
   menu.querySelector('.musica').textContent = `Música: ${sons.musicaLigada() ? 'ligada' : 'desligada'}`;
-  menu.querySelector('.simples').textContent = `Desenho: ${modo.simples ? '2D (modo simples, mais leve)' : '3D'}`;
+  menu.querySelector('.simples').textContent = `Desenho: ${NOME_DESENHO[desenho()]}`;
   menu.querySelector('.vila').disabled = alaAtual?.numero === 0;
   menu.querySelector('.minimapa').textContent = `Minimapa: ${localStorage.getItem('lume.minimapa') !== '0' ? 'ligado' : 'desligado'}`;
   menu.querySelector('.dica').textContent = controles.temControle ? AJUDA_CONTROLE : controles.modo === 'toque' ? '' : 'Teclado: V troca a câmera, M abre o mapa, K liga e desliga o som. O minimapa liga e desliga aqui no menu.';
@@ -127,13 +127,21 @@ menu.querySelector('.continuar').addEventListener('click', () => { abrirMenu(fal
 menu.querySelector('.camera').addEventListener('click', trocarCamera);
 menu.querySelector('.som').addEventListener('click', alternarSom);
 menu.querySelector('.musica').addEventListener('click', () => { sons.alternarMusica(); mostrarMenu(); });
-/** Monstros em 2D (modo simples) ou 3D. porFps: o jogo trocou sozinho, e o menu ainda pode voltar. */
-const trocarSimples = (porFps = false) => {
-  modo.simples = !modo.simples; localStorage.setItem('lume.simples', modo.simples ? '1' : '0');
+/** Os três jeitos de desenhar, do mais bonito ao mais leve (o menu roda nesta ordem; pelos fps, só desce). */
+const DESENHOS = ['detalhado', '3d', '2d'];
+const NOME_DESENHO = { detalhado: '3D detalhado', '3d': '3D (mais leve)', '2d': '2D (modo simples, o mais leve)' };
+const desenho = () => (modo.simples ? '2d' : modo.detalhado ? 'detalhado' : '3d');
+/** porFps: o jogo desceu sozinho um degrau, e o menu ainda pode voltar. */
+const trocarDesenho = (porFps = false) => {
+  const novo = DESENHOS[(DESENHOS.indexOf(desenho()) + 1) % DESENHOS.length];
+  modo.simples = novo === '2d'; modo.detalhado = novo === 'detalhado';
+  // a escolha no menu grava as duas chaves; pelos fps, só a do degrau, para ainda poder descer outro
+  if (!porFps || novo === '2d') localStorage.setItem('lume.simples', modo.simples ? '1' : '0');
+  if (!porFps || novo === '3d') localStorage.setItem('lume.detalhado', modo.detalhado ? '1' : '0');
   jogo?.refazerCorpos(); mostrarMenu();
-  if (porFps) toast('O jogo estava lento: modelos em 2D (modo simples). Dá para voltar ao 3D no menu.', 5);
+  if (porFps) toast(`O jogo estava lento: desenho em ${NOME_DESENHO[novo]}. Dá para voltar no menu.`, 5);
 };
-menu.querySelector('.simples').addEventListener('click', () => trocarSimples());
+menu.querySelector('.simples').addEventListener('click', () => trocarDesenho());
 menu.querySelector('.sair').addEventListener('click', async () => {
   // salva a ficha e o que falta do mundo, e volta para a lista (recarregar limpa a cena, a música e a tela cheia)
   const j = jogo; jogo = null;
@@ -551,7 +559,7 @@ function meuBoneco(h, dt) {
 const fpsEl = q.has('fps') ? $('#fps') : null;
 if (fpsEl) fpsEl.hidden = false;
 let quadros = 0, tempoFps = 0, piorQuadro = 0, antes = 0;
-// sem escolha no menu, mede os fps jogando (em janelas de 6 s) e liga o modo simples se ficar abaixo de 40
+// sem escolha no menu, mede os fps jogando (em janelas de 6 s) e, abaixo de 40, desce um degrau do desenho (detalhado → 3D → 2D)
 const lento = { n: 0, t: 0 };
 let vendo = 0, miniT = 0;
 function quadro(agora) {
@@ -571,7 +579,7 @@ function quadro(agora) {
   miniT += dt; if (miniT > 0.1) { miniT = 0; desenharMinimapa(); } // fechar com B não vira esquiva
   if (!modo.simples && localStorage.getItem('lume.simples') === null && menu.hidden && real < 0.25) {
     lento.n++; lento.t += real;
-    if (lento.t >= 6) { if (lento.n / lento.t < 40) trocarSimples(true); lento.n = 0; lento.t = 0; }
+    if (lento.t >= 6) { if (lento.n / lento.t < 40) trocarDesenho(true); lento.n = 0; lento.t = 0; }
   }
   const h = jogo.heroi;
   const tremor = h.tremor > 0 ? (Math.random() - 0.5) * 0.05 : 0;

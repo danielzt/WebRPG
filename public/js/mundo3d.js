@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three-0.187.0/three.module.min.js';
 import * as arte from './arte.js';
 import { modo, criarMonstro3d } from './monstros3d.js';
 import { criarObjeto3d, GENTE_NOMES } from './objetos3d.js';
+import { criarGente3d } from './gente3d.js';
 import { criarMagias } from './magias.js';
 
 // K (portão com chave) e S (passagem secreta) são chão no desenho, mas começam fechados: cada um vira
@@ -368,7 +369,7 @@ export function montarAla(ala) {
   };
   /** Morador, baú ou coisa do cenário: o modelo 3D (objetos3d.js) ou, no modo simples e no que não tem 3D, o desenho. */
   const criarObjeto = (nome, x, z, cor = null) => {
-    let m = !modo.simples && criarObjeto3d(nome, cor);
+    let m = !modo.simples && ((modo.detalhado && criarGente3d(nome, cor)) || criarObjeto3d(nome, cor));
     // enfeite que também é bicho (armadura, os pets da loja): o mesmo modelo dos monstros, parado
     const bicho = !m && !modo.simples && criarMonstro3d(nome, cor);
     if (bicho) {
@@ -441,15 +442,18 @@ export function montarAla(ala) {
   chamas.forEach(anotar);
   const decorados = () => objetos.filter((v) => v.o.tipo === 'npc' || LUZ_DE_DECOR[v.nome] || VENTO[v.nome]);
   decorados().forEach((v) => anotar(v.sprite));
-  /** O modo simples ligou ou desligou: troca o corpo de moradores, baús e cenário, mantendo o que estava escondido ou trocado. */
-  const refazerObjetos = () => {
-    for (const v of objetos) {
-      const antes = v.sprite, s = criarObjeto(v.nome, v.x, v.z, v.cor ?? v.o.props.cor);
-      s.position.y += v.sobe; s.visible = antes.visible; antes.removeFromParent(); v.sprite = s; anotar(s);
-    }
+  const refazer = (v) => {
+    const antes = v.sprite, s = criarObjeto(v.nome, v.x, v.z, v.cor ?? v.o.props.cor);
+    s.position.y += v.sobe; s.visible = antes.visible; antes.removeFromParent(); v.sprite = s; anotar(s);
   };
+  /** O jeito de desenhar mudou (menu): troca o corpo de moradores, baús e cenário, mantendo o que estava escondido ou trocado. */
+  const refazerObjetos = () => objetos.forEach(refazer);
   /** Muda o desenho de um objeto (baú que abre, estátua que volta a ser gente). */
-  const trocar = (v, nome, cor = null) => { v.nome = nome; v.cor = cor; v.sprite.trocar(nome, cor); anotar(v.sprite); };
+  const trocar = (v, nome, cor = null) => {
+    v.nome = nome; v.cor = cor;
+    if (!modo.simples && modo.detalhado && GENTE_NOMES[nome] && !v.sprite.mexer) refazer(v); // a estátua em voxels vira gente detalhada
+    else { v.sprite.trocar(nome, cor); anotar(v.sprite); }
+  };
 
   // ---------- névoa e onde se pode andar ----------
   const [cx, cy] = String(ala.info.chegada || '1,1').split(',').map(Number);

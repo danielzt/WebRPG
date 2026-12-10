@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Prévia dos moradores</title>
+<style>body{margin:0;background:#6A5A68;font:12px sans-serif;color:#FFF4DC}#g{display:grid;grid-template-columns:repeat(8,1fr)}figure{margin:0;text-align:center}canvas{width:100%;display:block;image-rendering:pixelated}</style></head>
+<body><div id="g"></div>
+<script type="module">
+// Prévia dos moradores: o "3D" (voxels) ao lado do "3D detalhado". ?vivo: só os detalhados, girando e fazendo o gesto.
+// ?nomes=ferreira,rei escolhe quem; ?h=150 mostra na resolução do jogo.
+import * as THREE from './vendor/three-0.187.0/three.module.min.js';
+import { GENTE_DETALHADA, criarGente3d } from './js/gente3d.js';
+import { criarObjeto3d } from './js/objetos3d.js';
+THREE.ColorManagement.enabled = false;
+const q = new URLSearchParams(location.search), nomes = q.get('nomes')?.split(',') || GENTE_DETALHADA;
+const A = +q.get('h') || 330, L = Math.round(A * 0.7);
+const r = new THREE.WebGLRenderer({ alpha: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setSize(L, A, false);
+const cam = new THREE.PerspectiveCamera(30, L / A, 0.1, 20); cam.position.set(0, 0.35, 2.6); cam.lookAt(0, 0.05, 0);
+const grade = document.getElementById('g'), vivos = [];
+const quadro = (nome, m) => {
+  const cena = new THREE.Scene(); cena.add(m);
+  const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = L; c.height = A; f.append(c, nome); grade.append(f);
+  const ctx = c.getContext('2d'), foto = () => { r.render(cena, cam); ctx.clearRect(0, 0, L, A); ctx.drawImage(r.domElement, 0, 0); };
+  foto(); return { m, foto };
+};
+for (const n of nomes) {
+  if (!q.has('vivo')) { const v = criarObjeto3d(n); v.rotation.y = 0.45; quadro(`${n} · 3D`, v); }
+  const d = criarGente3d(n); d.rotation.y = 0.45;
+  vivos.push(quadro(`${n} · detalhado`, d));
+}
+if (q.has('vivo')) r.setAnimationLoop((ms) => { const t = ms / 1000; for (const v of vivos) { v.m.rotation.y = Math.sin(t * 0.5) * 0.9; v.m.mexer(0, t); v.foto(); } });
+</script>
+</body>
+</html>
