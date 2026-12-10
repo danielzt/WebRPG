@@ -42,7 +42,7 @@ function botaoInstalar() {
   return h('div', { class: 'instalar' }, b, dica);
 }
 
-export function abrirTelas(raiz, tabelas, aoJogar) {
+export function abrirTelas(raiz, tabelas, aoJogar, aoAssistir) {
   const classes = tabelas.classes;
   const nomeAtributo = { for: 'Força', vig: 'Vigor', int: 'Inteligência', agi: 'Agilidade' };
   let tela = 0; // muda a cada tela: o lobby para de se atualizar quando sai dele
@@ -153,7 +153,7 @@ export function abrirTelas(raiz, tabelas, aoJogar) {
       const [{ abrirGestao }, dados] = await Promise.all([import('./gestao.js'), pedir('lista')]);
       if (tela !== minha) return;
       tela++;
-      abrirGestao(raiz, tabelas, pedir, dados, { h, sair: telaHerois, jogar: aoJogar, jogador: eu.jogador });
+      abrirGestao(raiz, tabelas, pedir, dados, { h, sair: telaHerois, jogar: aoJogar, assistir: (id) => aoAssistir(pedir, id), jogador: eu.jogador });
     });
     campo.addEventListener('input', () => { if (seisNumeros() && !entrar.disabled) gestao(); });
     mostrar(h('h1', {}, 'Seus heróis em outro aparelho'), h('div', { class: 'colunas' },

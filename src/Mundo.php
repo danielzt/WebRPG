@@ -125,6 +125,47 @@ final class Mundo
     }
 
     /** Os heróis da campanha para o placar: nome, classe e nível. */
+    private static function monstros(array $linhas): array
+    {
+        return array_values(array_map(fn($l) => ['id' => $l['id'], 'x' => (float) $l['x'], 'z' => (float) $l['z'], 'vida' => (int) $l['vida']], $linhas));
+    }
+
+    private static function grupo(array $s, int $n): array
+    {
+        return ['abertas' => $s['abertas'] ?? [], 'acesos' => $s['acesos'] ?? [], 'guardioes' => $s['guardioes'] ?? [], 'baus' => $s['baus'] ?? [],
+            'quebrados' => array_values(array_filter(array_keys($s['quebrados'] ?? []), fn($q) => str_starts_with($q, "$n:"))),
+            'casa' => (object) ($s['casa'] ?? []), 'recordes' => (object) ($s['recordes'] ?? [])]; // marcos 30 e 31: os móveis e os recordes do lago
+    }
+
+    /** Os heróis vistos há pouco na ala, menos $eu. */
+    private static function amigos(array $s, int $n, ?string $eu): array
+    {
+        $aqui = array_filter($s['pos'] ?? [], fn($p, $id) => (string) $id !== $eu && $p['ala'] === $n && $p['t'] > time() - self::AMIGO_HA, ARRAY_FILTER_USE_BOTH);
+        return array_values(array_map(fn($id, $p) => ['id' => (int) $id] + array_diff_key($p, ['t' => 1, 'ala' => 1]), array_keys($aqui), $aqui));
+    }
+
+    /**
+     * Gestão, "Assistir": a ala onde o herói está, no formato de consultar(), com ele entre os amigos.
+     * Só marca que está sendo assistido, para o aparelho dele consultar no ritmo de quem tem amigo perto. Roda numa transação (Gestao).
+     */
+    public static function espiar(PDO $db, array $h): array
+    {
+        $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
+        $q->execute([$h['campaign_id']]);
+        $s = json_decode($q->fetchColumn() ?: '{}', true) ?: [];
+        $p = $s['pos'][(string) $h['id']] ?? null;
+        if (!$p || $p['t'] <= time() - self::AMIGO_HA) throw new ApiError('Esse herói não está jogando agora.', 409);
+        $n = $p['ala'];
+        if (($s['assistido'][(string) $h['id']] ?? 0) < time()) { // grava no máximo uma vez por segundo
+            $s['assistido'][(string) $h['id']] = time();
+            $db->prepare('UPDATE campaigns SET state = ? WHERE id = ?')->execute([json_encode($s), $h['campaign_id']]);
+        }
+        $q = $db->prepare('SELECT id, x, z, vida FROM castle_monsters WHERE campaign_id = ? AND ala = ?');
+        $q->execute([$h['campaign_id'], $n]);
+        return ['ala' => $n, 'herois' => $s['herois'][$n] ?? 1, 'heroi' => ['id' => (int) $h['id'], 'nome' => $h['nome'], 'classe' => $h['classe'], 'ficha' => json_decode($h['ficha'], true)],
+            'monstros' => self::monstros($q->fetchAll()), 'grupo' => self::grupo($s, $n), 'amigos' => self::amigos($s, $n, null), 'ouro' => 0, 'ajudas' => []];
+    }
+
     private static function heroisDoPlacar(PDO $db, int $campanha): array
     {
         $q = $db->prepare('SELECT nome, classe, ficha FROM heroes WHERE campaign_id = ? ORDER BY id');
@@ -396,17 +437,15 @@ final class Mundo
             unset($s['revividos'][$eu]);
             $db->prepare('UPDATE campaigns SET state = ?, acesso = ? WHERE id = ?')->execute([json_encode($s), time(), $h['campaign_id']]);
             return [
-                'monstros' => array_values(array_map(fn($l) => ['id' => $l['id'], 'x' => (float) $l['x'], 'z' => (float) $l['z'], 'vida' => (int) $l['vida']], $linhas)),
-                'grupo' => ['abertas' => $s['abertas'], 'acesos' => $s['acesos'], 'guardioes' => $s['guardioes'], 'baus' => $s['baus'],
-                    'quebrados' => array_values(array_filter(array_keys($s['quebrados']), fn($q) => str_starts_with($q, "$n:"))),
-                    'casa' => (object) ($s['casa'] ?? []), 'recordes' => (object) ($s['recordes'] ?? [])], // marcos 30 e 31: os móveis e os recordes do lago
+                'monstros' => self::monstros($linhas),
+                'grupo' => self::grupo($s, $n),
                 'ouro' => $s['ouro'][$eu] ?? 0,
                 'cura' => $cura, 'revivido' => $revivido,
                 'presentes' => $presentes,
                 'herois' => $grupo,
                 'mural' => $s['mural']['pedidos'],
-                'amigos' => array_values(array_map(fn($id, $p) => ['id' => (int) $id] + array_diff_key($p, ['t' => 1, 'ala' => 1]),
-                    array_keys($amigos = array_filter($s['pos'], fn($p, $id) => (string) $id !== $eu && $p['ala'] === $n && $p['t'] > time() - self::AMIGO_HA, ARRAY_FILTER_USE_BOTH)), $amigos)),
+                'amigos' => self::amigos($s, $n, $eu),
+                'assistido' => ($s['assistido'][$eu] ?? 0) > time() - 3,
                 'ajudas' => array_values(array_filter($s['ajudas'], fn($a) => $a['de'] !== $eu && $a['ala'] === $n)),
             ];
         });

@@ -14,6 +14,7 @@ import { modo } from './js/monstros3d.js';
 import { criarMapa, textoContagem } from './js/mapa.js';
 import * as golpes from './js/golpes.js';
 import { criarMao } from './js/mao3d.js';
+import { assistir } from './js/assistir.js';
 
 THREE.ColorManagement.enabled = false; // contas de cor direto no sRGB, como na cena de referência
 
@@ -206,19 +207,19 @@ async function salvar() {
   if (deNovo) { deNovo = false; salvar(); }
 }
 // ---------- o mundo da campanha: monstros, progresso do grupo e amigos (uma consulta por vez, no intervalo de tabelas.consulta ou quando algo acontece) ----------
-let consultando = false, consultarDeNovo = false;
+let consultando = false, consultarDeNovo = false, assistido = false;
 async function sincronizar() {
   if (!jogo) return;
   if (consultando) { consultarDeNovo = true; return; }
   consultando = true;
   const envio = jogo.paraEnviar();
-  try { const r = await api('mundo', { token, ...envio.dados, presentes: true }); envio.ok(); jogo.receber(r); } // só esta lê a resposta
+  try { const r = await api('mundo', { token, ...envio.dados, presentes: true }); envio.ok(); jogo.receber(r); assistido = r.assistido; } // só esta lê a resposta
   catch (e) { if (e.status === 401) desconectar(e.message); } // o resto vai de novo na próxima
   consultando = false;
   if (consultarDeNovo) { consultarDeNovo = false; sincronizar(); }
 }
-// com amigo na ala consulta mais vezes, para ele andar perto do tempo real
-const ciclo = () => { sincronizar(); setTimeout(ciclo, jogo?.amigos.size ? tabelas.consulta.comAmigos : tabelas.consulta.sozinho); };
+// com amigo na ala (ou alguém assistindo pela Gestão) consulta mais vezes, para o herói andar perto do tempo real
+const ciclo = () => { sincronizar(); setTimeout(ciclo, jogo?.amigos.size || assistido ? tabelas.consulta.comAmigos : tabelas.consulta.sozinho); };
 ciclo();
 const beacon = (rota, dados) => navigator.sendBeacon?.(rota, new Blob([JSON.stringify({ ...dados, sessao: SESSAO })], { type: 'application/json' }));
 // no celular, trocar de app nem sempre dispara pagehide: salva também quando a página some da tela
@@ -289,6 +290,10 @@ const jogar = async (tk, antes = null) => {
   } else controles.travarMouse();
   try { await antes?.(); await iniciar(tk); } catch (e) { telas.hidden = false; document.exitPointerLock?.(); toast(errorText(e), 4); }
 };
+/** Gestão: assistir um herói jogando; ao parar, a tela dela volta como estava. */
+function espiar(pedir, id) {
+  return assistir({ pedir, id, tabelas, renderer, cena, camera, olho: OLHO, atras: cameraAtras, telas });
+}
 /** Recarregou com ?heroi=: acha o token dele na lista deste jogador e entra direto; senão, as telas de entrada. */
 async function voltarAoHeroi(id) {
   try {
@@ -297,11 +302,11 @@ async function voltarAoHeroi(id) {
     if (x && x.mundos[0]?.atual) { await iniciar(x.token); return; }
   } catch {}
   history.replaceState(null, '', location.pathname); // não achou: volta à lista de heróis
-  telas.hidden = false; abrirTelas(telas, tabelas, jogar);
+  telas.hidden = false; abrirTelas(telas, tabelas, jogar, espiar);
 }
 if (q.get('token')) iniciar(q.get('token'));
 else if (Number(q.get('heroi')) > 0) voltarAoHeroi(Number(q.get('heroi')));
-else abrirTelas(telas, tabelas, jogar);
+else abrirTelas(telas, tabelas, jogar, espiar);
 
 // ---------- a arma na mão: em 3D (mao3d.js); o desenho 2D abaixo é o do modo simples ----------
 let mao = null, maoVara = null, maoDe = null;
@@ -582,6 +587,21 @@ function meuBoneco(h, dt) {
   boneco.tingir(...mundo.luzEm(h.x, h.z));
 }
 
+/** 3ª pessoa: atrás e um pouco acima do herói (camera.rotation já olha para onde ele olha); chega mais perto se uma parede ficar no meio. */
+function cameraAtras(h, mundo) {
+  // gira em volta de um ponto acima da cabeça, olhando de leve para baixo: o herói fica inteiro na metade de baixo da tela
+  camera.position.set(h.x, h.y + 0.95, h.z); camera.rotation.x -= 0.14; // a vista é estreita no alto (70° na horizontal): longe o bastante para caber o herói inteiro
+  const atras = new THREE.Vector3(0, 0, 1).applyEuler(camera.rotation);
+  let d = 0;
+  while (d < 4.5) {
+    const p = camera.position.clone().addScaledVector(atras, d + 0.1);
+    // só parede (e chão alto) param a câmera: baús, mesas e estátuas ficam na frente sem empurrá-la
+    if ([[-.15, -.15], [.15, -.15], [.15, .15], [-.15, .15]].some(([ox, oz]) => mundo.parede(p.x + ox, p.z + oz) || mundo.alturaEm(p.x + ox, p.z + oz) > p.y - 0.3) || mundo.coberto(p.x, p.y, p.z)) break;
+    d += 0.1;
+  }
+  camera.position.addScaledVector(atras, d);
+}
+
 // ---------- laço ----------
 const fpsEl = q.has('fps') ? $('#fps') : null;
 if (fpsEl) fpsEl.hidden = false;
@@ -614,19 +634,7 @@ function quadro(agora) {
   camera.rotation.set(h.olhar, -h.angulo, 0, 'YXZ');
   camera.position.set(h.x + tremor, h.y + OLHO + tremor, h.z); // sem balanço ao andar: fazia as texturas tremerem
   meuBoneco(h, dt);
-  if (terceira) { // atrás e um pouco acima do herói; chega mais perto se uma parede ficar no meio
-    // gira em volta de um ponto acima da cabeça, olhando de leve para baixo: o herói fica inteiro na metade de baixo da tela
-    camera.position.set(h.x, h.y + 0.95, h.z); camera.rotation.x -= 0.14; // a vista é estreita no alto (70° na horizontal): longe o bastante para caber o herói inteiro
-    const atras = new THREE.Vector3(0, 0, 1).applyEuler(camera.rotation);
-    let d = 0;
-    while (d < 4.5) {
-      const p = camera.position.clone().addScaledVector(atras, d + 0.1);
-      // só parede (e chão alto) param a câmera: baús, mesas e estátuas ficam na frente sem empurrá-la
-      if ([[-.15, -.15], [.15, -.15], [.15, .15], [-.15, .15]].some(([ox, oz]) => mundo.parede(p.x + ox, p.z + oz) || mundo.alturaEm(p.x + ox, p.z + oz) > p.y - 0.3) || mundo.coberto(p.x, p.y, p.z)) break;
-      d += 0.1;
-    }
-    camera.position.addScaledVector(atras, d);
-  }
+  if (terceira) cameraAtras(h, mundo);
   mundo.ceu?.position.copy(camera.position);
   mundo.animar(agora / 1000, camera.position);
   sons.ouvir(h.x, h.z, h.angulo);

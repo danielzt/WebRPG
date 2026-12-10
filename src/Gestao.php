@@ -20,6 +20,7 @@ final class Gestao
         return Db::tx($db, function () use ($db, $in, $op) {
             $id = is_int($in['id'] ?? null) ? $in['id'] : 0;
             return match ($op) {
+                'assistir' => Mundo::espiar($db, self::heroi($db, $id)),
                 'heroi' => self::salvarHeroi($db, $id, $in),
                 'jogar' => self::jogar($db, $id),
                 'duplicar' => self::duplicar($db, $id, $in),

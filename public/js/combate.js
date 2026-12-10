@@ -59,7 +59,7 @@ const daChave = (id) => `${masculina(id) ? 'do' : 'da'} ${nomeChave(id)}`;
 /** Número fixo a partir de um texto: o baú dá sempre o mesmo ouro, sem sorteio. */
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 
-export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, estado }) {
+export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, estado, assistindo = null }) { // assistindo: o id do herói que a Gestão segue
   const T = tabelas, TH = T.heroi, classe = T.classes[dados.classe], f = dados.ficha;
   f.mochila ||= []; f.arma ??= null; f.armadura ??= null; // fichas de antes do marco 7
   f.pets ||= []; f.pet ??= null; // e de antes do marco 14
@@ -1704,6 +1704,80 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     salvar(true);
   };
 
+  function passoAmigos(dt) {
+    // amigos: o alvo segue andando na velocidade que o amigo mandou (até 0,5 s, sem atravessar parede), e o boneco desliza até ele
+    const agora = performance.now();
+    for (const a of amigos.values()) {
+      const idade = Math.min(0.5, (agora - a.recebido) / 1000);
+      const px = a.tx + (a.vx || 0) * idade, pz = a.tz + (a.vz || 0) * idade;
+      if (!mundo.parede(px, pz)) { a.px = px; a.pz = pz; }
+      const k = Math.min(1, dt * 10);
+      const vel = Math.hypot(a.px - a.x, a.pz - a.z) * k / Math.max(dt, 0.001); // casas por segundo neste quadro
+      a.x += (a.px - a.x) * k; a.z += (a.pz - a.z) * k;
+      a.pulso = Math.max(0, a.pulso - dt);
+      // o boneco vira para onde o amigo olha (pelo caminho mais curto) e balança braços e pernas ao andar
+      let d = (Math.PI - (a.ta ?? 0)) - a.sprite.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+      a.sprite.rotation.y += d * Math.min(1, dt * 10);
+      a.passo = (a.passo || 0) + dt; a.sprite.anda(a.passo, Math.min(1, vel / 3));
+      if (a.golpeT >= 0) a.golpeT += dt;
+      a.sprite.golpe(a.golpeT ?? -1, a.combo);
+      a.sprite.position.set(a.x, mundo.alturaEm(a.x, a.z), a.z);
+      a.sprite.tingir(...mundo.luzEm(a.x, a.z));
+      if (a.pet) seguir(a.pet, a.x, a.z, a.ta ?? 0, dt); // o pet do amigo só aparece: a ajuda dele roda no aparelho do amigo
+      for (const mm of a.mercs || []) { // os mercenários do amigo: deslizam até onde estão no aparelho dele e repetem o golpe
+        const k = Math.min(1, dt * 8), dx = (mm.tx - mm.x) * k, dz = (mm.tz - mm.z) * k;
+        mm.x += dx; mm.z += dz; mm.passo += dt;
+        mm.sprite.rotation.y = Math.PI - (mm.ta ?? 0);
+        mm.sprite.anda(mm.passo, Math.min(1, Math.hypot(dx, dz) / Math.max(dt, 0.001) / 3));
+        if (mm.golpeT >= 0) mm.golpeT += dt;
+        mm.sprite.golpe(mm.golpeT, mm.combo);
+        mm.sprite.position.set(mm.x, mundo.alturaEm(mm.x, mm.z), mm.z);
+        mm.sprite.tingir(...mundo.luzEm(mm.x, mm.z));
+      }
+    }
+  }
+  function passoProjeteis(dt) {
+    // projéteis
+    for (let i = projeteis.length - 1; i >= 0; i--) {
+      const p = projeteis[i], d = p.v * dt;
+      p.x += p.dx * d; p.y += p.dy * d; p.z += p.dz * d; p.resta -= d;
+      p.s.position.set(p.x, p.y, p.z);
+      // os braseiros (Observatório) acendem a flecha que passa por eles
+      if (!p.fogo && !p.visual && braseiros.some(([bx, bz]) => Math.hypot(bx - p.x, bz - p.z) < 0.55)) { p.fogo = true; fumaca(p.x, p.z, p.y); }
+      const alvo = !p.visual && monstros.find((m) => m.vida > 0 && !(m.sumida > 0) && Math.hypot(m.x - p.x, m.z - p.z) < m.def.raio * m.tamanho + 0.2
+        && Math.abs(p.y - m.sprite.position.y) < m.sprite.scale.y / 2 + 0.1); // passou na altura do monstro
+      if (alvo && !p.explode) (p.arma ? golpeArma : ferirMonstro)(alvo, p.dano, p.fogo);
+      if (alvo && p.veneno) alvo.veneno = { t: p.veneno.duracao, porSegundo: danoBase() * p.veneno.porSegundo, acc: 0 };
+      const coisa = !alvo && !p.visual && quebraveis.find((v) => !v.quebrado && Math.hypot(v.x - p.x, v.z - p.z) < 0.35 && p.y < v.sprite.position.y + v.sprite.scale.y / 2);
+      if (coisa && !p.explode) ferirObjeto(coisa, p.dano);
+      const acabou = alvo || coisa || p.resta <= 0 || mundo.parede(p.x, p.z) || p.y < mundo.alturaEm(p.x, p.z);
+      if (acabou && p.explode) { som('quebrar', p); ferirEm(p.x, p.z, p.explode, p.dano, p.fogo); }
+      if (alvo || coisa || p.resta <= 0 || mundo.parede(p.x, p.z) || p.y < mundo.alturaEm(p.x, p.z)) { p.s.removeFromParent(); projeteis.splice(i, 1); }
+    }
+  }
+  function passoFumacas(dt) {
+    for (let i = fumacas.length - 1; i >= 0; i--) {
+      const fm = fumacas[i];
+      fm.t += dt; fm.s.scale.copy(fm.base).multiplyScalar(1 + fm.t * 2); fm.s.material.opacity = Math.max(0, 1 - fm.t / 0.5);
+      if (fm.t > 0.5) { fm.s.removeFromParent(); fumacas.splice(i, 1); }
+    }
+  }
+  /** O monstro dormindo vai para onde o aparelho que o move deixou. */
+  const irAoServidor = (m, dt) => { const k = Math.min(1, dt * 4); m.x += (m.servidor[0] - m.x) * k; m.z += (m.servidor[1] - m.z) * k; };
+  /** Um quadro de quem só assiste: nada de combate, só desliza o que veio em receber() e leva h junto do herói seguido. */
+  function assistir(dt) {
+    passoAmigos(dt);
+    passoProjeteis(dt);
+    passoFumacas(dt);
+    const a = amigos.get(assistindo);
+    if (a) {
+      const k = Math.min(1, dt * 6);
+      Object.assign(h, { x: a.x, z: a.z, y: mundo.alturaEm(a.x, a.z) });
+      h.angulo += angDif((a.ta ?? 0) - h.angulo) * k;
+    }
+    for (const m of monstros) { if (m.vida <= 0) continue; if (m.servidor) irAoServidor(m, dt); posicionar(m); }
+  }
+
   // ---------- um quadro ----------
   let paraSalvar = 20;
   function passo(dt, c) {
@@ -1779,57 +1853,12 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (espinhos.length) passoEspinhos(dt);
     if (temEnxame && !enxameSolto) passoEnxame();
 
-    // projéteis
-    for (let i = projeteis.length - 1; i >= 0; i--) {
-      const p = projeteis[i], d = p.v * dt;
-      p.x += p.dx * d; p.y += p.dy * d; p.z += p.dz * d; p.resta -= d;
-      p.s.position.set(p.x, p.y, p.z);
-      // os braseiros (Observatório) acendem a flecha que passa por eles
-      if (!p.fogo && !p.visual && braseiros.some(([bx, bz]) => Math.hypot(bx - p.x, bz - p.z) < 0.55)) { p.fogo = true; fumaca(p.x, p.z, p.y); }
-      const alvo = !p.visual && monstros.find((m) => m.vida > 0 && !(m.sumida > 0) && Math.hypot(m.x - p.x, m.z - p.z) < m.def.raio * m.tamanho + 0.2
-        && Math.abs(p.y - m.sprite.position.y) < m.sprite.scale.y / 2 + 0.1); // passou na altura do monstro
-      if (alvo && !p.explode) (p.arma ? golpeArma : ferirMonstro)(alvo, p.dano, p.fogo);
-      if (alvo && p.veneno) alvo.veneno = { t: p.veneno.duracao, porSegundo: danoBase() * p.veneno.porSegundo, acc: 0 };
-      const coisa = !alvo && !p.visual && quebraveis.find((v) => !v.quebrado && Math.hypot(v.x - p.x, v.z - p.z) < 0.35 && p.y < v.sprite.position.y + v.sprite.scale.y / 2);
-      if (coisa && !p.explode) ferirObjeto(coisa, p.dano);
-      const acabou = alvo || coisa || p.resta <= 0 || mundo.parede(p.x, p.z) || p.y < mundo.alturaEm(p.x, p.z);
-      if (acabou && p.explode) { som('quebrar', p); ferirEm(p.x, p.z, p.explode, p.dano, p.fogo); }
-      if (alvo || coisa || p.resta <= 0 || mundo.parede(p.x, p.z) || p.y < mundo.alturaEm(p.x, p.z)) { p.s.removeFromParent(); projeteis.splice(i, 1); }
-    }
+    passoProjeteis(dt);
 
     // monstros
     recalcular();
     if (chefe) (chefe.passo || passoChefe)(dt);
-    // amigos: o alvo segue andando na velocidade que o amigo mandou (até 0,5 s, sem atravessar parede), e o boneco desliza até ele
-    const agora = performance.now();
-    for (const a of amigos.values()) {
-      const idade = Math.min(0.5, (agora - a.recebido) / 1000);
-      const px = a.tx + (a.vx || 0) * idade, pz = a.tz + (a.vz || 0) * idade;
-      if (!mundo.parede(px, pz)) { a.px = px; a.pz = pz; }
-      const k = Math.min(1, dt * 10);
-      const vel = Math.hypot(a.px - a.x, a.pz - a.z) * k / Math.max(dt, 0.001); // casas por segundo neste quadro
-      a.x += (a.px - a.x) * k; a.z += (a.pz - a.z) * k;
-      a.pulso = Math.max(0, a.pulso - dt);
-      // o boneco vira para onde o amigo olha (pelo caminho mais curto) e balança braços e pernas ao andar
-      let d = (Math.PI - (a.ta ?? 0)) - a.sprite.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
-      a.sprite.rotation.y += d * Math.min(1, dt * 10);
-      a.passo = (a.passo || 0) + dt; a.sprite.anda(a.passo, Math.min(1, vel / 3));
-      if (a.golpeT >= 0) a.golpeT += dt;
-      a.sprite.golpe(a.golpeT ?? -1, a.combo);
-      a.sprite.position.set(a.x, mundo.alturaEm(a.x, a.z), a.z);
-      a.sprite.tingir(...mundo.luzEm(a.x, a.z));
-      if (a.pet) seguir(a.pet, a.x, a.z, a.ta ?? 0, dt); // o pet do amigo só aparece: a ajuda dele roda no aparelho do amigo
-      for (const mm of a.mercs || []) { // os mercenários do amigo: deslizam até onde estão no aparelho dele e repetem o golpe
-        const k = Math.min(1, dt * 8), dx = (mm.tx - mm.x) * k, dz = (mm.tz - mm.z) * k;
-        mm.x += dx; mm.z += dz; mm.passo += dt;
-        mm.sprite.rotation.y = Math.PI - (mm.ta ?? 0);
-        mm.sprite.anda(mm.passo, Math.min(1, Math.hypot(dx, dz) / Math.max(dt, 0.001) / 3));
-        if (mm.golpeT >= 0) mm.golpeT += dt;
-        mm.sprite.golpe(mm.golpeT, mm.combo);
-        mm.sprite.position.set(mm.x, mundo.alturaEm(mm.x, mm.z), mm.z);
-        mm.sprite.tingir(...mundo.luzEm(mm.x, mm.z));
-      }
-    }
+    passoAmigos(dt);
     if (pet) { seguir(pet, h.x, h.z, h.angulo, dt); ajudaPet(dt); }
     if (mercs.length) passoMercs(dt);
     for (const v of mundo.objetos) { // os moradores passeiam perto do lugar deles
@@ -1844,8 +1873,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     for (const m of monstros) {
       if (m.vida <= 0) continue;
       if (m.servidor && m.estado === 'dorme') { // dormindo e de outro herói: vai para onde o amigo deixou
-        const k = Math.min(1, dt * 4);
-        m.x += (m.servidor[0] - m.x) * k; m.z += (m.servidor[1] - m.z) * k;
+        irAoServidor(m, dt);
       }
       if (m.pisca > 0) { m.pisca -= dt; m.sprite.piscar(m.pisca > 0); }
       if (m.veneno) { // Flecha Envenenada: dano a cada segundo
@@ -1918,11 +1946,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       }
       posicionar(m);
     }
-    for (let i = fumacas.length - 1; i >= 0; i--) {
-      const fm = fumacas[i];
-      fm.t += dt; fm.s.scale.copy(fm.base).multiplyScalar(1 + fm.t * 2); fm.s.material.opacity = Math.max(0, 1 - fm.t / 0.5);
-      if (fm.t > 0.5) { fm.s.removeFromParent(); fumacas.splice(i, 1); }
-    }
+    passoFumacas(dt);
 
     paraSalvar -= dt;
     if (paraSalvar <= 0) { paraSalvar = 20; salvar(false); }
@@ -2082,7 +2106,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
         }
         continue;
       }
-      m.servidor = meu(m) ? null : [v.x, v.z];
+      m.servidor = !assistindo && meu(m) ? null : [v.x, v.z];
       if (m.vida > 0 && v.vida <= 0) { sumir(m); premiar(m, false); continue; } // um amigo derrubou
       if (m.vida <= 0 && vida > 0) { // renasceu
         Object.assign(m, { x: v.x, z: v.z, vida, estado: 'dorme', acertei: false, premiado: false, enviado: { x: v.x, z: v.z } });
@@ -2339,5 +2363,5 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   /** A ficha como fica ao chegar em outra ala (pos null: na chegada dela). */
   const fichaParaViajar = (n, x, z, a = 0) => ({ ...fichaParaSalvar(), ala: n, pos: x === null ? null : { x, z, a } });
 
-  return { heroi: h, grupo: G, classe, ficha: f, pontaVara, monstros, refazerCorpos, projeteis, chefeAgora: () => chefe, amigos, passo, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, fichaParaViajar, vidaMax, manaMax, vila, classeId: dados.classe };
+  return { heroi: h, grupo: G, classe, ficha: f, pontaVara, monstros, refazerCorpos, projeteis, chefeAgora: () => chefe, amigos, passo, assistir, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, fichaParaViajar, vidaMax, manaMax, vila, classeId: dados.classe };
 }

@@ -268,6 +268,7 @@ O cliente também precisa ler a ala. Para não manter dois leitores, `Ala.php` p
 Área escondida para gerenciar e testar. **Não aparece no jogo:** na tela "Seus heróis em outro aparelho", digitar o código `292910` no campo do outro aparelho abre a Gestão na hora. Quem confere é o servidor (os códigos de jogador só têm letras, então não há confusão).
 
 - **Heróis:** todos, com nível, ouro, jogo e último acesso. Editar nome, nível, XP, ouro, poções e atributos (também para menos); dar, equipar e remover itens; pets, relíquias e missões; ala, chaves e fragmentos; jogar com o herói, duplicar (a cópia vai para o aparelho de quem está na Gestão) e apagar.
+- **Assistir** (herói jogando agora): a ala dele em 3D, câmera atrás, atualizando a cada consulta. O jogador não percebe nada; enquanto é assistido, o aparelho dele consulta no ritmo rápido (o de amigo na ala). Não mostra o que só existe no aparelho dele (os movimentos do Guardião, magias e efeitos das habilidades).
 - **Jogos:** heróis, Guardiões vencidos, renascer monstros, encher baús, fechar portas, apagar santuários, zerar (heróis guardam nível, itens e ouro) e apagar.
 - Quem estiver jogando com o que mudou é desconectado (o token troca), senão o aparelho salvaria por cima.
 

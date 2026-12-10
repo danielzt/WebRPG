@@ -12,7 +12,7 @@ const ACOES = { monstros: 'Renascer monstros', baus: 'Encher os baús', portas: 
  * pedir(op, dados) fala com o servidor; dados é a lista que ele devolveu. h é o criador de elementos de telas.js.
  * sair() volta aos heróis; jogar(token) entra no jogo; jogador é o token deste aparelho (recebe as cópias).
  */
-export function abrirGestao(raiz, T, pedir, dados, { h, sair, jogar, jogador }) {
+export function abrirGestao(raiz, T, pedir, dados, { h, sair, jogar, assistir, jogador }) {
   const erro = h('p', { class: 'erro', role: 'alert' });
   const mostrar = (...filhos) => raiz.replaceChildren(h('div', { class: 'gestao' }, ...filhos, erro));
   const fazer = async (botao, fn) => { botao.disabled = true; erro.textContent = ''; try { await fn(); } catch (e) { erro.textContent = errorText(e); } finally { botao.disabled = false; } };
@@ -41,6 +41,8 @@ export function abrirGestao(raiz, T, pedir, dados, { h, sair, jogar, jogador }) 
   const online = (texto) => h('span', { class: 'online' }, texto);
   const nomeAla = (n) => (n === 0 ? 'Vila' : T.moradas.alas[n]?.nome || `Ala ${n}`);
 
+  const botaoAssistir = (id) => botao('👁 Assistir', (e) => fazer(e.currentTarget, () => assistir(id)), { class: 'ok' });
+
   // ---------- listas ----------
   const cabecalho = (aba) => [topo('Gestão', null, botao('Sair da gestão', sair)),
     abas({ herois: `Heróis (${dados.herois.length})`, jogos: `Jogos (${dados.jogos.length})` }, aba, (a) => (a === 'herois' ? lista() : jogos()))];
@@ -48,7 +50,7 @@ export function abrirGestao(raiz, T, pedir, dados, { h, sair, jogar, jogador }) 
   function lista() {
     const linhas = dados.herois.map((x) => {
       const tr = celulas(h('b', {}, x.nome), classe(x), x.ficha.nivel, x.jogo ? x.ouro : '—', nomeJogo(jogoDe(x.jogo)), x.jogador || 'sem dono',
-        x.jogando ? online('● agora') : quando(x.acesso), botao('Editar', (e) => fazer(e.currentTarget, async () => { dados = await pedir('lista'); editar(x.id); })));
+        x.jogando ? online('● agora') : quando(x.acesso), junto(x.jogando && botaoAssistir(x.id), botao('Editar', (e) => fazer(e.currentTarget, async () => { dados = await pedir('lista'); editar(x.id); }))));
       tr.dataset.busca = `${x.nome} ${x.jogador} ${nomeJogo(jogoDe(x.jogo))}`.toLowerCase();
       tr.dataset.classe = x.classe;
       return tr;
@@ -181,6 +183,7 @@ export function abrirGestao(raiz, T, pedir, dados, { h, sair, jogar, jogador }) 
       mostrar(
         topo(original.nome, [`${classe(x)} · jogador ${x.jogador || 'sem dono'} · jogo ${nomeJogo(c)}`, x.jogando && online(' · ● jogando agora')],
           botao('← Heróis', lista),
+          x.jogando && botaoAssistir(id),
           botao('▶ Jogar com este herói', (e) => fazer(e.currentTarget, async () => jogar((await pedir('jogar', { id })).token)), { class: 'ok', disabled: !c }),
           botao('Duplicar', (e) => fazer(e.currentTarget, async () => { dados = await pedir('duplicar', { id, jogador }); lista(); })),
           botao('Apagar', (e) => confirm(`Apagar ${original.nome} para sempre?`) && fazer(e.currentTarget, async () => { dados = await pedir('apagarHeroi', { id }); lista(); }), { class: 'perigo' })),

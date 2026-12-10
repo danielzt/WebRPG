@@ -17,6 +17,11 @@ check('gestão: lista heróis e jogos, com ouro e quem joga', $h['nome'] === 'Te
 check('gestão: a lista não leva tokens', !str_contains(json_encode($l), $tk));
 check('gestão: chaves das alas e dos Guardiões, sem fragmentos', in_array('ferro', $l['chaves'], true) && in_array('coroa', $l['chaves'], true) && !in_array('frag1', $l['chaves'], true));
 
+$v = $g('assistir', ['id' => $id]);
+check('gestão: assistir vê a ala e o herói, sem token', $v['ala'] === 1 && $v['amigos'][0]['id'] === $id && $v['amigos'][0]['x'] === 36.5 && !str_contains(json_encode($v), $tk));
+check('gestão: quem é assistido fica sabendo, para consultar mais rápido', Mundo::consultar($db, ['token' => $tk, 'ala' => 1])['assistido'] === true);
+check('gestão: assistir não desconecta quem joga', Campanhas::eu($db, ['token' => $tk])['heroi']['id'] === $id);
+
 $f = $h['ficha'];
 $f['nivel'] = 20; $f['atributos'] = ['for' => 1, 'vig' => 40, 'int' => 2, 'agi' => 3]; $f['pontos'] = 50;
 $f['mochila'] = [['id' => 'g1', 't' => 'anel', 'b' => 'rubi', 'r' => 'dourado', 'n' => 20, 'm' => 3]];
@@ -25,6 +30,8 @@ $h = $l['herois'][0];
 check('gestão: grava nível, atributo menor, itens, nome e ouro', $h['nome'] === 'Editado' && $h['ficha']['nivel'] === 20 && $h['ficha']['atributos']['for'] === 1 && $h['ficha']['mochila'][0]['b'] === 'rubi' && $h['ouro'] === 999);
 check('gestão: quem jogava é desconectado', $erro(fn() => Campanhas::salvar($db, ['token' => $tk, 'ficha' => $f]))?->status === 401);
 check('gestão: ficha inválida não grava', $erro(fn() => $g('heroi', ['id' => $id, 'nome' => 'X', 'ficha' => ['nivel' => 99] + $f, 'ouro' => 1])) !== null && $g('lista')['herois'][0]['nome'] === 'Editado');
+
+check('gestão: assistir quem não está jogando é 409', $erro(fn() => $g('assistir', ['id' => $id]))?->status === 409);
 
 $novo = $g('jogar', ['id' => $id])['token'];
 check('gestão: jogar dá um token novo que vale, com o mesmo começo (mapa explorado)', Campanhas::eu($db, ['token' => $novo])['heroi']['nome'] === 'Editado' && substr($novo, 0, 8) === substr($tk, 0, 8));
