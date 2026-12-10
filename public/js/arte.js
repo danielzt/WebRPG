@@ -58,6 +58,31 @@ export function parede(tipo, cor) {
   });
 }
 
+/** Casa da Vila: reboco com vigas na borda e no meio e uma mão-francesa (o `house` da referência). */
+export function enxaimel(reboco = PAREDES.reboco, viga = '#6B4A30') {
+  const p = hex(reboco), b = hex(viga), rnd = semente(13);
+  const cv = tex((x, y) => {
+    const lx = x & 31, francesa = x < 32 && y > 16 && Math.abs((lx - 2) - (y - 17) * 2) < 2;
+    return lx < 2 || lx > 29 || y < 2 || y === 15 || y === 16 || francesa ? mul(b, .9 + rnd() * .15) : mul(p, .93 + rnd() * .1);
+  }, 2 * TS);
+  cv.repete = 0.5; // a textura cobre duas casas (mundo3d, textura)
+  return cv;
+}
+
+/** Porta de madeira fechada, em arco: o enfeite das casas em que não se entra (casa d). */
+export function portaFechada() {
+  const w = hex('#7A5232'), W = hex('#4A3020'), ouro = hex('#E8B84A');
+  return tex((x, y) => {
+    const r2 = (x - 15.5) ** 2 + (y - 12) ** 2;
+    if ((y >= 12 && x >= 8 && x <= 23) || (y < 12 && r2 <= 64)) {
+      if (Math.hypot(x - 20, y - 20) < 1.6) return ouro;
+      return x % 4 === 3 || y === 15 || y === 27 ? W : w;
+    }
+    if ((y >= 12 && x >= 6 && x <= 25) || (y < 12 && r2 <= 100)) return W;
+    return VAZIO;
+  });
+}
+
 function pedras(a, b, junta, rnd) {
   const filas = [];
   for (let r = 0; r < 4; r++) { const cortes = []; let x = Math.floor(rnd() * 6); while (x < 32) { cortes.push(x); x += 6 + Math.floor(rnd() * 7); } filas.push(cortes); }

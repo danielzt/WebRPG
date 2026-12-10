@@ -41,6 +41,7 @@ export function textura(canvas, mipmap = true) {
   t.generateMipmaps = mipmap;
   t.anisotropy = 16; // pisos vistos de lado continuam nítidos (o three limita ao que a placa aceita)
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (canvas.repete) t.repeat.x = canvas.repete;
   t.colorSpace = THREE.NoColorSpace; // as contas de luz são feitas direto nas cores, como na referência
   return t;
 }
@@ -62,7 +63,7 @@ export function naHora(ala, dia, agora = Date.now()) {
     if (s.props.teto !== 'ceu') continue;
     const quente = String(s.props.luz || '').startsWith('quente');
     s.props.ceu = hora;
-    s.props.luz = hora === 'noite' ? (quente ? 'quente:.6' : 'fria:.5') : 'quente:.8';
+    s.props.luz = hora === 'noite' ? (quente ? 'quente:.6' : 'fria:.62') : 'quente:.8';
     s.props.nevoa = hora === 'noite' ? '#1A2238:.03' : '#E8B894:.025';
   }
   return ala;
@@ -108,6 +109,12 @@ export function montarAla(ala) {
       tochas.push([px, pz, alturaChao(x + dx, y + dy)]);
     }
   }
+  // à noite as janelas das casas ficam acesas e jogam um brilho quente na rua
+  const noiteNaVila = ala.info.hora === 'noite';
+  if (noiteNaVila) for (let y = 0; y < ala.altura; y++) for (let x = 0; x < ala.largura; x++) {
+    if (!'wW'.includes(casa(x, y))) continue;
+    for (const [dx, dy] of VIZ) if (aberto(x + dx, y + dy) && !tetoDe(x + dx, y + dy)) luzes.push([x + 0.5 + dx * 0.7, y + 0.5 + dy * 0.7, 2, 0.45]);
+  }
   for (const o of ala.objetos) {
     if (o.tipo === 'decor' && LUZ_DE_DECOR[o.nome]) luzes.push([o.x + (o.x % 1 ? 0 : 0.5), o.y + (o.y % 1 ? 0 : 0.5), ...LUZ_DE_DECOR[o.nome]]);
     if (o.tipo === 'santuario') luzes.push([o.x + 0.5, o.y + 0.5, 3, 0.9]);
@@ -142,10 +149,10 @@ export function montarAla(ala) {
    * Face vertical na borda entre a casa aberta (fx, fy) e a vizinha na direção (dx, dy), de y0 a y1.
    * u corre ao longo da face (coordenada do mundo, para a textura emendar), v sobe com a altura.
    */
-  const face = (l, fx, fy, dx, dy, y0, y1, { u0 = 0, u1 = 1, v0, v1, recuo = 0, passos = 0.5 } = {}) => {
+  const face = (l, fx, fy, dx, dy, y0, y1, { u0 = 0, u1 = 1, v0, v1, recuo = 0, passos = 0.5, luz } = {}) => {
     const bx = fx + 0.5 + dx * (0.5 - recuo), bz = fy + 0.5 + dy * (0.5 - recuo); // centro da borda
     const tx = -dy, tz = dx; // tangente ao longo da face
-    const luzDe = ([x, , z]) => luzEm(x - dx * 0.25, z - dy * 0.25);
+    const luzDe = ([x, , z]) => luz ?? luzEm(x - dx * 0.25, z - dy * 0.25);
     const usarMundo = v0 === undefined;
     for (let ya = y0; ya < y1 - 1e-6; ya += passos) {
       const yb = Math.min(y1, ya + passos);
@@ -157,10 +164,18 @@ export function montarAla(ala) {
     }
   };
 
+  // a janela mostra o céu da hora; à noite, vista da rua, está acesa
+  const CEUS = { dia: ['#6FBCEB', '#D8F2FF'], entardecer: ['#6B4A8E', '#F2A078'], noite: ['#141838', '#3B3A6A'] };
+  const janela = (deFora, moldura) => {
+    const acesa = deFora && noiteNaVila, cores = acesa ? ['#FFE08A', '#FF9A3A'] : CEUS[ala.info.hora] ?? CEUS.dia;
+    return [`janela:${moldura}${acesa ? ':acesa' : ''}`, () => arte.janela(...cores, moldura), acesa ? [1.1, 1.1, 1.1] : undefined];
+  };
   const ENFEITES = {
     B: [0.55, 1.45, (x, y) => { const p = props(x, y); return ['estandarte' + (p.estandarte || ''), () => arte.estandarte(p.estandarte)]; }],
     P: [0.72, 1.42, (x, y) => { const temas = partes(props(x, y).quadros, 'paisagem')[0].split(','); const t = arte.TEMAS_QUADRO.includes(temas[(x * 7 + y * 3) % temas.length]) ? temas[(x * 7 + y * 3) % temas.length] : arte.TEMAS_QUADRO[(x + y) % 3]; return ['quadro:' + t, () => arte.quadro(t)]; }],
-    W: [0.6, 1.5, () => ['janela', () => arte.janela()]],
+    W: [0.6, 1.5, (x, y, deFora) => janela(deFora, '#D8C4A2')],
+    w: [0.6, 1.5, (x, y, deFora) => janela(deFora, '#5A3A22')],
+    d: [0, 1.25, () => ['porta-fechada', () => arte.portaFechada()]],
     V: [0.6, 1.5, () => ['vitral', () => arte.janela('#8E6BD0', '#F28CA6', '#E8B84A')]],
     E: [0.4, 1.6, () => ['espelho', () => arte.janela('#A8B8D0', '#E8F0FF', '#C9CED6')]],
     F: [0, 1.1, (x, y) => ['lareira:' + x + ',' + y, () => arte.lareira(!apagadas.has(`${x},${y}`))]],
@@ -184,7 +199,11 @@ export function montarAla(ala) {
   const topoSolido = (x, y) => aberto(x, y) ? alturaChao(x, y) : casa(x, y) in BAIXO ? BAIXO[casa(x, y)] : casa(x, y) === 'G' ? 0 : alturaCeu(x, y);
   const ehMuralha = (x, y) => casa(x, y) === 'T';
   /** Textura de uma casa que não é chão: a parede da sala dela (assim a casa tem madeira por dentro e por fora), ou a cerca. */
+  const ENXAIMEL = ['enxaimel', () => arte.enxaimel(), false];
+  /** Parede de casa da Vila (h, w, d; ou a janela e a porta dela): enxaimel na rua, a parede da sala por dentro. */
+  const deCasa = (x, y) => 'hwd'.includes(casa(x, y)) || ('WD'.includes(casa(x, y)) && VIZ.some(([dx, dy]) => casa(x + dx, y + dy) === 'h'));
   const texDe = (x, y) => {
+    if (deCasa(x, y)) return ENXAIMEL;
     if (casa(x, y) === 'L') return ['estante', () => arte.estante(), false];
     if (casa(x, y) === 'H') { const tipo = props(x, y).cerca || 'viva'; return ['cerca:' + tipo, () => arte.cerca(tipo), tipo !== 'viva']; }
     return [...texParede(x, y), false];
@@ -202,10 +221,16 @@ export function montarAla(ala) {
     const c = casa(x, y);
     if (ehAlto(x, y)) {
       // por cima de uma parede só se vê a céu aberto: tampa, e ameias na muralha
-      const aoCeu = VIZ.some(([dx, dy]) => !ehAlto(x + dx, y + dy) && !tetoDe(x + dx, y + dy));
+      // na Vila, todo bloco tem tampa: um bloco alto aparece por trás de um mais baixo
+      const aoCeu = ala.numero === 0 || VIZ.some(([dx, dy]) => !ehAlto(x + dx, y + dy) && !tetoDe(x + dx, y + dy));
       if (!aoCeu) continue;
       const h = alturaCeu(x, y), t = texDe(x, y);
       tampa(x, y, h, t);
+      // o degrau entre duas paredes de alturas diferentes (fora do mapa não conta)
+      if (ala.numero === 0) for (const [dx, dy] of VIZ) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && ny >= 0 && nx < L && ny < A && ehAlto(nx, ny) && alturaCeu(nx, ny) < h) face(lote(t[0], t[1]), nx, ny, -dx, -dy, alturaCeu(nx, ny), h);
+      }
       if (ehMuralha(x, y) && (x + y) % 2 === 0) {
         const ameia = h + 0.35;
         for (const [dx, dy] of VIZ) face(lote(t[0], t[1]), x + dx, y + dy, -dx, -dy, h, ameia);
@@ -213,7 +238,7 @@ export function montarAla(ala) {
       }
       continue;
     }
-    const h = topoSolido(x, y), teto = tetoDe(x, y), p = props(x, y);
+    const h = vazada(x, y) ? 0 : topoSolido(x, y), teto = tetoDe(x, y), p = props(x, y);
     if (!teto) temCeu = true;
     // a luz de um canto é medida um pouco para dentro da casa, para não cair na sala (ou parede) vizinha
     const dentro = ([vx, , vz]) => [vx + (x + 0.5 - vx) * 0.04, vz + (y + 0.5 - vz) * 0.04];
@@ -262,12 +287,12 @@ export function montarAla(ala) {
       const nx = x + dx, ny = y + dy;
       if (ehAlto(nx, ny)) {
         // parede vista desta casa: até o teto daqui, ou até a altura dela a céu aberto
-        const y1 = teto ? teto.altura : alturaCeu(nx, ny), [k, f] = texDe(nx, ny);
+        const y1 = teto ? teto.altura : alturaCeu(nx, ny), [k, f] = teto && deCasa(nx, ny) ? texParede(x, y) : texDe(nx, ny);
         if (y1 > h) face(lote(k, f), x, y, dx, dy, h, y1);
         const enfeite = aberto(x, y) && ENFEITES[casa(nx, ny)];
         if (enfeite) {
-          const [e0, e1, qual] = enfeite, [ke, fe] = qual(nx, ny);
-          face(lote(ke, fe, true), x, y, dx, dy, h + e0, h + e1, { v0: 0, v1: 1, recuo: 0.01, passos: 9 });
+          const [e0, e1, qual] = enfeite, [ke, fe, luz] = qual(nx, ny, !teto);
+          face(lote(ke, fe, true), x, y, dx, dy, h + e0, h + e1, { v0: 0, v1: 1, recuo: 0.01, passos: 9, luz });
         }
         // a saída da ala: o arco claro na parede do fundo
         if (c === 'X' && aberto(x - dx, y - dy)) face(lote('portal', () => arte.portal(), true), x, y, dx, dy, h, h + 1.15, { v0: 0, v1: 1, recuo: 0.01, passos: 9 });
@@ -294,8 +319,18 @@ export function montarAla(ala) {
     if (c === 'C') colunas.push([x, y, h, teto ? teto.altura : 2.4]);
     // porta: verga de parede acima de 1,6, dos dois lados da passagem
     if (c === 'D') {
-      const alto = teto ? teto.altura : 2.5, [k, f] = texParede(x, y);
-      for (const [dx, dy] of VIZ) if (aberto(x + dx, y + dy) && alto > h + 1.6) face(lote(k, f), x, y, dx, dy, h + 1.6, alto);
+      const cima = Math.max(teto ? teto.altura : 0, alturaCeu(x, y));
+      for (const [dx, dy] of VIZ) {
+        if (!aberto(x + dx, y + dy)) continue;
+        const nx = x + dx, ny = y + dy, tn = tetoDe(nx, ny);
+        const verga = ([k, f], alto, ...onde) => { if (alto > h + 1.6) face(lote(k, f), ...onde.slice(0, 4), h + 1.6, alto, onde[4]); };
+        if (ala.numero !== 0) verga(texParede(x, y), teto ? teto.altura : 2.5, x, y, dx, dy);
+        else if (tn) verga(texParede(nx, ny), tn.altura, nx, ny, -dx, -dy); // de dentro: a parede, o teto e a luz do cômodo
+        else { // da rua: até o topo das paredes, medindo a luz do lado de fora
+          verga(deCasa(x, y) ? ENXAIMEL : texParede(x, y), cima, nx, ny, -dx, -dy);
+          if (teto) verga(texParede(x, y), teto.altura, x, y, dx, dy, { recuo: 0.01 }); // o avesso, para a porta que fica dentro da casa
+        }
+      }
     }
   }
   // grades de ferro (G) e portões com chave (K): uma tela transparente no meio da casa, atravessando a passagem
