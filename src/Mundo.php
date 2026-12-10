@@ -28,6 +28,9 @@ final class Mundo
         // placar da taverna: uma linha por campanha que venceu o Guardião final (tempo desde a criação e os heróis)
         $db->exec('CREATE TABLE IF NOT EXISTS placar (
             campaign_id INTEGER PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE, segundos INTEGER NOT NULL, herois TEXT NOT NULL, quando INTEGER NOT NULL)');
+        // o do Ato 2 (venceu o Malvar, o Magnífico), com a mesma conta de tempo
+        $db->exec('CREATE TABLE IF NOT EXISTS placar2 (
+            campaign_id INTEGER PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE, segundos INTEGER NOT NULL, herois TEXT NOT NULL, quando INTEGER NOT NULL)');
         // e o andar mais fundo de cada campanha nas Catacumbas
         $db->exec('CREATE TABLE IF NOT EXISTS fundo (
             campaign_id INTEGER PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE, andar INTEGER NOT NULL, herois TEXT NOT NULL, quando INTEGER NOT NULL)');
@@ -42,12 +45,14 @@ final class Mundo
     {
         Campanhas::pelaChave($db, $in);
         $l = $db->query('SELECT segundos, herois, quando FROM placar ORDER BY segundos LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
+        $l2 = $db->query('SELECT segundos, herois FROM placar2 ORDER BY segundos LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
         $f = $db->query('SELECT andar, herois, quando FROM fundo ORDER BY andar DESC, quando LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
         $q = $db->prepare('SELECT segundos, herois, quando FROM desafio WHERE semana = ? ORDER BY segundos LIMIT 10');
         $q->execute([Catacumbas::semana()]);
         $d = $q->fetchAll(PDO::FETCH_ASSOC);
         return ['desafio' => array_map(fn($r) => ['segundos' => (int) $r['segundos'], 'herois' => json_decode($r['herois'], true)], $d),
             'placar' => array_map(fn($r) => ['segundos' => (int) $r['segundos'], 'herois' => json_decode($r['herois'], true), 'quando' => (int) $r['quando']], $l),
+            'placar2' => array_map(fn($r) => ['segundos' => (int) $r['segundos'], 'herois' => json_decode($r['herois'], true)], $l2),
             'fundo' => array_map(fn($r) => ['andar' => (int) $r['andar'], 'herois' => json_decode($r['herois'], true), 'quando' => (int) $r['quando']], $f)];
     }
 
@@ -249,7 +254,7 @@ final class Mundo
             foreach ($eventos as $ev) {
                 if (!is_array($ev)) throw new ApiError('Evento inválido.');
                 $casa = function (string $tipo) use ($ev, $n): ?array {
-                    if (!is_string($ev[$tipo] ?? null) || !preg_match('/^(\d):(\d{1,3}),(\d{1,3})$/', $ev[$tipo], $m) || (int) $m[1] !== $n) return null;
+                    if (!is_string($ev[$tipo] ?? null) || !preg_match('/^(0|[1-9]\d{0,3}):(0|[1-9]\d{0,2}),(0|[1-9]\d{0,2})$/', $ev[$tipo], $m) || (int) $m[1] !== $n) return null;
                     return [(int) $m[2], (int) $m[3]];
                 };
                 // abre: porta K, passagem S, a própria alavanca (puxada) ou a grade que ela abre
@@ -267,13 +272,10 @@ final class Mundo
                         $db->prepare('INSERT INTO desafio (campaign_id, semana, segundos, herois, quando) VALUES (?, ?, ?, ?, ?) ON CONFLICT(campaign_id, semana) DO UPDATE SET segundos = excluded.segundos, herois = excluded.herois, quando = excluded.quando WHERE excluded.segundos < desafio.segundos')
                             ->execute([$h['campaign_id'], $s['desafio']['semana'] ?? Catacumbas::semana(), max(1, time() - (int) ($s['desafio']['inicio'] ?? time())), json_encode(self::heroisDoPlacar($db, $h['campaign_id']), JSON_UNESCAPED_UNICODE), time()]);
                     }
-                    if ($gd['final'] ?? false) { // o fim: grava o tempo da campanha no placar
-                        $q = $db->prepare('SELECT h.nome, h.classe, h.ficha, c.criada FROM heroes h JOIN campaigns c ON c.id = h.campaign_id WHERE h.campaign_id = ? ORDER BY h.id');
-                        $q->execute([$h['campaign_id']]);
-                        $hs = $q->fetchAll(PDO::FETCH_ASSOC);
-                        $herois = array_map(fn($r) => ['nome' => $r['nome'], 'classe' => $r['classe'], 'nivel' => (int) (json_decode($r['ficha'], true)['nivel'] ?? 1)], $hs);
-                        $db->prepare('INSERT OR IGNORE INTO placar (campaign_id, segundos, herois, quando) VALUES (?, ?, ?, ?)')
-                            ->execute([$h['campaign_id'], max(0, time() - (int) ($hs[0]['criada'] ?? time())), json_encode($herois, JSON_UNESCAPED_UNICODE), time()]);
+                    if (($gd['final'] ?? false) || ($gd['fimAto2'] ?? false)) { // o fim de um Ato: o tempo desde a criação da campanha vai para o placar dele
+                        $tabela = ($gd['final'] ?? false) ? 'placar' : 'placar2';
+                        $db->prepare("INSERT OR IGNORE INTO $tabela (campaign_id, segundos, herois, quando) SELECT id, MAX(0, ? - criada), ?, ? FROM campaigns WHERE id = ?")
+                            ->execute([time(), json_encode(self::heroisDoPlacar($db, $h['campaign_id']), JSON_UNESCAPED_UNICODE), time(), $h['campaign_id']]);
                     }
                 }
                 // baú: o primeiro que abre dá o ouro a todos (dentro da faixa do tipo); depois fica vazio para todos

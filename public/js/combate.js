@@ -1955,7 +1955,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
       : 'Vila de Lume. Fale com os moradores (F) ou siga pela ponte ao norte para o castelo.';
     if (gDef?.final && G.guardioes.includes(guardiaoObj.nome)) return 'O castelo está livre! O placar fica na taverna da Vila.';
     if (gDef?.sombrio && G.guardioes.includes(guardiaoObj.nome)) return gDef.desafio ? 'Desafio vencido! O tempo está no placar da taverna. Semana que vem tem outro.' : 'A Sombra caiu! Ache a escada que desce (o arco claro na parede).';
-    if (gDef?.fimAto2 && G.guardioes.includes(guardiaoObj.nome)) return 'Fim do Ato 2! Malvar foi vencido de novo. Os santuários levam de volta à Vila.';
+    if (gDef?.fimAto2 && G.guardioes.includes(guardiaoObj.nome)) return 'Fim do Ato 2! O placar fica na taverna da Vila. Os santuários levam de volta à Vila.';
     if (gDef && G.guardioes.includes(guardiaoObj.nome)) return `Ala liberada! ${gDef.chave.startsWith('espelho') ? 'O' : 'A'} ${nomeChave(gDef.chave)} abre a próxima ala${T.alasProntas.includes(ala.numero + 1) ? (ala.numero > 1000 ? ': siga a bússola' : ', pela porta ao norte') : ' (em breve)'}.`;
     const portaChefe = portas[0];
     const faltam = portaChefe ? portaChefe.props.chave.split('+').filter((k) => !tem(k)) : [];
@@ -2332,7 +2332,7 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     destinos() {
       const l = [{ nome: T.alas[0], ala: 0, x: null, z: null }];
       if (G.guardioes.includes('malvar')) l.push({ nome: 'Desafio da Semana (Catacumbas)', ala: 998, x: null, z: null }); // depois do fim
-      for (const k of G.acesos) { const [n, xy] = k.split(':'), [x, y] = xy.split(',').map(Number); if (+n !== 0) l.push({ nome: `${T.alas[+n] || T.alasAto2?.[n] || (+n === 998 ? 'Desafio da Semana' : catacumba(+n) ? `Catacumbas, andar ${+n - 6}` : 'Ala ' + n)} · santuário`, ala: +n, x: x + 0.5, z: y + 1.5 }); }
+      for (const k of G.acesos) { const [n, xy] = k.split(':'), [x, y] = xy.split(',').map(Number); if (+n !== 0 && +n !== 998) l.push({ nome: `${T.alas[+n] || T.alasAto2?.[n] || (catacumba(+n) ? `Catacumbas, andar ${+n - 6}` : 'Ala ' + n)} · santuário`, ala: +n, x: x + 0.5, z: y + 1.5 }); }
       return l.filter((d) => !(d.ala === ala.numero && (d.x === null || Math.hypot(d.x - h.x, d.z - h.z) < 3)));
     },
   };

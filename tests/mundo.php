@@ -151,6 +151,13 @@ Mundo::consultar($db, ['token' => $t, 'ala' => 6, 'pos' => ['x' => 15.5, 'z' => 
 Mundo::consultar($db, ['token' => $t2, 'ala' => 6, 'pos' => ['x' => 15.5, 'z' => 72.5], 'eventos' => [['guardiao' => 'malvar']]]);
 $p = Mundo::placar($db, ['token' => $t2])['placar'];
 check('vencer Malvar grava o placar uma vez, com os dois heróis', count($p) === 1 && array_column($p[0]['herois'], 'nome') === ['Ana', 'Bia'] && $p[0]['segundos'] >= 0);
+check('o placar do Ato 2 é outro: vencer o Ato 1 não entra nele', Mundo::placar($db, ['token' => $t])['placar2'] === []);
+foreach ([$t, $t2] as $tk) Mundo::consultar($db, ['token' => $tk, 'ala' => 1005, 'pos' => ['x' => 1.5, 'z' => 1.5], 'eventos' => [['guardiao' => 'malvar-magnifico']]]);
+$p = Mundo::placar($db, ['token' => $t]);
+check('vencer o Malvar gigante grava o placar do Ato 2 uma vez, com os heróis', count($p['placar2']) === 1 && array_column($p['placar2'][0]['herois'], 'nome') === ['Ana', 'Bia'] && $p['placar2'][0]['segundos'] >= 0 && count($p['placar']) === 1);
+$sa = array_values(array_filter(Ala::numero(1001)->objetos, fn($o) => $o['tipo'] === 'santuario'))[0];
+$r = Mundo::consultar($db, ['token' => $t, 'ala' => 1001, 'pos' => ['x' => 1.5, 'z' => 1.5], 'eventos' => [['acender' => "1001:{$sa['x']},{$sa['y']}"]]]);
+check('os eventos de casa valem nas alas de 4 dígitos (Ato 2)', in_array("1001:{$sa['x']},{$sa['y']}", $r['grupo']['acesos'], true));
 $semToken = false; try { Mundo::placar($db, []); } catch (ApiError $e) { $semToken = true; }
 check('o placar pede o token de um herói', $semToken);
 Mundo::consultar($db, ['token' => $t, 'ala' => 9, 'pos' => ['x' => 1.5, 'z' => 1.5]]);

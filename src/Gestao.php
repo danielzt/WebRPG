@@ -175,7 +175,7 @@ final class Gestao
             case 'portas': $s['abertas'] = []; break;
             case 'santuarios': $s['acesos'] = []; break;
             case 'zerar': // o mundo volta ao começo; o herói fica com nível, itens e ouro
-                foreach (['castle_monsters', 'placar', 'fundo', 'desafio'] as $t) $apagar($t);
+                foreach (['castle_monsters', 'placar', 'placar2', 'fundo', 'desafio'] as $t) $apagar($t);
                 $s = ['ouro' => $s['ouro'] ?? []];
                 $q = $db->prepare('SELECT id, ficha FROM heroes WHERE campaign_id = ?');
                 $q->execute([$id]);

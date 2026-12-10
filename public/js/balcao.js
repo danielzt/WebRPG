@@ -160,7 +160,7 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
       l.push(h('p', {}, 'Malvar fugiu do tamanho de um rato, a Pedra da Aurora brilha no alto do trono e todo o castelo acendeu. O rei voltou a ser gente e já está perguntando por sopa.'));
       l.push(h('p', {}, 'Obrigado por jogar!'));
     }
-    if (quem === 'placar' || quem === 'final') l.push(tabelaPlacar);
+    if (comPlacar) l.push(tabelaPlacar);
     if (quem === 'mural') {
       l.push(h('p', {}, 'Pedidos dos moradores. Volte aqui quando terminar.'));
       for (const p of v.pedidos()) {
@@ -199,13 +199,17 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
     ouro.textContent = `${v.ouro()} ouro · ${f.pocoes} poções`;
   }
   const ouro = h('p', { class: 'ouro' });
+  const comPlacar = ['placar', 'final', 'final2'].includes(quem);
   // o placar vem do servidor: as campanhas que venceram Malvar, do tempo mais curto ao mais longo
+  const tempos = (lista, vazio) => (lista.length ? lista.map((p, i) => linha(h('span', {}, h('b', {}, `${i + 1}. ${tempo(p.segundos)}`), ' · ', p.herois.map((x) => `${x.nome} (nv ${x.nivel})`).join(', ')))) : [h('p', {}, vazio)]);
   const tabelaPlacar = h('div', {}, h('p', {}, 'Carregando o placar…'));
-  if ((quem === 'placar' || quem === 'final') && placar) {
+  if (comPlacar && placar) {
     placar().then((r) => tabelaPlacar.replaceChildren(h('h3', {}, 'Quem salvou o castelo mais rápido'),
-      ...(r.placar.length ? r.placar.map((p, i) => linha(h('span', {}, h('b', {}, `${i + 1}. ${tempo(p.segundos)}`), ' · ', p.herois.map((x) => `${x.nome} (nv ${x.nivel})`).join(', ')))) : [h('p', {}, 'Ninguém venceu Malvar ainda.')]),
+      ...tempos(r.placar, 'Ninguém venceu Malvar ainda.'),
+      h('h3', {}, 'Quem venceu o Ato 2 mais rápido'),
+      ...tempos(r.placar2 || [], 'Ninguém venceu o Ato 2 ainda.'),
       h('h3', {}, 'Desafio da Semana (o mais rápido)'),
-      ...((r.desafio || []).length ? r.desafio.map((p, i) => linha(h('span', {}, h('b', {}, `${i + 1}. ${tempo(p.segundos)}`), ' · ', p.herois.map((x) => `${x.nome} (nv ${x.nivel})`).join(', ')))) : [h('p', {}, 'Ninguém venceu o desafio desta semana ainda.')]),
+      ...tempos(r.desafio || [], 'Ninguém venceu o desafio desta semana ainda.'),
       h('h3', {}, 'Mais fundo nas Catacumbas'),
       ...((r.fundo || []).length ? r.fundo.map((p, i) => linha(h('span', {}, h('b', {}, `${i + 1}. andar ${p.andar}`), ' · ', p.herois.map((x) => `${x.nome} (nv ${x.nivel})`).join(', ')))) : [h('p', {}, 'Ninguém desceu às Catacumbas ainda.')])))
       .catch(() => tabelaPlacar.replaceChildren(h('p', {}, 'Sem conexão para ver o placar.')));
