@@ -81,8 +81,8 @@ TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTXXTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 ; os jardins cobrem tudo; as salas de dentro herdam deles o que não disserem
 a  0,0   72x64 nome="Jardins do Castelo" piso=grama:#5FA35A:#FFE08A piso2=pedra:#D2C29C:#B7A67E parede=pedra:#B8A88A teto=ceu ceu=dia luz=neutra:1.05 nevoa=#CFE8F5:.025 estandarte=#2F5FA8
 A  25,47 22x16 nome="Pátio de Armas" piso=pedra:#C9BC9A:#B7A67E
-B  57,50 9x8   nome="Casa de Guarda" piso=tabua parede=madeira teto=vigas:2 luz=quente:.7 quadros=retrato segura
-C  53,15 16x12 nome="Estábulos" piso=palha parede=madeira teto=vigas:2.5 luz=quente:.8 cerca=madeira
+B  57,50 9x8   nome="Casa de Guarda" piso=tabua parede=madeira teto=vigas:2 luz=quente:.7 quadros=retrato lambri segura
+C  53,15 16x12 nome="Estábulos" piso=palha parede=madeira teto=vigas:2.5 luz=quente:.8 cerca=madeira lambri
 D  55,1  12x12 nome="Celeiro" piso=palha parede=madeira teto=vigas:4 luz=quente:.6
 d  66,6  5x5   nome="Esconderijo do Celeiro" piso=palha parede=madeira teto=vigas:2 luz=quente:.45
 E  57,29 8x8   nome="Poço" piso=pedra:#B8AA90:#9A8E7A
@@ -263,3 +263,99 @@ decor vela 68,4
 pergaminho 69,5 texto="Se você achou isto, é mais curioso que o Malvar. Ele nunca olhou atrás do feno. Nem atrás disto aqui."
 ; marco 21: um brinquedo do Pipo, esquecido no Galpão
 brinquedo urso 14,44
+
+; ==== cara nova da ala (2026-12-10): só enfeite, sem mudar a grade. O que quebraria leva `unico`, para não dar ouro a mais ====
+; Pátio de Armas: canteiros ao pé das muralhas
+decor flores 27,48 cor=#F28CA6 unico
+decor flores 33,48 cor=#FFE08A unico
+decor flores 38,48 cor=#F28CA6 unico
+decor flores 44,48 cor=#FFE08A unico
+decor flores 27,61 cor=#FFE08A unico
+decor flores 41,61 cor=#F28CA6 unico
+decor vaso-flor 34,61 unico
+decor vaso-flor 37,61 unico
+decor vaso-flor 26,54 unico
+decor vaso-flor 45,54 unico
+; a alameda entre o pátio e o labirinto
+decor arvore 32,41 unico
+decor arvore 39,41 unico
+decor arvore 32,44 unico
+decor arvore 39,44 unico
+decor arbusto 33,39
+decor arbusto 38,39
+decor arbusto 33,45
+decor arbusto 38,45
+decor flores 31,42 cor=#F28CA6 unico
+decor flores 40,42 cor=#FFE08A unico
+decor flores 33,43 cor=#FFE08A unico
+decor flores 38,43 cor=#F28CA6 unico
+; labirinto: um enfeite diferente em cada canto, para se orientar (nada bloqueia)
+decor flores 25,37 cor=#B28CF2 unico
+decor flores 46,37 cor=#8CC8F2 unico
+decor vaso-flor 27,22 unico
+decor arbusto 44,34
+decor arbusto 29,24
+decor cogumelos 42,22 unico
+decor flores 25,29 cor=#FFFFFF unico
+decor flores 46,28 cor=#FF9A40 unico
+; Casa de Guarda
+decor armario 58,56 unico
+decor barril 64,51 unico
+decor caixa 58,55 unico
+decor vela 59,56 unico
+; Estábulos
+decor lampiao 54,16 unico
+decor lampiao 67,16 unico
+decor saco 54,25
+decor barril 67,25 unico
+decor feno 54,19 unico
+decor feno 67,21 unico
+; Celeiro
+decor feno 56,6 unico
+decor saco-farinha 56,11
+decor saco 57,11
+decor carrinho 65,11 unico
+decor lampiao 56,2 unico
+; Poço
+decor arbusto 58,35
+decor arbusto 63,30
+decor vaso-flor 58,32 unico
+; Galpão
+decor saco 15,43
+decor picareta 13,44
+; Pomar
+decor flores 3,3 cor=#FFE08A unico
+decor flores 15,4 cor=#F28CA6 unico
+decor flores 11,14 cor=#FFFFFF unico
+decor arbusto 16,9
+; gramado do oeste
+decor arvore 16,28 unico
+decor arvore 15,34 unico
+decor arbusto 2,23
+decor arbusto 14,31
+decor pedras 17,37
+decor flores 8,22 cor=#F28CA6 unico
+decor flores 13,38 cor=#FFE08A unico
+decor banco 15,31 unico
+; nordeste e leste
+decor arvore 47,11 unico
+decor arbusto 52,8
+decor flores 48,13 cor=#F28CA6 unico
+decor arvore 55,45 unico
+decor arvore 69,52 unico
+decor arbusto 62,42
+decor arbusto 70,35
+decor flores 58,47 cor=#FFE08A unico
+decor flores 63,46 cor=#F28CA6 unico
+decor banco 56,46 unico
+decor pedras 69,40
+; sudeste e sudoeste
+decor arvore 57,61 unico
+decor arvore 69,57 unico
+decor arbusto 52,56
+decor flores 61,61 cor=#FFFFFF unico
+decor arvore 15,57 unico
+decor arvore 18,61 unico
+decor arbusto 8,61
+decor flores 12,55 cor=#F28CA6 unico
+decor pedras 3,56
