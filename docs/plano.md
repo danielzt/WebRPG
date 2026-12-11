@@ -54,7 +54,7 @@ Plano para implementar em outras sessões. O nome do jogo é **Castelo Lume** (c
 
 ## 3. História e o castelo
 
-**O Castelo Lume.** Malvar, o conselheiro do rei, quebrou a Pedra da Aurora em 5 fragmentos para ficar com o poder dela. O castelo adormeceu: os moradores viraram estátuas e as criaturas tomaram conta. Os heróis chegam pela vila para trazer a luz de volta. O tom é de aventura leve, e Malvar é vaidoso e meio ridículo, não aterrorizante.
+**O Castelo Lume.** Malvar, o conselheiro do rei, quebrou a Pedra da Aurora em 5 fragmentos para ficar com o poder dela. O castelo adormeceu: os moradores viraram estátuas e as criaturas tomaram conta. Os heróis chegam pela vila para trazer a luz de volta. O tom é de aventura com coração, sem ser sombrio nem infantil (decisão de 2026-12-10). A história completa está em `historia.md`; fases, números e marcos propostos em `historia-fases.md`.
 
 **Objetivo:** cada ala tem um **Guardião**, o chefe que guarda um fragmento e a chave da ala seguinte. Com os 5 fragmentos, a Sala do Trono se abre para enfrentar Malvar. Uma ala liberada fica mais clara, e os moradores que voltam a ser gente viram vendedores e personagens da história.
 
@@ -357,6 +357,8 @@ Técnico (feito no marco 24):
 - **Monstros:** cada um com desenho 2D e modelo 3D (`docs/visual.md`). **Cada lugar tem o seu documento** em `docs/alas/` antes da grade.
 
 **Para depois do Ato 2, se fizer falta:** Catacumbas com um Guardião Sombrio a cada 5 andares, andares especiais e desafio semanal; o Pesadelo (o castelo de novo, 10 níveis acima, nível 30 e itens Míticos); conquistas na ficha.
+
+**Progressão nova (decisão do usuário em 2026-12-10, ainda não implementada):** nível 20 no fim do Ato 2, perto de 45 ao chegar ao Ato 4, máximo 60, sem teto por Guardião (a tela mostra o nível recomendado); Ato 3 com 5 fases; poderes até o fim, usando 5 por vez; sem limite de defesa por Vigor, com redução por fórmula; heróis salvos ficam como estão. Detalhes em `historia-fases.md` e `balanceamento.md` §7.
 
 ## 14. Problemas e riscos
 

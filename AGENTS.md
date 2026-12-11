@@ -44,7 +44,7 @@ RPG de ação cooperativo em 3D, com visual pixelado (estilo "Aventura 16-bit").
   - **as alas nunca são geradas ao acaso**
 - **Números do jogo** (vida, dano, XP, preços, tempos) ficam todos em `src/mundo/tabelas.php`, nunca espalhados.
 - **Servidor:** toda gravação numa transação (`Db`). Erros de regra viram `ApiError` com mensagem em português.
-- **Tom:** monstros fofos, sem sangue, nada de conteúdo sexual, nada sombrio demais. Malvar é vaidoso e ridículo.
+- **Tom:** monstros fofos, sem sangue, nada de conteúdo sexual, nada sombrio demais. Aventura com coração, humor de vez em quando; Malvar tem um motivo que dá para entender (`docs/historia.md`).
 
 ## Gestão (área escondida): conferir a cada mudança no jogo
 
