@@ -7,7 +7,7 @@ Aventura com coração: há o que perder, o vilão tem um motivo que dá para en
 
 ## Os motivos
 - **Em jogo:** sem a Pedra da Aurora, o povo do castelo fica em pedra para sempre e a luz da Vila vai apagando.
-- **Herói:** é da Vila e tem gente presa no castelo.
+- **Herói:** é da Vila. Desde criança, Dora acende o lampião da porta dele e conta a história da Pedra.
 - **Dora:** guarda a história da Pedra, chama o herói e foi mestra de Malvar.
 - **Malvar:** aprendiz dos guardiões, depois conselheiro do rei. Avisou que a Pedra enfraquecia e ninguém ouviu. Tentou tomar a força dela e a quebrou. Tem medo de ser esquecido.
 - **Rei das Sombras (a virada):** a sombra da própria Pedra. Malvar acertou o problema e errou a solução.
@@ -91,7 +91,7 @@ Cartão: Malvar sobreviveu, fraco, e busca quatro espelhos antigos que dão for�
 - **Descoberta:** o diário dele mostra o homem por trás.
 - **Vencido:** ele foge mais uma vez. A Dora, na Vila: "Ele vai tentar fazer uma Pedra própria. E só eu sei como."
 - **Chefe final:** Malvar, o Magnífico (nv 19 · rec 18). O nome continua, a menos que o usuário peça outro.
-- **Texto novo:** o diário reescrito: "Algo bebe a luz antes de mim. À noite, ouço passos onde não há ninguém."
+- **Texto novo:** o diário reescrito: "Ele sabe que estou mexendo na luz. À noite ouço os passos."
 
 ### Ato 3: A Pedra do Crepúsculo (níveis 20 a 44)
 Cartão: a Dora sumiu, levada num balão. Na porta dela, uma fita azul e a frase: "Ele quer uma Pedra que nunca apague."
@@ -155,7 +155,7 @@ Cartão: sob o castelo vive a sombra da própria Pedra. Bebeu a luz por séculos
 **3005 · Trono das Sombras**: abóbada de cristais apagados, 4 pilares.
 - **História:**
   - Os heróis abrem a jaula na Vila. Malvar viaja com eles, lê o selo e luta ao lado deles.
-  - No Trono, o Rei das Sombras ataca. Malvar escoltado reacende os pilares. Na fase 3 ele entrega a Pedra do Crepúsculo: "Pegue a minha luz. Ela nunca foi minha."
+  - No Trono, o Rei das Sombras ataca. Malvar escoltado reacende os pilares. Na fase 3 ele entrega o caco da Pedra do Crepúsculo que guardou: "Pegue a minha luz. Ela nunca foi minha."
   - Vencido, a coroa roubada volta para a Pedra, as sombras somem e a Vila volta ao normal.
 - **Marcante:** a redenção de Malvar e o final.
 - **Chefe final:** Rei das Sombras (nv 59 · rec 58).
@@ -360,7 +360,7 @@ Cartão final: "Aurel descansa. Malvar acende o lampião no fundo do Poço. A Vi
   - O Rei se divide em 3; só o verdadeiro tem a coroa acesa. Reaproveita os espelhos da ala 6, com o sinal trocado: lá era a sombra, aqui é a coroa.
 - **Fase 3 (33%):**
   - O Rei suga os pilares, que apagam um a um.
-  - Malvar: "Pegue a minha luz. Ela nunca foi minha." Ele joga a Pedra do Crepúsculo na coroa, e o Rei fica exposto, levando dano dobrado por 8 s a cada 20 s.
+  - Malvar: "Pegue a minha luz. Ela nunca foi minha." Ele joga o caco da Pedra do Crepúsculo na coroa, e o Rei fica exposto, levando dano dobrado por 8 s a cada 20 s.
   - Aos 15%, o "último fôlego": sombras em pares e o chamado sem parar, até o teto.
 - **Vencido:** a coroa se desfaz em luz que volta à Pedra, as sombras somem e a Vila volta ao normal.
 

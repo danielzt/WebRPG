@@ -10,15 +10,15 @@ Antes de haver castelo, havia só o vale e a noite.
 
 Não era uma noite comum. Ela descia das montanhas mais cedo a cada outono e demorava mais a ir embora a cada inverno. As famílias que moravam ali acendiam fogueiras que o vento apagava e contavam os dias pelos dedos, porque o sol mal aparecia.
 
-Foi então que dois viajantes chegaram ao vale. Aurel trazia uma pedra do tamanho de um coração, que brilhava como o primeiro minuto da manhã. Iara sabia as palavras que acordavam a luz dentro dela.
+Foi então que dois viajantes chegaram ao vale. Um deles, que o povo passou a chamar de o viajante da Pedra, trazia uma pedra do tamanho de um coração, que brilhava como o primeiro minuto da manhã. Iara sabia as palavras que acordavam a luz dentro dela.
 
 Eles ergueram a Pedra da Aurora no alto de uma colina, e o vale amanheceu.
 
-O povo construiu o castelo em volta da Pedra, a Vila em volta do castelo e uma vida inteira em volta das duas coisas. Chamaram o lugar de Lume. Fizeram de Aurel o primeiro rei, e de Iara a primeira guardiã.
+O povo construiu o castelo em volta da Pedra, a Vila em volta do castelo e uma vida inteira em volta das duas coisas. Chamaram o lugar de Lume. Fizeram do viajante o primeiro rei, e de Iara a primeira guardiã.
 
 Mas toda luz faz sombra. A Pedra era tão forte que a sombra dela também era, e na primeira noite essa sombra começou a crescer debaixo do castelo, com fome, querendo subir.
 
-Os livros de Lume contam que, naquela mesma noite, o Rei Aurel desapareceu. Uns dizem que partiu em viagem. Outros, que foi buscar mais luz. A família de Iara guardou a versão verdadeira num livro de capa azul, e com o passar dos séculos uma página desse livro se perdeu.
+Os livros de Lume contam que, naquela mesma noite, o primeiro rei desapareceu. Uns dizem que partiu em viagem. Outros, que foi buscar mais luz. A família de Iara guardou a versão verdadeira num livro de capa azul, e com o passar dos séculos uma página desse livro se perdeu.
 
 Ninguém mais se lembrou do nome do primeiro rei. Só ficou a estátua dele no Pátio, apontando para a Pedra. É a única estátua do castelo que não faz sombra ao sol, e é tão antiga que ninguém repara nisso.
 
@@ -32,13 +32,13 @@ O pai dele acendia os lampiões da rua ao entardecer. Malvar ia junto, com a var
 
 "O inverno chegou", dizia o pai.
 
-Era julho.
+Era janeiro.
 
 Velha Dora, que ainda não era velha, ouviu o menino contando os minutos e o levou para a casa dela, onde morava o livro de capa azul. Ela era a última da família de Iara, a última guardiã da Pedra. Ensinou a ele as palavras antigas, os nomes das estrelas e a paciência que a luz exige.
 
 Malvar aprendia tudo depressa demais. Paciência, nunca aprendeu.
 
-Uma noite, sozinho com o livro, ele achou a página que faltava. Estava dobrada dentro da lombada, onde alguém a tinha escondido muito tempo antes. Leu, empalideceu e guardou a página no bolso. Nunca contou a Dora.
+Uma noite, sozinho com o livro, ele achou a página que faltava. Estava dobrada dentro da lombada, onde alguém a tinha escondido muito tempo antes. Leu, empalideceu e guardou a página no bolso. Nunca contou a Dora. Pela primeira vez, teve medo de uma coisa que sabia.
 
 Cresceu e chegou a conselheiro do rei. Levou à corte as contas dele: a Pedra enfraquecia um pouco a cada ano, e algo estava levando a luz embora. Os nobres riram. O rei bocejou. Alguém imitou a voz dele no salão de baile, e a corte inteira riu de novo.
 
@@ -58,7 +58,7 @@ O castelo dormiu. Os moradores viraram pedra no meio do que faziam. As criaturas
 
 ## 1 · Pátio e Jardins
 
-Você cresceu ouvindo essa história, contada por Dora nos degraus da praça. Agora é ela quem está na sua porta, com o livro azul debaixo do braço.
+Você cresceu ouvindo essa história, contada por Dora nos degraus da praça. Quando você era criança, ela acendia o lampião da sua porta e contava a história até você dormir. O lampião, ela acende até hoje. Agora é ela quem está na sua porta, com o livro azul debaixo do braço.
 
 "Cinco fragmentos", diz. "Cinco Guardiões. Você cresceu ouvindo a história da Pedra. Agora vai ter que terminá-la."
 
@@ -186,7 +186,7 @@ A fortaleza de Malvar é de vidro roxo e sobe noite adentro.
 
 Na biblioteca dele há um diário. As primeiras páginas são de alguém vaidoso. As últimas, não:
 
-> *Os espelhos me dão força, mas ela escorre por entre os dedos. Algo bebe a luz antes de mim. À noite ouço passos onde não há ninguém.*
+> *Os espelhos me dão força, mas ela escorre por entre os dedos. Ele sabe que estou mexendo na luz. À noite ouço os passos.*
 
 No topo, com os quatro espelhos, Malvar cresce até o céu e se chama de Magnífico. Luta como um homem que precisa que o mundo inteiro olhe para ele.
 
@@ -198,7 +198,7 @@ Na Vila, Dora olha muito tempo para o Poço de Cristal, que dali nem se vê. "El
 
 # Ato 3: A Pedra do Crepúsculo
 
-Uma manhã, a casa de Dora amanhece vazia.
+Uma noite, o lampião da sua porta fica apagado. De manhã, a casa de Dora amanhece vazia.
 
 Na porta há uma fita azul amarrada e, na letra dela, uma frase: *Ele quer uma Pedra que nunca apague.* No céu, longe, um balão roxo desaparece atrás das montanhas.
 
@@ -270,6 +270,8 @@ De volta ao castelo, as quatro Chamas entram na Pedra da Aurora, e ela brilha in
 
 E então todos veem: um fio de luz escorrendo da Pedra para baixo, pela colina, pelo castelo, até o Poço de Cristal. O Poço apaga.
 
+Antes que o levem, Malvar apanha alguma coisa entre os destroços e fecha a mão.
+
 Malvar é posto numa jaula de ferro na praça da Vila. Enquanto o levam, ele olha para o chão e repete o que disse anos atrás, na corte, para ninguém:
 
 "Eu avisei."
@@ -284,7 +286,7 @@ Ninguém fala disso no começo, mas todos percebem. O entardecer dura mais. As f
 
 Dora abre o livro azul na página que falta e fica muito tempo olhando para o vazio. "Sob o castelo vive a sombra da própria Pedra", diz. "Bebeu a luz por séculos. E agora quer a superfície."
 
-Da jaula, Malvar escuta tudo.
+Da jaula, Malvar escuta tudo, com uma das mãos sempre fechada.
 
 ## 3001 · Poço Profundo
 
@@ -345,7 +347,7 @@ Do outro lado há uma abóbada de cristal maior que o castelo, quatro pilares ap
 
 "Toda luz faz sombra", diz ele, com uma voz que parece vir de muito longe. "Eu sou a sombra da sua Pedra."
 
-Malvar ergue a Pedra do Crepúsculo, a que ele fez para si, e a luz dela forma um círculo à sua volta. "Fiquem na luz!", grita. "Eu seguro o quanto der."
+Malvar abre a mão que passou tanto tempo fechada. É um caco da Pedra do Crepúsculo, o que sobrou da luz que ele fez para si, e ela forma um círculo à sua volta. "Fiquem na luz!", grita. "Eu seguro o quanto der."
 
 Vocês lutam juntos. Ele cai de joelhos, levanta e cai de novo. Você o protege enquanto ele caminha até os pilares, e cada pilar aceso empurra a escuridão para trás.
 
@@ -381,6 +383,8 @@ Ele não queria destruir o mundo. Ficou sozinho tempo demais no escuro, segurand
 
 Malvar olha para ele e vê um homem que fez a coisa certa e foi esquecido. É tudo de que ele sempre teve medo.
 
+"Eu li isso menino", diz Malvar a Dora, sem levantar os olhos. "Se eu contasse, alguém teria que descer. E eu era o único que sabia o caminho."
+
 "Você não precisa mais ficar aqui", diz Malvar.
 
 "Alguém precisa", responde Aurel. "Toda luz faz sombra. Sempre fará."
@@ -391,7 +395,7 @@ Malvar fica quieto. Depois pega a lanterna apagada do colo do velho rei.
 
 Dora fecha os olhos. Você abre a boca para protestar, e Malvar levanta a mão.
 
-"Eu passei a vida querendo ser lembrado", diz. "Nunca pensei em ser útil. Deixe-me tentar." E acende a lanterna com a última fagulha da Pedra do Crepúsculo, como o pai dele fazia com os lampiões ao entardecer.
+"Eu passei a vida querendo ser lembrado", diz. "Nunca pensei em ser útil. Deixe-me tentar." E acende a lanterna com a última fagulha que restou do caco, como o pai dele fazia com os lampiões ao entardecer.
 
 O velho rei sorri. Toca a mão de Malvar, e a luz da lanterna passa por ele. Aurel vai ficando claro, cada vez mais claro, até virar luz da manhã e subir pela abóbada, pelo Poço e pelo castelo, para dentro da Pedra que ele mesmo ergueu. Ele não sofre: descansa.
 
@@ -424,11 +428,11 @@ Depois sorri, e não é o sorriso de queixo erguido da corte. É o do menino com
 ## Anexo
 
 **Pistas da virada (o Rei das Sombras é Aurel, o primeiro rei, que se sacrificou):**
-- **Prólogo e Pátio:** Aurel some na noite da fundação, e a estátua dele no Pátio não tem sombra (precisa ser um `decor estatua-rei` com uma marca própria na ala 1).
+- **Prólogo e Pátio:** O primeiro rei some na noite da fundação (o nome dele só aparece no final), e a estátua dele no Pátio não tem sombra (precisa ser um `decor estatua-rei` com uma marca própria na ala 1).
 - **Dora:** o livro azul com uma página faltando (fala da Dora no Ato 1 e no fim da missão dela).
 - **O rei atual:** a fala "Ninguém lembra nem o nome do primeiro rei", com humor raro (`ala0.txt`, depois de vencer Malvar).
 - **Biblioteca:** a anotação de Malvar sobre a luz levada para baixo (`ala3.txt`). **Subterrâneo:** o pergaminho do Bruno no Poço (`ala4.txt`).
-- **Torre:** o diário com os "passos onde não há ninguém" (`ala1005.txt`). **Nuvens:** o bilhete "o rei de baixo" (ala 2004).
+- **Torre:** o diário com "ele sabe" e "os passos" (`ala1005.txt`). **Nuvens:** o bilhete "o rei de baixo" (ala 2004).
 - **Salão Afundado (3002):** o mural da figura de coroa descendo com uma lanterna e o rosto raspado. **Caverna Congelada (3004):** os braseiros "para que ele não fique no escuro".
 - **A jaula:** Malvar dizendo "Eu sei de quem é aquela coroa" depois do 3º general.
 
