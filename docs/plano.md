@@ -360,6 +360,11 @@ Técnico (feito no marco 24):
 
 **Progressão nova (decisão do usuário em 2026-12-10, ainda não implementada):** nível 20 no fim do Ato 2, perto de 45 ao chegar ao Ato 4, máximo 60, sem teto por Guardião (a tela mostra o nível recomendado); Ato 3 com 5 fases; poderes até o fim, usando 5 por vez; sem limite de defesa por Vigor, com redução por fórmula; heróis salvos ficam como estão. Detalhes em `historia-fases.md` e `balanceamento.md` §7.
 
+**Rei das Sombras gigante (decisão do usuário em 2026-12-12, ainda não implementada):**
+- O Rei tem **4 a 5 vezes a altura do herói**.
+- A última fase (3005, Trono das Sombras) é bem alta, como um castelo grande: o herói tem que **se sentir pequeno** lá dentro.
+- O Rei **anda e se mexe devagar**, mas os golpes são **grandes e fortes, de área**.
+
 ## 14. Problemas e riscos
 
 - **Tamanho:** é de longe o maior jogo do projeto, maior que todos os outros juntos. O plano só funciona fase a fase.

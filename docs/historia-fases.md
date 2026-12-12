@@ -351,6 +351,7 @@ Cartão final: "Aurel descansa. Malvar acende o lampião no fundo do Poço. A Vi
 ## O Rei das Sombras
 
 **O Rei das Sombras:** nível 50, vida cerca de 43.000 sozinho (parte C), regra de grupo 0,3 + 0,7 × n, golpe maior cerca de 110.
+- **Tamanho e jeito (decisão do usuário em 2026-12-12):** 4 a 5 vezes a altura do herói; lento; golpes grandes e fortes, de área. A arena (3005) é muito alta, em escala de castelo, para o herói se sentir pequeno.
 - **Fase 1:**
   - Malvar ergue a luz a cada 12 s, por 5 s, num raio de 3 casas.
   - O Rei lança sombras em linha, com aviso, e chama 3 sombras.
