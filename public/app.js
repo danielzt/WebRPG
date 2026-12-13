@@ -40,7 +40,7 @@ const NITIDEZ = {
   liso: () => Math.min(1440, Math.round(innerHeight * devicePixelRatio)),
 };
 let nitidez = localStorage.getItem('lume.nitidez');
-if (!NITIDEZ[nitidez]) nitidez = 'pixelado';
+if (!NITIDEZ[nitidez]) nitidez = 'liso'; // o padrão (decisão de 2026-12-12)
 let W = 0, H = 0;
 function ajustar() {
   const aspecto = innerWidth / innerHeight;
@@ -116,7 +116,7 @@ $('#abrirMapa').addEventListener('pointerdown', (e) => { e.stopPropagation(); if
 menu.querySelector('.mapa').addEventListener('click', () => { abrirMenu(false); abrirMapa(true); });
 // voltar para a Vila pelo menu: leva à chegada da Vila; não vale caído nem com a barra do Guardião na tela (não é fuga da luta)
 const motivoSemVila = () => !jogo ? 'Espere o jogo carregar.' : alaAtual?.numero === 0 ? 'Você já está na Vila.' : jogo.heroi.morto > 0 ? 'Espere voltar de pé.'
-  : jogo.painel().chefe ? 'Não dá para fugir no meio da luta com o Guardião!' : '';
+  : jogo.painel().chefe && alaAtual?.numero !== 1000 ? 'Não dá para fugir no meio da luta com o Guardião!' : '';
 menu.querySelector('.vila').addEventListener('click', () => {
   const motivo = motivoSemVila();
   if (motivo) { toast(motivo, 2); return; }
@@ -548,7 +548,7 @@ function atualizarPainel(p) {
     escrever(pe, ps.estado === 'fisgou' ? '! ATACAR !' : ps.cedo ? 'Cedo demais! O peixe se assustou.' : 'Esperando a boia afundar…');
   }
   $('#morte').hidden = !p.morto;
-  escrever($('#morte p'), p.levantavel ? 'Um amigo pode te levantar: ele aperta USAR perto de você. Se ninguém vier, você volta ao santuário.' : 'Suas poções ficaram num saco onde você caiu. Volte para buscá-lo.');
+  escrever($('#morte p'), alaAtual?.numero === 1000 ? (p.levantavel ? 'Um amigo pode te levantar: ele aperta USAR perto de você. Não há prazo.' : 'O desafio acabou. Você volta para a Vila.') : p.levantavel ? 'Um amigo pode te levantar: ele aperta USAR perto de você. Se ninguém vier, você volta ao santuário.' : 'Suas poções ficaram num saco onde você caiu. Volte para buscá-lo.');
   // nome sobre monstros, moradores, amigos, mercenários e, na 3ª pessoa, o próprio herói
   const lista = boneco?.visible ? [...p.nomes, { m: { x: boneco.position.x, z: boneco.position.z, sprite: boneco }, texto: p.eu, cor: 'amigo' }] : p.nomes;
   while (nomes.length < lista.length) { const d = document.createElement('div'); d.className = 'nome'; d.innerHTML = '<span></span><small></small><i></i>'; $('#nomes').append(d); nomes.push(d); }
@@ -624,10 +624,15 @@ function quadro(agora) {
   if (!aberta && ficha.hidden && balcao.hidden && menu.hidden && mapa.hidden) jogo.passo(dt, c);
   vendo += dt; if (vendo > 0.3) { vendo = 0; mapaAla?.ver(jogo.heroi.x, jogo.heroi.z); } // o mapa marca o que o herói viu
   miniT += dt; if (miniT > 0.1) { miniT = 0; desenharMinimapa(); } // fechar com B não vira esquiva
-  // com a nitidez aumentada a lentidão vem dela: não mexe no desenho
-  if (!modo.simples && nitidez === 'pixelado' && localStorage.getItem('lume.simples') === null && menu.hidden && real < 0.25) {
+  // lento (abaixo de 40 fps): quem não escolheu a nitidez perde primeiro a nitidez; já no pixelado, vai para o 2D.
+  // Com a nitidez escolhida acima do pixelado a lentidão vem dela: não mexe.
+  const semEscolha = localStorage.getItem('lume.nitidez') === null;
+  if (!modo.simples && (nitidez === 'pixelado' || semEscolha) && localStorage.getItem('lume.simples') === null && menu.hidden && real < 0.25) {
     lento.n++; lento.t += real;
-    if (lento.t >= 6) { if (lento.n / lento.t < 40) trocarDesenho(true); lento.n = 0; lento.t = 0; }
+    if (lento.t >= 6) {
+      if (lento.n / lento.t < 40) { if (nitidez === 'pixelado') trocarDesenho(true); else { nitidez = 'pixelado'; ajustar(); } }
+      lento.n = 0; lento.t = 0;
+    }
   }
   const h = jogo.heroi;
   const tremor = h.tremor > 0 ? (Math.random() - 0.5) * 0.05 : 0;

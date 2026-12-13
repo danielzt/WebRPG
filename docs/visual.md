@@ -77,7 +77,7 @@ Decisão do usuário (2026-12-09): na 1ª pessoa, a mão e a arma são 3D, com u
 
 ## Nitidez
 
-Decisão do usuário (2026-12-10): o menu tem "Nitidez" com **pixelado** (150 linhas, o padrão e o estilo do jogo), **médio** (360) e **liso** (a resolução da tela). As texturas continuam de 32×32 nos três. Fica guardado no aparelho (`lume.nitidez`).
+Decisão do usuário (2026-12-10): o menu tem "Nitidez" com **pixelado** (150 linhas), **médio** (360) e **liso** (a resolução da tela, **o padrão** desde 2026-12-12). Num aparelho lento (abaixo de 40 fps), quem não escolheu a nitidez cai para o pixelado sozinho. As texturas continuam de 32×32 nos três. Fica guardado no aparelho (`lume.nitidez`).
 
 ## 3D detalhado
 

@@ -6,7 +6,7 @@ import { ESPACOS, nomeItem, podeUsar, novoId, raridade } from './itens.js';
 
 const ATRIBUTOS = { for: 'Força', vig: 'Vigor', int: 'Inteligência', agi: 'Agilidade' };
 const NOME_ESPACO = { arma: 'Arma', armadura: 'Armadura', botas: 'Botas', calca: 'Calça', luvas: 'Luvas', anel: 'Anel' };
-const ACOES = { monstros: 'Renascer monstros', baus: 'Encher os baús', portas: 'Fechar portas', santuarios: 'Apagar santuários', zerar: 'Zerar o jogo inteiro' };
+const ACOES = { monstros: 'Renascer monstros', baus: 'Encher os baús', portas: 'Fechar portas', santuarios: 'Apagar santuários', arena: 'Encerrar a arena', zerar: 'Zerar o jogo inteiro' };
 
 /**
  * pedir(op, dados) fala com o servidor; dados é a lista que ele devolveu. h é o criador de elementos de telas.js.
@@ -39,7 +39,7 @@ export function abrirGestao(raiz, T, pedir, dados, { h, sair, jogar, assistir, j
   const jogoDe = (id) => dados.jogos.find((c) => c.id === id);
   const quando = (s) => new Date(s * 1000).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const online = (texto) => h('span', { class: 'online' }, texto);
-  const nomeAla = (n) => (n === 0 ? 'Vila' : T.moradas.alas[n]?.nome || `Ala ${n}`);
+  const nomeAla = (n) => (n === 0 ? 'Vila' : n === 1000 ? T.arena.nome : T.moradas.alas[n]?.nome || `Ala ${n}`);
 
   const botaoAssistir = (id) => botao('👁 Assistir', (e) => fazer(e.currentTarget, () => assistir(id)), { class: 'ok' });
 
@@ -216,6 +216,7 @@ export function abrirGestao(raiz, T, pedir, dados, { h, sair, jogar, assistir, j
       caixa('Guardiões vencidos (do grupo)',
         h('div', { class: 'marcas' }, Object.entries(T.guardioes).map(([g, d]) => marca(d.nome, vencidos.has(g), (sim) => { vencidos[sim ? 'add' : 'delete'](g); }))),
         botao('Salvar Guardiões', (e) => mudar(e.currentTarget, 'jogo', { guardioes: [...vencidos].filter((g) => T.guardioes[g]) }), { class: 'ok' })),
+      c.arena && caixa('Arena dos Desafios', h('p', {}, `${c.arena.dono} abriu (${T.arena.dificuldades[c.arena.dificuldade]?.nome}): onda ${c.arena.onda} de ${c.arena.total}, ${c.arena.estado === 'vencida' ? 'vencida' : `faltam ${c.arena.restam} monstros`}.`)),
       caixa('Mundo', junto(Object.entries(ACOES).map(([acao, nome]) => botao(nome, (e) => confirm(`${nome}? Quem está jogando é desconectado.`) && mudar(e.currentTarget, 'mundo', { acao }),
         { class: acao === 'zerar' ? 'perigo' : '' }))), h('small', {}, 'Quem está jogando precisa recarregar. Zerar mantém nível, itens e ouro dos heróis.')));
   }

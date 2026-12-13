@@ -40,6 +40,7 @@ final class Gestao
             $s = json_decode($c['state'], true) ?: [];
             $jogos[$c['id']] = ['id' => (int) $c['id'], 'codigo' => $c['codigo'], 'chave' => $c['chave'], 'criada' => (int) $c['criada'], 'acesso' => (int) $c['acesso'],
                 'guardioes' => $s['guardioes'] ?? [], 'ouro' => $s['ouro'] ?? [],
+                'arena' => Arena::publico($s['arena'] ?? null, false),
                 'jogando' => array_keys(array_filter($s['pos'] ?? [], fn($p) => ($p['t'] ?? 0) > time() - Mundo::VISTO_HA))];
         }
         $herois = [];
@@ -175,6 +176,10 @@ final class Gestao
             case 'baus': $s['baus'] = []; break;
             case 'portas': $s['abertas'] = []; break;
             case 'santuarios': $s['acesos'] = []; break;
+            case 'arena': // encerra o desafio em andamento na Arena
+                unset($s['arena']);
+                $db->prepare('DELETE FROM castle_monsters WHERE campaign_id = ? AND ala = ?')->execute([$id, Arena::ALA]);
+                break;
             case 'zerar': // o mundo volta ao começo; o herói fica com nível, itens e ouro
                 foreach (['castle_monsters', 'placar', 'placar2', 'fundo', 'desafio'] as $t) $apagar($t);
                 $s = ['ouro' => $s['ouro'] ?? []];

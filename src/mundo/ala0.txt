@@ -108,6 +108,12 @@ luz 4,8 raio=4 forca=1.2 cor=#FF9A40
 
 ; ---- mural de pedidos, a nordeste ----
 npc mural 38,7
+; ---- a Tenda dos Jogos: o organizador da Arena dos Desafios (ala 1000) ----
+npc organizador 32,7 fala="Ha! Volte quando vencer o Rei das Gosmas. Aí a gente faz um espetáculo."
+decor barraca 32,5 cor=#C0392B
+decor candelabro 30,6
+decor candelabro 34,5
+decor barril 30,5
 decor vela 37,7
 decor vela 39,7
 decor banco 37,9

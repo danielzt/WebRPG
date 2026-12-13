@@ -2,11 +2,12 @@
 // viagem e a mochila (pela ficha). As contas ficam em combate.js (jogo.vila) e itens.js; aqui só a tela.
 import * as I from './itens.js';
 import { abrirLivro } from './livros.js';
+import { ARENA } from './arena.js';
 
 const QUEM = {
   mercenario: 'Seu mercenário', capitao: 'Capitão Brás, dos mercenários', final2: 'Fim do Ato 2! Malvar foi vencido de novo', noturna: 'Zélia, a mercadora da noite', mercador: 'Mercador Teobaldo', ferreira: 'Ferreira Ruta', tratadora: 'Tratadora Lia, dos bichinhos', curandeira: 'Curandeira Ilma', mural: 'Mural de Pedidos',
   dora: 'Velha Dora', pipo: 'Menino Pipo', cozinheiro: 'Vô Bento, o cozinheiro', bibliotecario: 'Mestre Anselmo, o bibliotecário', carcereiro: 'Bruno, o carcereiro', princesa: 'A princesa', rei: 'O rei', placar: 'Placar da Taverna', final: 'Fim! O Castelo Lume está livre', santuario: 'Santuário', mochila: 'Mochila',
-  pescador: 'Seu Tião, o pescador',
+  pescador: 'Seu Tião, o pescador', organizador: 'Mestre Gaspar, organizador dos jogos',
 };
 
 /** O que aparece em cima de cada morador: [nome, função]. O mural e o placar são coisas: só o nome. */
@@ -14,6 +15,7 @@ export const NPCS = {
   mercador: ['Teobaldo', 'Mercador'], noturna: ['Zélia', 'Mercadora da noite'], ferreira: ['Ruta', 'Ferreira'], tratadora: ['Lia', 'Tratadora de bichinhos'],
   curandeira: ['Ilma', 'Curandeira'], capitao: ['Brás', 'Capitão dos mercenários'], dora: ['Dora', 'Contadora de histórias'], pipo: ['Pipo', 'Menino da Vila'],
   cozinheiro: ['Vô Bento', 'Cozinheiro'], bibliotecario: ['Mestre Anselmo', 'Bibliotecário'], carcereiro: ['Bruno', 'Carcereiro'],
+  organizador: ['Mestre Gaspar', 'Organizador dos jogos'],
   princesa: ['A princesa', 'Realeza'], rei: ['O rei', 'Realeza'], mural: ['Mural de Pedidos'], placar: ['Placar da Taverna'],
   'livro-monstros': ['Livro dos Monstros', 'Usar para ler'], 'livro-pets': ['Livro dos Pets', 'Usar para ler'],
 };
@@ -51,7 +53,8 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
     return true;
   }
   let para = null; // o amigo escolhido para receber, na mochila
-  if (!v.missaoDe(quem) && !['mercenario', 'capitao', 'noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final', 'final2', 'movel', 'pescador'].includes(quem)) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (!v.missaoDe(quem) && !['mercenario', 'capitao', 'noturna', 'mercador', 'ferreira', 'tratadora', 'curandeira', 'cozinheiro', 'bibliotecario', 'carcereiro', 'mural', 'santuario', 'mochila', 'placar', 'final', 'final2', 'movel', 'pescador'].includes(quem) && !(quem === 'organizador' && v.arena.liberada())) { if (fala) toast(`${QUEM[quem] || quem}: "${fala}"`, 4); return false; }
+  if (quem === 'organizador') fala = 'Bem-vindo aos Jogos! Escolha o desafio e suba ao palco.'; // a fala da ala é a de quem ainda não venceu o Rei
   const msg = h('p', { class: 'msg', role: 'status' });
   const corpo = h('div', { class: 'itens' });
   const fazer = (fn) => async () => { msg.textContent = '…'; msg.textContent = (await fn()) || ''; desenhar(); }; // comprar móvel espera o servidor
@@ -64,8 +67,37 @@ export function abrirBalcao(raiz, jogo, T, quem, fala, { aoViajar, toast, placar
   const linha = (...filhos) => h('div', { class: 'item' }, ...filhos);
   const botao = (texto, fn, desligado = false) => h('button', { type: 'button', onclick: fazer(fn), disabled: desligado }, texto);
 
+  // Arena dos Desafios: a escolha (dificuldade, monstros e chefes já vencidos; começa com todos marcados)
+  const opcoes = quem === 'organizador' ? v.arena.opcoes() : null;
+  const escolha = opcoes && { dificuldade: 'facil', monstros: new Set(opcoes.monstros), chefes: new Set(opcoes.chefes) };
+  const marcas = (lista, marcados, nome) => h('div', { class: 'item', style: 'flex-wrap:wrap;justify-content:flex-start' },
+    ...lista.map((k) => h('button', { type: 'button', 'aria-pressed': String(marcados.has(k)), style: marcados.has(k) ? '' : 'opacity:.45',
+      onclick: () => { if (!marcados.delete(k)) marcados.add(k); msg.textContent = ''; desenhar(); } }, `${marcados.has(k) ? '✔ ' : ''}${nome(k)}`)));
+
   function desenhar() {
     const l = [];
+    if (quem === 'organizador') {
+      const agora = v.arena.andamento();
+      if (agora && agora.estado !== 'vencida') { // vencida: já dá para escolher outro
+        l.push(linha(h('span', {}, h('b', {}, `${agora.dono} está na arena`), ` · onda ${agora.onda || 1} de ${agora.total}`),
+          h('button', { type: 'button', onclick: () => { fechar(); aoViajar({ ala: ARENA, x: null, z: null }); } }, 'Entrar')));
+      } else {
+        l.push(h('h3', {}, 'Dificuldade'));
+        for (const [k, d] of Object.entries(T.arena.dificuldades)) {
+          l.push(linha(h('span', {}, h('b', {}, d.nome), ` · ${d.ondas} ondas · ${d.nivel ? `monstros ${Math.abs(d.nivel)} níveis ${d.nivel > 0 ? 'acima' : 'abaixo'}` : 'monstros do seu nível'}`),
+            h('button', { type: 'button', 'aria-pressed': String(escolha.dificuldade === k), onclick: () => { escolha.dificuldade = k; desenhar(); } }, escolha.dificuldade === k ? '✔' : 'Escolher')));
+        }
+        l.push(h('h3', {}, 'Monstros das ondas'), marcas(opcoes.monstros, escolha.monstros, (k) => T.monstros[k].nome));
+        l.push(h('h3', {}, 'Chefes (um ou mais em toda onda)'), marcas(opcoes.chefes, escolha.chefes, (k) => T.guardioes[k].nome));
+        l.push(h('p', { class: 'nota' }, 'Só quem você já venceu aparece. Os amigos da Vila podem entrar depois que você começar.'));
+        l.push(h('button', { type: 'button', disabled: !escolha.monstros.size || !escolha.chefes.size, onclick: async () => {
+          msg.textContent = '…';
+          const erro = await v.arena.comecar({ dificuldade: escolha.dificuldade, monstros: [...escolha.monstros], chefes: [...escolha.chefes] });
+          if (erro) { msg.textContent = erro; return; }
+          fechar(); aoViajar({ ala: ARENA, x: null, z: null });
+        } }, 'Lutar!'));
+      }
+    }
     if (quem === 'mercador') {
       l.push(h('h3', {}, 'Comprar'));
       l.push(linha(h('span', {}, h('b', {}, 'Poção'), ' · cura 40% da vida'), botao(`${T.vila.pocao} ouro`, () => v.comprarPocao())));

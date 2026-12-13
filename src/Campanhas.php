@@ -345,6 +345,11 @@ final class Campanhas
         if ($sessao !== null) $db->prepare('UPDATE heroes SET sessao = ? WHERE id = ?')->execute([$sessao, $h['id']]);
         $db->prepare('UPDATE heroes SET acesso = ? WHERE id = ?')->execute([time(), $h['id']]);
         $db->prepare('UPDATE campaigns SET acesso = ? WHERE id = ?')->execute([time(), $h['campaign_id']]);
+        // recarregou na arena que já acabou (ou caído nela): volta para a Vila
+        $q = $db->prepare('SELECT state FROM campaigns WHERE id = ?');
+        $q->execute([$h['campaign_id']]);
+        if ($ficha = Arena::voltar(json_decode($h['ficha'], true), json_decode($q->fetchColumn() ?: '{}', true) ?: []))
+            $db->prepare('UPDATE heroes SET ficha = ? WHERE id = ?')->execute([json_encode($ficha), $h['id']]);
         return ['heroi' => self::publico($db, (int) $h['id'])];
     }
 

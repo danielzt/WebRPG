@@ -15,7 +15,7 @@ function aviso({ THREE, mundo }, x, z, raio) {
  * Golpes com aviso: cada um tem um círculo no chão por 'dura' segundos e então cai. Com 'de' e 'desenho', o desenho voa em arco
  * de 'de' até o alvo (castanhas, bolas); sem 'de', o desenho brota do chão no fim (raízes, tentáculos). passo(dt) devolve os que caíram.
  */
-function golpes(ctx) {
+export function golpes(ctx) {
   const lista = [], brotos = [];
   return {
     lancar(x, z, { raio, dura, dano, desenho = null, de = null, pula = false }) { // pula: pulando, escapa (ondas de choque)

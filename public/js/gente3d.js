@@ -111,6 +111,13 @@ const GENTE = {
     cabeca(g) { cabelo(g, P.h, 'curto'); barba(g, P.h); detalhe(g, '#9A5040', [0.025, 0.16, 0.015], [0.13, 0.02, 0.2], [0, 0, 0.5]); caixa(g, '#8E2A22', [0.46, 0.09, 0.44], [0, 0.22, -0.015]); caixa(g, '#8E2A22', [0.3, 0.07, 0.3], [0.05, 0.29, -0.02]); detalhe(g, OURO, [0.07, 0.07, 0.02], [-0.1, 0.22, 0.21]); caixa(g, '#F2F2F2', [0.04, 0.2, 0.07], [-0.2, 0.33, -0.02], [-0.5, 0, 0.3]); },
     gesto(b, t) { b.bracoE.rotation.set(-0.35, 0, 0.12); const k = ciclo(t, 8, 1.6); b.bracoD.rotation.x = -k * 2.3; b.bracoD.rotation.z = k * 0.55; },
   }),
+  organizador: (P) => ({
+    pele: P.s, cabelo: P.b, manga: P.c, punho: P.y, bota: P.b,
+    corpo(g) { caixa(g, P.c, [0.46, 0.48, 0.25], [0, 0.67, 0]); caixa(g, P.a, [0.16, 0.42, 0.05], [0, 0.68, 0.13]); for (const s of [-1, 1]) { detalhe(g, OURO, [0.04, 0.04, 0.02], [s * 0.04, 0.75, 0.165]); caixa(g, P.c, [0.12, 0.4, 0.05], [s * 0.14, 0.36, -0.14], [0.12, 0, 0]); } pernas(g, P.C, P.b); cinto(g, OURO); },
+    cabeca(g) { cabelo(g, P.b, 'curto'); for (const s of [-1, 1]) caixa(g, P.b, [0.14, 0.05, 0.05], [s * 0.09, -0.07, 0.2], [0, 0, s * 0.35]); caixa(g, P.h, [0.54, 0.05, 0.5], [0, 0.22, 0]); caixa(g, P.h, [0.32, 0.3, 0.3], [0, 0.39, -0.01]); caixa(g, P.y, [0.34, 0.07, 0.32], [0, 0.3, -0.01]); },
+    D(g) { caixa(g, OURO, [0.06, 0.06, 0.26], [0, -0.36, 0.12]); caixa(g, OURO, [0.16, 0.16, 0.07], [0, -0.36, 0.28]); detalhe(g, MADEIRA, [0.09, 0.09, 0.02], [0, -0.36, 0.33]); }, // a trombeta
+    gesto(b, t) { const k = ciclo(t, 6, 2); b.bracoD.rotation.x = -k * 1.9; b.bracoE.rotation.z = 0.15 + k * 0.5; b.bracoE.rotation.x = -k * 0.6; },
+  }),
   dora: (P) => ({
     pele: P.s, cabelo: P.h, manga: P.c, punho: P.a,
     corpo(g) { caixa(g, P.c, [0.42, 0.46, 0.24], [0, 0.66, 0]); saia(g, P.C, P.a); caixa(g, P.a, [0.52, 0.18, 0.3], [0, 0.84, -0.005]); for (const s of [-1, 1]) caixa(g, P.a, [0.14, 0.24, 0.04], [s * 0.09, 0.7, 0.14], [0, 0, s * 0.25]); detalhe(g, GEMA, [0.06, 0.06, 0.03], [0, 0.79, 0.165], [0, 0, Math.PI / 4]); },

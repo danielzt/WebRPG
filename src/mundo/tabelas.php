@@ -536,4 +536,22 @@ return [
     'monstroDesiste' => 16, // longe assim, ele volta para casa
     'renascer' => 1800,     // s de tempo real até o monstro morto voltar (só em ala sem Guardião vivo)
     'renascerLonge' => 10,  // casas: nunca renasce com herói mais perto que isso da origem
+    // Arena dos Desafios (ala 1000, docs/alas/ala1000-arena.md): ondas de monstros já vencidos, com chefe em toda onda
+    'arena' => [
+        'nome' => 'Arena dos Desafios', 'libera' => 'rei-gosmas', // Guardião que abre o organizador
+        'espera' => 6, // s antes da primeira onda (dá tempo de os amigos entrarem)
+        'dificuldades' => [ // nivel: soma ao nível médio de quem está dentro; quantidade: fator de monstros; vida: buff
+            'facil' => ['nome' => 'Fácil', 'ondas' => 5, 'nivel' => -2, 'quantidade' => 0.8, 'vida' => 1.0],
+            'media' => ['nome' => 'Média', 'ondas' => 8, 'nivel' => 0, 'quantidade' => 1.0, 'vida' => 1.15],
+            'dificil' => ['nome' => 'Difícil', 'ondas' => 12, 'nivel' => 3, 'quantidade' => 1.3, 'vida' => 1.3],
+        ],
+        'quantos' => ['base' => 12, 'porOnda' => 2], // monstros comuns por onda para um herói; o grupo multiplica pelo número de heróis
+        'forcaPorHeroi' => 1.25, // vida e dano dos monstros × isto a cada herói além do primeiro (acumula; substitui o 'grupo' das alas)
+        'maxVivos' => ['base' => 22, 'porHeroi' => 3, 'max' => 30], // ao mesmo tempo (o celular precisa aguentar); o resto espera
+        'primeiraLeva' => 10, 'leva' => 5, 'levaCada' => 1.5,
+        'chefesCada' => 3, 'chefesHerois' => 2, 'chefesMax' => 5, // 1 chefe por onda, mais 1 a cada 3 ondas e mais 1 a cada 2 heróis extras
+        'chefe' => ['vida' => [60, 22], 'dano' => [4, 1.4], 'xp' => [20, 8], 'ouro' => [6, 3], 'tamanho' => 0.95,
+            'velocidade' => 1.5, 'alcance' => 1.9, 'aviso' => 0.7, 'recarga' => 1.6, 'raio' => 1.05,
+            'golpe' => ['cada' => 5, 'aviso' => 1.0, 'raio' => 1.6, 'dano' => 1.3]], // golpe no chão, com aviso: dano × o do golpe comum
+    ],
 ];

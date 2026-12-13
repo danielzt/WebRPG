@@ -124,6 +124,8 @@ Uma linha por objeto: o tipo, a posição e as propriedades. Sprites ficam no ce
 | `chave` | `chave <id> x,y` | Pode ficar no chão, num baú (`bau ... chave=<id>`) ou com um monstro (`monstro ... leva=<id>`). |
 | `porta` | `porta <id> x,y chave=<id>` | Descreve uma casa `K`. Várias chaves juntas com `+` (`chave=selo1+selo2+selo3`): a porta só abre com todas. `frag1`…`frag5` são os fragmentos da Pedra da Aurora, que o herói traz das outras alas (`Ala::DE_FORA`), e `coroa` a Chave das Catacumbas, de vencer Malvar. |
 | `saida` | `saida x,y ala=N chegada=x,y [olha=norte] [chave=<id>]` | Descreve uma casa `X`. Com `chave=`, só passa quem tem a chave (a de Bronze abre a ala 2). Uma ala fora de `alasProntas` (tabelas) avisa "em breve". |
+| `portal` | `portal x,y ala=N chegada=x,y [olha=norte]` | Só na Arena (ala 1000): o Cristal de Volta. Usar leva à outra ala; antes de vencer o desafio, pede confirmação. |
+| `nascer` | `nascer x,y [chefe]` | Só na Arena: ponto invisível de onde saem os monstros das ondas (`chefe`: os chefes). |
 | `santuario` | `santuario x,y` | O altar com a chama. A sala em volta deve ser `segura`. |
 | `npc` | `npc <id> x,y fala="..." [depois=<guardião>] [hora=noite]` | Moradores, vendedores, estátuas que voltam a ser gente. Com `depois=`, só aparece quando o grupo vence aquele Guardião. Com `hora=` (só na Vila: `dia`, `entardecer` ou `noite`), só aparece nessa hora (marco 21). |
 | `armadilha` | `armadilha x,y` | Espinhos no chão (Ato 2): sobem e descem num ciclo (`armadilha` em `tabelas.php`), tremem antes de subir e ferem quem está na casa (pulando, não). Poucas e em lugares de propósito: um caminho estreito, a frente de um baú, a entrada de um segredo. |
@@ -167,6 +169,7 @@ Cada `monstro` escrito vira um bando de 3 (`bando` em `tabelas.php`): as cópias
 8. Toda casa `K` e `X` tem o objeto que a descreve (`porta` e `saida`).
 9. Alturas: como a regra 4 já anda sem pulos, todo chão elevado precisa de degraus. Uma sacada que é só de enfeite deve ser parede, não chão.
 10. Toda chave usada numa `porta` existe, e toda chave existe para alguma porta.
+11. A Arena (ala 1000) não segue as contagens das outras: nada de santuário, Guardião, monstro, baú, porta ou saída; exatamente 1 `portal`, pelo menos 8 `nascer` e 3 `nascer ... chefe`, todos a 6 casas ou mais da `chegada`.
 
 ## 6. Exemplo pequeno
 

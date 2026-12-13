@@ -60,7 +60,7 @@ const pernas = (v, letra, x, z, a, g = 1) => { for (const sx of [-x, x]) for (co
 /** Quem é gente (a letra do cabelo): vira para o herói. */
 export const GENTE_NOMES = {
   tratadora: 'h', capitao: 'h', noturna: 'H', mercador: 'h', ferreira: 'h', curandeira: 'h', dora: 'h', pipo: 'h',
-  cozinheiro: 'h', bibliotecario: 'g', carcereiro: 'b', princesa: 'h', rei: 'w', mago: 'P', morador: 'h', pescador: 'h',
+  cozinheiro: 'h', organizador: 'h', bibliotecario: 'g', carcereiro: 'b', princesa: 'h', rei: 'w', mago: 'P', morador: 'h', pescador: 'h',
 };
 
 export const OBJETOS = {
@@ -73,6 +73,8 @@ export const OBJETOS = {
   })),
 
   // ---------- baús e móveis ----------
+  portal: redondo('portal'),
+  'portal-aceso': redondo('portal-aceso'),
   bau: BAU(false),
   'bau-aberto': BAU(true),
   caixa: (v) => { // a madeira em X nas quatro faces, e as maçãs por cima

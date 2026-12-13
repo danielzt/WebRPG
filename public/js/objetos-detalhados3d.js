@@ -48,6 +48,15 @@ const BAU = (aberto) => (o, p) => {
   if (aberto) { o.d(p, 'k', [9.6, 0.2, 5.6], [0, 5.75, 0]); for (const [x, z, a] of [[-2.4, 0.4, 0.8], [0, -1, 1.2], [2.2, 0.8, 0.7]]) o.b(p, 'Y', [2.2, a, 2.2], [x, 5.8 + a / 2, z]); o.cristal(p, '#E0455A', 0.8, 2, [1, 7, 0.6]); }
 };
 
+/** O Cristal de Volta da Arena: pedestal de pedra em degraus e o cristal flutuando; aceso, com lascas de luz em volta. */
+const CRISTAL = (aceso) => (o, p) => {
+  o.b(p, 's', [14, 2, 14], [0, 1, 0]); o.b(p, 'S', [11, 1.6, 11], [0, 2.8, 0]); o.b(p, 's', [6, 7, 6], [0, 7.1, 0]); o.b(p, 'S', [9, 1.6, 9], [0, 11.4, 0]);
+  for (const x of [-4.4, 4.4]) for (const z of [-4.4, 4.4]) o.d(p, 'S', [2, 2.4, 2], [x, 4.6, z]);
+  o.cristal(p, 'c', 3.4, 9.5, [0, 19.5, 0]);
+  o.luz(p, 'C', [1.2, aceso ? 5 : 2, 1.2], [0, 19.5, 2.6]);
+  if (aceso) for (const [x, y, z] of [[-6, 17, 0], [6, 21, 0], [0, 15, 6], [0, 23, -5], [-4, 24, 4]]) o.cristal(p, 'C', 0.9, 2.4, [x, y, z]);
+};
+
 export const DETALHADOS = {
   'placa-venda': (o, p) => {
     o.b(p, 'W', [5, 0.8, 4], [0, 0.4, 0]); o.b(p, 'W', [1.4, 6, 1.4], [0, 3.4, 0]);
@@ -87,6 +96,8 @@ export const DETALHADOS = {
     o.d(p, 'k', [0.45, 2.2, 0.2], [0, 17.3, 2.8]); o.d(p, 'k', [1.8, 0.45, 0.2], [0.7, 16.4, 2.85]); o.d(p, 'y', [0.8, 0.8, 0.3], [0, 16.4, 2.95]);
   },
   cama,
+  portal: CRISTAL(false),
+  'portal-aceso': CRISTAL(true),
   bau: BAU(false),
   'bau-aberto': BAU(true),
   armario: (o, p) => {

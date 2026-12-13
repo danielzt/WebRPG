@@ -249,6 +249,16 @@ final class Ala
         if ($num === 0) {
             if ($conta['santuario'] !== 1) $anota('conta', 'a Vila tem exatamente 1 santuário');
             if ($conta['monstro'] || $conta['guardiao']) $anota('conta', 'a Vila não tem monstros');
+        } elseif ($num === 1000) { // a Arena dos Desafios: sem santuário, baú, monstro nem Guardião fixos; um cristal de volta e pontos de nascer
+            foreach (['santuario', 'guardiao', 'monstro', 'bau', 'saida', 'porta'] as $t) if (!empty($conta[$t])) $anota('conta', "a Arena não tem '$t'");
+            if (($conta['portal'] ?? 0) !== 1) $anota('conta', 'a Arena tem exatamente 1 portal (o cristal de volta)');
+            $nasce = array_filter($this->objetos, fn($o) => $o['tipo'] === 'nascer');
+            $chefes = array_filter($nasce, fn($o) => in_array('chefe', $o['flags'], true));
+            if (count($nasce) - count($chefes) < 8) $anota('conta', 'a Arena precisa de pelo menos 8 pontos de nascer comuns');
+            if (count($chefes) < 3) $anota('conta', 'a Arena precisa de pelo menos 3 pontos de nascer de chefe');
+            if (preg_match('/^(\d+),(\d+)$/', $this->info['chegada'] ?? '', $c)) {
+                foreach ($nasce as $o) if (hypot($o['x'] - $c[1], $o['y'] - $c[2]) < 6) $anota('conta', "nascer em {$o['x']},{$o['y']} a menos de 6 casas da chegada");
+            }
         } elseif (($num >= 1 && $num <= 6) || $num > Catacumbas::ULTIMA) { // a história e o Ato 2
             // shortcut: faixa de monstros por ala não é conferida; o documento de cada ala traz o número
             if ($conta['bau'] < ($num === 6 ? 2 : 6) || $conta['bau'] > 12) $anota('conta', "baús: {$conta['bau']}, o esperado é de 6 a 12 (2 na Sala do Trono)"); // 12: os segredos do marco 16

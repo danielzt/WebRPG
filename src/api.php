@@ -3,6 +3,7 @@ require __DIR__ . '/Db.php';
 require __DIR__ . '/mundo/Ala.php';
 require __DIR__ . '/Campanhas.php';
 require __DIR__ . '/Mundo.php';
+require __DIR__ . '/Arena.php';
 require __DIR__ . '/Gestao.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -50,6 +51,7 @@ try {
         'POST eu' => Campanhas::eu($db, $in),
         'POST salvar' => Campanhas::salvar($db, $in),
         'POST mundo' => Mundo::consultar($db, $in),
+        'POST arena' => Arena::pedido($db, $in),
         'POST placar' => Mundo::placar($db, $in),
         'POST movel' => Mundo::movel($db, $in),
         'POST peixe' => Mundo::peixe($db, $in),

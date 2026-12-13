@@ -163,7 +163,8 @@ final class Mundo
         $q = $db->prepare('SELECT id, x, z, vida FROM castle_monsters WHERE campaign_id = ? AND ala = ?');
         $q->execute([$h['campaign_id'], $n]);
         return ['ala' => $n, 'herois' => $s['herois'][$n] ?? 1, 'heroi' => ['id' => (int) $h['id'], 'nome' => $h['nome'], 'classe' => $h['classe'], 'ficha' => json_decode($h['ficha'], true)],
-            'monstros' => self::monstros($q->fetchAll()), 'grupo' => self::grupo($s, $n), 'amigos' => self::amigos($s, $n, null), 'ouro' => 0, 'ajudas' => []];
+            'monstros' => self::monstros($q->fetchAll()), 'grupo' => self::grupo($s, $n), 'amigos' => self::amigos($s, $n, null), 'ouro' => 0, 'ajudas' => [],
+            'arena' => Arena::publico($s['arena'] ?? null, $n === Arena::ALA)];
     }
 
     private static function heroisDoPlacar(PDO $db, int $campanha): array
@@ -270,6 +271,8 @@ final class Mundo
                 $s['herois'][$k] = max(1, min($t['grupo']['max'], count(array_filter($s['pos'], fn($p, $id) => (string) $id === $eu || $p['t'] > time() - self::ATIVO_HA, ARRAY_FILTER_USE_BOTH))));
             $grupo = $s['herois'][$k];
             [$ala, $def] = self::ala($n, Ala::bandoPara($t['bando'], $grupo));
+            $naArena = $n === Arena::ALA;
+            if ($naArena && isset($s['arena'])) $def = Arena::defs($s['arena']);
             $p = $in['pos'] ?? null;
             $int = fn($v, int $max) => is_int($v) ? max(0, min($max, $v)) : 0;
             if (is_array($p) && $num($p['x'] ?? null) && $num($p['z'] ?? null)) $s['pos'][$eu] = [
@@ -391,7 +394,7 @@ final class Mundo
             $vivo = function ($m) use ($def, &$linhas, $maisVida) {
                 $id = is_array($m) ? ($m['id'] ?? null) : null;
                 if (!is_string($id) || !isset($def[$id])) return null;
-                $vida = $id === 'guardiao' ? $def[$id]['vida'] : (int) round($def[$id]['vida'] * $maisVida); // a do Guardião cresce pelos heróis presentes
+                $vida = $id === 'guardiao' || !empty($def[$id]['fixo']) ? $def[$id]['vida'] : (int) round($def[$id]['vida'] * $maisVida); // a do Guardião cresce pelos heróis presentes
                 $l = $linhas[$id] ?? ['id' => $id, 'x' => $def[$id]['x'], 'z' => $def[$id]['z'], 'vida' => $vida, 'morreu' => null];
                 return $l['vida'] > 0 ? $l : null;
             };
@@ -418,7 +421,7 @@ final class Mundo
             $perto = array_filter($s['pos'], fn($p) => $p['ala'] === $n && $p['t'] > time() - self::VISTO_HA);
             $apaga = $db->prepare('DELETE FROM castle_monsters WHERE campaign_id = ? AND ala = ? AND id = ?');
             foreach ($linhas as $id => $l) {
-                if ($l['vida'] > 0 || !$venceu($l['morreu'])) continue;
+                if ($naArena || $l['vida'] > 0 || !$venceu($l['morreu'])) continue; // na arena nada renasce
                 $o = $def[$id] ?? null;
                 if ($o && array_filter($perto, fn($p) => hypot($p['x'] - $o['x'], $p['z'] - $o['z']) < $t['renascerLonge'])) continue;
                 $apaga->execute([$h['campaign_id'], $n, $id]);
@@ -427,6 +430,24 @@ final class Mundo
 
             // decorações quebradas desta ala voltam pela mesma regra dos monstros
             foreach ($s['quebrados'] as $q => $quando) if (str_starts_with($q, "$n:") && $venceu($quando)) unset($s['quebrados'][$q]);
+
+            // a arena: acaba sem ninguém dentro (ou com todos caídos); dentro dela, a onda anda
+            if (isset($s['arena'])) {
+                $dentro = Arena::dentro($s);
+                if (Arena::abandonada($s['arena'], $dentro, $agora)) {
+                    unset($s['arena']);
+                    $db->prepare('DELETE FROM castle_monsters WHERE campaign_id = ? AND ala = ?')->execute([$h['campaign_id'], Arena::ALA]);
+                    if ($naArena) $linhas = [];
+                } elseif ($naArena) {
+                    $pontos = array_values(array_filter($ala->objetos, fn($o) => $o['tipo'] === 'nascer'));
+                    $antes = $s['arena']['onda'];
+                    Arena::avancar($s['arena'], $linhas, $dentro, $pontos, microtime(true));
+                    if ($s['arena']['onda'] !== $antes) { // onda nova: as linhas da anterior não servem mais
+                        $db->prepare('DELETE FROM castle_monsters WHERE campaign_id = ? AND ala = ?')->execute([$h['campaign_id'], Arena::ALA]);
+                        $linhas = [];
+                    }
+                }
+            }
 
             $cura = $s['curas'][$eu] ?? 0; // entregue uma vez só
             unset($s['curas'][$eu]);
@@ -443,6 +464,7 @@ final class Mundo
                 'cura' => $cura, 'revivido' => $revivido,
                 'presentes' => $presentes,
                 'herois' => $grupo,
+                'arena' => Arena::publico($s['arena'] ?? null, $naArena),
                 'mural' => $s['mural']['pedidos'],
                 'amigos' => self::amigos($s, $n, $eu),
                 'assistido' => ($s['assistido'][$eu] ?? 0) > time() - 3,

@@ -73,6 +73,7 @@ Chega pela estrada ao sul. A praça fica no meio, com o chafariz e a chama do sa
 | Tratadora Lia | horta | "Todo herói precisa de um amigo de pelo. Ou de pena. Ou de escama!" Vende os pets (marco 14). |
 | Menino Pipo | praça, correndo | "Meu avô virou estátua na cozinha do castelo! Ele estava provando a sopa." |
 | Velha Dora | banco da praça | Conta a história da Pedra da Aurora em 3 falas, uma por visita. |
+| Mestre Gaspar, organizador dos jogos | Tenda dos Jogos, ao norte, ao lado do Mural (32,7) | Abre a Arena dos Desafios ([ala1000-arena.md](ala1000-arena.md)) depois do Rei das Gosmas. Antes: "Volte quando vencer o Rei das Gosmas." |
 | Seu Tião, o pescador | margem do lago | "O lago tem peixe de dia e outros só de noite. E de vez em quando uma bota." Mostra os 12 peixes, o recorde do grupo de cada um (quem e quantos cm) e o maior de cada herói (marco 30). |
 
 ## A pescaria (marco 30)

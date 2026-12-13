@@ -1,0 +1,161 @@
+; Ala 1000 · Arena dos Desafios. Escrita à mão a partir de docs/alas/ala1000-arena.md (§3): mude aqui, não regenere.
+; Coliseu de torneio a céu aberto, ao entardecer. Muralha em degraus (as arquibancadas): a de fora alta, com ameias,
+; o meio mais baixo e o parapeito de dentro baixinho, com tochas, estandartes e os portões de grade de onde saem os
+; monstros. No chão, um anel de lajota clara em volta da areia, com o brasão (círculo, cruz e tapete) no meio.
+; Portão dos Heróis ao sul, entre o Camarote dos Convidados e o Camarote do Juiz; o Cristal de Volta no nordeste.
+[ala]
+numero = 1000
+nome = Arena dos Desafios
+tamanho = 34x30
+cor = #D9822B
+nivel = 1
+chegada = 16,25          ; logo à frente do Portão dos Heróis, na beira sul do anel
+olhar = norte            ; de frente para o portão grande, a torre do sino e o brasão da areia
+objetivo = Sobreviva às ondas! Quando acabarem, toque no Cristal de Volta.
+musica = chefe
+; a silhueta (public/js/vila3d.js): torres de canto (chapéu vermelho), torres dos portões (chapéu azul),
+; a casa do portão norte com o sino, os três telhados da arquibancada sul e as bandeirinhas na beira da muralha
+torres = 0,0,3x3x5#A8243A 31,0,3x3x5#A8243A 0,27,3x3x5#A8243A 31,27,3x3x5#A8243A 13,0,2x3x4.6#2F5FA8 19,0,2x3x4.6#2F5FA8 0,11,3x2x4.2#2F5FA8 0,17,3x2x4.2#2F5FA8 31,11,3x2x4.2#2F5FA8 31,17,3x2x4.2#2F5FA8
+telhados = 15,0,4x2x3.6#A8243A 8,27,7x3x3.2#2F5FA8 15,27,4x3x3.6#A8243A 19,27,7x3x3.2#A8243A
+sino = 17,1,3.6#E8B84A
+varais = 3,2.6>13,2.6 21,2.6>31,2.6 2.6,3>2.6,11 2.6,19>2.6,27 31.4,3>31.4,11 31.4,19>31.4,27 3,27.4>8,27.4 26,27.4>31,27.4 13,3>3,11 21,3>31,11
+
+[mapa]
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+T################################T
+T#TTTtTBGGBTtTtGGGGtTtTBGGBTtTTT#T
+T#TTT........................TTT#T
+T#TT........................,,TT#T
+T#T.........................,,,T#T
+T#t.........................,,,t#T
+T#T............................T#T
+T#B...........,,,,,,...........B#T
+T#T......C..,,..,,..,,..C......T#T
+T#T........,....,,....,........T#T
+T#T.......,.....,,.....,.......T#T
+T#t.......,.....,,.....,.......t#T
+T#G.......,....rrrr....,.......G#T
+T#G.......,,,,,rrrr,,,,,.......G#T
+T#G.......,,,,,rrrr,,,,,.......G#T
+T#G.......,....rrrr....,.......G#T
+T#t.......,.....,,.....,.......t#T
+T#T.......,.....,,.....,.......T#T
+T#T........,....,,....,........T#T
+T#B......C..,,..,,..,,..C......B#T
+T#G...........,,,,,,...........G#T
+T#G............................G#T
+T#B............................B#T
+T#t............................t#T
+T#TT..........................TT#T
+T#TTT........................TTT#T
+T#TTTtTBTHH.HHTt..tTHH.HHTBTtTTT#T
+T#######t.....t#GG#t.rrr.t#######T
+TTTTTTTTTTBTBTTTTTTTTBTBTTTTTTTTTT
+
+[salas]
+; o coliseu inteiro: anel de lajota clara, muralha de pedra clara e quente, céu de entardecer
+a  0,0   34x30 nome="Arena dos Desafios" piso=lajota:#DCCDAE:#BFAE8C piso2=ladrilho:#E8DCC0:#D9822B parede=pedra:#B8A684:#968564 teto=ceu ceu=entardecer luz=quente:.58 nevoa=#F2C8A0:.025 estandarte=#A8243A tapete=#A8243A:#E8B84A
+; a areia da luta, com o brasão de pedra creme (círculo e cruz) e o tapete vermelho e dourado no meio
+A  5,5   24x20 nome="Areia da Arena" piso=terra:#DCC089:#B89A62 piso2=pedra:#EADFC4:#C9B890
+; o canto do cristal: mármore claro e um tablado de pastilhas azuis
+C  27,3  4x5   nome="Cristal de Volta" piso=marmore:#EEE6F2:#C8C0D8 piso2=ladrilho:#DDEBF5:#6FA8D8
+P  16,27 2x1   nome="Portão dos Heróis"
+J  20,27 5x2   nome="Camarote do Juiz" piso=tabua cerca=ferro
+K  9,27  5x2   nome="Camarote dos Convidados" piso=tabua cerca=viva
+; faixas de parede, só para a cor dos estandartes: vermelho no norte e no sul, azul no leste e no oeste
+O  2,3   1x24  nome="Arena dos Desafios" estandarte=#2F5FA8
+L  31,3  1x24  nome="Arena dos Desafios" estandarte=#2F5FA8
+
+[objetos]
+; ---- o Cristal de Volta, no canto nordeste, à vista da chegada ----
+portal 29,5 ala=0 chegada=32,9 olha=norte
+luz 29,5 raio=3 forca=.7 cor=#9FD8FF
+decor vela 28,4 unico
+decor vela 30,6 unico
+decor vaso-flor 29,4 unico
+decor flores 30,5 cor=#8CC8F2 unico
+decor flores 27,6 cor=#B28CF2 unico
+decor pedras 27,4
+
+; ---- pontos de nascer: os monstros saem dos portões de grade ----
+; portão noroeste (8-9,2) e nordeste (24-25,2)
+nascer 8,4
+nascer 10,5
+nascer 25,4
+nascer 23,5
+; portão grande do norte (15-18,2), dos dois lados do chefe
+nascer 14,4
+nascer 19,4
+; portões grandes do oeste (2,13-16) e do leste (31,13-16)
+nascer 4,13
+nascer 4,16
+nascer 29,13
+nascer 29,16
+; portõezinhos do sudoeste (2,21-22) e do sudeste (31,21-22)
+nascer 4,21
+nascer 29,21
+; cantos do sul
+nascer 5,24
+nascer 28,24
+; chefes: diante dos três portões grandes e um dentro do brasão
+nascer 16,6 chefe
+nascer 5,14 chefe
+nascer 28,14 chefe
+nascer 13,12 chefe
+
+; ---- portão grande do norte: leões de guarda e braseiros ----
+decor estatua-leao 14,3
+decor estatua-leao 19,3
+decor braseiro 11,3
+decor braseiro 22,3
+
+; ---- os cantos e os portões dos lados: braseiros acesos ----
+decor braseiro 4,4
+decor braseiro 4,25
+decor braseiro 29,25
+decor braseiro 3,11
+decor braseiro 3,18
+decor braseiro 30,11
+decor braseiro 30,18
+
+; ---- vasos de flor ao pé do parapeito ----
+decor vaso-flor 3,8 unico
+decor vaso-flor 3,20 unico
+decor vaso-flor 30,8 unico
+decor vaso-flor 30,20 unico
+decor flores 6,3 cor=#F28CA6 unico
+decor flores 27,3 cor=#FFE08A unico
+decor flores 3,6 cor=#FFE08A unico
+decor flores 3,23 cor=#F28CA6 unico
+decor flores 30,23 cor=#FFE08A unico
+
+; ---- Portão dos Heróis: braseiros dos dois lados ----
+decor braseiro 15,26
+decor braseiro 18,26
+
+; ---- o anel do sul: armas, barris e caixas dos competidores ----
+decor barril 5,26 unico
+decor caixa 6,26 unico
+decor armadura 8,26 unico
+decor armadura 25,26 unico
+decor caixa 27,26 unico
+decor barril 28,26 unico
+decor flores 11,26 cor=#F28CA6 unico
+decor flores 22,26 cor=#FFE08A unico
+
+; ---- Camarote do Juiz: trono no tapete, candelabros e balaustrada de ferro ----
+decor trono 22,28
+decor candelabro 20,28 unico
+decor candelabro 24,28 unico
+
+; ---- Camarote dos Convidados: bancos, a harpa dos músicos e flores na cerca viva ----
+decor harpa 11,28 unico
+decor banco 10,28 unico
+decor banco 12,28 unico
+decor vaso-flor 9,28 unico
+decor vaso-flor 13,28 unico
+
+; ---- pedrinhas na areia, perto da beira (nada no meio da luta) ----
+decor pedras 6,7
+decor pedras 27,22
+decor pedras 6,22
