@@ -371,7 +371,8 @@ Técnico (feito no marco 24):
 - Um vídeo no **início do jogo** e um a cada **Guardião vencido pela primeira vez**, contando a história.
 - Tem que ser **bonito e fluido**, com **no máximo 60 segundos**.
 - Proposta: cena desenhada pelo próprio jogo (sem arquivo de vídeo), nos três desenhos, com barras de cinema, fala embaixo e botão Pular. Cada cena é um roteiro curto (câmera, atores, falas) em `public/js/cena.js`.
-- Primeiro protótipo: o fim da fase 1 do Ato 1 (Rei das Gosmas). Feito, **esperando o usuário avaliar** antes de entrar no `main`.
+- Primeiro protótipo: o fim da fase 1 do Ato 1 (Rei das Gosmas), **aprovado pelo usuário** em 2026-12-14. Rever sem lutar: `?ala=1&cena=rei-gosmas`.
+- Também uma cena **ao chegar** no Guardião. O roteiro de todas, até o fim do Ato 2, está em `docs/videos.md`.
 - Combina com o marco 39 (caixa de fala, cartões e textos).
 
 **Ideias para avaliar (2026-12-14; o usuário gostou, nenhuma virou marco):**
