@@ -321,3 +321,16 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .instalar { margin-top: 10px; text-align: center; }
 .instalar .dica { margin: 4px 0 0; font-size: 13px; }
 .instalar .dica[hidden] { display: none; }
+
+/* cena de história (cena.js): barras de cinema, fala embaixo e o resto da tela escondido */
+body.em-cena #hud, body.em-cena #espada, body.em-cena #vinheta { visibility: hidden; }
+#cena { position: fixed; inset: 0; z-index: 8; }
+#cena::before, #cena::after { content: ''; position: absolute; left: 0; right: 0; background: #000; }
+#cena::before { top: 0; height: 10vh; }
+#cena::after { bottom: 0; height: 22vh; }
+#cena p { position: absolute; z-index: 1; bottom: 0; left: 0; right: 0; height: 22vh; margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 16px; text-align: center; color: #F3E3BF; font: 16px 'Trebuchet MS', sans-serif; }
+#cena b { color: #FFE08A; font-size: 13px; }
+#cena button { position: absolute; z-index: 1; top: calc(1vh + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); height: 8vh; min-height: 30px; padding: 0 14px; background: #2A1A10; border: 2px solid #E8B84A; color: #FFE08A; font: 700 13px 'Trebuchet MS', sans-serif; cursor: pointer; }
+#cena .luz { position: absolute; inset: 0; background: radial-gradient(circle at 50% 35%, #FFF1B8, #E8B84A 70%); mix-blend-mode: soft-light; opacity: 0; transition: opacity 2.5s; }
+#cena.claro .luz { opacity: .28; }
+body[data-modo="teclado"] #cena button::after { content: ' (F)'; }

@@ -978,8 +978,11 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
     if (mudou && gravar) salvar(true);
   };
   herdar(false);
+  /** A cena de história deste Guardião (cena.js), se houver: esconde os monstros enquanto toca. */
+  const verCena = () => guardiaoObj && efeitos.cena?.(guardiaoObj.nome, { x: guardiaoObj.x + 0.5, z: guardiaoObj.y + 0.5, corpo: criarCorpo, esconder: monstros.map((m) => m.sprite) });
   const vencerGuardiao = () => {
     const g = gDef;
+    verCena(); // antes dos avisos: eles esperam a cena acabar
     for (const m of monstros) if ((m.chefe || m.doChefe || m.doCaldeirao) && m.vida > 0) { m.vida = 0; m.sprite.visible = false; fumaca(m.x, m.z, m.sprite.position.y); }
     doGrupo('guardioes', guardiaoObj.nome, { guardiao: guardiaoObj.nome });
     if (g.fragmento && !f.fragmentos.includes(g.fragmento)) f.fragmentos.push(g.fragmento);
@@ -2469,5 +2472,5 @@ export function criarJogo({ mundo, ala, tabelas, heroi: dados, efeitos, olho, es
   /** A ficha como fica ao chegar em outra ala (pos null: na chegada dela). */
   const fichaParaViajar = (n, x, z, a = 0) => ({ ...fichaParaSalvar(), ala: n, pos: x === null ? null : { x, z, a } });
 
-  return { heroi: h, grupo: G, classe, ficha: f, pontaVara, monstros, refazerCorpos, projeteis, chefeAgora: () => chefe, amigos, passo, assistir, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, fichaParaViajar, vidaMax, manaMax, vila, classeId: dados.classe };
+  return { verCena, heroi: h, grupo: G, classe, ficha: f, pontaVara, monstros, refazerCorpos, projeteis, chefeAgora: () => chefe, amigos, passo, assistir, paraEnviar, receber, painel, gastarPonto, fichaParaSalvar, fichaParaViajar, vidaMax, manaMax, vila, classeId: dados.classe };
 }

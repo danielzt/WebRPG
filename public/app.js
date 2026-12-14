@@ -9,6 +9,7 @@ import { criarJogo } from './js/combate.js';
 import * as arte from './js/arte.js';
 import * as sons from './js/sons.js';
 import { abrirBalcao } from './js/balcao.js';
+import { criarCena } from './js/cena.js';
 import { criarBoneco } from './js/bonecos.js';
 import { modo } from './js/monstros3d.js';
 import { criarMapa, textoContagem } from './js/mapa.js';
@@ -171,7 +172,19 @@ telas.addEventListener('click', (e) => { if (e.target.closest('button')) sons.so
 // ---------- painel: avisos, números de dano, ferimento ----------
 const aviso = $('#aviso');
 let avisoAte = 0;
-const toast = (texto, segundos = 2) => { aviso.textContent = texto; aviso.hidden = false; avisoAte = performance.now() + segundos * 1000; };
+// cena de história (cena.js): o jogo para, e os avisos esperam ela acabar
+let historia = null, esperaCena = 0, naFila = [];
+function abrirCena(nome, info) {
+  if (!historia) historia = criarCena(nome, { mundo, camera, info, som: sons.som, pular: fecharCena });
+  esperaCena = 1.2; // a fumaça do chefe termina antes
+}
+function fecharCena() {
+  if (!historia) return;
+  historia.fim(); historia = null;
+  naFila.forEach(([texto, s], i) => setTimeout(() => toast(texto, s), i * 3500));
+  naFila = [];
+}
+const toast = (texto, segundos = 2) => { if (historia) { naFila.push([texto, segundos]); return; } aviso.textContent = texto; aviso.hidden = false; avisoAte = performance.now() + segundos * 1000; };
 const projetar = (x, y, z) => { const p = new THREE.Vector3(x, y, z).project(camera); return [(p.x + 1) / 2 * 100, (1 - p.y) / 2 * 100, p.z < 1]; };
 const numero = (m, valor) => {
   const [l, t] = projetar(m.x, m.sprite.position.y + m.sprite.scale.y * 0.6, m.z);
@@ -186,6 +199,7 @@ const ferido = () => { flash.classList.remove('pisca'); void flash.offsetWidth; 
 // ---------- o herói entrou em outro lugar: o jogo para aqui, sem salvar mais nada ----------
 function desconectar(motivo) {
   if (!jogo) return;
+  fecharCena();
   jogo = null;
   document.exitPointerLock?.();
   for (const id of ['#balcao', '#menu', '#ficha', '#morte', '#mapa']) { const el = document.querySelector(id); if (el) el.hidden = true; }
@@ -245,7 +259,7 @@ async function iniciar(tk, alaN = null) {
   cena.background = mundo.nevoa.color;
   musicaAla = ala.info.musica || null;
   sons.musica(musicaAla);
-  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { toast, numero, ferido, salvar, sincronizar, som: sons.som, viajar, servidor: (rota, dados) => api(rota, { token, ...dados }), balcao: (quem, fala) => abrirBalcao(balcao, jogo, tabelas, quem, fala, { toast, aoViajar: (d) => viajar(d.ala, d.x, d.z), placar: () => api('placar', { token }) }) } });
+  jogo = criarJogo({ mundo, ala, tabelas, heroi, olho: OLHO, estado, efeitos: { cena: abrirCena, toast, numero, ferido, salvar, sincronizar, som: sons.som, viajar, servidor: (rota, dados) => api(rota, { token, ...dados }), balcao: (quem, fala) => abrirBalcao(balcao, jogo, tabelas, quem, fala, { toast, aoViajar: (d) => viajar(d.ala, d.x, d.z), placar: () => api('placar', { token }) }) } });
   mapaAla?.gravar(); mapaAla = criarMapa(ala, mundo, token.slice(0, 8)); alaAtual = ala;
   if (q.has('teste')) Object.assign(window, { jogo, sons, mundo, renderer, camera, mapaAla }); // para os testes automáticos
   if (q.get('pos')) {
@@ -253,6 +267,7 @@ async function iniciar(tk, alaN = null) {
     Object.assign(jogo.heroi, { x, z, angulo: (a || 0) * Math.PI / 180, y: mundo.alturaEm(x, z) });
   }
   armaImg = arte.sprite(arte.ARMAS[jogo.classe.arma]);
+  if (q.get('cena') === ala.objetos.find((o) => o.tipo === 'guardiao')?.nome) jogo.verCena(); // ?ala=1&cena=rei-gosmas: rever sem lutar
   $('#mira').hidden = !['flecha', 'dardo'].includes(jogo.classe.ataque.tipo);
   $('#hab').textContent = jogo.classe.habilidades[0].nome.toUpperCase();
   document.querySelectorAll('#habs button[data-acao^="hab"]:not(#hab)').forEach((b, i) => { b.textContent = jogo.classe.habilidades[i + 1]?.nome.toUpperCase() ?? ''; });
@@ -271,6 +286,7 @@ async function viajar(n, x, z, a = 0) {
   trocando = true;
   const j = jogo;
   try {
+    fecharCena();
     const { dados, ok } = j.paraEnviar();
     await api('mundo', { token, ...dados }); ok();
     await api('salvar', { token, ficha: j.fichaParaViajar(n, x, z, a) });
@@ -614,6 +630,17 @@ function quadro(agora) {
   const real = (agora - antes) / 1000, dt = Math.min(0.05, real);
   antes = agora;
   const c = controles.ler();
+  if (historia && (esperaCena -= dt) <= 0) {
+    if (c.usar || c.menu || !historia.passo(dt)) fecharCena();
+    else {
+      if (boneco) boneco.visible = false;
+      mundo.ceu?.position.copy(camera.position);
+      mundo.animar(agora / 1000, camera.position);
+      renderer.render(cena, camera);
+    }
+    requestAnimationFrame(quadro);
+    return;
+  }
   const aberta = [menu, ficha, balcao, mapa].find((t) => !t.hidden);
   if (aberta && controles.temControle) navegarTela(aberta, c);
   if (c.ficha) abrirFicha();
