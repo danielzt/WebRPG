@@ -367,6 +367,21 @@ Técnico (feito no marco 24):
 - A última fase (3005, Trono das Sombras) é bem alta, como um castelo grande: o herói tem que **se sentir pequeno** lá dentro.
 - O Rei **anda e se mexe devagar**, mas os golpes são **grandes e fortes, de área**.
 
+**Vídeos de história (decisão do usuário em 2026-12-14, ainda não implementada):**
+- Um vídeo no **início do jogo** e um a cada **Guardião vencido pela primeira vez**, contando a história.
+- Tem que ser **bonito e fluido**, com **no máximo 60 segundos**.
+- Proposta: cena desenhada pelo próprio jogo (sem arquivo de vídeo), nos três desenhos, com barras de cinema, fala embaixo e botão Pular. Cada cena é um roteiro curto (câmera, atores, falas) em `public/js/cena.js`.
+- Primeiro protótipo: o fim da fase 1 do Ato 1 (Rei das Gosmas). Feito, **esperando o usuário avaliar** antes de entrar no `main`.
+- Combina com o marco 39 (caixa de fala, cartões e textos).
+
+**Ideias para avaliar (2026-12-14; o usuário gostou, nenhuma virou marco):**
+- Profissões: horta, coleta de ervas e minérios, cozinha (peixe e horta viram comida com bônus), alquimia, oficina de móveis e brinquedos.
+- Coleções: montarias, brinquedos, guarda-roupa (aparência de um item, atributos de outro), arqueologia, conquistas com título.
+- Explorar: pontos de vista com a câmera passeando, mapas do tesouro, bichos raros.
+- Vila: feira itinerante, corridas, amizade com moradores, corrida de pets, festas do ano (Natal), jogo da taverna.
+- Em grupo: **Obra da Vila** (todos juntam material e a Vila muda), banquete, mural de fotos, baú do grupo, recados e gestos rápidos.
+- Pacote sugerido, nesta ordem: coleta, horta, cozinha, Obra da Vila.
+
 ## 14. Problemas e riscos
 
 - **Tamanho:** é de longe o maior jogo do projeto, maior que todos os outros juntos. O plano só funciona fase a fase.
